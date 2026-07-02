@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gitgrep(1) — search code history semantically</title>
+<meta name="description" content="gitgrep is an open-source CLI that embeds your commit history into a local vector index and answers natural-language questions about it. man page and demo.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%231d2021'/><rect x='3' y='3' width='6' height='10' fill='%23fabd2f'/><rect x='11' y='9' width='2' height='4' fill='%23ebdbb2'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400;1,600&family=Martian+Mono:wght@400;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:        #1d2021;  /* gruvbox dark hard */
+    --bg-soft:   #282828;
+    --bg-hard:   #141617;
+    --fg:        #ebdbb2;
+    --fg-dim:    #a89984;
+    --fg-faint:  #7c6f64;
+    --border:    #3c3836;
+    --border-2:  #504945;
+    --red:       #fb4934;
+    --green:     #b8bb26;
+    --yellow:    #fabd2f;
+    --yellow-2:  #d79921;
+    --blue:      #83a598;
+    --aqua:      #8ec07c;
+    --orange:    #fe8019;
+    --purple:    #d3869b;
+    --lh:        24px;
+    --indent:    6ch;
+    --mono-body: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    --mono-disp: "Martian Mono", "IBM Plex Mono", ui-monospace, monospace;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scrollbar-color: var(--border-2) var(--bg-hard); }
+
+  body{
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--mono-body);
+    font-size: 15px;
+    line-height: var(--lh);
+    padding-bottom: 56px; /* room for the pager status line */
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection{ background: var(--yellow); color: var(--bg); }
+
+  ::-webkit-scrollbar{ width:10px; height:10px; }
+  ::-webkit-scrollbar-track{ background: var(--bg-hard); }
+  ::-webkit-scrollbar-thumb{ background: var(--border-2); border:2px solid var(--bg-hard); }
+
+  a{ color: var(--blue); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  a:hover{ color: var(--fg); background: var(--border); }
+  a:focus-visible, button:focus-visible, input:focus-visible{
+    outline: 2px solid var(--yellow); outline-offset: 1px;
+  }
+
+  .sr-only{
+    position:absolute; width:1px; height:1px; overflow:hidden;
+    clip:rect(0 0 0 0); white-space:nowrap;
+  }
+  a.skip{
+    position:fixed; top:-48px; left:8px; z-index:60;
+    background:var(--yellow); color:var(--bg); padding:4px 10px;
+    transition:top .15s; text-decoration:none;
+  }
+  a.skip:focus{ top:8px; }
+
+  /* ---------- the 96ch buffer ---------- */
+  .term{
+    max-width: 96ch;
+    margin: 0 auto;
+    padding: 28px 24px 48px;
+  }
+
+  .manline{
+    display:flex; justify-content:space-between; gap:2ch;
+    font-family: var(--mono-disp); font-weight:800; font-size:13px;
+    letter-spacing:.02em;
+    color: var(--fg);
+  }
+  .manline .mid{ color: var(--fg-dim); font-weight:400; }
+  .manline-top{ margin-bottom: var(--lh); }
+  .manline-bot{ margin-top: calc(var(--lh) * 2); padding-top: var(--lh); border-top: 1px solid var(--border); }
+
+  nav.toc{
+    color: var(--fg-faint);
+    margin-bottom: calc(var(--lh) * 2);
+    font-size: 13px;
+  }
+  nav.toc a{ color: var(--fg-dim); }
+  nav.toc a:hover{ color: var(--fg); }
+
+  section{ margin-bottom: calc(var(--lh) * 2); scroll-margin-top: 16px; }
+
+  h2{
+    font-family: var(--mono-disp);
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    margin-bottom: var(--lh);
+    color: var(--fg);
+  }
+  h2 .permalink{
+    color: var(--border-2); text-decoration:none; font-weight:400;
+    margin-left: 1ch; font-family: var(--mono-body);
+  }
+  h2 .permalink:hover{ color: var(--yellow); background:none; }
+
+  .ind{ padding-left: var(--indent); }
+  .ind > p + p{ margin-top: var(--lh); }
+
+  p strong{ font-weight:600; color:var(--fg); }
+  .dim{ color: var(--fg-dim); }
+  .faint{ color: var(--fg-faint); }
+  em{ font-style: italic; color: var(--fg); }
+
+  /* grep-style reverse-video highlight used as a running motif */
+  .hl{
+    background: var(--yellow); color: var(--bg);
+    padding: 0 3px; font-weight:600;
+  }
+
+  kbd{
+    font-family: var(--mono-body);
+    border: 1px solid var(--border-2);
+    border-bottom-width: 2px;
+    padding: 0 5px;
+    font-size: 12px;
+    color: var(--fg);
+    background: var(--bg-soft);
+  }
+
+  code{
+    font-family: var(--mono-body);
+    color: var(--aqua);
+  }
+  .synopsis code{ color: var(--fg); }
+
+  /* ---------- synopsis / install command blocks ---------- */
+  .cmdblock{
+    border: 1px solid var(--border);
+    background: var(--bg-hard);
+    padding: calc(var(--lh) * .5) 2ch;
+    overflow-x: auto;
+  }
+  .cmdblock + .cmdblock{ border-top: 0; }
+  .cmdline{
+    display:flex; align-items:baseline; gap:1ch;
+    white-space: nowrap;
+  }
+  .cmdline + .cmdline{ margin-top: 2px; }
+  .cmdline .ps1{ color: var(--green); font-weight:600; }
+  .cmdline .cmd{ color: var(--fg); font-weight:600; }
+  .cmdline .note{ color: var(--fg-faint); margin-left:auto; padding-left:2ch; }
+  button.copy{
+    font-family: var(--mono-body); font-size: 12px;
+    background:none; border:none; cursor:pointer;
+    color: var(--fg-faint);
+    margin-left: auto; padding: 0 0 0 2ch;
+  }
+  .cmdline .note + button.copy{ margin-left: 0; }
+  button.copy:hover{ color: var(--yellow); }
+  button.copy.done{ color: var(--green); }
+
+  /* ---------- animated demo pane ---------- */
+  .pane{
+    border: 1px solid var(--border-2);
+    background: var(--bg-hard);
+    margin-top: 4px;
+  }
+  .pane-bar{
+    display:flex; justify-content:space-between; align-items:center; gap:2ch;
+    border-bottom: 1px solid var(--border);
+    padding: 4px 2ch;
+    color: var(--fg-faint); font-size: 12px;
+    background: var(--bg-soft);
+  }
+  .pane-bar .dots{ letter-spacing:.35em; color: var(--border-2); user-select:none; }
+  button.replay{
+    font-family: var(--mono-body); font-size:12px;
+    background:none; border:none; color: var(--fg-dim); cursor:pointer;
+  }
+  button.replay:hover{ color: var(--yellow); }
+  #screen{
+    padding: calc(var(--lh) * .5) 2ch;
+    font-size: 13px;
+    line-height: 21px;
+    height: 483px;               /* 23 rows */
+    white-space: pre;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  #screen .p   { color: var(--green); font-weight:600; }
+  #screen .q   { color: var(--yellow); }
+  #screen .fl  { color: var(--aqua); }
+  #screen .dim { color: var(--fg-faint); }
+  #screen .sc  { color: var(--yellow-2); font-weight:600; }
+  #screen .sc.hi{ color: var(--green); }
+  #screen .h   { color: var(--orange); }
+  #screen .m   { background: var(--yellow); color: var(--bg); font-weight:600; }
+  #screen .aq  { color: var(--aqua); }
+  #screen .path{ color: var(--blue); }
+  #screen .del { color: var(--red); }
+  #screen .add { color: var(--green); }
+  #screen .cm  { color: var(--fg-faint); font-style: italic; }
+  .cursor{
+    display:inline-block; width: .62em; height: 1.05em;
+    background: var(--fg); vertical-align: text-bottom;
+    animation: blink 1.06s steps(1) infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  /* ---------- tables ---------- */
+  .tablewrap{ overflow-x: auto; border: 1px solid var(--border); }
+  table{
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 13.5px;
+    line-height: 20px;
+  }
+  th, td{
+    text-align: left;
+    vertical-align: top;
+    padding: 7px 1.5ch;
+    border-bottom: 1px solid var(--border);
+  }
+  th{
+    font-family: var(--mono-disp); font-weight: 800; font-size: 11.5px;
+    letter-spacing: .06em; text-transform: uppercase;
+    color: var(--bg); background: var(--fg-dim);
+    border-bottom: 1px solid var(--border-2);
+    white-space: nowrap;
+  }
+  tbody tr:last-child td{ border-bottom: 0; }
+  tbody tr:hover td{ background: var(--bg-soft); }
+  td.flag{ color: var(--aqua); white-space: nowrap; font-weight:600; }
+  td.arg{ color: var(--purple); white-space: nowrap; }
+  td.def{ color: var(--fg-faint); white-space: nowrap; }
+  td .yes{ color: var(--green); font-weight:600; }
+  td .no{ color: var(--red); font-weight:600; }
+  table.cmp td:first-child{ color: var(--fg-dim); }
+  table.cmp td{ min-width: 18ch; }
+  table.cmp td:first-child{ min-width: 14ch; }
+
+  /* ---------- comparison panes ---------- */
+  .vs{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--border);
+    margin-bottom: var(--lh);
+  }
+  .vs > div{ min-width: 0; }
+  .vs > div:first-child{ border-right: 1px solid var(--border); }
+  .vs h3{
+    font-family: var(--mono-disp); font-weight:800; font-size: 12px;
+    letter-spacing:.05em;
+    padding: 5px 2ch;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-soft);
+    color: var(--fg-dim);
+  }
+  .vs h3 .tag{ float:right; font-weight:400; color: var(--fg-faint); }
+  .vs pre{
+    padding: calc(var(--lh) * .5) 2ch;
+    font-size: 12.5px; line-height: 20px;
+    overflow-x: auto;
+    background: var(--bg-hard);
+    min-height: 100%;
+  }
+  .vs .c-cm { color: var(--fg-faint); font-style: italic; }
+  .vs .c-p  { color: var(--green); font-weight:600; }
+  .vs .c-q  { color: var(--yellow); }
+  .vs .c-h  { color: var(--orange); }
+  .vs .c-bad{ color: var(--red); }
+  .vs .c-ok { color: var(--green); }
+  .vs .c-sc { color: var(--green); font-weight:600; }
+  .vs .c-m  { background: var(--yellow); color: var(--bg); font-weight:600; }
+  .vscap{ color: var(--fg-faint); margin-bottom: var(--lh); }
+
+  /* ---------- definition-style lists (exit status, env, files) ---------- */
+  dl.defs{ display:grid; grid-template-columns: max-content 1fr; column-gap: 3ch; row-gap: 2px; }
+  dl.defs dt{ color: var(--aqua); font-weight:600; white-space:nowrap; }
+  dl.defs dd{ color: var(--fg-dim); }
+  dl.defs dd b{ color: var(--fg); font-weight:600; }
+
+  /* ---------- github block ---------- */
+  a.repo{
+    display:flex; align-items:center; gap:2ch;
+    border: 1px solid var(--border-2);
+    background: var(--bg-hard);
+    padding: calc(var(--lh) * .75) 2ch;
+    margin-top: var(--lh);
+    text-decoration: none;
+    color: var(--fg);
+  }
+  a.repo:hover{ background: var(--bg-soft); border-color: var(--yellow-2); }
+  a.repo:hover .repo-url{ color: var(--yellow); }
+  a.repo svg{ flex: 0 0 auto; }
+  .repo-url{ font-weight:600; font-size: 16px; color: var(--fg); }
+  .repo-sub{ color: var(--fg-faint); font-size: 12.5px; }
+  .repo-star{
+    margin-left:auto; white-space:nowrap;
+    color: var(--yellow); font-size: 13px;
+  }
+
+  /* ---------- pager status line ---------- */
+  #statusbar{
+    position: fixed; left:0; right:0; bottom:0; z-index:50;
+    background: var(--bg-hard);
+    border-top: 1px solid var(--border-2);
+    font-size: 13px;
+    height: 40px;
+    display:flex; align-items:center; gap: 2ch;
+    padding: 0 2ch;
+    white-space: nowrap; overflow: hidden;
+  }
+  #statusbar .file{
+    background: var(--fg-dim); color: var(--bg);
+    font-weight: 600; padding: 1px 1ch;
+    flex: 0 0 auto;
+  }
+  #statusbar .pos{ color: var(--fg-dim); flex: 0 0 auto; }
+  #statusbar .msg{ color: var(--yellow); overflow:hidden; text-overflow:ellipsis; }
+  #statusbar .keys{ margin-left:auto; color: var(--fg-faint); flex: 0 0 auto; }
+  #statusbar .keys b{ color: var(--fg-dim); font-weight:600; }
+  #grepform{ display:none; align-items:center; flex:1 1 auto; gap:0; }
+  #grepform.on{ display:flex; }
+  #grepform .slash{ color: var(--yellow); font-weight:600; }
+  #grepin{
+    flex:1 1 auto; min-width: 4ch;
+    background: transparent; border: none;
+    color: var(--fg); font-family: var(--mono-body); font-size: 13px;
+    caret-color: var(--yellow);
+  }
+  #grepin:focus{ outline: none; }
+  body.searching #statusbar .keys, body.searching #statusbar .pos{ display:none; }
+
+  mark.g{ background: var(--yellow); color: var(--bg); padding:0 1px; }
+  mark.g.cur{ background: var(--orange); }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 900px){
+    :root{ --indent: 3ch; }
+    .term{ padding: 20px 16px 40px; }
+  }
+  @media (max-width: 560px){
+    :root{ --indent: 0ch; --lh: 21px; }
+    body{ font-size: 13px; padding-bottom: 52px; }
+    .manline{ font-size: 11px; }
+    nav.toc{ font-size: 12px; }
+    h2{ font-size: 14px; }
+    #screen{ font-size: 11px; line-height: 17px; height: 401px; padding: 8px 1.5ch; }
+    .vs{ grid-template-columns: 1fr; }
+    .vs > div:first-child{ border-right: 0; border-bottom: 1px solid var(--border); }
+    table{ font-size: 12px; line-height: 18px; }
+    dl.defs{ grid-template-columns: 1fr; row-gap: 0; }
+    dl.defs dd{ margin-bottom: 8px; }
+    #statusbar{ font-size: 11.5px; gap: 1ch; }
+    #statusbar .keys span.opt{ display:none; }
+    .cmdline .note{ display:none; }
+    .repo-star{ display:none; }
+    .repo-url{ font-size: 13.5px; word-break: break-all; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .cursor{ animation: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#name">skip to content</a>
+
+<div class="term">
+
+  <header class="manline manline-top" aria-label="manual page header">
+    <span>GITGREP(1)</span>
+    <span class="mid">User Commands</span>
+    <span aria-hidden="true">GITGREP(1)</span>
+  </header>
+
+  <nav class="toc" aria-label="sections">
+    sections: <a href="#name">NAME</a> · <a href="#synopsis">SYNOPSIS</a> ·
+    <a href="#install">INSTALLATION</a> · <a href="#examples">EXAMPLES</a> ·
+    <a href="#options">OPTIONS</a> · <a href="#comparison">VS GIT-LOG&nbsp;-S</a> ·
+    <a href="#seealso">SEE&nbsp;ALSO</a>
+    <span class="faint">&nbsp;— or press <kbd>/</kbd> and grep this page</span>
+  </nav>
+
+  <main id="man">
+
+    <section id="name">
+      <h2>Name<a class="permalink" href="#name" aria-label="link to NAME">¶</a></h2>
+      <div class="ind">
+        <p><strong>gitgrep</strong> — search your code history <span class="hl">semantically</span></p>
+      </div>
+    </section>
+
+    <section id="synopsis">
+      <h2>Synopsis<a class="permalink" href="#synopsis" aria-label="link to SYNOPSIS">¶</a></h2>
+      <div class="ind synopsis">
+        <p><code><strong>gitgrep</strong> [<span class="dim">OPTIONS</span>] <em>&lt;query&gt;</em></code><br>
+           <code><strong>gitgrep</strong> --index [--model <em>&lt;name&gt;</em>]</code></p>
+      </div>
+    </section>
+
+    <section id="description">
+      <h2>Description<a class="permalink" href="#description" aria-label="link to DESCRIPTION">¶</a></h2>
+      <div class="ind">
+        <p><strong>gitgrep</strong> embeds every commit message and diff hunk in a repository into a
+           local vector index, then answers plain-language questions about the history —
+           <em>who removed the retry loop</em>, <em>why is the TTL 45 minutes</em>,
+           <em>when was the auth middleware rewritten</em> — ranked
+           <span class="hl">by meaning</span>, not by substring.</p>
+        <p>It is a single static binary. <span class="hl">No daemon, no network, no telemetry</span>:
+           the embedding model runs locally and the index lives in
+           <code>.git/gitgrep/</code>. Free software, MIT-licensed, source at
+           <a href="https://github.com/gitgrep/gitgrep">github.com/gitgrep/gitgrep</a>.</p>
+      </div>
+    </section>
+
+    <section id="install">
+      <h2>Installation<a class="permalink" href="#install" aria-label="link to INSTALLATION">¶</a></h2>
+      <div class="ind">
+        <div class="cmdblock">
+          <div class="cmdline">
+            <span class="ps1">$</span><span class="cmd" id="c1">brew install gitgrep</span>
+            <span class="note">macOS / linuxbrew</span>
+            <button class="copy" data-copy="brew install gitgrep" aria-label="copy brew command">[copy]</button>
+          </div>
+        </div>
+        <div class="cmdblock">
+          <div class="cmdline">
+            <span class="ps1">$</span><span class="cmd">cargo install gitgrep --locked</span>
+            <span class="note">from source</span>
+            <button class="copy" data-copy="cargo install gitgrep --locked" aria-label="copy cargo command">[copy]</button>
+          </div>
+        </div>
+        <div class="cmdblock">
+          <div class="cmdline">
+            <span class="ps1">$</span><span class="cmd">curl -fsSL https://gitgrep.dev/install.sh | sh</span>
+            <span class="note">everything else</span>
+            <button class="copy" data-copy="curl -fsSL https://gitgrep.dev/install.sh | sh" aria-label="copy curl command">[copy]</button>
+          </div>
+        </div>
+        <p style="margin-top: var(--lh);" class="dim">One binary, ≈ 9.4&nbsp;MB, quantized
+           <code>minilm-l6</code> model included. The first run inside a repository builds the
+           index (≈ 90&nbsp;s per 100k commits); every later run updates it incrementally
+           before searching.</p>
+      </div>
+    </section>
+
+    <section id="examples">
+      <h2>Examples<a class="permalink" href="#examples" aria-label="link to EXAMPLES">¶</a></h2>
+      <div class="ind">
+        <p class="sr-only">Demo transcript: running gitgrep "when did we stop retrying failed
+           webhooks" returns three relevance-ranked commits in 0.31 seconds; the top result,
+           a3f1c2e "fix(webhooks): dead-letter 5xx responses instead of re-queueing", includes
+           the matching diff hunk even though no commit contains the words of the query.
+           A second query, gitgrep "why is the cache ttl 45 minutes", finds the answer inside
+           a code comment that never uses the word "ttl".</p>
+        <div class="pane">
+          <div class="pane-bar">
+            <span>demo — ~/code/payments</span>
+            <span class="dots" aria-hidden="true">···</span>
+            <button class="replay" id="replay" aria-label="replay the demo">[replay ⟳]</button>
+          </div>
+          <div id="screen" aria-hidden="true" data-nogrep></div>
+        </div>
+        <p style="margin-top: var(--lh);" class="dim">Note that the answers share almost no
+           tokens with the questions — <em>“stop retrying”</em> found
+           <em>“dead-letter … instead of re-queueing”</em>. That is the entire point.</p>
+      </div>
+    </section>
+
+    <section id="options">
+      <h2>Options<a class="permalink" href="#options" aria-label="link to OPTIONS">¶</a></h2>
+      <div class="ind">
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr><th scope="col">flag</th><th scope="col">arg</th><th scope="col">default</th><th scope="col">effect</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="flag">&lt;query&gt;</td><td class="arg">text</td><td class="def">—</td><td>natural-language question or code phrase; quote it</td></tr>
+              <tr><td class="flag">-n, --limit</td><td class="arg">N</td><td class="def">10</td><td>maximum results printed</td></tr>
+              <tr><td class="flag">-t, --threshold</td><td class="arg">0..1</td><td class="def">0.72</td><td>minimum similarity score to report</td></tr>
+              <tr><td class="flag">-C, --context</td><td class="arg">N</td><td class="def">0</td><td>lines of hunk context around each match</td></tr>
+              <tr><td class="flag">--diff</td><td class="arg">—</td><td class="def">off</td><td>print the full matched hunk, colorized</td></tr>
+              <tr><td class="flag">--since, --until</td><td class="arg">ref|date</td><td class="def">—</td><td>restrict range: <code>v2.3..</code>, <code>"6 months ago"</code></td></tr>
+              <tr><td class="flag">-p, --path</td><td class="arg">glob</td><td class="def">—</td><td>only commits touching matching paths</td></tr>
+              <tr><td class="flag">-a, --author</td><td class="arg">pattern</td><td class="def">—</td><td>filter by author name or email</td></tr>
+              <tr><td class="flag">--index</td><td class="arg">—</td><td class="def">—</td><td>build or refresh the embedding index, then exit</td></tr>
+              <tr><td class="flag">--model</td><td class="arg">name</td><td class="def">minilm-l6</td><td><code>bge-small</code> trades 2× index time for recall</td></tr>
+              <tr><td class="flag">--rerank</td><td class="arg">—</td><td class="def">off</td><td>cross-encoder second pass over the top 50</td></tr>
+              <tr><td class="flag">--exact</td><td class="arg">text</td><td class="def">—</td><td>delegate to <code>git log -S</code> — for when you <em>do</em> know the string</td></tr>
+              <tr><td class="flag">--json</td><td class="arg">—</td><td class="def">off</td><td>NDJSON on stdout; stable schema for scripts</td></tr>
+              <tr><td class="flag">--oneline</td><td class="arg">—</td><td class="def">off</td><td>one result per line: score, hash, subject</td></tr>
+              <tr><td class="flag">--stats</td><td class="arg">—</td><td class="def">off</td><td>index size, model and timings on stderr</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="comparison">
+      <h2>Comparison with git-log(1) -S<a class="permalink" href="#comparison" aria-label="link to COMPARISON">¶</a></h2>
+      <div class="ind">
+        <p style="margin-bottom: var(--lh);">Same repository, same question:
+           <em>“when did we stop retrying failed webhooks?”</em></p>
+
+        <div class="vs">
+          <div>
+            <h3>git log -S <span class="tag">“the pickaxe”</span></h3>
+            <pre><span class="c-cm"># guess a token that might have been in the change</span>
+<span class="c-p">$</span> git log -S <span class="c-q">retry</span> --oneline -- src/webhooks/
+<span class="c-h">9b04d11</span> chore(webhooks): cap retry budget to 3
+<span class="c-h">41c88f0</span> feat(webhooks): initial retry loop
+⋮        <span class="c-bad">← 61 commits, reverse-chronological, unranked</span>
+
+<span class="c-cm"># wrong guess — the fix never says "retry".
+# regex this time, then read diffs oldest-first…</span>
+<span class="c-p">$</span> git log -G <span class="c-q">'dead.?letter|requeue'</span> -p
+⋮
+<span class="c-bad">3 invocations · 61 diffs skimmed · ~25 min</span></pre>
+          </div>
+          <div>
+            <h3>gitgrep <span class="tag">one sentence</span></h3>
+            <pre><span class="c-p">$</span> gitgrep <span class="c-q">"when did we stop retrying
+           failed webhooks"</span>
+<span class="c-sc">1  0.94</span>  <span class="c-h">a3f1c2e</span>  fix(webhooks): <span class="c-m">dead-letter</span>
+   5xx responses <span class="c-m">instead of re-queueing</span>
+
+         <span class="c-ok">← the answer, ranked first</span>
+
+
+
+<span class="c-ok">1 invocation · 0.31 s · done</span></pre>
+          </div>
+        </div>
+
+        <div class="tablewrap">
+          <table class="cmp">
+            <thead>
+              <tr><th scope="col"></th><th scope="col">git log -S / -G</th><th scope="col">gitgrep</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>query form</td><td>literal substring, or regex with <code>-G</code></td><td>natural language or code phrase</td></tr>
+              <tr><td>you must know</td><td>the exact token that changed</td><td>roughly what happened</td></tr>
+              <tr><td>renames · rewording · synonyms</td><td><span class="no">✗</span> missed</td><td><span class="yes">✓</span> matched by meaning</td></tr>
+              <tr><td>result order</td><td>reverse-chronological, unranked</td><td>relevance-ranked, scored</td></tr>
+              <tr><td>output</td><td>full patches; you do the reading</td><td>matched hunk only, ±N lines (<code>-C</code>)</td></tr>
+              <tr><td>100k-commit repo</td><td>full history walk per guess, and it is usually several guesses</td><td>index once ≈ 90 s, then ≤ 0.5 s per question</td></tr>
+              <tr><td>dependencies</td><td>ships with git</td><td>one static binary, local model, offline</td></tr>
+              <tr><td>where it wins</td><td>you already know the exact string</td><td>you only know the story</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p style="margin-top: var(--lh);" class="dim">Not a replacement. When you <em>do</em> know
+           the identifier, the pickaxe is still the sharper, dependency-free tool — which is why
+           <code>--exact</code> simply shells out to it.</p>
+      </div>
+    </section>
+
+    <section id="exitstatus">
+      <h2>Exit Status<a class="permalink" href="#exitstatus" aria-label="link to EXIT STATUS">¶</a></h2>
+      <div class="ind">
+        <dl class="defs">
+          <dt>0</dt><dd>at least one result at or above <b>--threshold</b></dd>
+          <dt>1</dt><dd>query ran; nothing scored above <b>--threshold</b></dd>
+          <dt>2</dt><dd>no index yet (run <b>gitgrep --index</b>) or not a git repository</dd>
+          <dt>64</dt><dd>usage error — unknown flag or empty query</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section id="environment">
+      <h2>Environment · Files<a class="permalink" href="#environment" aria-label="link to ENVIRONMENT">¶</a></h2>
+      <div class="ind">
+        <dl class="defs">
+          <dt>GITGREP_MODEL_DIR</dt><dd>model cache, default <b>~/.cache/gitgrep</b></dd>
+          <dt>NO_COLOR</dt><dd>respected, as it should be</dd>
+          <dt>.git/gitgrep/</dt><dd>the index — safe to delete, rebuilt on demand, never leaves the machine</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section id="seealso">
+      <h2>See Also<a class="permalink" href="#seealso" aria-label="link to SEE ALSO">¶</a></h2>
+      <div class="ind">
+        <p><code>git-log(1)</code>, <code>git-grep(1)</code>, <code>rg(1)</code></p>
+
+        <a class="repo" href="https://github.com/gitgrep/gitgrep">
+          <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+            <rect x="1.5" y="1.5" width="31" height="31" stroke="#504945"/>
+            <circle cx="10" cy="9" r="3" stroke="#8ec07c" stroke-width="2"/>
+            <circle cx="10" cy="25" r="3" stroke="#8ec07c" stroke-width="2"/>
+            <circle cx="24" cy="17" r="3" stroke="#fabd2f" stroke-width="2"/>
+            <path d="M10 12v10" stroke="#8ec07c" stroke-width="2"/>
+            <path d="M13 9c6 0 11 2 11 5" stroke="#fabd2f" stroke-width="2"/>
+          </svg>
+          <span>
+            <span class="repo-url">github.com/gitgrep/gitgrep</span><br>
+            <span class="repo-sub">source · issues · discussions — MIT license</span>
+          </span>
+          <span class="repo-star">★ star it if it found the commit</span>
+        </a>
+
+        <p style="margin-top: var(--lh);" class="dim">Reporting bugs: attach
+           <code>gitgrep --stats --json</code> output to a GitHub issue — it is the fastest
+           path to a fix.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="manline manline-bot" aria-label="manual page footer">
+    <span>gitgrep 1.4.2</span>
+    <span class="mid">2026-06-30</span>
+    <span aria-hidden="true">GITGREP(1)</span>
+  </footer>
+
+</div>
+
+<div id="statusbar">
+  <span class="file">Manual page gitgrep(1)</span>
+  <span class="pos" id="pos" aria-hidden="true">line 1/–</span>
+  <form id="grepform" autocomplete="off">
+    <span class="slash">/</span>
+    <input id="grepin" type="text" aria-label="grep this page" spellcheck="false">
+  </form>
+  <span class="msg" id="msg" role="status"></span>
+  <span class="keys" aria-hidden="true">
+    <b>j/k</b> scroll <span class="opt">· <b>d/u</b> half-page </span>· <b>g/G</b> top/end · <b>/</b> grep · <b>n/N</b> next · <b>q</b> quit
+  </span>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var lh = parseFloat(getComputedStyle(document.body).lineHeight) || 24;
+
+  /* ---------------- pager status line ---------------- */
+  var posEl = document.getElementById('pos');
+  var msgEl = document.getElementById('msg');
+  var msgTimer = null;
+
+  function updatePos(){
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - window.innerHeight;
+    var total = Math.max(1, Math.ceil(doc.scrollHeight / lh));
+    var top = Math.floor(window.scrollY / lh) + 1;
+    var bot = Math.min(total, Math.ceil((window.scrollY + window.innerHeight) / lh));
+    var pct = max <= 0 ? '(END)'
+            : window.scrollY >= max - 2 ? '(END)'
+            : Math.round(window.scrollY / max * 100) + '%';
+    posEl.textContent = 'lines ' + top + '–' + bot + '/' + total + '  ' + pct;
+  }
+  window.addEventListener('scroll', updatePos, {passive:true});
+  window.addEventListener('resize', updatePos);
+  updatePos();
+
+  function flash(text, ms){
+    clearTimeout(msgTimer);
+    msgEl.textContent = text;
+    msgTimer = setTimeout(function(){ msgEl.textContent = ''; }, ms || 2600);
+  }
+
+  /* ---------------- /grep the page ---------------- */
+  var grepform = document.getElementById('grepform');
+  var grepin = document.getElementById('grepin');
+  var marks = [];
+  var cur = -1;
+
+  function clearMarks(){
+    var parents = [];
+    marks.forEach(function(m){
+      var p = m.parentNode;
+      if(!p) return;
+      p.replaceChild(document.createTextNode(m.textContent), m);
+      if(parents.indexOf(p) < 0) parents.push(p);
+    });
+    parents.forEach(function(p){ p.normalize(); });
+    marks = [];
+    cur = -1;
+  }
+
+  function grep(term){
+    clearMarks();
+    if(!term || term.length < 2) return 0;
+    var root = document.getElementById('man');
+    var lower = term.toLowerCase();
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function(node){
+        if(!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        var el = node.parentElement;
+        while(el && el !== root){
+          if(el.hasAttribute('data-nogrep') || el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'BUTTON')
+            return NodeFilter.FILTER_REJECT;
+          el = el.parentElement;
+        }
+        return node.nodeValue.toLowerCase().indexOf(lower) >= 0
+          ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    var nodes = [];
+    while(walker.nextNode()) nodes.push(walker.currentNode);
+
+    nodes.forEach(function(node){
+      if(marks.length >= 400) return;
+      var text = node.nodeValue;
+      var frag = document.createDocumentFragment();
+      var i = 0, idx;
+      while((idx = text.toLowerCase().indexOf(lower, i)) >= 0 && marks.length < 400){
+        if(idx > i) frag.appendChild(document.createTextNode(text.slice(i, idx)));
+        var mk = document.createElement('mark');
+        mk.className = 'g';
+        mk.textContent = text.slice(idx, idx + term.length);
+        frag.appendChild(mk);
+        marks.push(mk);
+        i = idx + term.length;
+      }
+      if(i < text.length) frag.appendChild(document.createTextNode(text.slice(i)));
+      node.parentNode.replaceChild(frag, node);
+    });
+    return marks.length;
+  }
+
+  function jump(dir){
+    if(!marks.length){ flash('Pattern not found  (press / to grep)'); return; }
+    if(cur >= 0 && marks[cur]) marks[cur].classList.remove('cur');
+    cur = ((cur + dir) % marks.length + marks.length) % marks.length;
+    var m = marks[cur];
+    m.classList.add('cur');
+    m.scrollIntoView({block:'center'});
+    flash('match ' + (cur + 1) + ' of ' + marks.length);
+  }
+
+  function enterSearch(){
+    document.body.classList.add('searching');
+    grepform.classList.add('on');
+    grepin.value = '';
+    grepin.focus();
+  }
+  function exitSearch(clear){
+    document.body.classList.remove('searching');
+    grepform.classList.remove('on');
+    grepin.blur();
+    if(clear){ clearMarks(); msgEl.textContent = ''; }
+  }
+
+  grepin.addEventListener('input', function(){
+    var n = grep(grepin.value);
+    if(grepin.value.length >= 2)
+      msgEl.textContent = n ? n + ' match' + (n === 1 ? '' : 'es') : 'Pattern not found';
+    else msgEl.textContent = '';
+  });
+  grepform.addEventListener('submit', function(e){
+    e.preventDefault();
+    exitSearch(false);
+    if(marks.length){ cur = -1; jump(1); }
+  });
+
+  /* ---------------- less-style keys ---------------- */
+  document.addEventListener('keydown', function(e){
+    var t = e.target;
+    if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')){
+      if(e.key === 'Escape'){ e.preventDefault(); exitSearch(true); }
+      return;
+    }
+    if(e.metaKey || e.ctrlKey || e.altKey) return;
+    switch(e.key){
+      case 'j': window.scrollBy(0, lh * 2); break;
+      case 'k': window.scrollBy(0, -lh * 2); break;
+      case 'd': window.scrollBy(0, window.innerHeight / 2); break;
+      case 'u': window.scrollBy(0, -window.innerHeight / 2); break;
+      case 'g': window.scrollTo(0, 0); break;
+      case 'G': window.scrollTo(0, document.documentElement.scrollHeight); break;
+      case 'n': jump(1); break;
+      case 'N': jump(-1); break;
+      case '/': e.preventDefault(); enterSearch(); break;
+      case 'q': flash('This is a web page — there is no quit. Try / instead.'); break;
+      case 'Escape': exitSearch(true); break;
+      default: return;
+    }
+  });
+
+  /* ---------------- copy buttons ---------------- */
+  document.querySelectorAll('button.copy').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var text = btn.getAttribute('data-copy');
+      function ok(){
+        btn.textContent = '[copied ✓]';
+        btn.classList.add('done');
+        setTimeout(function(){ btn.textContent = '[copy]'; btn.classList.remove('done'); }, 1600);
+      }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(ok, ok);
+      } else { ok(); }
+    });
+  });
+
+  /* ---------------- animated usage demo ---------------- */
+  var screen = document.getElementById('screen');
+  var replayBtn = document.getElementById('replay');
+  var generation = 0;
+  var hasIO = 'IntersectionObserver' in window;
+  var visible = !hasIO;
+
+  var scenes = [
+    {
+      cmd: 'gitgrep "when did we stop retrying failed webhooks"',
+      pretty: '<span class="p">$</span> gitgrep <span class="q">"when did we stop retrying failed webhooks"</span>',
+      lines: [
+        '',
+        '<span class="dim">· index: 48,213 commits · 312,406 hunks · model minilm-l6 (local, int8)</span>',
+        '<span class="dim">· query embedded in 14 ms · searched in 0.31 s</span>',
+        '',
+        '<span class="dim">1</span>  <span class="sc hi">0.94</span>  <span class="h">a3f1c2e</span>  fix(webhooks): <span class="m">dead-letter</span> 5xx responses <span class="m">instead of re-queueing</span>',
+        '   <span class="aq">~ matched</span>  <span class="dim">"stop retrying failed webhooks" ≈ "dead-letter … instead of re-queueing"</span>',
+        '   <span class="path">src/webhooks/dispatch.rs:141</span>',
+        '   <span class="del">-    if resp.status().is_server_error() { self.queue.retry(evt); }</span>',
+        '   <span class="add">+    if resp.status().is_server_error() { self.dead_letter(evt); }</span>',
+        '   <span class="dim">2025-11-08 · mira · PR #482</span>',
+        '',
+        '<span class="dim">2</span>  <span class="sc">0.88</span>  <span class="h">9b04d11</span>  chore(webhooks): cap <span class="m">retry</span> budget to 3 after the 2025-10-31 incident',
+        '   <span class="path">src/webhooks/policy.rs:57</span>',
+        '   <span class="dim">2025-11-02 · jun · PR #468</span>',
+        '',
+        '<span class="dim">3</span>  <span class="sc">0.71</span>  <span class="h">f22e0ac</span>  docs: runbook for the <span class="m">webhook</span> dead-letter drain',
+        '   <span class="path">docs/runbooks/webhooks.md:1</span>',
+        '   <span class="dim">2025-11-12 · mira</span>',
+        '',
+        '<span class="dim">3 results ≥ 0.70 · hint: -C 3 for context, --diff for full hunks</span>'
+      ]
+    },
+    {
+      cmd: 'gitgrep "why is the cache ttl 45 minutes" -n 1 --diff',
+      pretty: '<span class="p">$</span> gitgrep <span class="q">"why is the cache ttl 45 minutes"</span> <span class="fl">-n</span> 1 <span class="fl">--diff</span>',
+      lines: [
+        '',
+        '<span class="dim">· searched in 0.28 s</span>',
+        '',
+        '<span class="dim">1</span>  <span class="sc hi">0.91</span>  <span class="h">6c19e4b</span>  perf(edge): raise <span class="m">cache expiry</span> 5m → <span class="m">45m</span> to ride out upstream deploys',
+        '   <span class="aq">~ matched</span>  <span class="dim">"cache ttl" ≈ "cache expiry" · "why … 45 minutes" ≈ "ride out upstream deploys"</span>',
+        '   <span class="path">src/edge/cache.rs:88</span>',
+        '   <span class="del">-    const TTL: Duration = Duration::from_secs(5 * 60);</span>',
+        '   <span class="add">+    <span class="cm">// Upstream deploys take ~30 min; 45 keeps the hit-rate through the window.</span></span>',
+        '   <span class="add">+    const TTL: Duration = Duration::from_secs(45 * 60);</span>',
+        '   <span class="dim">2024-03-19 · osk · PR #291</span>',
+        '',
+        '<span class="dim">the answer was in a code comment — no commit ever says "ttl"</span>'
+      ]
+    }
+  ];
+
+  function sleep(ms, gen){
+    return new Promise(function(res, rej){
+      setTimeout(function(){ gen === generation ? res() : rej('stale'); }, ms);
+    });
+  }
+
+  function renderStatic(scene){
+    var html = scene.pretty + '\n';
+    scene.lines.forEach(function(l){ html += l + '\n'; });
+    html += '<span class="p">$</span> <span class="cursor"></span>';
+    screen.innerHTML = html;
+  }
+
+  async function playScene(idx, gen){
+    var scene = scenes[idx];
+    screen.innerHTML = '';
+    var prompt = document.createElement('div');
+    screen.appendChild(prompt);
+    var typed = '';
+    prompt.innerHTML = '<span class="p">$</span> <span class="cursor"></span>';
+    await sleep(600, gen);
+    for(var i = 0; i < scene.cmd.length; i++){
+      typed += scene.cmd[i];
+      prompt.innerHTML = '<span class="p">$</span> ' +
+        typed.replace(/&/g,'&amp;').replace(/</g,'&lt;') + '<span class="cursor"></span>';
+      await sleep(scene.cmd[i] === ' ' ? 70 : 28 + Math.random() * 46, gen);
+    }
+    await sleep(420, gen);
+    prompt.innerHTML = scene.pretty;
+    for(var j = 0; j < scene.lines.length; j++){
+      var div = document.createElement('div');
+      div.innerHTML = scene.lines[j] || ' ';
+      screen.appendChild(div);
+      await sleep(scene.lines[j] === '' ? 60 : 90 + Math.random() * 70, gen);
+    }
+    var idle = document.createElement('div');
+    idle.innerHTML = '<span class="p">$</span> <span class="cursor"></span>';
+    screen.appendChild(idle);
+    await sleep(4600, gen);
+  }
+
+  async function loop(){
+    var gen = ++generation;
+    var idx = 0;
+    try{
+      for(;;){
+        if(!visible){ await sleep(500, gen); continue; }
+        await playScene(idx, gen);
+        idx = (idx + 1) % scenes.length;
+      }
+    }catch(_){ /* superseded by a newer generation */ }
+  }
+
+  if(reduced){
+    renderStatic(scenes[0]);
+    replayBtn.addEventListener('click', function(){
+      renderStatic(scenes[(scenes._i = ((scenes._i || 0) + 1) % scenes.length)]);
+    });
+  }else{
+    if(hasIO){
+      new IntersectionObserver(function(entries){
+        var now = entries[0].isIntersecting;
+        if(now && !visible){ visible = true; loop(); }   /* restart from scene 1 on entry */
+        else if(!now){ visible = false; }
+      }, {threshold: 0.05}).observe(screen);
+    }
+    replayBtn.addEventListener('click', function(){ visible = true; loop(); });
+    loop();
+  }
+
+  /* recompute status line once fonts settle */
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(updatePos);
+  window.addEventListener('load', updatePos);
+})();
+</script>
+</body>
+</html>

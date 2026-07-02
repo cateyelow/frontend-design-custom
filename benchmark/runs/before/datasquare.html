@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>데이터광장 — 한빛광역시 공공데이터 포털</title>
+<meta name="description" content="한빛광역시 공공데이터 포털 데이터광장. 행정 데이터 검색, 오픈 API 인증키 발급, 월간 데이터 스토리를 제공합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Mono:wght@400;500;700&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   데이터광장 — 관보/원장(ledger) 스타일 시빅 데이터 유틸리티
+   base #F2F4EE (냉색 종이) · accent #0F5C3F (관인 녹색)
+   카드 없음 · 그림자 없음 · 라운드 0 · 2px 잉크 괘선
+   ============================================================ */
+:root{
+  --paper:#F2F4EE;
+  --paper-2:#E7EBDF;
+  --paper-3:#DDE2D3;
+  --ink:#17251D;
+  --ink-soft:#4A5A50;
+  --seal:#0F5C3F;
+  --seal-deep:#0A452F;
+  --rule:#17251D;
+  /* 카테고리 색 = 데이터 분류 코드 (장식 아님) */
+  --c-transit:#1D5FA8;
+  --c-env:#2C7A3F;
+  --c-pop:#7C4585;
+  --c-welfare:#C05A10;
+  --c-fin:#0E6E6E;
+  --c-safety:#B02E24;
+  --c-culture:#A93A67;
+  --c-plan:#6E6414;
+  --font-body:'IBM Plex Sans KR','Apple SD Gothic Neo',sans-serif;
+  --font-disp:'Do Hyeon','IBM Plex Sans KR',sans-serif;
+  --font-mono:'IBM Plex Mono','IBM Plex Sans KR',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--font-body);
+  background:var(--paper);
+  color:var(--ink);
+  font-size:16px;
+  line-height:1.55;
+  word-break:keep-all;
+  overflow-wrap:break-word;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--seal);color:var(--paper);}
+a{color:inherit;}
+button{font-family:inherit;cursor:pointer;}
+input,select,textarea{font-family:inherit;font-size:inherit;color:inherit;}
+:focus-visible{outline:3px solid var(--seal);outline-offset:2px;}
+.mono{font-family:var(--font-mono);}
+.skip-link{
+  position:absolute;left:-9999px;top:0;background:var(--ink);color:var(--paper);
+  padding:12px 20px;z-index:100;font-weight:700;
+}
+.skip-link:focus{left:0;}
+
+/* ---------- 상단 관보 헤더 ---------- */
+.gov-strip{
+  display:flex;justify-content:space-between;align-items:center;gap:16px;
+  padding:8px 48px;border-bottom:2px solid var(--rule);
+  font-size:13px;color:var(--ink-soft);background:var(--paper);
+}
+.gov-strip .gs-right{display:flex;gap:20px;align-items:center;}
+.gov-strip a{text-decoration:none;font-weight:500;}
+.gov-strip a:hover{text-decoration:underline;text-underline-offset:3px;}
+.gov-strip .taegeuk{
+  display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px;
+}
+
+/* ---------- 마스트헤드 ---------- */
+.masthead{
+  background:var(--seal);color:var(--paper);
+  border-bottom:7px double var(--rule);
+}
+.masthead-inner{
+  display:grid;grid-template-columns:1fr minmax(300px,420px);
+  gap:40px;padding:44px 48px 36px;align-items:end;
+}
+.mh-kicker{
+  font-size:14px;font-weight:500;letter-spacing:0;
+  border-bottom:1px solid rgba(242,244,238,.45);
+  display:inline-block;padding-bottom:6px;margin-bottom:14px;
+}
+.mh-title{
+  font-family:var(--font-disp);font-weight:400;
+  font-size:clamp(56px,7.5vw,104px);
+  line-height:.98;letter-spacing:-.01em;
+}
+.mh-title .mh-square{
+  display:inline-block;width:.62em;height:.62em;background:var(--paper);
+  vertical-align:.03em;margin-left:.12em;
+  animation:stamp-blink 4s steps(1) infinite;
+}
+@keyframes stamp-blink{0%,92%{opacity:1}93%,100%{opacity:0}}
+.mh-tagline{margin-top:16px;font-size:17px;font-weight:400;max-width:560px;}
+.mh-tagline b{font-weight:700;}
+/* 우측 현황 대장 */
+.mh-ledger{
+  border:2px solid var(--paper);
+  font-size:14px;
+}
+.mh-ledger caption{
+  text-align:left;font-family:var(--font-disp);font-size:16px;
+  padding:8px 14px;border:2px solid var(--paper);border-bottom:none;
+  background:var(--paper);color:var(--seal-deep);
+}
+.mh-ledger table{width:100%;border-collapse:collapse;}
+.mh-ledger td{padding:9px 14px;border-top:1px solid rgba(242,244,238,.4);}
+.mh-ledger tr:first-child td{border-top:none;}
+.mh-ledger .num{
+  font-family:var(--font-mono);font-weight:700;text-align:right;font-size:16px;
+  font-variant-numeric:tabular-nums;
+}
+/* 마스트헤드 내비 탭 */
+.mh-nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--paper);}
+.mh-nav a{
+  display:flex;align-items:baseline;gap:10px;
+  padding:14px 20px;text-decoration:none;font-weight:700;font-size:16px;
+  border-right:2px solid var(--paper);color:var(--paper);
+}
+.mh-nav a:last-child{border-right:none;}
+.mh-nav a .no{font-family:var(--font-mono);font-size:13px;font-weight:500;opacity:.85;}
+.mh-nav a:hover{background:var(--paper);color:var(--seal-deep);}
+
+/* ---------- 원장 섹션 공통 ---------- */
+main{
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 35px, rgba(23,37,29,.035) 35px 36px),
+    var(--paper);
+}
+.ledger{
+  display:grid;grid-template-columns:216px 1fr;
+  border-bottom:2px solid var(--rule);
+}
+.ledger-index{
+  border-right:2px solid var(--rule);
+  padding:36px 24px 36px 48px;
+}
+.ledger-index .stamp{
+  width:58px;height:58px;background:var(--seal);color:var(--paper);
+  font-family:var(--font-disp);font-size:27px;
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:16px;
+}
+.ledger-index h2{
+  font-family:var(--font-disp);font-weight:400;font-size:30px;line-height:1.15;
+  margin-bottom:10px;
+}
+.ledger-index .idx-desc{font-size:13.5px;color:var(--ink-soft);line-height:1.6;}
+.ledger-index .idx-code{
+  margin-top:18px;font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);
+  border-top:1px solid var(--ink-soft);padding-top:8px;
+}
+.ledger-body{padding:36px 48px 44px;min-width:0;}
+
+/* ---------- 01 데이터셋 검색 ---------- */
+.search-bar{display:flex;border:2px solid var(--rule);background:#FBFCF8;}
+.search-bar input{
+  flex:1;border:none;background:transparent;
+  height:62px;padding:0 20px;font-size:18px;min-width:0;
+}
+.search-bar input::placeholder{color:#8B978D;}
+.search-bar input:focus-visible{outline-offset:-3px;}
+.search-bar .search-btn{
+  border:none;border-left:2px solid var(--rule);
+  background:var(--ink);color:var(--paper);
+  font-weight:700;font-size:17px;padding:0 34px;
+  display:flex;align-items:center;gap:10px;
+}
+.search-bar .search-btn:hover{background:var(--seal);}
+.search-bar .search-btn svg{width:18px;height:18px;}
+
+.chip-row{display:flex;flex-wrap:wrap;gap:0;margin-top:18px;border:2px solid var(--rule);width:fit-content;max-width:100%;}
+.chip{
+  display:flex;align-items:center;gap:8px;
+  background:var(--paper);border:none;border-right:2px solid var(--rule);
+  padding:10px 14px;font-size:14px;font-weight:500;
+}
+.chip:last-child{border-right:none;}
+.chip .sw{width:11px;height:11px;background:var(--ink);flex:none;}
+.chip .cnt{font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);}
+.chip:hover{background:var(--paper-2);}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper);}
+.chip[aria-pressed="true"] .cnt{color:var(--paper-2);}
+
+.result-meta{
+  display:flex;justify-content:space-between;align-items:center;gap:16px;
+  margin:26px 0 0;padding-bottom:10px;border-bottom:2px solid var(--rule);
+  flex-wrap:wrap;
+}
+.result-meta .rm-count{font-size:14px;}
+.result-meta .rm-count b{font-family:var(--font-mono);font-size:16px;}
+.result-meta label{font-size:13px;color:var(--ink-soft);margin-right:8px;}
+.result-meta select{
+  border:2px solid var(--rule);background:var(--paper);padding:7px 10px;font-size:14px;font-weight:500;
+}
+
+.ds-head{
+  display:grid;grid-template-columns:108px 1fr 168px 96px 112px 104px;gap:14px;
+  padding:10px 4px;font-family:var(--font-mono);font-size:11.5px;color:var(--ink-soft);
+  border-bottom:1px solid var(--ink-soft);
+}
+.ds-head span:last-child{text-align:right;}
+.ds-row{
+  display:grid;grid-template-columns:108px 1fr 168px 96px 112px 104px;gap:14px;
+  padding:16px 4px;border-bottom:1px solid var(--ink-soft);
+  align-items:baseline;
+}
+.ds-row:hover{background:var(--ink);color:var(--paper);}
+.ds-row:hover .ds-desc,.ds-row:hover .ds-cell-label,.ds-row:hover .ds-sub{color:var(--paper-2);}
+.cat-tag{
+  display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;
+}
+.cat-tag .sw{width:11px;height:11px;flex:none;}
+.ds-name{font-size:16.5px;font-weight:700;line-height:1.3;}
+.ds-name a{text-decoration:none;}
+.ds-name a:hover{text-decoration:underline;text-underline-offset:4px;}
+.ds-desc{font-size:13.5px;color:var(--ink-soft);margin-top:4px;}
+.fmt-tags{display:flex;flex-wrap:wrap;gap:6px;}
+.fmt{
+  font-family:var(--font-mono);font-size:11px;font-weight:500;
+  border:1px solid currentColor;padding:2px 7px;white-space:nowrap;
+}
+.fmt.api{background:var(--seal);border-color:var(--seal);color:var(--paper);}
+.ds-row:hover .fmt.api{background:var(--paper);color:var(--seal-deep);border-color:var(--paper);}
+.ds-cycle,.ds-date{font-family:var(--font-mono);font-size:13px;font-variant-numeric:tabular-nums;}
+.ds-dl{font-family:var(--font-mono);font-size:14px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;}
+.ds-cell-label{display:none;font-family:var(--font-mono);font-size:11px;color:var(--ink-soft);margin-right:8px;}
+.empty-state{
+  padding:48px 20px;text-align:center;border-bottom:1px solid var(--ink-soft);
+}
+.empty-state p{font-size:16px;margin-bottom:16px;}
+.btn-line{
+  background:var(--paper);border:2px solid var(--rule);padding:10px 22px;
+  font-weight:700;font-size:14px;
+}
+.btn-line:hover{background:var(--ink);color:var(--paper);}
+
+/* ---------- 02 최다 다운로드 ---------- */
+.rank-note{font-size:13.5px;color:var(--ink-soft);margin-bottom:20px;}
+.rank-note .mono{font-weight:500;}
+.rank-list{list-style:none;}
+.rank-row{
+  display:grid;grid-template-columns:64px 1fr 300px 128px 92px;gap:18px;
+  align-items:center;padding:14px 4px;border-bottom:1px solid var(--ink-soft);
+}
+.rank-row:first-child{border-top:2px solid var(--rule);}
+.rank-no{
+  font-family:var(--font-disp);font-size:34px;line-height:1;color:var(--ink);
+}
+.rank-row:nth-child(-n+3) .rank-no{color:var(--seal);}
+.rank-name{font-size:16px;font-weight:700;line-height:1.3;}
+.rank-name .cat-tag{margin-left:10px;font-weight:500;font-size:12px;}
+.rank-story{
+  display:inline-block;margin-left:10px;font-size:11px;font-weight:700;
+  background:var(--c-transit);color:#fff;padding:2px 7px;vertical-align:1px;
+}
+.meter{height:13px;background:var(--paper-3);position:relative;}
+.meter i{
+  position:absolute;left:0;top:0;bottom:0;display:block;
+  transform-origin:left center;animation:grow .7s cubic-bezier(.2,.7,.2,1) both;
+}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.rank-count{font-family:var(--font-mono);font-weight:700;font-size:15px;text-align:right;font-variant-numeric:tabular-nums;}
+.rank-delta{font-family:var(--font-mono);font-size:13px;text-align:right;font-variant-numeric:tabular-nums;}
+.rank-delta.up{color:var(--seal);}
+.rank-delta.down{color:var(--c-safety);}
+
+/* ---------- 03 API 인증키 ---------- */
+.api-grid{display:grid;grid-template-columns:1fr 1fr;gap:0;border:2px solid var(--rule);min-width:0;}
+.api-left{border-right:2px solid var(--rule);padding:30px 32px;background:var(--paper);min-width:0;}
+.api-right{padding:30px 32px;background:#FBFCF8;min-width:0;}
+.api-steps{list-style:none;counter-reset:step;margin-bottom:26px;}
+.api-steps li{
+  counter-increment:step;display:flex;gap:14px;align-items:baseline;
+  padding:12px 0;border-bottom:1px solid var(--ink-soft);font-size:14.5px;
+}
+.api-steps li::before{
+  content:counter(step);font-family:var(--font-disp);font-size:20px;
+  color:var(--paper);background:var(--ink);width:30px;height:30px;flex:none;
+  display:inline-flex;align-items:center;justify-content:center;
+  transform:translateY(6px);
+}
+.api-steps b{font-weight:700;}
+.code-cap{
+  font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);margin-bottom:8px;
+}
+.code-block{
+  background:var(--ink);color:#D9E4DC;font-family:var(--font-mono);
+  font-size:12.5px;line-height:1.7;padding:18px 20px;overflow-x:auto;
+  white-space:pre;
+}
+.code-block .k{color:#8FD3B2;}
+.code-block .s{color:#E8C87A;}
+.code-block .c{color:#7E948A;}
+.form-field{margin-bottom:18px;}
+.form-field label{display:block;font-weight:700;font-size:14px;margin-bottom:7px;}
+.form-field label .req{color:var(--c-safety);}
+.form-field input,.form-field select,.form-field textarea{
+  width:100%;border:2px solid var(--rule);background:var(--paper);
+  padding:0 14px;height:54px;font-size:15px;
+}
+.form-field select{appearance:none;background-image:linear-gradient(45deg,transparent 49%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 51%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;}
+.form-field textarea{height:110px;padding:12px 14px;resize:vertical;}
+.form-check{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;margin:20px 0;}
+.form-check input{width:20px;height:20px;accent-color:var(--seal);flex:none;margin-top:1px;}
+.form-err{display:none;color:var(--c-safety);font-size:13px;font-weight:700;margin-bottom:12px;}
+.form-err.show{display:block;}
+.btn-submit{
+  width:100%;height:60px;background:var(--seal);color:var(--paper);
+  border:2px solid var(--rule);font-size:17px;font-weight:700;
+}
+.btn-submit:hover{background:var(--ink);}
+.key-result{display:none;margin-top:20px;border:2px solid var(--rule);}
+.key-result.show{display:block;}
+.key-result .kr-head{
+  background:var(--ink);color:var(--paper);padding:9px 14px;font-size:13px;font-weight:700;
+  display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.key-result .kr-body{padding:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.key-result code{
+  font-family:var(--font-mono);font-size:14px;font-weight:700;word-break:break-all;
+  background:var(--paper-2);padding:8px 10px;flex:1;min-width:200px;
+}
+.key-result .kr-note{padding:0 14px 12px;font-size:12px;color:var(--ink-soft);}
+
+/* ---------- 04 데이터 스토리 ---------- */
+.story-issue{
+  display:inline-flex;align-items:center;gap:10px;margin-bottom:14px;
+  border:2px solid var(--rule);
+}
+.story-issue .si-no{
+  background:var(--ink);color:var(--paper);font-family:var(--font-mono);
+  font-size:13px;font-weight:700;padding:6px 12px;
+}
+.story-issue .si-label{font-size:13px;font-weight:700;padding:6px 12px 6px 2px;}
+.story-title{
+  font-family:var(--font-disp);font-weight:400;font-size:clamp(34px,3.4vw,48px);
+  line-height:1.12;max-width:760px;margin-bottom:10px;
+}
+.story-lede{font-size:16px;max-width:720px;color:var(--ink-soft);margin-bottom:30px;}
+.story-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:0;border:2px solid var(--rule);}
+.story-chart{border-right:2px solid var(--rule);padding:24px 26px;background:#FBFCF8;min-width:0;}
+.chart-cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+.chart-cap h3{font-size:15px;font-weight:700;}
+.legend{display:flex;gap:16px;font-size:12.5px;font-family:var(--font-mono);}
+.legend i{display:inline-block;width:11px;height:11px;margin-right:6px;}
+#storyChart{width:100%;height:auto;display:block;}
+.chart-readout{
+  margin-top:12px;border-top:1px solid var(--ink-soft);padding-top:9px;
+  font-family:var(--font-mono);font-size:12.5px;color:var(--ink-soft);min-height:1.6em;
+}
+.story-side{display:flex;flex-direction:column;}
+.stat-block{padding:18px 22px;border-bottom:2px solid var(--rule);}
+.stat-block .sb-num{
+  font-family:var(--font-mono);font-weight:700;font-size:30px;line-height:1.1;
+  font-variant-numeric:tabular-nums;
+}
+.stat-block .sb-num small{font-size:16px;font-weight:500;}
+.stat-block .sb-label{font-size:13px;color:var(--ink-soft);margin-top:4px;}
+.stat-block:nth-child(1) .sb-num{color:var(--c-transit);}
+.story-sources{padding:18px 22px;font-size:13.5px;flex:1;}
+.story-sources h4{font-size:13px;font-family:var(--font-mono);color:var(--ink-soft);font-weight:500;margin-bottom:10px;}
+.story-sources ul{list-style:none;}
+.story-sources li{padding:7px 0;border-bottom:1px solid var(--paper-3);}
+.story-sources a{font-weight:700;text-decoration:none;}
+.story-sources a:hover{text-decoration:underline;text-underline-offset:3px;}
+.story-archive{margin-top:26px;display:flex;gap:0;flex-wrap:wrap;border:2px solid var(--rule);width:fit-content;max-width:100%;}
+.story-archive a{
+  text-decoration:none;font-size:13.5px;padding:10px 16px;border-right:2px solid var(--rule);
+  display:flex;gap:10px;align-items:baseline;background:var(--paper);
+}
+.story-archive a:last-child{border-right:none;}
+.story-archive a:hover{background:var(--ink);color:var(--paper);}
+.story-archive .mono{font-size:11.5px;color:var(--ink-soft);}
+.story-archive a:hover .mono{color:var(--paper-2);}
+
+/* ---------- 푸터 ---------- */
+footer{background:var(--ink);color:var(--paper);}
+.foot-inner{
+  display:grid;grid-template-columns:1fr auto;gap:36px;
+  padding:38px 48px 30px;align-items:start;
+}
+.foot-title{font-family:var(--font-disp);font-size:26px;margin-bottom:12px;}
+.foot-addr{font-style:normal;font-size:13.5px;line-height:1.8;color:#B9C4BC;}
+.foot-links{display:flex;flex-direction:column;gap:8px;font-size:13.5px;text-align:right;}
+.foot-links a{text-decoration:none;font-weight:500;}
+.foot-links a:hover{text-decoration:underline;text-underline-offset:3px;}
+.foot-legal{
+  border-top:1px solid #3C4A41;padding:14px 48px 18px;
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  font-size:12px;color:#8FA096;font-family:var(--font-mono);
+}
+.kogl{display:inline-flex;align-items:center;gap:8px;}
+.kogl svg{width:22px;height:22px;}
+
+/* ---------- 반응형 ---------- */
+@media (max-width:1160px){
+  .ledger{grid-template-columns:172px 1fr;}
+  .ledger-index{padding-left:32px;}
+  .ledger-body{padding-left:32px;padding-right:32px;}
+  .gov-strip,.masthead-inner{padding-left:32px;padding-right:32px;}
+  .foot-inner{padding-left:32px;padding-right:32px;}
+  .foot-legal{padding-left:32px;padding-right:32px;}
+  .ds-head{display:none;}
+  .ds-row{grid-template-columns:108px 1fr 120px;grid-template-rows:auto auto;row-gap:8px;}
+  .ds-row .ds-cell-fmt{grid-column:2;}
+  .ds-row .ds-cycle,.ds-row .ds-date{display:inline;}
+  .ds-row .ds-meta-line{grid-column:2/-1;}
+  .rank-row{grid-template-columns:52px 1fr 200px 110px 80px;}
+}
+@media (max-width:900px){
+  .masthead-inner{grid-template-columns:1fr;gap:28px;align-items:start;}
+  .mh-nav{grid-template-columns:repeat(2,1fr);}
+  .mh-nav a:nth-child(2){border-right:none;}
+  .mh-nav a:nth-child(-n+2){border-bottom:2px solid var(--paper);}
+  .api-grid{grid-template-columns:1fr;}
+  .api-left{border-right:none;border-bottom:2px solid var(--rule);}
+  .story-grid{grid-template-columns:1fr;}
+  .story-chart{border-right:none;border-bottom:2px solid var(--rule);}
+  .rank-row{
+    grid-template-columns:44px 1fr auto;grid-template-rows:auto auto;
+    row-gap:8px;column-gap:12px;
+  }
+  .rank-no{font-size:26px;}
+  .rank-row .meter{grid-column:2/4;grid-row:2;}
+  .rank-count{text-align:left;}
+  .rank-delta{grid-column:3;grid-row:1;}
+}
+@media (max-width:720px){
+  .ledger{grid-template-columns:1fr;}
+  .ledger-index{
+    border-right:none;border-bottom:1px solid var(--ink-soft);
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    padding:20px 20px 16px;
+  }
+  .ledger-index .stamp{width:44px;height:44px;font-size:21px;margin-bottom:0;}
+  .ledger-index h2{margin-bottom:0;font-size:26px;}
+  .ledger-index .idx-desc{flex-basis:100%;margin:0;}
+  .ledger-index .idx-code{display:none;}
+  .ledger-body{padding:22px 20px 30px;}
+  .gov-strip{padding:8px 20px;font-size:12px;}
+  .gov-strip .gs-hide-m{display:none;}
+  .masthead-inner{padding:28px 20px 24px;}
+  .mh-tagline{font-size:15px;}
+  .foot-inner{grid-template-columns:1fr;padding:28px 20px 22px;gap:20px;}
+  .foot-links{text-align:left;}
+  .foot-legal{padding:12px 20px 16px;}
+  .ds-row{grid-template-columns:1fr;row-gap:6px;padding:14px 2px;}
+  .ds-row .ds-dl{text-align:left;}
+  .ds-cell-label{display:inline;}
+  .result-meta{flex-direction:column;align-items:flex-start;}
+  .search-bar{flex-direction:column;}
+  .search-bar input{border-bottom:2px solid var(--rule);height:56px;}
+  .search-bar .search-btn{border-left:none;height:52px;justify-content:center;}
+  .chip-row{width:100%;}
+  .chip{flex:1 1 auto;justify-content:center;border-bottom:2px solid var(--rule);}
+  .chip-row .chip:nth-last-child(-n+3){border-bottom:none;}
+  .api-left,.api-right{padding:20px 18px;}
+  .stat-block{padding:14px 18px;}
+  .story-sources{padding:14px 18px;}
+  .story-chart{padding:16px 14px;}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;}
+  html{scroll-behavior:auto;}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#sec-search">본문 바로가기</a>
+
+<!-- 정부 스트립 -->
+<div class="gov-strip" role="banner">
+  <span>
+    <svg class="taegeuk" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#0F5C3F"/><path d="M10 1a9 9 0 0 1 0 18 4.5 4.5 0 0 1 0-9 4.5 4.5 0 0 0 0-9z" fill="#C05A10"/></svg>
+    이 누리집은 한빛광역시 공식 공공데이터 포털입니다
+  </span>
+  <span class="gs-right">
+    <span class="mono gs-hide-m" id="today">2026-07-02</span>
+    <a href="#" class="gs-hide-m">English</a>
+    <a href="#">로그인</a>
+    <a href="#sec-api">인증키 신청</a>
+  </span>
+</div>
+
+<!-- 마스트헤드 -->
+<header class="masthead">
+  <div class="masthead-inner">
+    <div>
+      <p class="mh-kicker">한빛광역시 공공데이터 포털 · 데이터혁신담당관 운영</p>
+      <h1 class="mh-title">데이터광장<span class="mh-square" aria-hidden="true"></span></h1>
+      <p class="mh-tagline">한빛광역시가 보유한 행정 데이터를 <b>누구나 찾고, 내려받고, 연결</b>할 수 있습니다. 시민에게는 알 권리를, 기자에게는 근거를, 개발자에게는 API를.</p>
+    </div>
+    <div class="mh-ledger" role="region" aria-label="포털 운영 현황">
+      <caption style="display:block">오늘의 포털 현황</caption>
+      <table>
+        <tbody>
+          <tr><td>공개 데이터셋</td><td class="num">3,482건</td></tr>
+          <tr><td>오픈 API</td><td class="num">214종</td></tr>
+          <tr><td>이달 다운로드</td><td class="num">128,940회</td></tr>
+          <tr><td>활성 인증키</td><td class="num">5,213개</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <nav class="mh-nav" aria-label="주요 메뉴">
+    <a href="#sec-search"><span class="no">01</span>데이터셋 검색</a>
+    <a href="#sec-rank"><span class="no">02</span>최다 다운로드</a>
+    <a href="#sec-api"><span class="no">03</span>API 인증키</a>
+    <a href="#sec-story"><span class="no">04</span>데이터 스토리</a>
+  </nav>
+</header>
+
+<main>
+  <!-- 01 데이터셋 검색 -->
+  <section class="ledger" id="sec-search" aria-labelledby="h-search">
+    <div class="ledger-index">
+      <div class="stamp" aria-hidden="true">01</div>
+      <h2 id="h-search">데이터셋 검색</h2>
+      <p class="idx-desc">분류를 고르거나 검색어를 입력하면 목록이 즉시 걸러집니다.</p>
+      <p class="idx-code">양식 DG-01 · 카탈로그</p>
+    </div>
+    <div class="ledger-body">
+      <form class="search-bar" id="searchForm" role="search" aria-label="데이터셋 검색">
+        <input type="search" id="searchInput" placeholder="예: 버스, 미세먼지, 인구, CCTV…" aria-label="데이터셋 검색어">
+        <button type="submit" class="search-btn">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.8"/><path d="m13 13 5 5"/></svg>
+          검색
+        </button>
+      </form>
+
+      <div class="chip-row" id="chipRow" role="group" aria-label="분류 필터"></div>
+
+      <div class="result-meta">
+        <p class="rm-count">조건 일치 <b id="resultCount">18</b>건 <span style="color:var(--ink-soft);font-size:12.5px;">— 카탈로그 3,482건 중 인기 데이터셋을 우선 표시</span></p>
+        <p>
+          <label for="sortSel">정렬</label><select id="sortSel">
+            <option value="dl">다운로드순</option>
+            <option value="new">최신 수정순</option>
+            <option value="name">이름순</option>
+          </select>
+        </p>
+      </div>
+
+      <div class="ds-head" aria-hidden="true">
+        <span>분류</span><span>데이터셋</span><span>제공 형식</span><span>갱신 주기</span><span>최종 수정</span><span>누적 다운로드</span>
+      </div>
+      <div id="dsList" role="list" aria-label="데이터셋 목록"></div>
+      <noscript><p style="padding:20px 0;">데이터셋 검색에는 자바스크립트가 필요합니다.</p></noscript>
+    </div>
+  </section>
+
+  <!-- 02 최다 다운로드 -->
+  <section class="ledger" id="sec-rank" aria-labelledby="h-rank">
+    <div class="ledger-index">
+      <div class="stamp" aria-hidden="true">02</div>
+      <h2 id="h-rank">최다 다운로드</h2>
+      <p class="idx-desc">이번 달 시민·기자·개발자가 가장 많이 내려받은 데이터.</p>
+      <p class="idx-code">양식 DG-02 · 월간 집계</p>
+    </div>
+    <div class="ledger-body">
+      <p class="rank-note">집계 기간 <span class="mono">2026-06-01 ~ 2026-06-30</span> · 다운로드 + API 호출 건 합산 · 막대 길이는 1위 대비 비율</p>
+      <ol class="rank-list" id="rankList"></ol>
+    </div>
+  </section>
+
+  <!-- 03 API 인증키 -->
+  <section class="ledger" id="sec-api" aria-labelledby="h-api">
+    <div class="ledger-index">
+      <div class="stamp" aria-hidden="true">03</div>
+      <h2 id="h-api">오픈 API 인증키</h2>
+      <p class="idx-desc">신청 즉시 자동 발급됩니다. 하루 10,000회까지 무료.</p>
+      <p class="idx-code">양식 DG-03 · 자동 발급</p>
+    </div>
+    <div class="ledger-body">
+      <div class="api-grid">
+        <div class="api-left">
+          <ol class="api-steps">
+            <li><span><b>신청서 작성</b> — 이름·이메일·활용 목적만 적으면 됩니다. 심사 없음.</span></li>
+            <li><span><b>즉시 발급</b> — 인증키가 화면과 이메일로 동시에 발급됩니다.</span></li>
+            <li><span><b>호출 시작</b> — 모든 214종 API에 같은 키를 사용합니다. 한도 초과 시 다음 날 자동 초기화.</span></li>
+          </ol>
+          <p class="code-cap">// 호출 예시 — 심야버스 승차 인원 API</p>
+          <pre class="code-block"><span class="k">curl</span> <span class="s">"https://api.data.hanbit.go.kr/v1/transit/night-bus\
+?date=2026-06-26&amp;route=N3&amp;serviceKey=발급받은_인증키"</span>
+
+<span class="c"># 응답 (JSON)</span>
+{
+  <span class="k">"route"</span>: <span class="s">"N3"</span>,
+  <span class="k">"stop"</span>: <span class="s">"한빛역.중앙시장"</span>,
+  <span class="k">"hour"</span>: 0,
+  <span class="k">"boardings"</span>: 412
+}</pre>
+        </div>
+        <div class="api-right">
+          <form id="keyForm" novalidate>
+            <div class="form-field">
+              <label for="fName">이름 또는 기관명 <span class="req" aria-hidden="true">*</span></label>
+              <input type="text" id="fName" required autocomplete="name" placeholder="홍보람 / 한빛신문 데이터팀">
+            </div>
+            <div class="form-field">
+              <label for="fEmail">이메일 <span class="req" aria-hidden="true">*</span></label>
+              <input type="email" id="fEmail" required autocomplete="email" placeholder="you@example.kr">
+            </div>
+            <div class="form-field">
+              <label for="fPurpose">활용 목적 <span class="req" aria-hidden="true">*</span></label>
+              <select id="fPurpose" required>
+                <option value="">선택하세요</option>
+                <option>앱·웹 서비스 개발</option>
+                <option>기사·리포트 작성</option>
+                <option>연구·학술</option>
+                <option>개인 학습·취미</option>
+                <option>기타</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="fDetail">활용 계획 (선택)</label>
+              <textarea id="fDetail" placeholder="예: 우리 동네 심야버스 도착 알림 앱을 만들려고 합니다."></textarea>
+            </div>
+            <label class="form-check">
+              <input type="checkbox" id="fTerms" required>
+              <span>공공데이터 이용약관과 개인정보 수집(이메일, 발급 관리 목적)에 동의합니다. <b>필수</b></span>
+            </label>
+            <p class="form-err" id="formErr" role="alert"></p>
+            <button type="submit" class="btn-submit">인증키 즉시 발급</button>
+          </form>
+          <div class="key-result" id="keyResult" aria-live="polite">
+            <div class="kr-head"><span>발급 완료 — 2026-07-02</span><span class="mono">일 한도 10,000회</span></div>
+            <div class="kr-body">
+              <code id="keyCode">—</code>
+              <button type="button" class="btn-line" id="copyBtn">복사</button>
+            </div>
+            <p class="kr-note">* 본 화면은 포털 디자인 시안으로, 위 키는 예시이며 실제 호출에 사용할 수 없습니다.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 데이터 스토리 -->
+  <section class="ledger" id="sec-story" aria-labelledby="h-story">
+    <div class="ledger-index">
+      <div class="stamp" aria-hidden="true">04</div>
+      <h2 id="h-story">이달의 데이터 스토리</h2>
+      <p class="idx-desc">포털 데이터로 도시를 한 편씩 읽습니다. 매월 첫 주 발행.</p>
+      <p class="idx-code">양식 DG-04 · 월간 발행</p>
+    </div>
+    <div class="ledger-body">
+      <p class="story-issue"><span class="si-no">제19호</span><span class="si-label">2026년 7월호 · 담당 데이터분석팀</span></p>
+      <h3 class="story-title">심야버스는 금요일에 깨어난다</h3>
+      <p class="story-lede">6월 한 달 심야버스(N노선) 교통카드 승차 데이터를 시간대별로 갈랐습니다. 금요일 밤 0~1시 승차는 평일 평균의 2.4배 — 도시의 밤은 요일마다 다른 속도로 움직입니다.</p>
+
+      <div class="story-grid">
+        <div class="story-chart">
+          <div class="chart-cap">
+            <h3>시간대별 심야버스 승차 인원 (6월, 전 노선 합산)</h3>
+            <p class="legend">
+              <span><i style="background:#8A9A8E"></i>평일 평균</span>
+              <span><i style="background:var(--c-transit)"></i>금요일 평균</span>
+            </p>
+          </div>
+          <svg id="storyChart" viewBox="0 0 760 340" role="img" aria-label="시간대별 심야버스 승차 인원 묶음 막대 차트. 금요일이 전 시간대에서 평일 평균보다 많고, 0시에서 격차가 가장 크다."></svg>
+          <p class="chart-readout" id="chartReadout">막대 위에 마우스를 올리면 수치가 표시됩니다.</p>
+        </div>
+        <div class="story-side">
+          <div class="stat-block">
+            <p class="sb-num">+138<small>%</small></p>
+            <p class="sb-label">금요일 0~1시 승차, 평일 평균 대비</p>
+          </div>
+          <div class="stat-block">
+            <p class="sb-num">214,502<small>명</small></p>
+            <p class="sb-label">6월 N3 노선 총 승차 — 전 노선 1위</p>
+          </div>
+          <div class="stat-block">
+            <p class="sb-num">한빛역.중앙시장</p>
+            <p class="sb-label">최다 승차 정류장 (6월, 31,027명)</p>
+          </div>
+          <div class="story-sources">
+            <h4>// 이 스토리에 쓰인 데이터</h4>
+            <ul>
+              <li><a href="#sec-search">심야버스 노선별 승차 인원</a> <span class="mono" style="font-size:11.5px;color:var(--ink-soft)">CSV · 일 1회</span></li>
+              <li><a href="#sec-search">시내버스 정류장별 승하차 인원</a> <span class="mono" style="font-size:11.5px;color:var(--ink-soft)">CSV·API</span></li>
+              <li><a href="#sec-search">축제·문화행사 일정</a> <span class="mono" style="font-size:11.5px;color:var(--ink-soft)">JSON·API</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <nav class="story-archive" aria-label="지난 데이터 스토리">
+        <a href="#"><span class="mono">제18호</span>폭염 속 무더위쉼터, 정말 가까이 있나</a>
+        <a href="#"><span class="mono">제17호</span>우리 동네 1인 가구 지도</a>
+        <a href="#"><span class="mono">제16호</span>보조금은 어디로 흘러가는가</a>
+      </nav>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="foot-inner">
+    <div>
+      <p class="foot-title">데이터광장</p>
+      <address class="foot-addr">
+        한빛광역시 데이터혁신담당관 · (30110) 한빛광역시 중앙구 시청대로 1<br>
+        데이터 제공 문의 042-120 (내선 3) · opendata@hanbit.go.kr<br>
+        운영시간 평일 09:00–18:00 · 시스템 점검 매월 둘째 주 일요일 02:00–04:00
+      </address>
+    </div>
+    <nav class="foot-links" aria-label="푸터 메뉴">
+      <a href="#">이용약관</a>
+      <a href="#">개인정보처리방침</a>
+      <a href="#">데이터 제공 신청 (없는 데이터 요청)</a>
+      <a href="#">오류 신고·품질 개선 제안</a>
+    </nav>
+  </div>
+  <div class="foot-legal">
+    <span class="kogl">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="none" stroke="#8FA096" stroke-width="1.6"/><text x="12" y="16" text-anchor="middle" font-size="9.5" fill="#8FA096" font-family="IBM Plex Sans KR">공유</text></svg>
+      공공누리 제1유형: 출처표시 후 자유 이용
+    </span>
+    <span>© 2026 HANBIT METROPOLITAN CITY. DATA.HANBIT.GO.KR</span>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   데이터광장 — 데모 데이터 및 인터랙션
+   ============================================================ */
+const CATS = [
+  {key:'transit', label:'교통',     color:'var(--c-transit)'},
+  {key:'env',     label:'환경',     color:'var(--c-env)'},
+  {key:'pop',     label:'인구',     color:'var(--c-pop)'},
+  {key:'welfare', label:'복지',     color:'var(--c-welfare)'},
+  {key:'fin',     label:'재정',     color:'var(--c-fin)'},
+  {key:'safety',  label:'안전',     color:'var(--c-safety)'},
+  {key:'culture', label:'문화관광', color:'var(--c-culture)'},
+  {key:'plan',    label:'도시계획', color:'var(--c-plan)'},
+];
+const CAT_MAP = Object.fromEntries(CATS.map(c=>[c.key,c]));
+
+const DATASETS = [
+  {name:'시내버스 정류장별 승하차 인원', desc:'노선·정류장·시간대별 교통카드 승하차 집계', cat:'transit', fmts:['CSV','API'], cycle:'일 1회', updated:'2026-07-01', dl:48213},
+  {name:'도시철도 실시간 열차 위치', desc:'1~4호선 열차 위치·도착 예정 정보', cat:'transit', fmts:['API'], cycle:'실시간', updated:'2026-07-02', dl:41520},
+  {name:'대기질 측정소별 시간 농도', desc:'PM10·PM2.5·오존 등 6개 항목 시간별 측정값', cat:'env', fmts:['CSV','API'], cycle:'시간 1회', updated:'2026-07-02', dl:35872},
+  {name:'심야버스 노선별 승차 인원', desc:'N노선 정류장·시간대별 승차 집계 — 7월호 데이터 스토리 근거', cat:'transit', fmts:['CSV'], cycle:'일 1회', updated:'2026-07-01', dl:31294},
+  {name:'행정동별 주민등록 인구', desc:'성별·연령 5세 구간 월별 주민등록 인구', cat:'pop', fmts:['CSV'], cycle:'월 1회', updated:'2026-06-05', dl:27331},
+  {name:'전기차 충전소 현황', desc:'급속·완속 충전기 위치와 실시간 사용 상태', cat:'env', fmts:['CSV','API'], cycle:'실시간', updated:'2026-07-02', dl:24980},
+  {name:'방범 CCTV 설치 위치', desc:'목적별 CCTV 좌표·화소·설치 연도', cat:'safety', fmts:['CSV'], cycle:'분기 1회', updated:'2026-04-18', dl:22174},
+  {name:'축제·문화행사 일정', desc:'시·자치구 주관 행사 일정과 장소 정보', cat:'culture', fmts:['JSON','API'], cycle:'주 1회', updated:'2026-06-29', dl:19873},
+  {name:'공영주차장 현황·실시간 주차면', desc:'위치·요금·운영시간·잔여 주차면 수', cat:'transit', fmts:['CSV','API'], cycle:'실시간', updated:'2026-07-02', dl:18904},
+  {name:'무더위쉼터 운영 현황', desc:'냉방 쉼터 위치·운영시간·수용 인원', cat:'welfare', fmts:['CSV','API'], cycle:'주 1회', updated:'2026-06-30', dl:15340},
+  {name:'어린이집·유치원 현황', desc:'정원·현원·평가등급·통학차량 운영 여부', cat:'welfare', fmts:['CSV'], cycle:'월 1회', updated:'2026-06-28', dl:12007},
+  {name:'도시공원·녹지 현황', desc:'공원 위치·면적·시설, GIS 경계 포함', cat:'env', fmts:['SHP','CSV'], cycle:'분기 1회', updated:'2026-05-30', dl:9784},
+  {name:'1인 가구 통계', desc:'행정동별 1인 가구 규모와 연령 분포', cat:'pop', fmts:['CSV','XLSX'], cycle:'연 1회', updated:'2026-02-20', dl:8452},
+  {name:'119 출동 통계', desc:'유형별 출동 건수·평균 현장 도착 시간', cat:'safety', fmts:['CSV','XLSX'], cycle:'월 1회', updated:'2026-06-10', dl:7644},
+  {name:'생활폐기물 배출·처리 통계', desc:'자치구별 배출량·재활용률 연간 통계', cat:'env', fmts:['XLSX'], cycle:'연 1회', updated:'2026-03-14', dl:6120},
+  {name:'용도지역·지구 GIS', desc:'도시계획 용도지역 경계 공간정보', cat:'plan', fmts:['SHP'], cycle:'수시', updated:'2026-05-08', dl:5531},
+  {name:'세출 예산·결산', desc:'회계연도별 부서·정책사업 단위 세출 내역', cat:'fin', fmts:['XLSX','CSV'], cycle:'연 2회', updated:'2026-04-02', dl:4218},
+  {name:'지방보조금 교부 현황', desc:'보조사업별 교부액과 정산 결과', cat:'fin', fmts:['CSV'], cycle:'분기 1회', updated:'2026-05-12', dl:2965},
+];
+
+/* ---------- 오늘 날짜 ---------- */
+document.getElementById('today').textContent =
+  new Intl.DateTimeFormat('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit',weekday:'short'}).format(new Date());
+
+/* ---------- 01 검색 + 분류 필터 ---------- */
+const state = {cat:'all', q:'', sort:'dl'};
+const chipRow = document.getElementById('chipRow');
+const dsList = document.getElementById('dsList');
+const resultCount = document.getElementById('resultCount');
+
+function chipHTML(key,label,count,color){
+  return `<button type="button" class="chip" data-cat="${key}" aria-pressed="${state.cat===key}">
+    <span class="sw" style="${color?`background:${color}`:''}"></span>${label}
+    <span class="cnt">${count}</span></button>`;
+}
+function renderChips(){
+  const parts = [chipHTML('all','전체',DATASETS.length,null)];
+  for(const c of CATS){
+    const n = DATASETS.filter(d=>d.cat===c.key).length;
+    parts.push(chipHTML(c.key,c.label,n,c.color));
+  }
+  chipRow.innerHTML = parts.join('');
+}
+chipRow.addEventListener('click',e=>{
+  const btn = e.target.closest('.chip'); if(!btn) return;
+  state.cat = btn.dataset.cat;
+  chipRow.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed', b.dataset.cat===state.cat));
+  renderList();
+});
+
+function filtered(){
+  let rows = DATASETS.filter(d=>{
+    if(state.cat!=='all' && d.cat!==state.cat) return false;
+    if(state.q){
+      const hay = (d.name+' '+d.desc+' '+CAT_MAP[d.cat].label+' '+d.fmts.join(' ')).toLowerCase();
+      if(!hay.includes(state.q)) return false;
+    }
+    return true;
+  });
+  if(state.sort==='dl') rows.sort((a,b)=>b.dl-a.dl);
+  if(state.sort==='new') rows.sort((a,b)=>b.updated.localeCompare(a.updated));
+  if(state.sort==='name') rows.sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+  return rows;
+}
+function fmtTags(fmts){
+  return fmts.map(f=>`<span class="fmt${f==='API'?' api':''}">${f}</span>`).join('');
+}
+function renderList(){
+  const rows = filtered();
+  resultCount.textContent = rows.length;
+  if(!rows.length){
+    dsList.innerHTML = `<div class="empty-state">
+      <p>조건에 맞는 데이터셋이 없습니다. 검색어를 줄이거나 분류를 해제해 보세요.</p>
+      <button type="button" class="btn-line" id="resetBtn">전체 목록 다시 보기</button></div>`;
+    document.getElementById('resetBtn').addEventListener('click',()=>{
+      state.cat='all'; state.q='';
+      document.getElementById('searchInput').value='';
+      renderChips(); renderList();
+    });
+    return;
+  }
+  dsList.innerHTML = rows.map(d=>{
+    const c = CAT_MAP[d.cat];
+    return `<article class="ds-row" role="listitem">
+      <span class="cat-tag"><span class="sw" style="background:${c.color}"></span>${c.label}</span>
+      <div>
+        <p class="ds-name"><a href="#sec-api">${d.name}</a></p>
+        <p class="ds-desc">${d.desc}</p>
+      </div>
+      <div class="fmt-tags ds-cell-fmt">${fmtTags(d.fmts)}</div>
+      <span class="ds-cycle"><span class="ds-cell-label">갱신</span>${d.cycle}</span>
+      <span class="ds-date"><span class="ds-cell-label">수정</span>${d.updated}</span>
+      <span class="ds-dl"><span class="ds-cell-label">다운로드</span>${d.dl.toLocaleString('ko-KR')}</span>
+    </article>`;
+  }).join('');
+}
+document.getElementById('searchForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  state.q = document.getElementById('searchInput').value.trim().toLowerCase();
+  renderList();
+});
+document.getElementById('searchInput').addEventListener('input',e=>{
+  state.q = e.target.value.trim().toLowerCase();
+  renderList();
+});
+document.getElementById('sortSel').addEventListener('change',e=>{
+  state.sort = e.target.value; renderList();
+});
+renderChips(); renderList();
+
+/* ---------- 02 최다 다운로드 ---------- */
+const TOP = [
+  {name:'시내버스 정류장별 승하차 인원', cat:'transit', dl:48213, delta:+12.4},
+  {name:'도시철도 실시간 열차 위치',     cat:'transit', dl:41520, delta:+3.1},
+  {name:'대기질 측정소별 시간 농도',     cat:'env',     dl:35872, delta:-2.7},
+  {name:'심야버스 노선별 승차 인원',     cat:'transit', dl:31294, delta:+38.9, story:true},
+  {name:'행정동별 주민등록 인구',       cat:'pop',     dl:27331, delta:+0.8},
+  {name:'전기차 충전소 현황',           cat:'env',     dl:24980, delta:+9.5},
+  {name:'방범 CCTV 설치 위치',          cat:'safety',  dl:22174, delta:-1.2},
+  {name:'축제·문화행사 일정',           cat:'culture', dl:19873, delta:+21.6},
+];
+const rankList = document.getElementById('rankList');
+const maxDl = Math.max(...TOP.map(t=>t.dl));
+rankList.innerHTML = TOP.map((t,i)=>{
+  const c = CAT_MAP[t.cat];
+  const w = Math.round(t.dl/maxDl*100);
+  const up = t.delta>=0;
+  return `<li class="rank-row">
+    <span class="rank-no mono" aria-label="${i+1}위">${String(i+1).padStart(2,'0')}</span>
+    <p class="rank-name">${t.name}
+      <span class="cat-tag"><span class="sw" style="background:${c.color}"></span>${c.label}</span>
+      ${t.story?'<span class="rank-story">7월호 스토리</span>':''}
+    </p>
+    <span class="meter" role="img" aria-label="1위 대비 ${w}%">
+      <i style="width:${w}%;background:${c.color};animation-delay:${i*70}ms"></i>
+    </span>
+    <span class="rank-count">${t.dl.toLocaleString('ko-KR')}</span>
+    <span class="rank-delta ${up?'up':'down'}">${up?'▲':'▼'} ${Math.abs(t.delta).toFixed(1)}%</span>
+  </li>`;
+}).join('');
+
+/* ---------- 03 인증키 발급 폼 ---------- */
+const keyForm = document.getElementById('keyForm');
+const formErr = document.getElementById('formErr');
+const keyResult = document.getElementById('keyResult');
+const keyCode = document.getElementById('keyCode');
+
+keyForm.addEventListener('submit',e=>{
+  e.preventDefault();
+  const name = document.getElementById('fName').value.trim();
+  const email = document.getElementById('fEmail').value.trim();
+  const purpose = document.getElementById('fPurpose').value;
+  const terms = document.getElementById('fTerms').checked;
+  const errs = [];
+  if(!name) errs.push('이름(기관명)');
+  if(!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) errs.push('올바른 이메일');
+  if(!purpose) errs.push('활용 목적');
+  if(!terms) errs.push('약관 동의');
+  if(errs.length){
+    formErr.textContent = '확인 필요: ' + errs.join(', ');
+    formErr.classList.add('show');
+    return;
+  }
+  formErr.classList.remove('show');
+  const hex = n => Array.from(crypto.getRandomValues(new Uint8Array(n)))
+    .map(b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+  keyCode.textContent = `HB-2026-${hex(4)}-${hex(4)}-${hex(4)}`;
+  keyResult.classList.add('show');
+  keyResult.scrollIntoView({block:'nearest',behavior:'smooth'});
+});
+document.getElementById('copyBtn').addEventListener('click',async e=>{
+  const btn = e.currentTarget;
+  try{
+    await navigator.clipboard.writeText(keyCode.textContent);
+    btn.textContent = '복사됨';
+  }catch(err){
+    const r = document.createRange(); r.selectNodeContents(keyCode);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    btn.textContent = '선택됨 — Ctrl+C';
+  }
+  setTimeout(()=>{btn.textContent='복사';},1800);
+});
+
+/* ---------- 04 데이터 스토리 차트 ---------- */
+(function(){
+  const svg = document.getElementById('storyChart');
+  const NS = 'http://www.w3.org/2000/svg';
+  const HOURS = ['22시','23시','0시','1시','2시','3시','4시'];
+  const WEEKDAY = [4230,3110,1840,920,510,320,610];
+  const FRIDAY  = [5920,5610,4380,2650,1410,730,840];
+  const COL_W = '#8A9A8E', COL_F = '#1D5FA8';
+  const W=760,H=340,padL=58,padR=14,padT=18,padB=42,MAX=6000;
+  const plotW=W-padL-padR, plotH=H-padT-padB, baseY=padT+plotH;
+  const el=(t,a)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);return n;};
+  const y = v => baseY - (v/MAX)*plotH;
+  // 눈금선
+  for(const v of [0,1500,3000,4500,6000]){
+    svg.appendChild(el('line',{x1:padL,x2:W-padR,y1:y(v),y2:y(v),
+      stroke: v===0 ? '#17251D' : '#C9D1BF', 'stroke-width': v===0?2:1}));
+    const t = el('text',{x:padL-8,y:y(v)+4,'text-anchor':'end',
+      'font-family':'IBM Plex Mono, monospace','font-size':'11','fill':'#4A5A50'});
+    t.textContent = v.toLocaleString('ko-KR');
+    svg.appendChild(t);
+  }
+  const readout = document.getElementById('chartReadout');
+  const groupW = plotW/HOURS.length, barW = Math.min(30, groupW/2 - 8);
+  HOURS.forEach((h,i)=>{
+    const cx = padL + groupW*i + groupW/2;
+    const pairs = [[WEEKDAY[i],COL_W,cx-barW-3,'평일 평균'],[FRIDAY[i],COL_F,cx+3,'금요일 평균']];
+    for(const [v,col,x,label] of pairs){
+      const r = el('rect',{x, y:y(v), width:barW, height:baseY-y(v), fill:col});
+      r.addEventListener('mouseenter',()=>{
+        readout.textContent = `${h} · ${label} ${v.toLocaleString('ko-KR')}명 · 격차 ${FRIDAY[i]-WEEKDAY[i]>=0?'+':''}${(FRIDAY[i]-WEEKDAY[i]).toLocaleString('ko-KR')}명`;
+        r.setAttribute('stroke','#17251D'); r.setAttribute('stroke-width','2');
+      });
+      r.addEventListener('mouseleave',()=>{
+        readout.textContent = '막대 위에 마우스를 올리면 수치가 표시됩니다.';
+        r.removeAttribute('stroke');
+      });
+      svg.appendChild(r);
+    }
+    const t = el('text',{x:cx,y:baseY+22,'text-anchor':'middle',
+      'font-family':'IBM Plex Mono, monospace','font-size':'12','fill':'#17251D'});
+    t.textContent = h;
+    svg.appendChild(t);
+    // 0시 격차 주석
+    if(h==='0시'){
+      const t2 = el('text',{x:cx+barW+8,y:y(FRIDAY[i])-6,'font-family':'IBM Plex Sans KR, sans-serif',
+        'font-size':'12','font-weight':'700','fill':COL_F});
+      t2.textContent = '+138%';
+      svg.appendChild(t2);
+    }
+  });
+})();
+</script>
+</body>
+</html>

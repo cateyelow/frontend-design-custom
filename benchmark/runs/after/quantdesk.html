@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuantDesk — Futures Operations Console</title>
+<meta name="description" content="QuantDesk: real-time crypto futures operations console. Live positions, cross-venue funding matrix, equity curve, desk alerts.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23FF7A1A'/%3E%3Ctext x='16' y='22' font-family='Arial Black' font-size='14' font-weight='900' fill='%23121315' text-anchor='middle'%3EQD%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ================================================================
+   QD-OPS-0702 · REV 14 — INDUSTRIAL/UTILITARIAN SPEC-SHEET CONSOLE
+   ================================================================ */
+:root{
+  --bg:#1D1F22;            /* dark concrete slab */
+  --panel:#232629;         /* plate face */
+  --panel-2:#1A1C1E;       /* recessed wells */
+  --plate-hd:#26292C;      /* plate header bar */
+  --rule:#3A3D41;          /* machined edge */
+  --rule-soft:#2C2F33;     /* scribe line */
+  --ink:#E4E1DA;           /* stamped ink, warm */
+  --muted:#A5A69F;         /* secondary ink */
+  --faint:#71736C;         /* etched labels */
+  --orange:#FF7A1A;        /* blaze orange — controls & marks */
+  --orange-dim:#B35411;
+  --yellow:#F5C518;        /* hazard tape */
+  --up:#3ECF6E;            /* data encode: profit / shorts-pay */
+  --dn:#FF5449;            /* data encode: loss / longs-pay */
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --disp:'Oswald',sans-serif;
+  --body:'Barlow',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;border-radius:0}
+html{scrollbar-color:var(--rule) var(--panel-2)}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--body);
+  font-size:13px;
+  line-height:1.45;
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+/* concrete grain */
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:99;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+::selection{background:var(--orange);color:#121315}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--orange);outline-offset:1px}
+
+/* ---------- hazard rails ---------- */
+.hazard{
+  height:8px;flex:none;
+  background:repeating-linear-gradient(-45deg,var(--yellow) 0 12px,#121315 12px 24px);
+  border-top:1px solid #000;border-bottom:1px solid #000;
+}
+.hazard--thin{height:5px}
+
+/* ---------- masthead spec plate ---------- */
+.mast{
+  display:flex;align-items:stretch;gap:0;
+  background:var(--panel);border-bottom:1px solid var(--rule);
+  min-height:58px;flex-wrap:wrap;
+}
+.mast__brand{display:flex;align-items:center;gap:12px;padding:8px 16px;border-right:1px solid var(--rule)}
+.mast__mark{
+  width:40px;height:40px;background:var(--orange);color:#121315;flex:none;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--disp);font-weight:700;font-size:17px;letter-spacing:.02em;
+  box-shadow:inset 0 0 0 2px #121315, inset 0 0 0 3px var(--orange);
+}
+.mast__name{font-family:var(--disp);font-weight:700;font-size:21px;letter-spacing:.045em;line-height:1.05;text-transform:uppercase}
+.mast__sub{font-family:var(--disp);font-weight:500;font-size:10px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.mast__doc{
+  display:flex;flex-direction:column;justify-content:center;gap:2px;
+  padding:8px 16px;border-right:1px solid var(--rule);
+  font-family:var(--mono);font-size:10px;color:var(--faint);white-space:nowrap;
+}
+.mast__doc b{color:var(--muted);font-weight:500}
+.mast__spacer{flex:1 1 0;min-width:8px}
+.mast__cell{
+  display:flex;flex-direction:column;justify-content:center;gap:1px;
+  padding:8px 16px;border-left:1px solid var(--rule);white-space:nowrap;
+}
+.mast__cell .k{font-family:var(--disp);font-size:9.5px;font-weight:600;letter-spacing:.08em;color:var(--faint);text-transform:uppercase}
+.mast__cell .v{font-family:var(--mono);font-size:14px;font-weight:500}
+.led{display:inline-block;width:8px;height:8px;background:var(--up);margin-right:6px;vertical-align:0;animation:led 1.6s steps(2,jump-none) infinite}
+@keyframes led{50%{opacity:.35}}
+
+/* ---------- readout strip ---------- */
+.readouts{
+  display:grid;grid-template-columns:repeat(6,1fr);
+  background:var(--panel-2);border-bottom:1px solid var(--rule);
+}
+.ro{padding:9px 16px 8px;border-right:1px solid var(--rule-soft)}
+.ro:last-child{border-right:0}
+.ro .k{font-family:var(--disp);font-size:9.5px;font-weight:600;letter-spacing:.08em;color:var(--faint);text-transform:uppercase;display:block}
+.ro .v{font-family:var(--mono);font-size:17px;font-weight:600;letter-spacing:-.01em;display:block;margin-top:2px}
+.ro .s{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.pos-v{color:var(--up)} .neg-v{color:var(--dn)}
+
+/* ---------- tape ---------- */
+.tape{
+  display:flex;overflow-x:auto;scrollbar-width:none;
+  background:var(--bg);border-bottom:1px solid var(--rule);
+}
+.tape::-webkit-scrollbar{display:none}
+.tick{
+  display:flex;align-items:baseline;gap:8px;padding:7px 14px;
+  border-right:1px solid var(--rule-soft);white-space:nowrap;flex:none;
+}
+.tick .sym{font-family:var(--disp);font-weight:600;font-size:11px;letter-spacing:.05em;color:var(--muted)}
+.tick .px{font-family:var(--mono);font-size:12.5px;font-weight:500}
+.tick .chg{font-family:var(--mono);font-size:11px}
+
+/* ---------- console grid ---------- */
+.console{
+  display:grid;grid-template-columns:minmax(0,1fr) 402px;gap:10px;
+  grid-template-areas:"pos heat" "eq alerts";
+  padding:10px;align-items:start;
+}
+.console>section{min-width:0}
+.area-pos{grid-area:pos}.area-heat{grid-area:heat}
+.area-eq{grid-area:eq}.area-alerts{grid-area:alerts}
+
+/* ---------- plates ---------- */
+.plate{background:var(--panel);border:1px solid var(--rule)}
+/* entrance: each SEC chip stamps in blaze-orange then dries to ink —
+   fail-safe (content never hidden if animation is interrupted) */
+.plate__sec{animation:inkstamp .45s steps(3,end) backwards;animation-delay:calc(var(--i,0)*140ms)}
+@keyframes inkstamp{from{background:var(--orange);color:#121315}}
+.plate__hd{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  background:var(--plate-hd);border-bottom:1px solid var(--rule);
+  padding:0 10px 0 0;min-height:34px;
+}
+.plate__sec{
+  font-family:var(--disp);font-weight:700;font-size:11px;letter-spacing:.06em;
+  background:var(--ink);color:#17181A;padding:3px 9px;margin-right:2px;
+  align-self:stretch;display:flex;align-items:center;
+}
+.plate__title{font-family:var(--disp);font-weight:600;font-size:13px;letter-spacing:.07em;text-transform:uppercase}
+.plate__meta{margin-left:auto;font-family:var(--mono);font-size:9.5px;color:var(--faint);white-space:nowrap}
+.plate__hd .ctl{display:flex;gap:0;margin-left:auto}
+.plate__hd .ctl+.plate__meta{margin-left:12px}
+
+.btn{
+  font-family:var(--disp);font-weight:600;font-size:10.5px;letter-spacing:.06em;
+  color:var(--muted);border:1px solid var(--rule);border-left-width:0;
+  padding:5px 11px;min-height:28px;background:var(--panel-2);text-transform:uppercase;
+}
+.btn:first-child{border-left-width:1px}
+.btn:hover{color:var(--ink);background:var(--rule-soft)}
+.btn[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:#121315}
+.btn .ct{font-family:var(--mono);font-weight:400;opacity:.75}
+
+/* ---------- SEC 01 positions ---------- */
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:940px}
+thead th{
+  font-family:var(--disp);font-weight:600;font-size:9.5px;letter-spacing:.07em;
+  color:var(--faint);text-transform:uppercase;text-align:right;
+  padding:6px 9px;border-bottom:1px solid var(--rule);background:var(--panel);
+  white-space:nowrap;
+}
+thead th.l{text-align:left}
+thead th button{
+  font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;
+  padding:2px 0;display:inline-flex;gap:4px;align-items:center;
+}
+thead th button:hover{color:var(--ink)}
+thead th button .arr{font-family:var(--mono);color:var(--orange);width:8px;display:inline-block}
+tbody td{
+  font-family:var(--mono);font-size:11.5px;text-align:right;
+  padding:5px 9px;border-bottom:1px solid var(--rule-soft);white-space:nowrap;
+}
+tbody td.l{text-align:left}
+tbody tr:hover td{background:#2A2D31}
+tbody tr:nth-child(odd) td{background:rgba(0,0,0,.10)}
+tbody tr:nth-child(odd):hover td{background:#2A2D31}
+td .instr{font-weight:600;color:var(--ink)}
+td .ven{color:var(--faint);font-size:10px}
+.tag{
+  display:inline-block;font-family:var(--disp);font-weight:600;font-size:9px;
+  letter-spacing:.08em;padding:1px 6px 2px;border:1px solid;line-height:1.3;
+}
+.tag--long{color:var(--up);border-color:var(--up)}
+.tag--short{color:var(--dn);border-color:var(--dn)}
+tfoot td{
+  font-family:var(--mono);font-size:11.5px;font-weight:600;text-align:right;
+  padding:7px 9px;border-top:2px solid var(--rule);background:var(--panel-2);white-space:nowrap;
+}
+tfoot td.l{text-align:left;font-family:var(--disp);font-size:10px;letter-spacing:.08em;color:var(--faint);text-transform:uppercase}
+/* sticky instrument column — stays pinned while the sheet scrolls sideways */
+thead th:first-child,tbody td:first-child{position:sticky;left:0;z-index:2;border-right:1px solid var(--rule)}
+thead th:first-child{background:var(--panel)}
+tbody td:first-child{background:var(--panel)}
+tbody tr:nth-child(odd) td:first-child{background:#1F2124}
+tbody tr:hover td:first-child,tbody tr:nth-child(odd):hover td:first-child{background:#2A2D31}
+.up{color:var(--up)} .dn{color:var(--dn)}
+@keyframes flup{0%{background:rgba(62,207,110,.28)}100%{background:transparent}}
+@keyframes fldn{0%{background:rgba(255,84,73,.28)}100%{background:transparent}}
+.fl-up{animation:flup .7s steps(4,end)}
+.fl-dn{animation:fldn .7s steps(4,end)}
+
+/* ---------- SEC 02 funding matrix ---------- */
+.hm{padding:10px}
+.hm__grid{display:grid;grid-template-columns:52px repeat(4,1fr);gap:2px}
+.hm__vh{
+  font-family:var(--disp);font-weight:600;font-size:9.5px;letter-spacing:.06em;
+  color:var(--muted);text-transform:uppercase;text-align:center;padding:4px 0 6px;
+}
+.hm__sym{
+  font-family:var(--disp);font-weight:600;font-size:10.5px;letter-spacing:.05em;
+  color:var(--muted);display:flex;align-items:center;
+}
+.hm__cell{
+  font-family:var(--mono);font-size:10px;height:29px;width:100%;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid var(--rule-soft);color:var(--ink);
+}
+.hm__cell:hover{border-color:var(--ink)}
+.hm__cell.xtr{border:1px dashed var(--yellow)}
+.hm__cell[aria-pressed="true"]{border:1px solid var(--orange);box-shadow:inset 0 0 0 1px var(--orange)}
+.hm__legend{display:flex;align-items:center;gap:8px;margin-top:10px}
+.hm__bar{
+  flex:1;height:8px;border:1px solid var(--rule);
+  background:linear-gradient(90deg,rgba(62,207,110,.75),rgba(62,207,110,.12) 42%,rgba(255,122,26,.10) 58%,rgba(255,84,73,.8));
+}
+.hm__lg{font-family:var(--mono);font-size:9.5px;color:var(--faint);white-space:nowrap}
+.hm__read{
+  margin-top:8px;border:1px solid var(--rule);background:var(--panel-2);
+  font-family:var(--mono);font-size:10.5px;color:var(--muted);
+  padding:7px 9px;min-height:32px;display:flex;align-items:center;
+}
+.hm__read b{color:var(--ink);font-weight:600}
+.hm__read .up,.hm__read .dn{font-weight:600}
+
+/* ---------- SEC 03 equity ---------- */
+.eq__stats{display:grid;grid-template-columns:repeat(5,1fr);border-bottom:1px solid var(--rule-soft)}
+.eq__stat{padding:7px 12px;border-right:1px solid var(--rule-soft)}
+.eq__stat:last-child{border-right:0}
+.eq__stat .k{font-family:var(--disp);font-size:9px;font-weight:600;letter-spacing:.08em;color:var(--faint);text-transform:uppercase;display:block}
+.eq__stat .v{font-family:var(--mono);font-size:13px;font-weight:600;margin-top:1px;display:block}
+.eq__chart{position:relative;padding:4px 6px 2px}
+.eq__chart svg{display:block;width:100%;height:262px}
+.eq__foot{
+  display:flex;justify-content:space-between;gap:10px;padding:5px 12px 7px;
+  font-family:var(--mono);font-size:9.5px;color:var(--faint);flex-wrap:wrap;
+}
+
+/* ---------- SEC 04 alerts ---------- */
+.feed{list-style:none;max-height:378px;overflow-y:auto;scrollbar-width:thin}
+.alert{
+  display:grid;grid-template-columns:52px 44px minmax(0,1fr);gap:9px;align-items:start;
+  padding:7px 10px;border-bottom:1px solid var(--rule-soft);
+}
+.alert.is-new{animation:newal 1.4s steps(6,end)}
+@keyframes newal{0%{background:rgba(245,197,24,.20)}100%{background:transparent}}
+.alert__t{font-family:var(--mono);font-size:10px;color:var(--faint);padding-top:2px}
+.alert__tag{
+  font-family:var(--disp);font-weight:600;font-size:9px;letter-spacing:.08em;
+  border:1px solid;text-align:center;padding:1px 0 2px;margin-top:1px;
+}
+.alert__tag--crit{color:#121315;background:var(--dn);border-color:var(--dn)}
+.alert__tag--warn{color:#121315;background:var(--yellow);border-color:var(--yellow)}
+.alert__tag--info{color:var(--muted);border-color:var(--rule)}
+.alert__msg{font-size:12.5px;color:var(--ink)}
+.alert__msg .m{font-family:var(--mono);font-size:11px}
+.alert__src{font-family:var(--mono);font-size:9.5px;color:var(--faint);display:block;margin-top:1px}
+.alert--crit .alert__msg{color:#FFC9C5}
+
+/* ---------- footer status line ---------- */
+.statline{
+  display:flex;align-items:center;gap:0;flex-wrap:wrap;
+  background:var(--panel);border-top:1px solid var(--rule);
+  font-family:var(--mono);font-size:10px;color:var(--muted);
+}
+.stat{display:flex;align-items:center;gap:7px;padding:8px 14px;border-right:1px solid var(--rule-soft);white-space:nowrap}
+.stat .nm{font-family:var(--disp);font-weight:600;font-size:9.5px;letter-spacing:.07em;color:var(--faint)}
+.meter{display:inline-flex;gap:2px;align-items:flex-end;height:10px}
+.meter i{width:3px;background:var(--rule);display:block}
+.meter i.on{background:var(--up)}
+.meter i:nth-child(1){height:4px}.meter i:nth-child(2){height:6px}
+.meter i:nth-child(3){height:8px}.meter i:nth-child(4){height:10px}
+.statline .fill{flex:1}
+.statline .stamp{padding:8px 14px;border-left:1px solid var(--rule-soft);color:var(--faint)}
+.statline .stamp b{color:var(--orange);font-weight:600}
+
+/* ---------- responsive ---------- */
+@media (max-width:1180px){
+  .console{grid-template-columns:1fr;grid-template-areas:"pos" "heat" "eq" "alerts"}
+  .readouts{grid-template-columns:repeat(3,1fr)}
+  .ro:nth-child(3n){border-right:0}
+  .ro{border-bottom:1px solid var(--rule-soft)}
+}
+@media (max-width:640px){
+  .readouts{grid-template-columns:repeat(2,1fr)}
+  .ro:nth-child(3n){border-right:1px solid var(--rule-soft)}
+  .ro:nth-child(2n){border-right:0}
+  .mast__doc{display:none}
+  .mast__cell--op{display:none}
+  .eq__stats{grid-template-columns:repeat(3,1fr)}
+  .eq__stat:nth-child(n+4){border-top:1px solid var(--rule-soft)}
+  .hm__grid{grid-template-columns:44px repeat(4,1fr)}
+  .btn{min-height:44px;min-width:44px}
+  .hm__cell{height:44px}
+  .feed{max-height:330px}
+}
+@media (pointer:coarse){
+  .btn{min-height:44px;min-width:44px}
+  .hm__cell{height:44px}
+  thead th button{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  .led,.fl-up,.fl-dn,.alert.is-new,.plate__sec{animation:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ▓▓ MASTHEAD — SPEC PLATE ▓▓ -->
+<header class="mast">
+  <div class="mast__brand">
+    <div class="mast__mark" aria-hidden="true">QD</div>
+    <div>
+      <div class="mast__name">QuantDesk</div>
+      <div class="mast__sub">Futures Operations Console</div>
+    </div>
+  </div>
+  <div class="mast__doc">
+    <span>DOC <b>QD-OPS-0702</b> · REV <b>14</b></span>
+    <span>DESK <b>07 / DERIVATIVES</b> · SHIFT <b>B</b></span>
+  </div>
+  <div class="mast__spacer"></div>
+  <div class="mast__cell mast__cell--op">
+    <span class="k">Operator</span>
+    <span class="v">OP-114</span>
+  </div>
+  <div class="mast__cell">
+    <span class="k">Feed</span>
+    <span class="v"><span class="led" aria-hidden="true"></span>WS-01 LIVE</span>
+  </div>
+  <div class="mast__cell">
+    <span class="k">UTC</span>
+    <span class="v" id="clock">--:--:--</span>
+  </div>
+</header>
+
+<!-- readout strip -->
+<div class="readouts" role="group" aria-label="Account readouts">
+  <div class="ro"><span class="k">Net Equity</span><span class="v" id="ro-eq">—</span><span class="s">USD · cross</span></div>
+  <div class="ro"><span class="k">Day PnL</span><span class="v" id="ro-day">—</span><span class="s" id="ro-day-pc">—</span></div>
+  <div class="ro"><span class="k">Open uPnL</span><span class="v" id="ro-upnl">—</span><span class="s">12 positions</span></div>
+  <div class="ro"><span class="k">Gross Exposure</span><span class="v" id="ro-gross">—</span><span class="s" id="ro-net">—</span></div>
+  <div class="ro"><span class="k">Margin Used</span><span class="v" id="ro-margin">—</span><span class="s">maint 12.8%</span></div>
+  <div class="ro"><span class="k">Net Funding / 8h</span><span class="v" id="ro-fund">—</span><span class="s">next accrual <span id="ro-fund-t">—</span></span></div>
+</div>
+
+<!-- price tape -->
+<div class="tape" id="tape" aria-label="Index price tape"></div>
+
+<div class="hazard" role="presentation"></div>
+
+<!-- ▓▓ CONSOLE GRID ▓▓ -->
+<main class="console">
+
+    <!-- SEC 01 · POSITIONS -->
+    <section class="plate area-pos" style="--i:0" aria-labelledby="t-pos">
+      <div class="plate__hd">
+        <span class="plate__sec">SEC 01</span>
+        <h2 class="plate__title" id="t-pos">Positions — Live</h2>
+        <span class="plate__meta">TBL QD-114 · 12 ROWS · MARKS WS-01 · SORT: CLICK COL</span>
+      </div>
+      <div class="tblwrap">
+        <table id="postbl">
+          <thead>
+            <tr>
+              <th class="l"><button type="button" data-k="sym">Instrument <span class="arr" id="arr-sym"></span></button></th>
+              <th class="l">Side</th>
+              <th>Qty</th>
+              <th>Lev</th>
+              <th>Entry</th>
+              <th>Mark</th>
+              <th>Liq</th>
+              <th><button type="button" data-k="fund">Fund/8h % <span class="arr" id="arr-fund"></span></button></th>
+              <th><button type="button" data-k="upnl">uPnL USD <span class="arr" id="arr-upnl"></span></button></th>
+              <th><button type="button" data-k="upnlpc">uPnL % <span class="arr" id="arr-upnlpc"></span></button></th>
+              <th>Margin</th>
+            </tr>
+          </thead>
+          <tbody id="posbody"></tbody>
+          <tfoot>
+            <tr>
+              <td class="l" colspan="8">Σ Desk Aggregate</td>
+              <td id="tot-upnl">—</td>
+              <td id="tot-upnlpc">—</td>
+              <td id="tot-margin">—</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- SEC 02 · FUNDING MATRIX -->
+    <section class="plate area-heat" style="--i:1" aria-labelledby="t-hm">
+      <div class="plate__hd">
+        <span class="plate__sec">SEC 02</span>
+        <h2 class="plate__title" id="t-hm">Funding Matrix</h2>
+        <span class="plate__meta">4 VENUES × 10 · %/8H</span>
+      </div>
+      <div class="hm">
+        <div class="hm__grid" id="hmgrid" role="grid" aria-label="Funding rates by symbol and venue"></div>
+        <div class="hm__legend" aria-hidden="true">
+          <span class="hm__lg">SHORTS PAY −0.06</span>
+          <div class="hm__bar"></div>
+          <span class="hm__lg">+0.06 LONGS PAY</span>
+        </div>
+        <div class="hm__read" id="hmread">HOVER / FOCUS A CELL — RATE, APR &amp; PAYER DETAIL</div>
+      </div>
+    </section>
+
+    <!-- SEC 03 · EQUITY -->
+    <section class="plate area-eq" style="--i:2" aria-labelledby="t-eq">
+      <div class="plate__hd">
+        <span class="plate__sec">SEC 03</span>
+        <h2 class="plate__title" id="t-eq">Equity Curve — Desk 07</h2>
+        <div class="ctl" role="group" aria-label="Chart range">
+          <button class="btn" type="button" data-rg="1D" aria-pressed="false">1D</button>
+          <button class="btn" type="button" data-rg="1W" aria-pressed="false">1W</button>
+          <button class="btn" type="button" data-rg="1M" aria-pressed="true">1M</button>
+          <button class="btn" type="button" data-rg="ALL" aria-pressed="false">ALL</button>
+        </div>
+        <span class="plate__meta">CHT QD-203 · MARK-TO-MARKET · UTC</span>
+      </div>
+      <div class="eq__stats" id="eqstats"></div>
+      <div class="eq__chart"><svg id="eqsvg" role="img" aria-label="Equity curve chart"></svg></div>
+      <div class="eq__foot">
+        <span id="eq-x0">—</span>
+        <span>▲ HWM · ▨ MAX DRAWDOWN SPAN · CURSOR = INSPECT</span>
+        <span id="eq-x1">—</span>
+      </div>
+    </section>
+
+    <!-- SEC 04 · ALERTS -->
+    <section class="plate area-alerts" style="--i:3" aria-labelledby="t-al">
+      <div class="plate__hd">
+        <span class="plate__sec">SEC 04</span>
+        <h2 class="plate__title" id="t-al">Alerts Feed</h2>
+        <div class="ctl" role="group" aria-label="Alert severity filter">
+          <button class="btn" type="button" data-f="ALL" aria-pressed="true">All <span class="ct" id="ct-ALL"></span></button>
+          <button class="btn" type="button" data-f="CRIT" aria-pressed="false">Crit <span class="ct" id="ct-CRIT"></span></button>
+          <button class="btn" type="button" data-f="WARN" aria-pressed="false">Warn <span class="ct" id="ct-WARN"></span></button>
+          <button class="btn" type="button" data-f="INFO" aria-pressed="false">Info <span class="ct" id="ct-INFO"></span></button>
+        </div>
+      </div>
+      <ul class="feed" id="feed" aria-live="polite" aria-label="Desk alerts, newest first"></ul>
+    </section>
+
+</main>
+
+<div class="hazard hazard--thin" role="presentation"></div>
+
+<!-- ▓▓ STATUS LINE ▓▓ -->
+<footer class="statline">
+  <div class="stat"><span class="nm">BINANCE</span><span id="lat-0">—</span><span class="meter" data-m="0" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+  <div class="stat"><span class="nm">BYBIT</span><span id="lat-1">—</span><span class="meter" data-m="1" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+  <div class="stat"><span class="nm">OKX</span><span id="lat-2">—</span><span class="meter" data-m="2" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+  <div class="stat"><span class="nm">DERIBIT</span><span id="lat-3">—</span><span class="meter" data-m="3" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>
+  <div class="stat">RATE LIMIT 41/1200 · GW-EAST OK</div>
+  <div class="fill"></div>
+  <div class="stamp">QD <b>v4.2.1</b> · QD-OPS-0702 REV 14 · FOR DESK USE ONLY</div>
+</footer>
+
+<noscript><div style="padding:14px;font-family:monospace;color:#F5C518">JS DISABLED — LIVE FEED OFFLINE. STATIC PLATE ONLY.</div></noscript>
+
+<script>
+'use strict';
+/* ============ QD-OPS-0702 · live console runtime ============ */
+const $=id=>document.getElementById(id);
+const VENUES=['BINANCE','BYBIT','OKX','DERIBIT'];
+
+/* ---- deterministic PRNG (stable spec-sheet) ---- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ---- formatting ---- */
+const fmt=(n,dp=2)=>n.toLocaleString('en-US',{minimumFractionDigits:dp,maximumFractionDigits:dp});
+const fmtPx=(n)=>n>=1000?fmt(n,1):n>=10?fmt(n,2):fmt(n,4);
+const fmtUsd=(n,dp=0)=>(n<0?'−$':'+$')+fmt(Math.abs(n),dp);
+const fmtUsdAbs=(n)=>'$'+fmt(Math.abs(n),0);
+const sgn=(n,dp=2)=>(n<0?'−':'+')+fmt(Math.abs(n),dp);
+const cls=n=>n<0?'dn':'up';
+const pad=n=>String(n).padStart(2,'0');
+function utcHMS(d=new Date()){return pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())+':'+pad(d.getUTCSeconds())}
+
+/* ---- market state ---- */
+const PX={ BTC:96842.5, ETH:3541.8, SOL:168.42, BNB:705.3, XRP:2.184, DOGE:0.1612, AVAX:29.41, LINK:16.83, ARB:0.742, OP:1.618, SUI:2.914 };
+const VOL={BTC:.00028,ETH:.00034,SOL:.0005,BNB:.0003,XRP:.0005,DOGE:.0007,AVAX:.0005,LINK:.0005,ARB:.0006,OP:.0006,SUI:.0006};
+
+/* ---- funding matrix (%/8h) — rows symbols × cols venues ---- */
+const HM_SYMS=['BTC','ETH','SOL','DOGE','XRP','AVAX','LINK','ARB','OP','SUI'];
+const FUND={
+  BTC:[ .0100, .0086, .0125, .0031],
+  ETH:[ .0118, .0104, .0142, .0058],
+  SOL:[ .0231, .0198, .0184, .0092],
+  DOGE:[.0388, .0412, .0912, .0210],
+  XRP:[ .0154,-.0043, .0201, .0088],
+  AVAX:[-.0086,-.0122,-.0064,-.0031],
+  LINK:[ .0092, .0075, .0110, .0046],
+  ARB:[ .0265, .0301, .0248, .0121],
+  OP:[ -.0188,-.0463,-.0221,-.0096],
+  SUI:[ .0322, .0287, .0356, .0163],
+};
+
+/* ---- positions ---- */
+const POS=[
+  {sym:'BTC',  ven:'BINANCE', side:'LONG',  qty:8.5,     lev:5, entry:94210.0, liq:78450.0},
+  {sym:'BTC',  ven:'DERIBIT', side:'SHORT', qty:3.2,     lev:3, entry:97850.0, liq:118900.0},
+  {sym:'ETH',  ven:'BYBIT',   side:'LONG',  qty:142.0,   lev:4, entry:3388.0,  liq:2610.0},
+  {sym:'SOL',  ven:'OKX',     side:'LONG',  qty:2400,    lev:6, entry:154.20,  liq:118.40},
+  {sym:'ETH',  ven:'DERIBIT', side:'SHORT', qty:68.0,    lev:2, entry:3605.0,  liq:4890.0},
+  {sym:'XRP',  ven:'BINANCE', side:'SHORT', qty:210000,  lev:3, entry:2.310,   liq:3.050},
+  {sym:'DOGE', ven:'BYBIT',   side:'LONG',  qty:1850000, lev:4, entry:.1739,   liq:.1348},
+  {sym:'AVAX', ven:'OKX',     side:'SHORT', qty:6200,    lev:3, entry:28.86,   liq:37.40},
+  {sym:'LINK', ven:'BINANCE', side:'LONG',  qty:11500,   lev:5, entry:15.92,   liq:12.35},
+  {sym:'ARB',  ven:'BYBIT',   side:'LONG',  qty:260000,  lev:2, entry:.710,    liq:.390},
+  {sym:'OP',   ven:'OKX',     side:'SHORT', qty:98000,   lev:4, entry:1.550,   liq:1.980},
+  {sym:'SUI',  ven:'DERIBIT', side:'LONG',  qty:54000,   lev:3, entry:3.048,   liq:2.134},
+];
+POS.forEach(p=>{p.fund=FUND[p.sym][VENUES.indexOf(p.ven)]});
+function upnl(p){const d=(PX[p.sym]-p.entry)*(p.side==='LONG'?1:-1);return d*p.qty}
+function notional(p){return PX[p.sym]*p.qty}
+function upnlPc(p){return upnl(p)/(notional(p)/p.lev)*100}
+
+const EQUITY_BASE=2780000;          // cash + realized, ex-open-uPnL
+let dayStartEquity=0;               // fixed at boot → live day PnL
+
+/* ================= TAPE ================= */
+const TAPE_SYMS=['BTC','ETH','SOL','BNB','XRP','DOGE','AVAX','LINK'];
+const OPEN_PX={};
+const tapeEls={};
+(function buildTape(){
+  const t=$('tape');
+  TAPE_SYMS.forEach(s=>{
+    OPEN_PX[s]=PX[s]*(1-(.001+VOL[s]*8));
+    const d=document.createElement('div');d.className='tick';
+    d.innerHTML=`<span class="sym">${s}-PERP</span><span class="px" data-px></span><span class="chg" data-chg></span>`;
+    t.appendChild(d);
+    tapeEls[s]={px:d.querySelector('[data-px]'),chg:d.querySelector('[data-chg]')};
+  });
+})();
+function paintTape(sym){
+  const e=tapeEls[sym];if(!e)return;
+  const chg=(PX[sym]/OPEN_PX[sym]-1)*100;
+  e.px.textContent=fmtPx(PX[sym]);
+  e.chg.textContent=sgn(chg,2)+'%';
+  e.chg.className='chg '+cls(chg);
+}
+TAPE_SYMS.forEach(paintTape);
+
+/* ================= SEC 01 · POSITIONS ================= */
+const posBody=$('posbody');
+const rowEls=[];
+function buildRows(){
+  posBody.innerHTML='';rowEls.length=0;
+  POS.forEach(p=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=
+      `<td class="l"><span class="instr">${p.sym}-PERP</span> <span class="ven">${p.ven}</span></td>`+
+      `<td class="l"><span class="tag tag--${p.side.toLowerCase()}">${p.side}</span></td>`+
+      `<td>${fmt(p.qty,p.qty<100?1:0)}</td>`+
+      `<td>${p.lev}×</td>`+
+      `<td>${fmtPx(p.entry)}</td>`+
+      `<td data-mark>—</td>`+
+      `<td style="color:var(--muted)">${fmtPx(p.liq)}</td>`+
+      `<td data-fund>—</td>`+
+      `<td data-upnl>—</td>`+
+      `<td data-upc>—</td>`+
+      `<td data-mgn>—</td>`;
+    posBody.appendChild(tr);
+    rowEls.push({p,tr,mark:tr.querySelector('[data-mark]'),fund:tr.querySelector('[data-fund]'),
+      u:tr.querySelector('[data-upnl]'),upc:tr.querySelector('[data-upc]'),mgn:tr.querySelector('[data-mgn]')});
+  });
+}
+function paintRow(r,flash){
+  const p=r.p,u=upnl(p),pc=upnlPc(p);
+  const old=r.mark.textContent, nv=fmtPx(PX[p.sym]);
+  r.mark.textContent=nv;
+  r.fund.textContent=sgn(p.fund,4);
+  r.fund.className=cls(-p.fund*(p.side==='LONG'?1:-1)); // paying = red for this book
+  r.u.textContent=fmtUsd(u);   r.u.className=cls(u);
+  r.upc.textContent=sgn(pc,2)+'%'; r.upc.className=cls(pc);
+  r.mgn.textContent=fmtUsdAbs(notional(p)/p.lev);
+  if(flash&&old!==nv&&old!=='—'){
+    r.mark.classList.remove('fl-up','fl-dn');void r.mark.offsetWidth;
+    r.mark.classList.add(parseFloat(nv.replace(/,/g,''))>parseFloat(old.replace(/,/g,''))?'fl-up':'fl-dn');
+  }
+}
+function paintTotals(){
+  const tu=POS.reduce((a,p)=>a+upnl(p),0);
+  const tm=POS.reduce((a,p)=>a+notional(p)/p.lev,0);
+  $('tot-upnl').textContent=fmtUsd(tu); $('tot-upnl').className=cls(tu);
+  $('tot-upnlpc').textContent=sgn(tu/tm*100,2)+'%'; $('tot-upnlpc').className=cls(tu);
+  $('tot-margin').textContent=fmtUsdAbs(tm);
+  return {tu,tm};
+}
+/* sorting */
+let sortK='upnl',sortDir=-1;
+const sortFns={sym:p=>p.sym,fund:p=>p.fund,upnl:p=>upnl(p),upnlpc:p=>upnlPc(p)};
+function applySort(){
+  const f=sortFns[sortK];
+  POS.sort((a,b)=>{const x=f(a),y=f(b);return(x<y?-1:x>y?1:0)*sortDir});
+  buildRows();rowEls.forEach(r=>paintRow(r,false));
+  document.querySelectorAll('thead .arr').forEach(a=>a.textContent='');
+  $('arr-'+sortK).textContent=sortDir<0?'▼':'▲';
+}
+document.querySelectorAll('thead button[data-k]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    const k=b.dataset.k;
+    if(sortK===k)sortDir*=-1;else{sortK=k;sortDir=k==='sym'?1:-1}
+    applySort();
+  });
+});
+
+/* ================= readouts ================= */
+function paintReadouts(){
+  const {tu,tm}=paintTotals();
+  const eq=EQUITY_BASE+tu;
+  if(!dayStartEquity)dayStartEquity=eq-18442;      // desk was +18.4k at boot
+  const day=eq-dayStartEquity;
+  const gross=POS.reduce((a,p)=>a+notional(p),0);
+  const net=POS.reduce((a,p)=>a+notional(p)*(p.side==='LONG'?1:-1),0);
+  const flow=POS.reduce((a,p)=>a+notional(p)*(p.fund/100)*(p.side==='LONG'?-1:1),0);
+  $('ro-eq').textContent=fmtUsdAbs(eq);
+  $('ro-day').textContent=fmtUsd(day); $('ro-day').className='v '+(day<0?'neg-v':'pos-v');
+  $('ro-day-pc').textContent=sgn(day/dayStartEquity*100,2)+'% vs 00:00 UTC';
+  $('ro-upnl').textContent=fmtUsd(tu); $('ro-upnl').className='v '+(tu<0?'neg-v':'pos-v');
+  $('ro-gross').textContent='$'+fmt(gross/1e6,2)+'M';
+  $('ro-net').textContent='net '+(net<0?'−':'+')+'$'+fmt(Math.abs(net)/1e6,2)+'M '+(net<0?'short':'long');
+  $('ro-margin').textContent=fmt(tm/eq*100,1)+'%';
+  $('ro-fund').textContent=fmtUsd(flow); $('ro-fund').className='v '+(flow<0?'neg-v':'pos-v');
+}
+
+/* ================= SEC 02 · FUNDING MATRIX ================= */
+const hmCells=[]; // {sym,vi,el}
+(function buildHM(){
+  const g=$('hmgrid');
+  g.insertAdjacentHTML('beforeend','<div class="hm__vh" role="columnheader" aria-label="Symbol"></div>'+
+    VENUES.map(v=>`<div class="hm__vh" role="columnheader">${v.slice(0,3)}</div>`).join(''));
+  HM_SYMS.forEach(s=>{
+    g.insertAdjacentHTML('beforeend',`<div class="hm__sym" role="rowheader">${s}</div>`);
+    VENUES.forEach((v,vi)=>{
+      const b=document.createElement('button');
+      b.type='button';b.className='hm__cell';b.setAttribute('role','gridcell');b.setAttribute('aria-pressed','false');
+      b.setAttribute('aria-label',`${v} ${s} funding`);
+      g.appendChild(b);
+      hmCells.push({sym:s,vi,el:b});
+      const show=()=>hmDetail(s,vi);
+      b.addEventListener('mouseenter',show);
+      b.addEventListener('focus',show);
+      b.addEventListener('click',()=>{
+        hmCells.forEach(c=>c.el.setAttribute('aria-pressed','false'));
+        b.setAttribute('aria-pressed','true');show();
+      });
+    });
+  });
+})();
+function heatColor(v){
+  const t=Math.max(-1,Math.min(1,v/0.06));
+  if(t<0){const a=-t;return `rgba(62,207,110,${(.07+.6*a).toFixed(3)})`}
+  const a=t,hue=24-16*a;return `hsla(${hue},92%,50%,${(.07+.62*a).toFixed(3)})`;
+}
+function paintHM(){
+  hmCells.forEach(c=>{
+    const v=FUND[c.sym][c.vi];
+    c.el.textContent=sgn(v,4);
+    c.el.style.background=heatColor(v);
+    c.el.classList.toggle('xtr',Math.abs(v)>=.045);
+  });
+}
+function hmDetail(sym,vi){
+  const v=FUND[sym][vi],apr=v*3*365;
+  $('hmread').innerHTML=`<span><b>${VENUES[vi]} · ${sym}-PERP</b> — <span class="${v>=0?'dn':'up'}">${sgn(v,4)}%/8h</span>`+
+    ` ≈ ${sgn(apr,1)}% APR · ${v>=0?'longs pay shorts':'shorts pay longs'}${Math.abs(v)>=.045?' · ⚠ >3σ 30d':''}</span>`;
+}
+paintHM();
+
+/* ================= SEC 03 · EQUITY CURVE ================= */
+const RANGES={
+  '1D':{n:288,step:5*60e3,seed:11,drift:.000021,vol:.00042,lbl:t=>utcHMS(t).slice(0,5)},
+  '1W':{n:336,step:30*60e3,seed:23,drift:.000045,vol:.0009,lbl:t=>String(t.getUTCDate()).padStart(2,'0')+'/'+pad(t.getUTCMonth()+1)},
+  '1M':{n:720,step:60*60e3,seed:47,drift:.00006,vol:.0013,lbl:t=>String(t.getUTCDate()).padStart(2,'0')+'/'+pad(t.getUTCMonth()+1)},
+  'ALL':{n:365,step:24*3600e3,seed:7,drift:.0018,vol:.011,lbl:t=>['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][t.getUTCMonth()]+"'"+String(t.getUTCFullYear()).slice(2)}
+};
+let curRange='1M',series=[],times=[];
+function genSeries(key){
+  const r=RANGES[key],rnd=mulberry32(r.seed),now=Date.now();
+  let v=1;series=[];times=[];
+  for(let i=0;i<r.n;i++){
+    v*=1+r.drift+(rnd()-.5)*2*r.vol;
+    if(rnd()<.015)v*=1-r.vol*4;        // occasional stop-out gap
+    series.push(v);times.push(new Date(now-(r.n-1-i)*r.step));
+  }
+  const eqNow=EQUITY_BASE+POS.reduce((a,p)=>a+upnl(p),0);
+  const k=eqNow/series[series.length-1];
+  series=series.map(x=>x*k);
+}
+function maxDD(arr){
+  let peak=arr[0],pi=0,dd=0,a=0,b=0,curPi=0;
+  for(let i=1;i<arr.length;i++){
+    if(arr[i]>peak){peak=arr[i];curPi=i}
+    const d=(peak-arr[i])/peak;
+    if(d>dd){dd=d;a=curPi;b=i}
+  }
+  return{dd,a,b};
+}
+const NS='http://www.w3.org/2000/svg';
+function el(n,at){const e=document.createElementNS(NS,n);for(const k in at)e.setAttribute(k,at[k]);return e}
+function renderChart(){
+  const svg=$('eqsvg');svg.innerHTML='';
+  const W=svg.clientWidth||800,H=262,ML=8,MR=64,MT=12,MB=24;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const lo=Math.min(...series),hi=Math.max(...series),span=(hi-lo)||1;
+  const X=i=>ML+(W-ML-MR)*i/(series.length-1);
+  const Y=v=>MT+(H-MT-MB)*(1-(v-lo)/span);
+  /* graph-paper rules */
+  for(let g=0;g<=4;g++){
+    const v=lo+span*g/4,y=Y(v);
+    svg.appendChild(el('line',{x1:ML,x2:W-MR,y1:y,y2:y,stroke:'#2C2F33','stroke-width':1}));
+    const t=el('text',{x:W-MR+6,y:y+3,fill:'#71736C','font-size':10,'font-family':'IBM Plex Mono'});
+    t.textContent='$'+fmt(v/1e6,2)+'M';svg.appendChild(t);
+  }
+  for(let g=1;g<8;g++){
+    const x=ML+(W-ML-MR)*g/8;
+    svg.appendChild(el('line',{x1:x,x2:x,y1:MT,y2:H-MB,stroke:'#26282B','stroke-width':1}));
+  }
+  /* max-drawdown span */
+  const {dd,a,b}=maxDD(series);
+  svg.appendChild(el('rect',{x:X(a),y:MT,width:Math.max(2,X(b)-X(a)),height:H-MT-MB,fill:'rgba(255,84,73,.07)'}));
+  svg.appendChild(el('line',{x1:X(b),x2:X(b),y1:MT,y2:H-MB,stroke:'rgba(255,84,73,.45)','stroke-dasharray':'2 3'}));
+  /* high-water mark */
+  const hiY=Y(hi);
+  svg.appendChild(el('line',{x1:ML,x2:W-MR,y1:hiY,y2:hiY,stroke:'rgba(245,197,24,.5)','stroke-dasharray':'5 4'}));
+  const hwm=el('text',{x:ML+4,y:hiY-4,fill:'#F5C518','font-size':9,'font-family':'Oswald','letter-spacing':'.08em'});
+  hwm.textContent='HWM';svg.appendChild(hwm);
+  /* area + line */
+  let d='M';series.forEach((v,i)=>{d+=(i?'L':'')+X(i).toFixed(1)+' '+Y(v).toFixed(1)});
+  svg.appendChild(el('path',{d:d+`L${X(series.length-1)} ${H-MB}L${ML} ${H-MB}Z`,fill:'rgba(255,122,26,.08)'}));
+  svg.appendChild(el('path',{d,fill:'none',stroke:'#FF7A1A','stroke-width':1.6}));
+  /* last value plate */
+  const lv=series[series.length-1],ly=Y(lv);
+  svg.appendChild(el('rect',{x:W-MR+2,y:ly-9,width:MR-4,height:16,fill:'#FF7A1A'}));
+  const lt=el('text',{x:W-MR+6,y:ly+3,fill:'#121315','font-size':10,'font-weight':600,'font-family':'IBM Plex Mono'});
+  lt.textContent='$'+fmt(lv/1e6,2)+'M';svg.appendChild(lt);
+  /* crosshair */
+  const ch=el('g',{visibility:'hidden'});
+  const chl=el('line',{y1:MT,y2:H-MB,stroke:'#E4E1DA','stroke-width':1,'stroke-dasharray':'3 3'});
+  const chd=el('circle',{r:3,fill:'#FF7A1A',stroke:'#121315','stroke-width':1});
+  const chbg=el('rect',{width:148,height:30,fill:'#121315',stroke:'#3A3D41'});
+  const cht1=el('text',{fill:'#A5A69F','font-size':9.5,'font-family':'IBM Plex Mono'});
+  const cht2=el('text',{fill:'#E4E1DA','font-size':10.5,'font-weight':600,'font-family':'IBM Plex Mono'});
+  ch.append(chl,chd,chbg,cht1,cht2);svg.appendChild(ch);
+  const move=cx=>{
+    const rect=svg.getBoundingClientRect();
+    const x=(cx-rect.left)*W/rect.width;
+    const i=Math.round((x-ML)/(W-ML-MR)*(series.length-1));
+    if(i<0||i>=series.length){ch.setAttribute('visibility','hidden');return}
+    const px=X(i),py=Y(series[i]);
+    ch.setAttribute('visibility','visible');
+    chl.setAttribute('x1',px);chl.setAttribute('x2',px);
+    chd.setAttribute('cx',px);chd.setAttribute('cy',py);
+    const bx=Math.min(Math.max(px+8,ML),W-MR-152);
+    chbg.setAttribute('x',bx);chbg.setAttribute('y',MT+2);
+    cht1.setAttribute('x',bx+6);cht1.setAttribute('y',MT+14);
+    cht2.setAttribute('x',bx+6);cht2.setAttribute('y',MT+27);
+    const t=times[i];
+    cht1.textContent=pad(t.getUTCMonth()+1)+'-'+pad(t.getUTCDate())+' '+utcHMS(t).slice(0,5)+' UTC';
+    const ret=(series[i]/series[0]-1)*100;
+    cht2.textContent='$'+fmt(series[i],0)+'  '+sgn(ret,2)+'%';
+  };
+  svg.onmousemove=e=>move(e.clientX);
+  svg.onmouseleave=()=>ch.setAttribute('visibility','hidden');
+  svg.ontouchmove=e=>{move(e.touches[0].clientX)};
+  /* stats + x labels */
+  const r=RANGES[curRange];
+  const rets=series.slice(1).map((v,i)=>v/series[i]-1);
+  const mu=rets.reduce((a,x)=>a+x,0)/rets.length;
+  const sd=Math.sqrt(rets.reduce((a,x)=>a+(x-mu)**2,0)/rets.length)||1e-9;
+  const perYr=365*24*3600e3/r.step;
+  const sharpe=mu/sd*Math.sqrt(perYr);
+  const rng=(series[series.length-1]/series[0]-1)*100;
+  $('eqstats').innerHTML=[
+    ['Equity now','$'+fmt(lv,0),''],
+    ['Δ '+curRange,sgn(rng,2)+'%',cls(rng)],
+    ['Max DD','−'+fmt(dd*100,2)+'%','dn'],
+    ['Sharpe ('+curRange+')',fmt(sharpe,2),''],
+    ['High water','$'+fmt(hi,0),'']
+  ].map(([k,v,c])=>`<div class="eq__stat"><span class="k">${k}</span><span class="v ${c}">${v}</span></div>`).join('');
+  $('eq-x0').textContent=r.lbl(times[0])+' →';
+  $('eq-x1').textContent='→ '+r.lbl(times[times.length-1])+' (NOW)';
+}
+document.querySelectorAll('[data-rg]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('[data-rg]').forEach(x=>x.setAttribute('aria-pressed','false'));
+    b.setAttribute('aria-pressed','true');
+    curRange=b.dataset.rg;genSeries(curRange);renderChart();
+  });
+});
+let rsz;addEventListener('resize',()=>{clearTimeout(rsz);rsz=setTimeout(renderChart,150)});
+
+/* ================= SEC 04 · ALERTS ================= */
+const ALERT_POOL=[
+  ['CRIT','OKX DOGE-PERP funding +0.0912%/8h — 4.2σ above 30d mean','FUND-ENG'],
+  ['CRIT','Liq cluster 94,180–93,900 BTC · est $312M inside 0.8% of mark','LIQMAP'],
+  ['CRIT','DOGE-PERP uPnL −31% of margin — breached −25% desk stop, reduce req sent','RISK-02'],
+  ['WARN','BYBIT cross margin ratio 41% → 46% in 15m','RISK-01'],
+  ['WARN','SOL-PERP mark/index spread 12bp > 8bp limit on OKX','MKT-QC'],
+  ['WARN','ETH DERIBIT MAR27 basis fell 2.1% → 1.4% annualized','BASIS'],
+  ['WARN','ARB open interest +18% in 1h vs price +2.1% — crowding','OI-SCAN'],
+  ['WARN','Funding matrix: 3 cells > 2σ, book net-long same side','FUND-ENG'],
+  ['INFO','Funding accrual settled BINANCE −$1,204 (net payer)','LEDGER'],
+  ['INFO','Order QD-88412 filled 2,400 SOL-PERP @ 154.20 avg / 6 clips','EXEC'],
+  ['INFO','WS-02 reconnected · gap 340ms · 0 msgs lost','GATEWAY'],
+  ['INFO','Hedger rebalanced: net delta $1.62M → $0.94M long','HEDGE'],
+  ['INFO','EOD snapshot QD-OPS-0702 archived to cold store','OPS'],
+  ['WARN','DERIBIT ETH options skew 25Δ −3.1% → −5.8% in 2h','VOL-SURF'],
+];
+const feed=$('feed');
+let alerts=[],alertFilter='ALL';
+function alertRow(a){
+  const li=document.createElement('li');
+  li.className='alert alert--'+a.sev.toLowerCase();
+  li.dataset.sev=a.sev;
+  li.innerHTML=`<span class="alert__t">${a.t}</span>`+
+    `<span class="alert__tag alert__tag--${a.sev.toLowerCase()}">${a.sev}</span>`+
+    `<span class="alert__msg">${a.msg}<span class="alert__src">SRC ${a.src} · ACK PENDING</span></span>`;
+  return li;
+}
+function addAlert(a,isNew){
+  alerts.unshift(a);
+  if(alerts.length>40)alerts.pop();
+  const li=alertRow(a);
+  if(isNew)li.classList.add('is-new');
+  if(alertFilter!=='ALL'&&a.sev!==alertFilter)li.style.display='none';
+  feed.prepend(li);
+  while(feed.children.length>40)feed.lastChild.remove();
+  paintCounts();
+}
+function paintCounts(){
+  const c={ALL:alerts.length,CRIT:0,WARN:0,INFO:0};
+  alerts.forEach(a=>c[a.sev]++);
+  ['ALL','CRIT','WARN','INFO'].forEach(k=>$('ct-'+k).textContent='['+c[k]+']');
+}
+function applyFilter(){
+  [...feed.children].forEach(li=>{
+    li.style.display=(alertFilter==='ALL'||li.dataset.sev===alertFilter)?'':'none';
+  });
+}
+document.querySelectorAll('[data-f]').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed','false'));
+    b.setAttribute('aria-pressed','true');
+    alertFilter=b.dataset.f;applyFilter();
+  });
+});
+/* seed feed with history */
+(function seedAlerts(){
+  const offs=[2,9,17,31,48,66,85,112,140,171];
+  const picks=[0,8,4,9,1,5,10,13,6,11];
+  const now=Date.now();
+  for(let i=picks.length-1;i>=0;i--){
+    const[sev,msg,src]=ALERT_POOL[picks[i]];
+    addAlert({sev,msg,src,t:utcHMS(new Date(now-offs[i]*60e3))},false);
+  }
+})();
+let alertIdx=2;
+setInterval(()=>{
+  const[sev,msg,src]=ALERT_POOL[alertIdx%ALERT_POOL.length];
+  alertIdx+=(alertIdx%3)+1;
+  addAlert({sev,msg,src,t:utcHMS()},true);
+},7000);
+
+/* ================= runtime ticks ================= */
+buildRows();applySort();paintReadouts();
+genSeries(curRange);renderChart();
+
+setInterval(()=>{$('clock').textContent=utcHMS();
+  const ms=new Date();const mins=59-ms.getUTCMinutes()%60;
+  $('ro-fund-t').textContent=(ms.getUTCHours()%8===7&&mins<60?'':'')+pad(Math.floor(((8-(ms.getUTCHours()%8))*60-ms.getUTCMinutes()-1)/60))+'h'+pad(mins%60)+'m';
+},1000);
+$('clock').textContent=utcHMS();
+
+/* price walk */
+setInterval(()=>{
+  const keys=Object.keys(PX);
+  for(let i=0;i<4;i++){
+    const s=keys[Math.floor(Math.random()*keys.length)];
+    PX[s]*=1+(Math.random()-.495)*2*VOL[s]*3;
+    paintTape(s);
+  }
+  rowEls.forEach(r=>paintRow(r,true));
+  paintReadouts();
+},1600);
+
+/* funding drift */
+setInterval(()=>{
+  HM_SYMS.forEach(s=>{FUND[s]=FUND[s].map(v=>v+(Math.random()-.5)*.0008)});
+  POS.forEach(p=>{p.fund=FUND[p.sym][VENUES.indexOf(p.ven)]});
+  paintHM();
+},9000);
+
+/* venue latency */
+const LAT=[12,18,24,31];
+function paintLat(){
+  LAT.forEach((base,i)=>{
+    const v=Math.max(4,Math.round(base+(Math.random()-.4)*8));
+    $('lat-'+i).textContent=v+'ms';
+    const bars=v<12?4:v<20?3:v<32?2:1;
+    document.querySelector(`[data-m="${i}"]`).querySelectorAll('i').forEach((b,j)=>b.classList.toggle('on',j<bars));
+  });
+}
+paintLat();setInterval(paintLat,3000);
+</script>
+</body>
+</html>

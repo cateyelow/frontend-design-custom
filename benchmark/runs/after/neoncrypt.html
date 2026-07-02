@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON CRYPT — Press Sheet NC/PRESS-001 · Pixel-art roguelike on Steam</title>
+<meta name="description" content="NEON CRYPT is a pixel-art roguelike: 40 procedural floors, true permadeath, 94 stacking relics. Wishlist on Steam. Press kit cleared for editorial use.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9" shape-rendering="crispEdges"><rect width="9" height="9" fill="%23FFFFFF"/><g fill="%230F0F12"><rect x="2" y="1" width="5" height="1"/><rect x="1" y="2" width="7" height="3"/><rect x="2" y="5" width="5" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/></g><g fill="%231D2BFF"><rect x="2" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/></g></svg>'>
+<style>
+/* ============================================================
+   NEON CRYPT — PRESS SHEET NC/PRESS-001
+   Family: Swiss-International
+   Mechanics: Archivo everywhere · white/ink/one cold primary ·
+   exposed modular grid (1px ink rules divide every zone) ·
+   NO motion — every state change is instant.
+   ============================================================ */
+
+:root{
+  --paper:#FFFFFF;
+  --ink:#0F0F12;
+  --blue:#1D2BFF;
+  --blue-wash:#EEF0FF;      /* row highlight only, structural */
+  --rule:1px solid var(--ink);
+  --guide:rgba(15,15,18,.055);
+  --pad:40px;
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+*{ transition:none !important; animation:none !important; } /* the family forbids motion */
+
+html{ scroll-behavior:auto; }
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Archivo",sans-serif;
+  font-weight:600;
+  font-size:15.5px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+
+::selection{ background:var(--blue); color:#fff; }
+
+a{ color:inherit; text-decoration:none; }
+a:focus-visible, button:focus-visible{
+  outline:3px solid var(--blue);
+  outline-offset:2px;
+}
+.on-blue a:focus-visible, .on-blue button:focus-visible{
+  outline-color:#fff;
+}
+
+img, svg{ display:block; }
+.px{ shape-rendering:crispEdges; image-rendering:pixelated; }
+
+/* ---------- the sheet: one continuous ruled chart ---------- */
+.sheet{
+  max-width:1400px;
+  margin:0 auto;
+  border-left:var(--rule);
+  border-right:var(--rule);
+  min-height:100vh;
+}
+
+.skip{
+  position:absolute; left:-9999px; top:0;
+  background:var(--ink); color:#fff; font-weight:800;
+  padding:14px 20px; z-index:99;
+}
+.skip:focus{ left:0; }
+
+/* ---------- topbar ---------- */
+.topbar{
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  align-items:stretch;
+  border-bottom:var(--rule);
+  min-height:64px;
+}
+.brand{
+  display:flex; align-items:center; gap:12px;
+  padding:0 20px;
+  font-weight:900; font-size:17px; letter-spacing:-.01em;
+}
+.brand:hover{ background:var(--ink); color:#fff; }
+.brand:hover .skull-ink{ fill:#fff; }
+.topnav{
+  display:flex; justify-content:flex-end; align-items:stretch;
+  border-left:var(--rule);
+  flex-wrap:wrap;
+}
+.topnav a{
+  display:flex; align-items:center; gap:8px;
+  padding:0 22px; min-height:44px;
+  border-right:var(--rule);
+  font-weight:800; font-size:13px; text-transform:uppercase;
+}
+.topnav a i{ font-style:normal; color:var(--blue); font-weight:900; }
+.topnav a:hover{ background:var(--ink); color:#fff; }
+.topnav a:hover i{ color:#fff; }
+.sheetno{
+  display:flex; align-items:center;
+  padding:0 20px;
+  font-weight:800; font-size:12px;
+  font-variant-numeric:tabular-nums;
+}
+
+/* ---------- exposed 12-col ruler ---------- */
+.ruler{
+  display:grid; grid-template-columns:repeat(12,1fr);
+  border-bottom:var(--rule);
+}
+.ruler span{
+  border-right:var(--rule);
+  font-size:9px; font-weight:700; padding:3px 0 3px 6px;
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+.ruler span:last-child{ border-right:none; }
+
+/* ---------- masthead ---------- */
+.masthead{
+  display:grid;
+  grid-template-columns:7fr 5fr;
+  border-bottom:var(--rule);
+  background-image:repeating-linear-gradient(
+    to right,
+    transparent 0,
+    transparent calc(8.3333% - 1px),
+    var(--guide) calc(8.3333% - 1px),
+    var(--guide) 8.3333%
+  );
+}
+.mast-main{ padding:56px var(--pad) 44px; }
+.title{
+  font-size:clamp(4rem, 12.5vw, 12.2rem);
+  font-weight:900;
+  line-height:.86;
+  letter-spacing:-.035em;
+  text-transform:uppercase;
+}
+.title .row2{ color:var(--blue); display:block; }
+.descriptor{
+  margin-top:34px;
+  max-width:34em;
+  font-size:19px; line-height:1.5; font-weight:600;
+}
+.descriptor strong{ font-weight:900; }
+.platforms{
+  margin-top:30px;
+  display:flex; flex-wrap:wrap; gap:0;
+}
+.platforms span{
+  border:var(--rule);
+  margin-right:-1px; margin-bottom:-1px;
+  padding:10px 16px;
+  font-size:12px; font-weight:800; text-transform:uppercase;
+  letter-spacing:.04em;
+}
+.platforms span.hot{ background:var(--blue); color:#fff; border-color:var(--ink); }
+
+.mast-side{
+  border-left:var(--rule);
+  display:flex; flex-direction:column;
+  background:var(--paper);
+}
+.factsheet{ flex:1; }
+.factsheet caption{
+  text-align:left;
+  padding:14px 24px;
+  font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.04em;
+  border-bottom:var(--rule);
+  color:var(--blue);
+}
+.factsheet{ width:100%; border-collapse:collapse; }
+.factsheet th, .factsheet td{
+  border-bottom:var(--rule);
+  padding:13px 24px;
+  text-align:left; vertical-align:top;
+  font-size:14px;
+}
+.factsheet th{
+  width:38%;
+  font-weight:800; text-transform:uppercase; font-size:11.5px; letter-spacing:.04em;
+  border-right:var(--rule);
+}
+.factsheet td{ font-weight:600; font-variant-numeric:tabular-nums; }
+.factsheet a{ color:var(--blue); font-weight:800; }
+.factsheet a:hover{ background:var(--blue); color:#fff; }
+.mast-cta{
+  display:flex; align-items:center; justify-content:space-between; gap:14px;
+  background:var(--blue); color:#fff;
+  padding:22px 24px;
+  font-weight:900; font-size:17px; text-transform:uppercase; letter-spacing:.01em;
+  min-height:64px;
+}
+.mast-cta:hover{ background:var(--ink); }
+.mast-cta .arr{ font-weight:900; }
+
+/* ---------- static status strip (no marquee — the family forbids motion) ---------- */
+.strip{
+  background:var(--ink); color:#fff;
+  border-bottom:var(--rule);
+  display:flex; flex-wrap:wrap;
+  padding:10px var(--pad);
+  gap:8px 26px;
+  font-size:12.5px; font-weight:800; text-transform:uppercase;
+}
+.strip b{ color:var(--blue); background:#fff; padding:0 6px; font-weight:900; }
+.strip .dia{ color:var(--blue); }
+
+/* ---------- section header rows ---------- */
+.sec-head{
+  display:grid;
+  grid-template-columns:110px 1fr auto;
+  align-items:stretch;
+  border-bottom:var(--rule);
+}
+.sec-head .no{
+  border-right:var(--rule);
+  display:flex; align-items:center; justify-content:center;
+  font-size:44px; font-weight:900; color:var(--blue);
+  font-variant-numeric:tabular-nums;
+  padding:18px 0;
+}
+.sec-head h2{
+  display:flex; align-items:center;
+  padding:18px 28px;
+  font-size:clamp(1.9rem, 3.4vw, 3.2rem);
+  font-weight:900; text-transform:uppercase; letter-spacing:-.02em;
+  line-height:1;
+}
+.sec-head .anno{
+  border-left:var(--rule);
+  display:flex; align-items:center;
+  padding:0 24px;
+  font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em;
+  max-width:260px; text-align:right;
+}
+
+/* ---------- 01 footage plates ---------- */
+.plates{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  border-bottom:var(--rule);
+}
+.plate{
+  border-right:var(--rule);
+  padding:26px 26px 24px;
+}
+.plate:last-child{ border-right:none; }
+.frame{
+  position:relative;
+  border:var(--rule);
+  background:var(--ink);
+}
+.frame svg{ width:100%; height:auto; }
+.giftag{
+  position:absolute; top:0; right:0;
+  background:var(--blue); color:#fff;
+  font-size:11px; font-weight:900; letter-spacing:.06em;
+  padding:5px 10px;
+  border-left:var(--rule); border-bottom:var(--rule);
+}
+.plate-cap{
+  display:flex; justify-content:space-between; gap:10px;
+  border:var(--rule); border-top:none;
+  padding:10px 12px;
+  font-size:12px; font-weight:800; text-transform:uppercase;
+  font-variant-numeric:tabular-nums;
+}
+.plate-cap .fig{ color:var(--blue); }
+.plate-cap .meta{ font-weight:700; color:var(--ink); text-align:right; }
+.plate p{
+  margin-top:14px;
+  font-size:14px; line-height:1.5; font-weight:600;
+}
+.plates-note{
+  border-bottom:var(--rule);
+  padding:12px var(--pad);
+  font-size:12.5px; font-weight:700;
+  display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;
+}
+.plates-note em{ font-style:normal; color:var(--blue); font-weight:900; }
+
+/* ---------- 02 specification ---------- */
+.feat{
+  display:grid;
+  grid-template-columns:110px minmax(240px,3.2fr) 4.6fr 3fr;
+  border-bottom:var(--rule);
+}
+.feat .fno{
+  border-right:var(--rule);
+  padding:30px 0;
+  display:flex; justify-content:center;
+  font-weight:900; font-size:15px; color:var(--blue);
+  font-variant-numeric:tabular-nums;
+}
+.feat h3{
+  padding:26px 28px;
+  font-size:clamp(1.7rem, 2.6vw, 2.6rem);
+  font-weight:900; text-transform:uppercase; letter-spacing:-.02em; line-height:.95;
+}
+.feat h3 small{
+  display:block; font-size:13px; font-weight:700; letter-spacing:0;
+  text-transform:none; margin-top:10px; color:var(--blue);
+}
+.feat .copy{
+  border-left:var(--rule);
+  padding:30px 32px;
+  font-size:15.5px; line-height:1.6; max-width:56ch;
+}
+.feat .copy strong{ font-weight:900; }
+.feat .data{
+  border-left:var(--rule);
+  display:flex; flex-direction:column; justify-content:stretch;
+}
+.feat .data div{
+  flex:1;
+  display:flex; justify-content:space-between; align-items:center; gap:12px;
+  border-bottom:var(--rule);
+  padding:10px 22px;
+  font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.04em;
+}
+.feat .data div:last-child{ border-bottom:none; }
+.feat .data b{
+  font-size:15px; font-weight:900; color:var(--blue);
+  font-variant-numeric:tabular-nums; text-transform:none;
+}
+
+/* relic index strip */
+.relic-head{
+  display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap;
+  border-bottom:var(--rule);
+  padding:14px var(--pad);
+  font-size:13px; font-weight:900; text-transform:uppercase;
+}
+.relic-head span{ color:var(--blue); }
+.relics{
+  display:grid;
+  grid-template-columns:repeat(9,1fr);
+  border-bottom:var(--rule);
+}
+.relic{
+  border-right:var(--rule);
+  padding:18px 10px 14px;
+  display:flex; flex-direction:column; align-items:center; gap:12px;
+}
+.relic svg{ width:44px; height:44px; }
+.relic figcaption{
+  font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.05em;
+  text-align:center;
+}
+.relic-more{
+  background:var(--blue); color:#fff;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  padding:14px 8px;
+}
+.relic-more b{ font-size:30px; font-weight:900; font-variant-numeric:tabular-nums; }
+.relic-more span{ font-size:9.5px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; text-align:center; }
+
+/* ---------- 03 wishlist (blue field) ---------- */
+.wishlist{
+  background:var(--blue); color:#fff;
+  border-bottom:var(--rule);
+  position:relative;
+}
+.wishlist .sec-head{ border-bottom:1px solid #fff; }
+.wishlist .sec-head .no{ color:#fff; border-right-color:#fff; }
+.wishlist .sec-head .anno{ border-left-color:#fff; color:#fff; }
+.wish-body{
+  display:grid;
+  grid-template-columns:7fr 5fr;
+}
+.wish-copy{ padding:56px var(--pad) 64px; }
+.wish-copy h3{
+  font-size:clamp(2.4rem, 5vw, 4.4rem);
+  font-weight:900; text-transform:uppercase; line-height:.92; letter-spacing:-.025em;
+  max-width:13em;
+  text-wrap:balance;
+}
+.wish-copy p{
+  margin-top:26px; max-width:36em;
+  font-size:17px; line-height:1.55; font-weight:600;
+}
+.wish-copy p b{ font-weight:900; background:#fff; color:var(--blue); padding:0 5px; }
+.wish-actions{
+  border-left:1px solid #fff;
+  display:flex; flex-direction:column;
+}
+.btn-wish{
+  flex:1;
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+  background:#fff; color:var(--ink);
+  padding:34px 32px;
+  font-size:clamp(1.25rem, 1.8vw, 1.7rem);
+  font-weight:900; text-transform:uppercase; letter-spacing:-.01em;
+  border-bottom:1px solid #fff;
+  min-height:120px;
+}
+.btn-wish:hover{ background:var(--ink); color:#fff; }
+.wish-notes{ padding:24px 32px; display:flex; flex-direction:column; gap:14px; }
+.wish-notes div{
+  display:flex; gap:12px; align-items:baseline;
+  font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.03em;
+}
+.wish-notes i{ font-style:normal; font-weight:900; }
+.wish-steps{
+  position:absolute; right:0; bottom:0; width:96px; height:96px;
+}
+@media (max-width:700px){ .wish-steps{ display:none; } }
+
+/* ---------- 04 press kit ---------- */
+.kit-intro{
+  border-bottom:var(--rule);
+  padding:26px var(--pad);
+  display:grid; grid-template-columns:minmax(0,58ch) 1fr; gap:24px;
+  font-size:16px; line-height:1.55;
+}
+.kit-intro .stamp{
+  justify-self:end; align-self:center;
+  border:3px solid var(--blue); color:var(--blue);
+  padding:10px 18px;
+  font-size:13px; font-weight:900; text-transform:uppercase; letter-spacing:.06em;
+  transform:rotate(-2deg);
+  white-space:nowrap;
+}
+.table-wrap{ overflow-x:auto; border-bottom:var(--rule); }
+.kit-table{
+  width:100%; min-width:720px;
+  border-collapse:collapse;
+}
+.kit-table th{
+  background:var(--ink); color:#fff;
+  text-align:left;
+  padding:12px 20px;
+  font-size:11.5px; font-weight:800; text-transform:uppercase; letter-spacing:.05em;
+  border-right:1px solid #fff;
+}
+.kit-table th:last-child{ border-right:none; }
+.kit-table td{
+  border-bottom:var(--rule); border-right:var(--rule);
+  padding:14px 20px;
+  font-size:14px; font-weight:600;
+  vertical-align:top;
+}
+.kit-table td:last-child{ border-right:none; }
+.kit-table td.file{ font-weight:900; white-space:nowrap; }
+.kit-table td.size{ text-align:right; font-variant-numeric:tabular-nums; font-weight:800; white-space:nowrap; }
+.kit-table td.fmt{ text-transform:uppercase; font-size:12px; font-weight:800; white-space:nowrap; }
+.kit-table tbody tr:hover td{ background:var(--blue-wash); }
+.kit-table tbody tr:last-child td{ border-bottom:none; }
+
+.kit-actions{
+  display:grid; grid-template-columns:1fr 1fr;
+  border-bottom:var(--rule);
+}
+.btn-kit{
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+  background:var(--blue); color:#fff;
+  padding:32px var(--pad);
+  font-size:clamp(1.15rem, 1.6vw, 1.5rem);
+  font-weight:900; text-transform:uppercase;
+  min-height:100px;
+}
+.btn-kit:hover{ background:var(--ink); }
+.kit-contact{
+  border-left:var(--rule);
+  padding:24px var(--pad);
+  display:flex; flex-direction:column; justify-content:center; gap:8px;
+  font-size:13.5px; font-weight:700;
+}
+.kit-contact .lbl{
+  font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.05em; color:var(--blue);
+}
+.kit-contact a.mail{
+  font-size:clamp(1.1rem, 1.5vw, 1.4rem);
+  font-weight:900; color:var(--ink);
+  display:inline-block; padding:4px 0; min-height:44px; display:flex; align-items:center;
+}
+.kit-contact a.mail:hover{ background:var(--blue); color:#fff; }
+
+/* ---------- footer ---------- */
+footer{
+  display:grid; grid-template-columns:auto 1fr auto;
+  gap:24px; align-items:center;
+  padding:20px var(--pad);
+  font-size:12px; font-weight:700;
+}
+footer .fbrand{ display:flex; align-items:center; gap:10px; font-weight:900; font-size:13px; }
+footer .legal{ line-height:1.6; }
+footer .fno{ font-variant-numeric:tabular-nums; text-align:right; }
+footer a{ color:var(--blue); font-weight:800; }
+footer a:hover{ background:var(--blue); color:#fff; }
+
+/* ============================================================
+   RESPONSIVE — usable at 375px
+   ============================================================ */
+@media (max-width:1080px){
+  :root{ --pad:28px; }
+  .feat{ grid-template-columns:80px 1fr; }
+  .feat .fno{ padding:28px 0; }
+  .feat h3{ padding-bottom:8px; }
+  .feat .copy{ grid-column:2; border-left:none; padding:0 28px 24px; }
+  .feat .data{ grid-column:1 / -1; border-left:none; border-top:var(--rule); flex-direction:row; flex-wrap:wrap; }
+  .feat .data div{ flex:1 1 40%; border-right:var(--rule); }
+  .relics{ grid-template-columns:repeat(3,1fr); }
+  .relic:nth-child(3n){ border-right:none; }
+  .relic{ border-bottom:var(--rule); }
+  .relic-more{ border-bottom:var(--rule); }
+}
+@media (max-width:900px){
+  .masthead{ grid-template-columns:1fr; }
+  .mast-side{ border-left:none; border-top:var(--rule); }
+  .plates{ grid-template-columns:1fr; }
+  .plate{ border-right:none; border-bottom:var(--rule); }
+  .plate:last-child{ border-bottom:none; }
+  .wish-body{ grid-template-columns:1fr; }
+  .wish-actions{ border-left:none; border-top:1px solid #fff; }
+  .kit-actions{ grid-template-columns:1fr; }
+  .kit-contact{ border-left:none; border-top:var(--rule); }
+  .sec-head{ grid-template-columns:80px 1fr; }
+  .sec-head .anno{ display:none; }
+  .topbar{ grid-template-columns:1fr auto; }
+  .brand{ padding:12px 16px; }
+  .sheetno{ display:none; }
+  .topnav{ grid-column:1 / -1; border-left:none; border-top:var(--rule); justify-content:flex-start; }
+  .topnav a{ flex:1; justify-content:center; padding:0 8px; }
+}
+@media (max-width:560px){
+  :root{ --pad:18px; }
+  body{ font-size:15px; }
+  .sec-head{ grid-template-columns:60px 1fr; }
+  .sec-head .no{ font-size:26px; padding:14px 0; }
+  .sec-head h2{ font-size:1.55rem; padding:14px 16px; letter-spacing:-.01em; }
+  .kit-intro{ grid-template-columns:1fr; }
+  .kit-intro .stamp{ justify-self:start; }
+  .feat .data div{ flex:1 1 100%; border-right:none; }
+  .ruler span:nth-child(n+7){ font-size:0; }
+  .strip{ gap:6px 18px; }
+  footer{ grid-template-columns:1fr; gap:12px; }
+  footer .fno{ text-align:left; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#footage">Skip to content</a>
+
+<div class="sheet">
+
+  <!-- ══ TOPBAR ══ -->
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="NEON CRYPT — back to top">
+      <svg class="px" width="22" height="22" viewBox="0 0 9 9" aria-hidden="true">
+        <g class="skull-ink" fill="#0F0F12">
+          <rect x="2" y="1" width="5" height="1"/><rect x="1" y="2" width="7" height="3"/>
+          <rect x="2" y="5" width="5" height="1"/>
+          <rect x="2" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/>
+        </g>
+        <g fill="#1D2BFF"><rect x="2" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/></g>
+      </svg>
+      NEON CRYPT
+    </a>
+    <nav class="topnav" aria-label="Sections">
+      <a href="#footage"><i>01</i> Footage</a>
+      <a href="#spec"><i>02</i> Specification</a>
+      <a href="#wishlist"><i>03</i> Wishlist</a>
+      <a href="#presskit"><i>04</i> Press kit</a>
+    </nav>
+    <div class="sheetno" aria-hidden="true">NC/PRESS-001</div>
+  </header>
+
+  <!-- ══ EXPOSED GRID RULER ══ -->
+  <div class="ruler" aria-hidden="true">
+    <span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span>
+    <span>07</span><span>08</span><span>09</span><span>10</span><span>11</span><span>12</span>
+  </div>
+
+  <!-- ══ MASTHEAD ══ -->
+  <section class="masthead" id="top">
+    <div class="mast-main">
+      <h1 class="title">Neon<span class="row2">Crypt</span></h1>
+      <p class="descriptor">
+        A <strong>pixel-art roguelike</strong> about robbing a tomb that rearranges itself.
+        Forty floors down. One life. Ninety-four reasons to go back in.
+      </p>
+      <div class="platforms" role="list" aria-label="Platforms">
+        <span role="listitem" class="hot">Steam</span>
+        <span role="listitem">Windows</span>
+        <span role="listitem">Linux</span>
+        <span role="listitem">Steam Deck Verified</span>
+        <span role="listitem">Q1 2027</span>
+      </div>
+    </div>
+    <aside class="mast-side" aria-label="Fact sheet">
+      <table class="factsheet">
+        <caption>Fact sheet</caption>
+        <tbody>
+          <tr><th scope="row">Developer</th><td>Ossuary Works — 3 people, Rotterdam</td></tr>
+          <tr><th scope="row">Genre</th><td>Turn-based roguelike, permadeath</td></tr>
+          <tr><th scope="row">Release</th><td>Q1 2027 · demo at Next Fest, Oct 2026</td></tr>
+          <tr><th scope="row">Price</th><td>USD 19.99</td></tr>
+          <tr><th scope="row">Engine</th><td>In-house, 31,204 lines of C</td></tr>
+          <tr><th scope="row">Press</th><td><a href="mailto:press@neoncrypt.game">press@neoncrypt.game</a></td></tr>
+        </tbody>
+      </table>
+      <a class="mast-cta" href="https://store.steampowered.com/app/0000000/NEON_CRYPT/">
+        Wishlist on Steam <span class="arr">→</span>
+      </a>
+    </aside>
+  </section>
+
+  <!-- ══ STATUS STRIP (static — no motion in this family) ══ -->
+  <div class="strip" aria-label="Status">
+    <span><b>OPEN</b> Wishlists</span>
+    <span class="dia">◆</span>
+    <span>Release Q1 2027</span>
+    <span class="dia">◆</span>
+    <span>Demo — Steam Next Fest Oct 2026</span>
+    <span class="dia">◆</span>
+    <span>Press kit 144 MB, cleared for use</span>
+  </div>
+
+  <!-- ══ 01 FOOTAGE ══ -->
+  <section id="footage" aria-labelledby="h-footage">
+    <div class="sec-head">
+      <div class="no" aria-hidden="true">01</div>
+      <h2 id="h-footage">Footage</h2>
+      <div class="anno">3 loops · captured in-engine · placeholders until embargo lifts</div>
+    </div>
+
+    <div class="plates">
+      <!-- FIG.01 — THE DESCENT : procedural floor map -->
+      <figure class="plate">
+        <div class="frame">
+          <svg class="px" viewBox="0 0 64 36" role="img" aria-label="Pixel-art placeholder: top-down map of a procedurally generated dungeon floor">
+            <rect x="0" y="0" width="64" height="36" fill="#0F0F12"/>
+            <g fill="#FFFFFF">
+              <rect x="3" y="4" width="14" height="10"/>
+              <rect x="17" y="8" width="10" height="2"/>
+              <rect x="27" y="5" width="12" height="8"/>
+              <rect x="32" y="13" width="2" height="7"/>
+              <rect x="26" y="20" width="14" height="10"/>
+              <rect x="40" y="24" width="8" height="2"/>
+              <rect x="48" y="20" width="12" height="10"/>
+              <rect x="39" y="8" width="11" height="2"/>
+              <rect x="50" y="6" width="8" height="6"/>
+            </g>
+            <!-- player -->
+            <rect x="8" y="8" width="2" height="2" fill="#1D2BFF"/>
+            <!-- corridor trap -->
+            <rect x="21" y="8" width="1" height="1" fill="#1D2BFF"/>
+            <rect x="23" y="9" width="1" height="1" fill="#1D2BFF"/>
+            <!-- shrine in room B -->
+            <rect x="32" y="7" width="2" height="3" fill="#1D2BFF"/>
+            <rect x="32" y="6" width="2" height="1" fill="#0F0F12"/>
+            <!-- chest in room C -->
+            <rect x="31" y="24" width="3" height="2" fill="#1D2BFF"/>
+            <rect x="32" y="24" width="1" height="1" fill="#FFFFFF"/>
+            <!-- stairs down in room D -->
+            <g fill="#0F0F12">
+              <rect x="52" y="26" width="4" height="1"/><rect x="53" y="25" width="3" height="1"/>
+              <rect x="54" y="24" width="2" height="1"/><rect x="55" y="23" width="1" height="1"/>
+            </g>
+            <!-- secret room marker -->
+            <rect x="53" y="8" width="2" height="2" fill="#1D2BFF"/>
+          </svg>
+          <span class="giftag" aria-hidden="true">GIF</span>
+        </div>
+        <figcaption class="plate-cap">
+          <span class="fig">FIG.01 — The Descent</span>
+          <span class="meta">640×360 · 8.4 MB · loop</span>
+        </figcaption>
+        <p>Floor 7, seed <strong>8F-2C-91</strong>. This layout was generated 0.4 seconds before the frame you are looking at.</p>
+      </figure>
+
+      <!-- FIG.02 — ONE MISTAKE : combat -->
+      <figure class="plate">
+        <div class="frame">
+          <svg class="px" viewBox="0 0 64 36" role="img" aria-label="Pixel-art placeholder: a knight swings at a skeleton in turn-based combat">
+            <rect x="0" y="0" width="64" height="36" fill="#0F0F12"/>
+            <rect x="0" y="30" width="64" height="1" fill="#FFFFFF"/>
+            <!-- hanging chains -->
+            <g fill="#FFFFFF">
+              <rect x="6" y="3" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="6" y="7" width="1" height="1"/>
+              <rect x="58" y="4" width="1" height="1"/><rect x="58" y="6" width="1" height="1"/>
+            </g>
+            <!-- HP pips -->
+            <g fill="#1D2BFF">
+              <rect x="2" y="2" width="2" height="2"/><rect x="5" y="2" width="2" height="2"/><rect x="8" y="2" width="2" height="2"/>
+            </g>
+            <g fill="#FFFFFF">
+              <rect x="11" y="2" width="1" height="1"/><rect x="12" y="3" width="1" height="1"/>
+              <rect x="14" y="2" width="1" height="1"/><rect x="15" y="3" width="1" height="1"/>
+            </g>
+            <!-- knight -->
+            <g fill="#1D2BFF">
+              <rect x="16" y="12" width="6" height="4"/>
+              <rect x="15" y="16" width="8" height="8"/>
+              <rect x="23" y="17" width="3" height="2"/>
+              <rect x="16" y="24" width="3" height="6"/><rect x="20" y="24" width="3" height="6"/>
+            </g>
+            <rect x="20" y="13" width="2" height="1" fill="#FFFFFF"/>
+            <!-- sword + guard -->
+            <rect x="27" y="9" width="1" height="8" fill="#FFFFFF"/>
+            <rect x="26" y="16" width="3" height="1" fill="#FFFFFF"/>
+            <!-- slash arc -->
+            <g fill="#1D2BFF">
+              <rect x="29" y="8" width="1" height="1"/><rect x="31" y="7" width="1" height="1"/><rect x="33" y="7" width="1" height="1"/>
+              <rect x="35" y="8" width="1" height="1"/><rect x="37" y="10" width="1" height="1"/><rect x="38" y="12" width="1" height="1"/>
+            </g>
+            <!-- skeleton -->
+            <g fill="#FFFFFF">
+              <rect x="40" y="12" width="5" height="4"/>
+              <rect x="41" y="16" width="3" height="1"/>
+              <rect x="42" y="17" width="1" height="8"/>
+              <rect x="40" y="18" width="5" height="1"/><rect x="40" y="20" width="5" height="1"/><rect x="40" y="22" width="5" height="1"/>
+              <rect x="39" y="18" width="1" height="4"/><rect x="45" y="18" width="1" height="4"/>
+              <rect x="41" y="25" width="3" height="1"/>
+              <rect x="41" y="26" width="1" height="4"/><rect x="44" y="26" width="1" height="4"/>
+            </g>
+            <g fill="#0F0F12"><rect x="41" y="13" width="1" height="1"/><rect x="43" y="13" width="1" height="1"/></g>
+            <!-- hit sparks -->
+            <g fill="#1D2BFF">
+              <rect x="39" y="11" width="1" height="1"/><rect x="46" y="11" width="1" height="1"/><rect x="46" y="15" width="1" height="1"/>
+            </g>
+          </svg>
+          <span class="giftag" aria-hidden="true">GIF</span>
+        </div>
+        <figcaption class="plate-cap">
+          <span class="fig">FIG.02 — One Mistake</span>
+          <span class="meta">640×360 · 11.2 MB · loop</span>
+        </figcaption>
+        <p>The Marrow Court. The Bone Adjutant reads your last three moves — <strong>it knows you always step left</strong>.</p>
+      </figure>
+
+      <!-- FIG.03 — THE VAULT : relic on pedestal -->
+      <figure class="plate">
+        <div class="frame">
+          <svg class="px" viewBox="0 0 64 36" role="img" aria-label="Pixel-art placeholder: a relic floating above a pedestal in a vault">
+            <rect x="0" y="0" width="64" height="36" fill="#0F0F12"/>
+            <rect x="0" y="30" width="64" height="1" fill="#FFFFFF"/>
+            <!-- alcoves -->
+            <g fill="#FFFFFF">
+              <rect x="4" y="8" width="6" height="1"/><rect x="4" y="13" width="6" height="1"/>
+              <rect x="4" y="9" width="1" height="4"/><rect x="9" y="9" width="1" height="4"/>
+            </g>
+            <rect x="6" y="10" width="2" height="2" fill="#1D2BFF"/>
+            <g fill="#FFFFFF">
+              <rect x="54" y="8" width="6" height="1"/><rect x="54" y="13" width="6" height="1"/>
+              <rect x="54" y="9" width="1" height="4"/><rect x="59" y="9" width="1" height="4"/>
+              <rect x="56" y="10" width="2" height="2"/>
+            </g>
+            <!-- candles -->
+            <rect x="13" y="26" width="2" height="4" fill="#FFFFFF"/>
+            <rect x="13" y="24" width="2" height="2" fill="#1D2BFF"/>
+            <rect x="49" y="26" width="2" height="4" fill="#FFFFFF"/>
+            <rect x="49" y="24" width="2" height="2" fill="#1D2BFF"/>
+            <!-- pedestal -->
+            <g fill="#FFFFFF">
+              <rect x="26" y="29" width="12" height="1"/>
+              <rect x="28" y="27" width="8" height="2"/>
+              <rect x="30" y="24" width="4" height="3"/>
+            </g>
+            <!-- relic diamond -->
+            <g fill="#1D2BFF">
+              <rect x="32" y="12" width="1" height="1"/>
+              <rect x="31" y="13" width="3" height="1"/>
+              <rect x="30" y="14" width="5" height="1"/>
+              <rect x="31" y="15" width="3" height="1"/>
+              <rect x="32" y="16" width="1" height="1"/>
+            </g>
+            <rect x="31" y="13" width="1" height="1" fill="#FFFFFF"/>
+            <!-- glow dither -->
+            <g fill="#1D2BFF">
+              <rect x="28" y="14" width="1" height="1"/><rect x="36" y="14" width="1" height="1"/>
+              <rect x="30" y="11" width="1" height="1"/><rect x="34" y="11" width="1" height="1"/>
+              <rect x="32" y="9" width="1" height="1"/>
+              <rect x="30" y="18" width="1" height="1"/><rect x="34" y="18" width="1" height="1"/>
+              <rect x="32" y="20" width="1" height="1"/>
+            </g>
+          </svg>
+          <span class="giftag" aria-hidden="true">GIF</span>
+        </div>
+        <figcaption class="plate-cap">
+          <span class="fig">FIG.03 — The Vault</span>
+          <span class="meta">640×360 · 6.1 MB · loop</span>
+        </figcaption>
+        <p>A relic under glass. Taking it is the easy part. <strong>The room heard you take it.</strong></p>
+      </figure>
+    </div>
+    <div class="plates-note">
+      <span>Capture rig: in-engine, 640×360 native, 60 fps → 30 fps GIF, nearest-neighbour only. <em>No smoothing, ever.</em></span>
+      <span>Press may request raw MP4 masters — see section 04.</span>
+    </div>
+  </section>
+
+  <!-- ══ 02 SPECIFICATION ══ -->
+  <section id="spec" aria-labelledby="h-spec">
+    <div class="sec-head">
+      <div class="no" aria-hidden="true">02</div>
+      <h2 id="h-spec">Specification</h2>
+      <div class="anno">what the game is, stated in numbers</div>
+    </div>
+
+    <div class="feat">
+      <div class="fno" aria-hidden="true">F-01</div>
+      <h3>Procedural floors<small>The crypt is grown, not built</small></h3>
+      <div class="copy">
+        <p>Forty floors, and none of them are yours. Rooms, traps, shrines, vault doors and the
+        monsters behind them are assembled from a <strong>64-bit seed</strong> the moment you step in.
+        Type a friend's seed at the well and you race their exact crypt — same layout, same relic
+        pool, same mistakes available.</p>
+      </div>
+      <dl class="data">
+        <div><dt>Floors</dt><dd><b>40</b></dd></div>
+        <div><dt>Biomes</dt><dd><b>9</b></dd></div>
+        <div><dt>Hand-authored rooms</dt><dd><b>312</b></dd></div>
+        <div><dt>Seeds</dt><dd><b>shareable</b></dd></div>
+      </dl>
+    </div>
+
+    <div class="feat">
+      <div class="fno" aria-hidden="true">F-02</div>
+      <h3>Permadeath<small>The save file is the first casualty</small></h3>
+      <div class="copy">
+        <p>Death deletes the save. No checkpoints, no continues, no mercy rewind buried in the
+        options menu. But the crypt keeps what it kills: <strong>your corpse — and everything strapped
+        to it — waits on the floor where you fell.</strong> The next run can loot it. Or walk past.</p>
+      </div>
+      <dl class="data">
+        <div><dt>Lives</dt><dd><b>1</b></dd></div>
+        <div><dt>Checkpoints</dt><dd><b>0</b></dd></div>
+        <div><dt>Continues</dt><dd><b>0</b></dd></div>
+        <div><dt>Corpse recovery</dt><dd><b>yes</b></dd></div>
+      </dl>
+    </div>
+
+    <div class="feat">
+      <div class="fno" aria-hidden="true">F-03</div>
+      <h3>90+ relics<small>All of them stack. That is the problem.</small></h3>
+      <div class="copy">
+        <p><strong>94 relics at launch, and every one of them stacks.</strong> Chain the Tin Crown into
+        the Mirror Femur and watch the damage math fold in on itself. Eleven are cursed and lie
+        about what they do. The synergies are intended. So are the disasters.</p>
+      </div>
+      <dl class="data">
+        <div><dt>Relics at launch</dt><dd><b>94</b></dd></div>
+        <div><dt>Cursed</dt><dd><b>11</b></dd></div>
+        <div><dt>Stack limit</dt><dd><b>none</b></dd></div>
+        <div><dt>Duplicates</dt><dd><b>allowed</b></dd></div>
+      </dl>
+    </div>
+
+    <!-- relic index strip -->
+    <div class="relic-head">
+      <span>Relic index — excerpt</span>
+      <span aria-hidden="true">94 catalogued · rendered at native 11×11 px</span>
+    </div>
+    <div class="relics">
+      <figure class="relic">
+        <svg class="px" viewBox="0 0 11 11" aria-hidden="true">
+          <g fill="#0F0F12">
+            <rect x="3" y="1" width="5" height="1"/><rect x="2" y="2" width="7" height="3"/>
+            <rect x="3" y="5" width="5" height="1"/><rect x="4" y="6" width="3" height="1"/>
+            <rect x="3" y="7" width="1" height="1"/><rect x="5" y="7" width="1" height="1"/><rect x="7" y="7" width="1" height="1"/>
+          </g>
+          <g fill="#1D2BFF"><rect x="3" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/></g>
+        </svg>
+        <figcaption>Grinning Toll</figcaption>
+      </figure>
+      <figure class="relic">
+        <svg class="px" viewBox="0 0 11 11" aria-hidden="true">
+          <g fill="#0F0F12">
+            <rect x="2" y="3" width="3" height="1"/><rect x="1" y="4" width="1" height="3"/>
+            <rect x="5" y="4" width="1" height="3"/><rect x="2" y="7" width="3" height="1"/>
+            <rect x="6" y="5" width="4" height="1"/><rect x="9" y="6" width="1" height="2"/><rect x="7" y="6" width="1" height="1"/>
+          </g>
+          <rect x="3" y="5" width="1" height="1" fill="#1D2BFF"/>
+        </svg>
+        <figcaption>Warden's Key</figcaption>
+      </figure>
+      <figure class="relic">
+        <svg class="px" viewBox="0 0 11 11" aria-hidden="true">
+          <g fill="#0F0F12">
+            <rect x="3" y="3" width="5" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/>
+            <rect x="1" y="5" width="1" height="1"/><rect x="9" y="5" width="1" height="1"/>
+            <rect x="2" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/>
+            <rect x="3" y="7" width="5" height="1"/>
+          </g>
+          <g fill="#1D2BFF"><rect x="5" y="4" width="1" height="3"/><rect x="4" y="5" width="3" height="1"/></g>
+        </svg>
+        <figcaption>Lidless Eye</figcaption>
+      </figure>
+      <figure class="relic">
+        <svg class="px" viewBox="0 0 11 11" aria-hidden="true">
+          <g fill="#0F0F12">
+            <rect x="2" y="2" width="7" height="1"/><rect x="3" y="3" width="5" height="2"/>
+            <rect x="4" y="5" width="3" height="1"/><rect x="5" y="6" width="1" height="2"/>
+            <rect x="3" y="8" width="5" height="1"/>
+          </g>
+          <g fill="#1D2BFF"><rect x="3" y="3" width="5" height="1"/><rect x="5" y="1" width="1" height="1"/></g>
+        </svg>
+        <figcaption>Last Chalice</figcaption>
+      </figure>
+      <figure class="relic">
+        <svg class="px" viewBox="0 0 11 11" aria-hidden="true">
+          <g fill="#0F0F12">
+            <rect x="4" y="4" width="3" height="1"/><rect x="3" y="5" width="1" height="3"/>
+            <rect x="7" y="5" width="1" height="3"/><rect x="4" y="8" width="3" height="1"/>
+          </g>
+          <g fill="#1D2BFF"><rect x="4" y="1" width="3" height="2"/><rect x="5" y="3" width="1" height="1"/></g>
+        </svg>
+        <figcaption>Widow's Band</figcaption>
+      </figure>
+      <figure class="relic">
+        <svg class="px" viewBox="0 0 11 11" aria-hidden="true">
+          <g fill="#0F0F12">
+            <rect x="2" y="1" width="7" height="1"/><rect x="2" y="9" width="7" height="1"/>
+            <rect x="3" y="2" width="1" height="2"/><rect x="7" y="2" width="1" height="2"/>
+            <rect x="4" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/>
+            <rect x="4" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/>
+            <rect x="3" y="7" width="1" height="2"/><rect x="7" y="7" width="1" height="2"/>
+          </g>
+          <g fill="#1D2BFF"><rect x="5" y="3" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="4" y="8" width="3" height="1"/></g>
+        </svg>
+        <figcaption>Borrowed Hour</figcaption>
+      </figure>
+      <figure class="relic">
+        <svg class="px" viewBox="0 0 11 11" aria-hidden="true">
+          <g fill="#0F0F12">
+            <rect x="2" y="4" width="1" height="3"/><rect x="5" y="3" width="1" height="4"/><rect x="8" y="4" width="1" height="3"/>
+            <rect x="2" y="7" width="7" height="2"/>
+          </g>
+          <g fill="#1D2BFF"><rect x="5" y="2" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="5" y="8" width="1" height="1"/><rect x="7" y="8" width="1" height="1"/></g>
+        </svg>
+        <figcaption>Tin Crown</figcaption>
+      </figure>
+      <figure class="relic">
+        <svg class="px" viewBox="0 0 11 11" aria-hidden="true">
+          <g fill="#0F0F12">
+            <rect x="5" y="1" width="1" height="1"/><rect x="4" y="2" width="2" height="4"/>
+            <rect x="3" y="6" width="5" height="1"/><rect x="5" y="7" width="1" height="2"/>
+          </g>
+          <rect x="4" y="9" width="3" height="1" fill="#1D2BFF"/>
+        </svg>
+        <figcaption>Mirror Femur</figcaption>
+      </figure>
+      <div class="relic-more" role="note">
+        <b>+86</b>
+        <span>uncatalogued — find them yourself</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ 03 WISHLIST ══ -->
+  <section id="wishlist" class="wishlist on-blue" aria-labelledby="h-wishlist">
+    <div class="sec-head">
+      <div class="no" aria-hidden="true">03</div>
+      <h2 id="h-wishlist">Wishlist</h2>
+      <div class="anno">the one thing this page asks of you</div>
+    </div>
+    <div class="wish-body">
+      <div class="wish-copy">
+        <h3>One click now decides how loud the launch is.</h3>
+        <p>Wishlists are the lever Steam's algorithm actually pulls for an indie release —
+        <b>yours is one of them</b>. No email address, no launcher, no newsletter. Click, forget,
+        and Steam will tell you when the crypt opens.</p>
+      </div>
+      <div class="wish-actions">
+        <a class="btn-wish" href="https://store.steampowered.com/app/0000000/NEON_CRYPT/">
+          Wishlist Neon Crypt on Steam <span aria-hidden="true">→</span>
+        </a>
+        <div class="wish-notes">
+          <div><i>◆</i><span>Release — Q1 2027, Windows / Linux / Steam Deck Verified</span></div>
+          <div><i>◆</i><span>Playable demo ships with Steam Next Fest, October 2026</span></div>
+          <div><i>◆</i><span>Price at launch — USD 19.99, no editions, no season pass</span></div>
+        </div>
+      </div>
+    </div>
+    <svg class="wish-steps px" viewBox="0 0 24 24" aria-hidden="true">
+      <g fill="#FFFFFF">
+        <rect x="18" y="18" width="6" height="6"/><rect x="12" y="20" width="6" height="4"/>
+        <rect x="20" y="12" width="4" height="6"/><rect x="16" y="16" width="2" height="2"/>
+      </g>
+    </svg>
+  </section>
+
+  <!-- ══ 04 PRESS KIT ══ -->
+  <section id="presskit" aria-labelledby="h-presskit">
+    <div class="sec-head">
+      <div class="no" aria-hidden="true">04</div>
+      <h2 id="h-presskit">Press kit</h2>
+      <div class="anno">cleared for editorial use — no watermarks, no permission emails</div>
+    </div>
+
+    <div class="kit-intro">
+      <p>Everything below may be published as-is: crop it, recolour it, put a headline over it.
+      Attribution is appreciated, never required. If you need something that isn't in the kit —
+      raw MP4 masters, native-resolution sprite sheets, a build — ask and it exists within a day.</p>
+      <span class="stamp" aria-hidden="true">Cleared for use</span>
+    </div>
+
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Press kit contents">
+      <table class="kit-table">
+        <thead>
+          <tr><th scope="col">File</th><th scope="col">Contents</th><th scope="col">Format</th><th scope="col">Size</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="file">neoncrypt_keyart.zip</td>
+            <td>Key art with and without wordmark, portrait + landscape, up to 4K</td>
+            <td class="fmt">PNG</td><td class="size">66.2 MB</td>
+          </tr>
+          <tr>
+            <td class="file">neoncrypt_screens.zip</td>
+            <td>15 screenshots — native 640×360 plus 4× nearest-neighbour upscales</td>
+            <td class="fmt">PNG</td><td class="size">31.5 MB</td>
+          </tr>
+          <tr>
+            <td class="file">neoncrypt_gifs.zip</td>
+            <td>8 gameplay loops incl. FIG.01–03 above, with MP4 masters</td>
+            <td class="fmt">GIF / MP4</td><td class="size">43.8 MB</td>
+          </tr>
+          <tr>
+            <td class="file">neoncrypt_logos.zip</td>
+            <td>Wordmark, skull mark, mono and inverse variants, safe-area guide</td>
+            <td class="fmt">SVG / PNG</td><td class="size">1.9 MB</td>
+          </tr>
+          <tr>
+            <td class="file">neoncrypt_factsheet.pdf</td>
+            <td>Fact sheet, development timeline, team bios, selected quotes</td>
+            <td class="fmt">PDF</td><td class="size">0.8 MB</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="kit-actions">
+      <a class="btn-kit" href="press/neoncrypt_presskit.zip" download>
+        Download full press kit <span aria-hidden="true">↓ ZIP · 144 MB</span>
+      </a>
+      <div class="kit-contact">
+        <span class="lbl">Press contact — review builds on request</span>
+        <a class="mail" href="mailto:press@neoncrypt.game">press@neoncrypt.game</a>
+        <span>Include your outlet and Steam ID; keys go out same day. Embargo lifts with the Next Fest demo.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ FOOTER ══ -->
+  <footer>
+    <div class="fbrand">
+      <svg class="px" width="18" height="18" viewBox="0 0 9 9" aria-hidden="true">
+        <g fill="#0F0F12">
+          <rect x="2" y="1" width="5" height="1"/><rect x="1" y="2" width="7" height="3"/>
+          <rect x="2" y="5" width="5" height="1"/>
+          <rect x="2" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/>
+        </g>
+        <g fill="#1D2BFF"><rect x="2" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/></g>
+      </svg>
+      OSSUARY WORKS
+    </div>
+    <div class="legal">
+      © 2026 Ossuary Works. NEON CRYPT™ is a trademark of Ossuary Works.
+      Steam® and the Steam logo are trademarks of Valve Corporation.
+      <a href="mailto:press@neoncrypt.game">press@neoncrypt.game</a>
+    </div>
+    <div class="fno">Sheet NC/PRESS-001 · rev 2026-07-02</div>
+  </footer>
+
+</div>
+</body>
+</html>

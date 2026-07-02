@@ -1,0 +1,134 @@
+{
+ "id": "quantdesk",
+ "bg": {
+  "hex": "#0c0f13",
+  "h": 214.3,
+  "s": 0.368,
+  "v": 0.075,
+  "warm_neutral": false,
+  "off_white": false,
+  "dark": true
+ },
+ "headline": {
+  "size": 14,
+  "family": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+  "serif": false,
+  "italic": false,
+  "centered": false,
+  "align": "start",
+  "text": "QUANT\nDESK"
+ },
+ "body_font": "\"IBM Plex Mono\", ui-monospace, Menlo, Consolas, monospace",
+ "fonts": [
+  "IBM Plex Mono"
+ ],
+ "ai_default_sans_only": false,
+ "accents": [
+  {
+   "bg": "rgb(255, 176, 32)",
+   "fg": "rgb(12, 15, 19)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(124, 140, 163)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(124, 140, 163)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(124, 140, 163)"
+  }
+ ],
+ "tells": {
+  "backdrop_blur": false,
+  "gradient135": false,
+  "purple_gradient": false,
+  "radius16_count": 0,
+  "softshadow": false,
+  "hover_scale": false,
+  "eyebrow_caps": false,
+  "maxw_1280": false,
+  "marquee": false,
+  "trusted_by": false,
+  "five_star": false,
+  "hero_emoji": false
+ },
+ "tell_count": 0,
+ "editorial_signature": false,
+ "pixel": {
+  "border_dom_rgb": [
+   16,
+   16,
+   16
+  ],
+  "hist": [
+   0.89018,
+   0.01672,
+   0.0,
+   0.0,
+   0.00481,
+   0.01096,
+   0.0,
+   0.0,
+   0.0,
+   0.0005,
+   0.0001,
+   0.0,
+   0.0,
+   0.0,
+   0.0002,
+   0.0,
+   0.04167,
+   0.00203,
+   0.0,
+   0.0,
+   0.00481,
+   0.01944,
+   0.0003,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00308,
+   0.0001,
+   0.0,
+   0.0,
+   0.00149,
+   0.00094,
+   0.0,
+   0.0,
+   0.00025,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0001,
+   0.0,
+   0.0,
+   0.00233,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "mean_sat": 0.353
+ }
+}

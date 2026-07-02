@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChronoLens — Identify any watch. Know its worth.</title>
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Expanded:wght@500;600;700;800&family=Saira:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --graphite:#15171c;
+  --graphite-2:#1a1d24;
+  --graphite-3:#20242c;
+  --raised:#262b34;
+  --steel:#333944;
+  --steel-2:#454d5a;
+  --ink:#0c0e12;
+  --brass:#c69a4c;
+  --brass-2:#e6c988;
+  --brass-deep:#8a6a2e;
+  --lume:#9ff0c4;
+  --lume-dim:#5fae86;
+  --ruby:#d6473f;
+  --paper:#ece7db;
+  --mute:#868d99;
+  --mute-2:#5c636e;
+  --hair:rgba(236,231,219,.10);
+  --hair-2:rgba(236,231,219,.05);
+  --disp:"Saira Expanded", "Saira", sans-serif;
+  --body:"Saira", system-ui, sans-serif;
+  --mono:"Space Mono", ui-monospace, monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--graphite);
+  color:var(--paper);
+  font-family:var(--body);
+  font-weight:400;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  position:relative;
+}
+/* atmospheric base: cold vignette + a single warm brass ember top-left */
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(1100px 620px at 8% -10%, rgba(198,154,76,.14), transparent 60%),
+    radial-gradient(900px 700px at 108% 4%, rgba(48,58,74,.35), transparent 55%),
+    radial-gradient(120% 120% at 50% 40%, transparent 55%, rgba(0,0,0,.55));
+}
+/* fine mechanical grain */
+body::after{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.wrap{position:relative;z-index:1}
+::selection{background:var(--brass);color:var(--ink)}
+
+/* ------------- shell + caliper rails ------------- */
+.shell{max-width:1360px;margin:0 auto;position:relative;padding:0 92px}
+.rail{position:absolute;top:0;bottom:0;width:92px;pointer-events:none;z-index:2}
+.rail.left{left:0}
+.rail.right{right:0}
+.rail .line{position:absolute;top:0;bottom:0;width:1px;background:var(--hair)}
+.rail.left .line{right:34px}
+.rail.right .line{left:34px}
+.rail .ticks{position:absolute;top:0;bottom:0;right:22px;width:13px;
+  background-image:repeating-linear-gradient(to bottom, var(--hair) 0 1px, transparent 1px 26px);
+}
+.rail.right .ticks{left:22px;right:auto}
+.rail .majortick{position:absolute;right:14px;width:22px;height:1px;background:var(--brass);opacity:.55}
+.rail.right .majortick{left:14px;right:auto}
+.rail .rlabel{position:absolute;right:14px;transform-origin:right center;transform:rotate(-90deg);
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.32em;color:var(--mute-2);white-space:nowrap}
+.rail.right .rlabel{left:14px;right:auto;transform-origin:left center;transform:rotate(90deg)}
+
+/* ------------- header ------------- */
+header{position:sticky;top:0;z-index:40;background:rgba(21,23,28,.94);border-bottom:1px solid var(--hair)}
+header .bar{max-width:1360px;margin:0 auto;padding:0 40px;height:66px;display:flex;align-items:center;gap:30px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--paper)}
+.brand .mark{width:30px;height:30px;flex:0 0 auto}
+.brand .mark svg{display:block;width:100%;height:100%}
+.brand .wm{font-family:var(--disp);font-weight:700;font-size:16px;letter-spacing:.14em}
+.brand .wm b{color:var(--brass)}
+.brand .sub{font-family:var(--mono);font-size:9px;letter-spacing:.3em;color:var(--mute-2);margin-top:2px}
+nav{margin-left:auto;display:flex;align-items:center;gap:4px}
+nav a{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--mute);text-decoration:none;
+  padding:8px 14px;border-radius:2px;transition:color .2s,background .2s;position:relative}
+nav a .idx{color:var(--brass);opacity:.7;margin-right:6px}
+nav a:hover{color:var(--paper);background:var(--graphite-3)}
+.navcta{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--ink);text-decoration:none;
+  background:var(--brass);padding:9px 16px;border:1px solid var(--brass-2);border-radius:2px;font-weight:700;
+  transition:transform .15s, box-shadow .2s}
+.navcta:hover{box-shadow:0 0 0 1px var(--brass-2), 0 6px 18px rgba(198,154,76,.28)}
+
+/* ------------- section frame ------------- */
+section{position:relative;padding:96px 0}
+.sechead{display:flex;align-items:baseline;gap:18px;margin-bottom:42px;flex-wrap:wrap}
+.ref{font-family:var(--mono);font-size:11px;letter-spacing:.28em;color:var(--brass);
+  border:1px solid var(--brass-deep);padding:5px 10px;border-radius:2px;white-space:nowrap;
+  background:linear-gradient(180deg, rgba(198,154,76,.12), rgba(198,154,76,.02))}
+.sectitle{font-family:var(--disp);font-weight:700;font-size:clamp(1.6rem,3.4vw,2.7rem);line-height:1.02;
+  letter-spacing:-.01em}
+.sectitle em{font-style:normal;color:var(--brass)}
+.secnote{font-family:var(--mono);font-size:11px;color:var(--mute);letter-spacing:.05em;margin-left:auto;
+  max-width:280px;text-align:right;line-height:1.55}
+
+/* ============ HERO / SCAN ============ */
+.hero{padding-top:64px;padding-bottom:70px}
+.hero .grid{display:grid;grid-template-columns:1.02fr 1fr;gap:56px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;
+  letter-spacing:.22em;color:var(--lume);margin-bottom:26px}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--lume);box-shadow:0 0 10px var(--lume);
+  animation:blip 2.4s ease-in-out infinite}
+@keyframes blip{0%,100%{opacity:1}50%{opacity:.25}}
+h1{font-family:var(--disp);font-weight:800;font-size:clamp(2.5rem,4.9vw,4.15rem);line-height:.98;
+  letter-spacing:-.02em;margin-bottom:24px}
+h1 .l2{color:var(--brass)}
+h1 .stroke{color:transparent;-webkit-text-stroke:1.4px var(--steel-2)}
+.lede{font-size:18px;color:#c4c8cf;max-width:44ch;line-height:1.6;font-weight:300}
+.lede b{color:var(--paper);font-weight:600}
+.herocta{display:flex;gap:14px;align-items:center;margin-top:34px;flex-wrap:wrap}
+.btn{font-family:var(--mono);font-size:12.5px;letter-spacing:.1em;text-decoration:none;cursor:pointer;
+  border-radius:2px;padding:14px 22px;display:inline-flex;align-items:center;gap:10px;font-weight:700;
+  border:1px solid transparent;transition:transform .15s, box-shadow .2s, background .2s, color .2s}
+.btn.primary{background:var(--brass);color:var(--ink);border-color:var(--brass-2)}
+.btn.primary:hover{box-shadow:0 8px 24px rgba(198,154,76,.3);transform:translateY(-1px)}
+.btn.ghost{background:transparent;color:var(--paper);border-color:var(--steel-2)}
+.btn.ghost:hover{border-color:var(--brass);color:var(--brass)}
+.metrics{display:flex;gap:34px;margin-top:42px;flex-wrap:wrap}
+.metric .n{font-family:var(--mono);font-weight:700;font-size:22px;color:var(--paper);letter-spacing:-.01em}
+.metric .n i{font-style:normal;color:var(--brass)}
+.metric .k{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--mute);margin-top:5px}
+
+/* ---- viewfinder ---- */
+.finder{position:relative;background:var(--ink);border:1px solid var(--steel);border-radius:6px;
+  padding:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04), 0 30px 70px rgba(0,0,0,.55);
+  aspect-ratio:1/1.06}
+.finder::before{content:"";position:absolute;inset:8px;border:1px solid var(--hair-2);border-radius:3px;pointer-events:none}
+.finder .stage{position:absolute;inset:20px;border-radius:3px;overflow:hidden;background:
+  radial-gradient(120% 120% at 50% 30%, #1c2027 0%, #0c0e12 78%);
+  display:flex;align-items:center;justify-content:center}
+.grid-overlay{position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(var(--hair-2) 1px,transparent 1px),linear-gradient(90deg,var(--hair-2) 1px,transparent 1px);
+  background-size:36px 36px}
+.watch-holder{width:74%;max-width:340px;position:relative;transition:filter .4s}
+.watch-holder svg{display:block;width:100%;height:auto}
+/* camera HUD */
+.hud{position:absolute;left:14px;right:14px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;
+  color:var(--lume-dim);display:flex;justify-content:space-between;pointer-events:none;z-index:6}
+.hud.top{top:12px}
+.hud.bot{bottom:12px;color:var(--mute)}
+.hud .rec{color:var(--ruby)}
+.hud .rec b{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ruby);vertical-align:middle;
+  margin-right:5px;animation:blip 1.4s steps(1,end) infinite}
+/* reticle corners */
+.corner{position:absolute;width:34px;height:34px;border:2px solid var(--lume);z-index:5;opacity:.9;
+  transition:all .5s cubic-bezier(.2,.8,.2,1)}
+.corner.tl{top:16%;left:14%;border-right:none;border-bottom:none}
+.corner.tr{top:16%;right:14%;border-left:none;border-bottom:none}
+.corner.bl{bottom:16%;left:14%;border-right:none;border-top:none}
+.corner.br{bottom:16%;right:14%;border-left:none;border-top:none}
+.finder.locked .corner{opacity:1;filter:drop-shadow(0 0 6px var(--lume))}
+.finder.locked .corner.tl{top:20%;left:20%}
+.finder.locked .corner.tr{top:20%;right:20%}
+.finder.locked .corner.bl{bottom:20%;left:20%}
+.finder.locked .corner.br{bottom:20%;right:20%}
+/* scan sweep */
+.scanline{position:absolute;left:6%;right:6%;height:2px;top:12%;z-index:4;opacity:0;
+  background:linear-gradient(90deg,transparent,var(--lume),transparent);
+  box-shadow:0 0 22px 4px rgba(159,240,196,.5)}
+.finder.scanning .scanline{opacity:1;animation:sweep 1.9s cubic-bezier(.45,0,.55,1) 1}
+@keyframes sweep{0%{top:12%}100%{top:86%}}
+.finder.scanning .watch-holder{filter:brightness(1.06) contrast(1.04)}
+/* detection callouts */
+.cal{position:absolute;z-index:7;opacity:0;transform:scale(.7);transition:opacity .35s,transform .35s;pointer-events:none}
+.finder.locked .cal{opacity:1;transform:scale(1)}
+.cal .pt{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--lume);position:relative}
+.cal .pt::after{content:"";position:absolute;inset:2.5px;border-radius:50%;background:var(--lume);box-shadow:0 0 8px var(--lume)}
+.cal .tag{position:absolute;white-space:nowrap;font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;
+  color:var(--lume);background:rgba(12,14,18,.82);border:1px solid var(--lume-dim);padding:2px 5px;border-radius:2px}
+.cal.c1{top:20%;left:26%}.cal.c1 .tag{left:14px;top:-4px}
+.cal.c2{top:50%;right:22%}.cal.c2 .tag{right:14px;top:-4px}
+.cal.c3{bottom:26%;left:34%}.cal.c3 .tag{left:14px;top:-4px}
+.finder.locked .cal.c1{transition-delay:.05s}
+.finder.locked .cal.c2{transition-delay:.18s}
+.finder.locked .cal.c3{transition-delay:.31s}
+
+/* readout ticket */
+.readout{margin-top:16px;background:var(--graphite-2);border:1px solid var(--steel);border-radius:4px;
+  font-family:var(--mono);overflow:hidden}
+.readout .rhead{display:flex;justify-content:space-between;align-items:center;padding:9px 14px;
+  background:linear-gradient(180deg,var(--graphite-3),var(--graphite-2));border-bottom:1px solid var(--hair)}
+.readout .rhead .t{font-size:10px;letter-spacing:.22em;color:var(--mute)}
+.readout .rhead .s{font-size:10px;letter-spacing:.12em;color:var(--lume)}
+.readout .rows{padding:6px 14px 12px}
+.rrow{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:6px 0;
+  border-bottom:1px dashed var(--hair-2);opacity:0;transform:translateY(6px)}
+.rrow:last-child{border-bottom:none}
+.finder.locked ~ .readout .rrow{animation:rise .4s ease forwards}
+.rrow .k{font-size:10px;letter-spacing:.14em;color:var(--mute)}
+.rrow .v{font-size:13px;color:var(--paper);text-align:right;letter-spacing:.02em}
+.rrow .v.val{color:var(--brass);font-weight:700;font-size:15px}
+.rrow .v .conf{color:var(--lume)}
+.finder.scanning ~ .readout .rrow .v{color:var(--mute-2)}
+
+/* ============ MARKET / TERMINAL ============ */
+.market .term{background:var(--graphite-2);border:1px solid var(--steel);border-radius:6px;overflow:hidden;
+  box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.term .thead{display:flex;align-items:center;gap:20px;padding:16px 22px;border-bottom:1px solid var(--hair);
+  background:linear-gradient(180deg,var(--graphite-3),var(--graphite-2));flex-wrap:wrap}
+.term .thead .id .nm{font-family:var(--disp);font-weight:700;font-size:17px;letter-spacing:.02em}
+.term .thead .id .rf{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--mute);margin-top:3px}
+.priceblock{margin-left:auto;text-align:right}
+.priceblock .now{font-family:var(--mono);font-weight:700;font-size:30px;letter-spacing:-.01em;line-height:1}
+.priceblock .now.up{color:var(--lume)}
+.priceblock .now.down{color:var(--ruby)}
+.priceblock .delta{font-family:var(--mono);font-size:11px;letter-spacing:.06em;margin-top:6px}
+.priceblock .delta.up{color:var(--lume)}
+.priceblock .delta.down{color:var(--ruby)}
+.tick-note{font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--mute-2);margin-top:4px}
+.termbody{display:grid;grid-template-columns:1fr 250px}
+.chartwrap{position:relative;padding:22px 18px 10px;border-right:1px solid var(--hair)}
+.rangebar{display:flex;gap:6px;margin-bottom:8px;padding-left:6px}
+.rangebar button{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--mute);
+  background:transparent;border:1px solid var(--hair);padding:5px 11px;border-radius:2px;cursor:pointer;transition:.2s}
+.rangebar button.on,.rangebar button:hover{color:var(--ink);background:var(--brass);border-color:var(--brass-2)}
+#chart{width:100%;height:auto;display:block;overflow:visible}
+.crosshair-box{position:absolute;pointer-events:none;font-family:var(--mono);background:var(--ink);
+  border:1px solid var(--brass-deep);border-radius:3px;padding:6px 9px;font-size:11px;color:var(--paper);
+  opacity:0;transition:opacity .12s;white-space:nowrap;z-index:8;transform:translate(-50%,-118%)}
+.crosshair-box .cm{color:var(--mute);font-size:9px;letter-spacing:.14em}
+.crosshair-box .cp{color:var(--brass);font-weight:700}
+.statcol{padding:16px 18px;display:flex;flex-direction:column;gap:2px}
+.stat{padding:11px 0;border-bottom:1px dashed var(--hair-2);display:flex;justify-content:space-between;align-items:baseline}
+.stat:last-child{border-bottom:none}
+.stat .k{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--mute)}
+.stat .v{font-family:var(--mono);font-size:14px;color:var(--paper);font-weight:700}
+.stat .v.g{color:var(--lume)}
+.stat .v.r{color:var(--ruby)}
+.gauge{height:4px;background:var(--graphite-3);border-radius:2px;margin-top:14px;overflow:hidden;position:relative}
+.gauge i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--brass-deep),var(--brass));width:0;
+  transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.liq-label{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--mute-2);margin-top:8px;display:flex;justify-content:space-between}
+
+/* ============ BRANDS ============ */
+.brands .plates{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--hair);
+  border:1px solid var(--hair);border-radius:5px;overflow:hidden}
+.plate{background:var(--graphite-2);padding:24px 22px;min-height:118px;display:flex;flex-direction:column;
+  justify-content:space-between;position:relative;transition:background .25s;overflow:hidden}
+.plate::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--brass);
+  transform:scaleY(0);transform-origin:top;transition:transform .3s}
+.plate:hover{background:var(--graphite-3)}
+.plate:hover::before{transform:scaleY(1)}
+.plate .pnum{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--mute-2)}
+.plate .pname{font-family:var(--disp);font-weight:600;font-size:17px;letter-spacing:.03em;line-height:1.1}
+.plate .prefs{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--mute)}
+.plate .prefs b{color:var(--brass);font-weight:700}
+.plate.more{background:linear-gradient(135deg,rgba(198,154,76,.14),var(--graphite-2));justify-content:center}
+.plate.more .pname{color:var(--brass)}
+.brand-foot{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--mute);margin-top:20px;
+  display:flex;gap:26px;flex-wrap:wrap}
+.brand-foot span b{color:var(--lume)}
+
+/* ============ DOWNLOAD ============ */
+.download .dgrid{display:grid;grid-template-columns:1fr 380px;gap:56px;align-items:center}
+.dlead h2{font-family:var(--disp);font-weight:800;font-size:clamp(1.9rem,3.6vw,3rem);line-height:1.0;
+  letter-spacing:-.02em;margin-bottom:18px}
+.dlead h2 em{font-style:normal;color:var(--brass)}
+.dlead p{color:#c4c8cf;font-weight:300;max-width:46ch;font-size:16px;line-height:1.6}
+.storebtns{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}
+.store{display:flex;align-items:center;gap:12px;text-decoration:none;background:var(--graphite-3);
+  border:1px solid var(--steel);border-radius:4px;padding:11px 18px;color:var(--paper);transition:.2s}
+.store:hover{border-color:var(--brass);background:var(--raised);transform:translateY(-2px)}
+.store svg{width:24px;height:24px;flex:0 0 auto;fill:var(--paper)}
+.store .st{display:flex;flex-direction:column;line-height:1.15}
+.store .st .a{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--mute)}
+.store .st .b{font-family:var(--disp);font-weight:600;font-size:15px;letter-spacing:.02em}
+.spec-strip{display:flex;gap:0;margin-top:34px;border:1px solid var(--hair);border-radius:4px;overflow:hidden}
+.spec-strip .sp{flex:1;padding:14px 16px;border-right:1px solid var(--hair)}
+.spec-strip .sp:last-child{border-right:none}
+.spec-strip .sp .k{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--mute)}
+.spec-strip .sp .v{font-family:var(--mono);font-weight:700;font-size:15px;color:var(--paper);margin-top:4px}
+.spec-strip .sp .v b{color:var(--brass)}
+
+/* phone */
+.phone{justify-self:center;width:280px;height:566px;border-radius:38px;background:linear-gradient(160deg,#2a2f38,#14161b);
+  padding:10px;box-shadow:0 40px 90px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08);position:relative}
+.phone::before{content:"";position:absolute;top:20px;left:50%;transform:translateX(-50%);width:96px;height:20px;
+  background:#0a0b0e;border-radius:12px;z-index:3}
+.pscreen{width:100%;height:100%;border-radius:30px;background:radial-gradient(120% 90% at 50% 0%,#1a1e25,#0c0e12);
+  overflow:hidden;position:relative;border:1px solid #000}
+.pbar{display:flex;justify-content:space-between;padding:14px 20px 0;font-family:var(--mono);font-size:9px;color:var(--mute)}
+.pcam{margin:34px auto 0;width:80%;background:var(--graphite-2);border:1px solid var(--steel);border-radius:8px;padding:12px}
+.pcam .pv{aspect-ratio:1/.86;background:radial-gradient(120% 120% at 50% 30%,#1c2027,#0b0d11);border-radius:5px;
+  display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.pcam .pv svg{width:70%}
+.pcam .pv .mini-scan{position:absolute;left:8%;right:8%;height:2px;background:linear-gradient(90deg,transparent,var(--lume),transparent);
+  box-shadow:0 0 14px var(--lume);top:20%;animation:msweep 2.6s ease-in-out infinite}
+@keyframes msweep{0%,100%{top:16%}50%{top:80%}}
+.pcam .pcorner{position:absolute;width:16px;height:16px;border:2px solid var(--lume);opacity:.85}
+.pcam .pcorner.a{top:12px;left:12px;border-right:none;border-bottom:none}
+.pcam .pcorner.b{bottom:12px;right:12px;border-left:none;border-top:none}
+.pcard{margin:14px auto 0;width:80%;background:var(--graphite-2);border:1px solid var(--steel);border-radius:8px;
+  padding:13px 15px;font-family:var(--mono)}
+.pcard .pn{font-family:var(--disp);font-weight:600;font-size:13px;color:var(--paper)}
+.pcard .pr{font-size:9px;color:var(--mute);letter-spacing:.12em;margin-top:3px}
+.pcard .pp{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px}
+.pcard .pp .pv2{font-size:19px;font-weight:700;color:var(--brass)}
+.pcard .pp .pd{font-size:10px;color:var(--lume)}
+.pspark{margin-top:10px;height:34px}
+.pspark svg{width:100%;height:100%;overflow:visible}
+
+/* ------------- footer ------------- */
+footer{border-top:1px solid var(--hair);padding:44px 0 60px;position:relative}
+.foot{display:flex;justify-content:space-between;align-items:flex-start;gap:30px;flex-wrap:wrap}
+.foot .cb{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--mute);line-height:1.9}
+.foot .cb .eng{color:var(--brass)}
+.footlinks{display:flex;gap:28px;flex-wrap:wrap}
+.footlinks a{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--mute);text-decoration:none;transition:.2s}
+.footlinks a:hover{color:var(--brass)}
+.serial{font-family:var(--mono);font-size:9px;letter-spacing:.3em;color:var(--mute-2);margin-top:26px;
+  border-top:1px dashed var(--hair-2);padding-top:16px}
+
+/* ------------- reveal ------------- */
+.reveal{opacity:0;transform:translateY(16px);animation:rise .8s cubic-bezier(.2,.75,.2,1) forwards;
+  animation-delay:var(--d,0s)}
+@keyframes rise{to{opacity:1;transform:translateY(0)}}
+/* content is visible by default (no-JS safe); only gate reveal when JS is on */
+.js .in-view{opacity:0;transform:translateY(30px)}
+.js .in-view.shown{animation:rise .8s cubic-bezier(.2,.75,.2,1) forwards}
+@media (prefers-reduced-motion:reduce){
+  .reveal,.js .in-view,.js .in-view.shown{animation:none!important;opacity:1!important;transform:none!important}
+  .scanline,.hud .rec b,.eyebrow .dot,.mini-scan,.sec-hand{animation:none!important}
+}
+
+/* ============ responsive ============ */
+@media (max-width:1120px){
+  .shell{padding:0 60px}
+  .rail{width:60px}.rail.left .line{right:24px}.rail.right .line{left:24px}
+  .rail .ticks{right:14px}.rail.right .ticks{left:14px}
+  .hero .grid{gap:38px}
+  .term .thead{gap:14px}
+}
+@media (max-width:900px){
+  header .bar{padding:0 22px;gap:14px}
+  nav{display:none}
+  .shell{padding:0 26px}
+  .rail{display:none}
+  section{padding:70px 0}
+  .hero .grid{grid-template-columns:1fr;gap:44px}
+  .finder{max-width:440px;margin:0 auto;width:100%}
+  .termbody{grid-template-columns:1fr}
+  .chartwrap{border-right:none;border-bottom:1px solid var(--hair)}
+  .statcol{flex-direction:row;flex-wrap:wrap;gap:0}
+  .statcol .stat{flex:1 1 44%;padding:12px 8px}
+  .statcol .gauge,.statcol .liq-label{flex-basis:100%}
+  .brands .plates{grid-template-columns:repeat(3,1fr)}
+  .download .dgrid{grid-template-columns:1fr;gap:44px}
+  .phone{order:-1}
+  .secnote{margin-left:0;text-align:left;max-width:none}
+  .priceblock{margin-left:0}
+}
+@media (max-width:560px){
+  .brands .plates{grid-template-columns:repeat(2,1fr)}
+  h1{font-size:2.35rem}
+  .metrics{gap:22px 26px}
+  .priceblock .now{font-size:24px}
+  .spec-strip{flex-wrap:wrap}
+  .spec-strip .sp{flex:1 1 50%;border-bottom:1px solid var(--hair)}
+  .term .thead .id .nm{font-size:15px}
+  .sechead{gap:12px}
+}
+@media (max-width:380px){
+  .shell{padding:0 16px}
+  header .bar{padding:0 14px}
+  .brand .sub{display:none}
+  .btn{padding:12px 16px;font-size:11.5px}
+  .phone{width:248px;height:500px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ================= HEADER ================= -->
+<header>
+  <div class="bar">
+    <a class="brand" href="#top" aria-label="ChronoLens home">
+      <span class="mark">
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <circle cx="24" cy="24" r="21" stroke="#c69a4c" stroke-width="1.5"/>
+          <circle cx="24" cy="24" r="15" stroke="#454d5a" stroke-width="1"/>
+          <circle cx="24" cy="24" r="2.4" fill="#c69a4c"/>
+          <line x1="24" y1="24" x2="24" y2="12" stroke="#ece7db" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="24" y1="24" x2="32" y2="28" stroke="#9ff0c4" stroke-width="1.6" stroke-linecap="round"/>
+          <g stroke="#c69a4c" stroke-width="1.4">
+            <line x1="24" y1="4" x2="24" y2="8"/><line x1="44" y1="24" x2="40" y2="24"/>
+            <line x1="24" y1="44" x2="24" y2="40"/><line x1="4" y1="24" x2="8" y2="24"/>
+          </g>
+        </svg>
+      </span>
+      <span>
+        <span class="wm">CHRONO<b>LENS</b></span>
+        <div class="sub">HOROLOGICAL INDEX · EST. 2025</div>
+      </span>
+    </a>
+    <nav>
+      <a href="#scan"><span class="idx">01</span>SCAN</a>
+      <a href="#market"><span class="idx">02</span>MARKET</a>
+      <a href="#brands"><span class="idx">03</span>BRANDS</a>
+      <a href="#get"><span class="idx">04</span>GET APP</a>
+    </nav>
+    <a class="navcta" href="#get">DOWNLOAD ↓</a>
+  </div>
+</header>
+
+<div class="shell" id="top">
+  <!-- caliper rails -->
+  <div class="rail left" aria-hidden="true">
+    <div class="line"></div><div class="ticks"></div>
+    <div class="majortick" style="top:220px"></div><div class="rlabel" style="top:210px">00 · CALIBRATED</div>
+    <div class="majortick" style="top:920px"></div><div class="rlabel" style="top:905px">REF · 126610LN</div>
+    <div class="majortick" style="top:1680px"></div>
+  </div>
+  <div class="rail right" aria-hidden="true">
+    <div class="line"></div><div class="ticks"></div>
+    <div class="majortick" style="top:360px"></div><div class="rlabel" style="top:345px">SCAN ⟶ VALUE</div>
+    <div class="majortick" style="top:1200px"></div><div class="rlabel" style="top:1185px">LIVE TAPE ●</div>
+  </div>
+
+  <!-- ================= HERO / SCAN ================= -->
+  <section class="hero" id="scan">
+    <div class="grid">
+      <div class="hcol">
+        <div class="eyebrow reveal" style="--d:.05s"><span class="dot"></span>POINT-AND-IDENTIFY · 41,200 REFERENCES INDEXED</div>
+        <h1 class="reveal" style="--d:.12s">
+          KNOW ANY<br>
+          <span class="l2">WATCH</span> <span class="stroke">AT A</span><br>
+          GLANCE.
+        </h1>
+        <p class="lede reveal" style="--d:.2s">Aim your camera at any wristwatch. ChronoLens reads the case, dial and bezel, names the exact reference, and returns its <b>live secondary-market value</b> — in seconds, from anywhere on earth.</p>
+        <div class="herocta reveal" style="--d:.28s">
+          <a class="btn primary" href="#get">GET CHRONOLENS</a>
+          <button class="btn ghost" id="rescan" type="button">↻ RUN SCAN DEMO</button>
+        </div>
+        <div class="metrics reveal" style="--d:.36s">
+          <div class="metric"><div class="n"><i>41.2</i>K</div><div class="k">REFERENCES</div></div>
+          <div class="metric"><div class="n">210<i>+</i></div><div class="k">BRANDS TRACKED</div></div>
+          <div class="metric"><div class="n">~<i>3</i>S</div><div class="k">AVG. ID TIME</div></div>
+          <div class="metric"><div class="n">24/7</div><div class="k">PRICE REFRESH</div></div>
+        </div>
+      </div>
+
+      <div class="hcol reveal" style="--d:.22s">
+        <div class="finder" id="finder">
+          <div class="hud top"><span>AF-C · f/1.8 · ISO 400</span><span class="rec"><b></b>REC 00:03</span></div>
+          <div class="stage">
+            <div class="grid-overlay"></div>
+            <div class="scanline"></div>
+            <div class="corner tl"></div><div class="corner tr"></div>
+            <div class="corner bl"></div><div class="corner br"></div>
+            <!-- detection callouts -->
+            <div class="cal c1"><div class="pt"></div><span class="tag">ROTATING BEZEL · 60-CLICK</span></div>
+            <div class="cal c2"><div class="pt"></div><span class="tag">CYCLOPS DATE @ 3</span></div>
+            <div class="cal c3"><div class="pt"></div><span class="tag">MERCEDES HANDS · LUME</span></div>
+
+            <div class="watch-holder" id="watchArt">
+              <!-- ===== diver watch (Submariner-type) ===== -->
+              <svg viewBox="0 0 400 400" role="img" aria-label="Wristwatch being scanned">
+                <defs>
+                  <radialGradient id="case" cx="42%" cy="34%" r="72%">
+                    <stop offset="0%" stop-color="#6b7482"/><stop offset="42%" stop-color="#3d434e"/>
+                    <stop offset="100%" stop-color="#20242c"/>
+                  </radialGradient>
+                  <linearGradient id="bezel" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#2b3038"/><stop offset="50%" stop-color="#12151a"/>
+                    <stop offset="100%" stop-color="#2b3038"/>
+                  </linearGradient>
+                  <radialGradient id="dial" cx="44%" cy="36%" r="75%">
+                    <stop offset="0%" stop-color="#1b1f26"/><stop offset="100%" stop-color="#070809"/>
+                  </radialGradient>
+                  <linearGradient id="crown" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#5a6270"/><stop offset="100%" stop-color="#2b303a"/>
+                  </linearGradient>
+                </defs>
+                <!-- lug + crown guard hints -->
+                <rect x="150" y="8" width="40" height="60" rx="10" transform="rotate(-16 170 30)" fill="url(#case)"/>
+                <rect x="212" y="8" width="40" height="60" rx="10" transform="rotate(16 230 30)" fill="url(#case)"/>
+                <rect x="150" y="332" width="40" height="60" rx="10" transform="rotate(16 170 370)" fill="url(#case)"/>
+                <rect x="212" y="332" width="40" height="60" rx="10" transform="rotate(-16 230 370)" fill="url(#case)"/>
+                <!-- crown -->
+                <rect x="356" y="184" width="26" height="32" rx="4" fill="url(#crown)"/>
+                <rect x="352" y="176" width="14" height="12" rx="3" fill="url(#case)"/>
+                <rect x="352" y="212" width="14" height="12" rx="3" fill="url(#case)"/>
+                <!-- case -->
+                <circle cx="200" cy="200" r="168" fill="url(#case)"/>
+                <circle cx="200" cy="200" r="150" fill="url(#bezel)"/>
+                <!-- bezel 60-min ticks -->
+                <g id="bezelTicks"></g>
+                <!-- lume pip at 12 -->
+                <circle cx="200" cy="64" r="7" fill="#9ff0c4" opacity="0.9"/>
+                <!-- dial -->
+                <circle cx="200" cy="200" r="120" fill="url(#dial)"/>
+                <circle cx="200" cy="200" r="120" fill="none" stroke="#2a2f38" stroke-width="2"/>
+                <!-- hour markers -->
+                <g id="hourMarkers"></g>
+                <!-- date window -->
+                <rect x="292" y="188" width="26" height="24" rx="2" fill="#e9e6dd"/>
+                <text x="305" y="206" text-anchor="middle" font-family="Space Mono, monospace" font-size="16" font-weight="700" fill="#14161b">28</text>
+                <!-- text -->
+                <text x="200" y="150" text-anchor="middle" font-family="Saira Expanded, sans-serif" font-size="10" letter-spacing="2" fill="#9aa1ac">OYSTER PERPETUAL</text>
+                <text x="200" y="268" text-anchor="middle" font-family="Saira, sans-serif" font-size="9" letter-spacing="1.5" fill="#7b828d">300m · 1000ft</text>
+                <!-- hands -->
+                <g stroke-linecap="round">
+                  <!-- hour -->
+                  <g transform="rotate(56 200 200)">
+                    <rect x="194" y="108" width="12" height="98" rx="4" fill="#cfd3d8"/>
+                    <circle cx="200" cy="120" r="11" fill="none" stroke="#cfd3d8" stroke-width="6"/>
+                  </g>
+                  <!-- minute -->
+                  <g transform="rotate(168 200 200)">
+                    <rect x="196" y="66" width="8" height="140" rx="4" fill="#e7eaee"/>
+                  </g>
+                  <!-- second -->
+                  <g class="sec-hand" transform-origin="200 200">
+                    <rect x="198.4" y="70" width="3.2" height="150" fill="#9ff0c4"/>
+                    <circle cx="200" cy="152" r="10" fill="none" stroke="#9ff0c4" stroke-width="3"/>
+                  </g>
+                  <circle cx="200" cy="200" r="7" fill="#c69a4c"/>
+                </g>
+              </svg>
+            </div>
+          </div>
+          <div class="hud bot"><span>LOCK ⊕ AUTO</span><span id="finderStatus">◉ ACQUIRING…</span></div>
+        </div>
+
+        <!-- readout ticket -->
+        <div class="readout">
+          <div class="rhead">
+            <span class="t">IDENTIFICATION READOUT</span>
+            <span class="s" id="matchState">MATCH 99.2%</span>
+          </div>
+          <div class="rows">
+            <div class="rrow" style="--d:.02s"><span class="k">BRAND</span><span class="v">ROLEX</span></div>
+            <div class="rrow" style="--d:.06s"><span class="k">MODEL</span><span class="v">Submariner Date</span></div>
+            <div class="rrow" style="--d:.1s"><span class="k">REFERENCE</span><span class="v">126610LN</span></div>
+            <div class="rrow" style="--d:.14s"><span class="k">MOVEMENT</span><span class="v">Cal. 3235 · Automatic</span></div>
+            <div class="rrow" style="--d:.18s"><span class="k">CONFIDENCE</span><span class="v"><span class="conf">HIGH · 99.2%</span></span></div>
+            <div class="rrow" style="--d:.22s"><span class="k">EST. MARKET VALUE</span><span class="v val">$15,420 USD</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MARKET ================= -->
+  <section class="market in-view" id="market">
+    <div class="sechead">
+      <span class="ref">REF. 02 / MARKET TAPE</span>
+      <h2 class="sectitle">A live price history for<br>every <em>reference.</em></h2>
+      <p class="secnote">Aggregated from dealer listings, auction results and marketplace sales. Sample below: Rolex Submariner Date.</p>
+    </div>
+
+    <div class="term">
+      <div class="thead">
+        <div class="id">
+          <div class="nm">Rolex Submariner Date</div>
+          <div class="rf">REF. 126610LN · BLACK · 41MM · OYSTERSTEEL</div>
+        </div>
+        <div class="priceblock">
+          <div class="now up" id="livePrice">$15,420</div>
+          <div class="delta up" id="liveDelta">▲ +$186 (+1.22%) · 30D</div>
+          <div class="tick-note" id="tickNote">LAST TICK · SYNCING…</div>
+        </div>
+      </div>
+      <div class="termbody">
+        <div class="chartwrap">
+          <div class="rangebar" role="group" aria-label="chart range">
+            <button data-r="6" type="button">6M</button>
+            <button data-r="12" class="on" type="button">12M</button>
+            <button data-r="all" type="button">ALL</button>
+          </div>
+          <svg id="chart" viewBox="0 0 760 320" preserveAspectRatio="none" aria-label="Submariner price history chart"></svg>
+          <div class="crosshair-box" id="cbox"><span class="cm" id="cboxM"></span><br><span class="cp" id="cboxP"></span></div>
+        </div>
+        <div class="statcol">
+          <div class="stat"><span class="k">52-WEEK HIGH</span><span class="v g" data-count="15610">$15,610</span></div>
+          <div class="stat"><span class="k">52-WEEK LOW</span><span class="v r" data-count="13620">$13,620</span></div>
+          <div class="stat"><span class="k">12-MO AVERAGE</span><span class="v">$14,650</span></div>
+          <div class="stat"><span class="k">BID / ASK SPREAD</span><span class="v">±1.8%</span></div>
+          <div class="stat"><span class="k">RETAIL (MSRP)</span><span class="v">$10,900</span></div>
+          <div class="stat"><span class="k">PREMIUM VS RETAIL</span><span class="v g">+41.5%</span></div>
+          <div class="gauge"><i id="liqBar"></i></div>
+          <div class="liq-label"><span>LIQUIDITY</span><span>HIGH · 1,284 LISTINGS</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BRANDS ================= -->
+  <section class="brands in-view" id="brands">
+    <div class="sechead">
+      <span class="ref">REF. 03 / COVERAGE</span>
+      <h2 class="sectitle">210+ maisons.<br>Every <em>caliber</em> we can see.</h2>
+      <p class="secnote">From grand complications to tool divers and microbrands — the index grows weekly.</p>
+    </div>
+    <div class="plates">
+      <div class="plate"><div class="pnum">M-001</div><div class="pname">Rolex</div><div class="prefs"><b>1,940</b> refs</div></div>
+      <div class="plate"><div class="pnum">M-002</div><div class="pname">Patek Philippe</div><div class="prefs"><b>1,210</b> refs</div></div>
+      <div class="plate"><div class="pnum">M-003</div><div class="pname">Audemars Piguet</div><div class="prefs"><b>880</b> refs</div></div>
+      <div class="plate"><div class="pnum">M-004</div><div class="pname">Omega</div><div class="prefs"><b>2,360</b> refs</div></div>
+      <div class="plate"><div class="pnum">M-005</div><div class="pname">Vacheron Constantin</div><div class="prefs"><b>760</b> refs</div></div>
+      <div class="plate"><div class="pnum">M-006</div><div class="pname">A. Lange &amp; Söhne</div><div class="prefs"><b>410</b> refs</div></div>
+      <div class="plate"><div class="pnum">M-007</div><div class="pname">Jaeger-LeCoultre</div><div class="prefs"><b>1,050</b> refs</div></div>
+      <div class="plate"><div class="pnum">M-008</div><div class="pname">Cartier</div><div class="prefs"><b>1,480</b> refs</div></div>
+      <div class="plate"><div class="pnum">M-009</div><div class="pname">Tudor</div><div class="prefs"><b>690</b> refs</div></div>
+      <div class="plate"><div class="pnum">M-010</div><div class="pname">Grand Seiko</div><div class="prefs"><b>820</b> refs</div></div>
+      <div class="plate"><div class="pnum">M-011</div><div class="pname">IWC Schaffhausen</div><div class="prefs"><b>930</b> refs</div></div>
+      <div class="plate more"><div class="pnum">+ 199 MAISONS</div><div class="pname">Explore the full index →</div><div class="prefs">Zenith · Panerai · Breitling · Hublot · Richard Mille · Seiko …</div></div>
+    </div>
+    <div class="brand-foot">
+      <span>NEW REFERENCES ADDED <b>WEEKLY</b></span>
+      <span>DIAL VARIANTS · BEZELS · BRACELETS RECOGNISED</span>
+      <span>VINTAGE COVERAGE FROM <b>1945</b></span>
+    </div>
+  </section>
+
+  <!-- ================= DOWNLOAD ================= -->
+  <section class="download in-view" id="get">
+    <div class="sechead">
+      <span class="ref">REF. 04 / ACQUIRE</span>
+      <h2 class="sectitle">Carry the index<br>in your <em>pocket.</em></h2>
+      <p class="secnote">Free to scan. Available worldwide on iOS and Android.</p>
+    </div>
+    <div class="dgrid">
+      <div class="dlead">
+        <h2>Scan the wrist.<br><em>Settle the price.</em></h2>
+        <p>Whether you're authenticating a grail at a show or pricing inventory before you buy, ChronoLens turns your phone into a horological loupe with a live trading desk attached.</p>
+        <div class="storebtns">
+          <a class="store" href="#get" aria-label="Download on the App Store">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.36 12.9c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.19-1.73-1.36-.14-2.65.8-3.34.8-.68 0-1.75-.78-2.87-.76-1.48.02-2.84.86-3.6 2.18-1.53 2.66-.39 6.6 1.1 8.76.73 1.06 1.6 2.25 2.74 2.2 1.1-.04 1.51-.71 2.84-.71 1.32 0 1.7.71 2.86.69 1.18-.02 1.93-1.08 2.65-2.14.83-1.23 1.18-2.42 1.2-2.48-.03-.01-2.3-.88-2.32-3.5zM14.2 6.1c.6-.74 1.02-1.75.9-2.77-.87.04-1.94.59-2.57 1.31-.56.64-1.06 1.68-.93 2.66.98.08 1.98-.5 2.6-1.2z"/></svg>
+            <span class="st"><span class="a">DOWNLOAD ON THE</span><span class="b">App Store</span></span>
+          </a>
+          <a class="store" href="#get" aria-label="Get it on Google Play">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.6 2.3c-.2.2-.3.5-.3.9v17.6c0 .4.1.7.3.9l.1.1L13.5 12v-.2L3.7 2.2l-.1.1z" fill="#9ff0c4"/><path d="M17 15.3l-3.5-3.5v-.2L17 8.1l.1.1 4.1 2.4c1.2.7 1.2 1.8 0 2.5L17.1 15.3z" fill="#c69a4c"/><path d="M17.1 15.2 13.5 11.7 3.6 21.7c.4.4 1 .5 1.7.1l11.8-6.6z" fill="#e6c988"/><path d="M17.1 8.2 5.3 1.6c-.7-.4-1.3-.3-1.7.1l9.9 10 3.6-3.5z" fill="#5fae86"/></svg>
+            <span class="st"><span class="a">GET IT ON</span><span class="b">Google Play</span></span>
+          </a>
+        </div>
+        <div class="spec-strip">
+          <div class="sp"><div class="k">RATING</div><div class="v"><b>4.9</b>★</div></div>
+          <div class="sp"><div class="k">SIZE</div><div class="v">62 MB</div></div>
+          <div class="sp"><div class="k">REQUIRES</div><div class="v">iOS 16 / A11</div></div>
+          <div class="sp"><div class="k">PRICE</div><div class="v"><b>FREE</b></div></div>
+        </div>
+      </div>
+
+      <!-- phone mock -->
+      <div class="phone" aria-hidden="true">
+        <div class="pscreen">
+          <div class="pbar"><span>9:41</span><span>CHRONOLENS ●</span></div>
+          <div class="pcam">
+            <div class="pv">
+              <div class="mini-scan"></div>
+              <div class="pcorner a"></div><div class="pcorner b"></div>
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <circle cx="60" cy="60" r="48" fill="#33393f"/>
+                <circle cx="60" cy="60" r="40" fill="#0a0c0f"/>
+                <circle cx="60" cy="22" r="3" fill="#9ff0c4"/>
+                <circle cx="60" cy="60" r="2.6" fill="#c69a4c"/>
+                <line x1="60" y1="60" x2="60" y2="34" stroke="#e7eaee" stroke-width="2.4" stroke-linecap="round"/>
+                <line x1="60" y1="60" x2="78" y2="66" stroke="#9ff0c4" stroke-width="1.6" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+          <div class="pcard">
+            <div class="pn">Submariner Date</div>
+            <div class="pr">REF. 126610LN · MATCH 99.2%</div>
+            <div class="pp"><span class="pv2">$15,420</span><span class="pd">▲ +1.22%</span></div>
+            <div class="pspark">
+              <svg viewBox="0 0 240 40" preserveAspectRatio="none">
+                <polyline points="0,30 22,26 44,29 66,22 88,25 110,16 132,20 154,12 176,15 198,7 220,10 240,5"
+                  fill="none" stroke="#9ff0c4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer>
+    <div class="foot">
+      <div class="cb">
+        <div class="eng">CHRONOLENS™ — HOROLOGICAL IDENTIFICATION &amp; INDEX</div>
+        A measurement instrument for collectors &amp; resellers.<br>
+        Prices are indicative aggregates, not appraisals.
+      </div>
+      <div class="footlinks">
+        <a href="#scan">Scan</a>
+        <a href="#market">Market</a>
+        <a href="#brands">Brands</a>
+        <a href="#get">Download</a>
+        <a href="#top">↑ Top</a>
+      </div>
+    </div>
+    <div class="serial">SER. CL-000041200 · CALIBRATED WORLDWIDE · © 2025 CHRONOLENS · ALL REFERENCES PROPERTY OF THEIR RESPECTIVE MAISONS</div>
+  </footer>
+</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var RM = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- build watch tick marks + markers ---------- */
+  var svgNS="http://www.w3.org/2000/svg";
+  var bt=document.getElementById("bezelTicks");
+  if(bt){
+    for(var i=0;i<60;i++){
+      var a=i*6*Math.PI/180, r1=148, r2=(i%5===0)?136:142;
+      var cx=200+Math.sin(a)*0, cy=200-Math.cos(a)*0; // placeholder
+      var x1=200+Math.sin(a)*r1, y1=200-Math.cos(a)*r1;
+      var x2=200+Math.sin(a)*r2, y2=200-Math.cos(a)*r2;
+      var ln=document.createElementNS(svgNS,"line");
+      ln.setAttribute("x1",x1.toFixed(1));ln.setAttribute("y1",y1.toFixed(1));
+      ln.setAttribute("x2",x2.toFixed(1));ln.setAttribute("y2",y2.toFixed(1));
+      ln.setAttribute("stroke", i%5===0? "#c69a4c":"#5a6270");
+      ln.setAttribute("stroke-width", i%5===0? "2":"1");
+      ln.setAttribute("opacity", i%5===0? "0.9":"0.5");
+      bt.appendChild(ln);
+    }
+  }
+  var hm=document.getElementById("hourMarkers");
+  if(hm){
+    for(var h=0;h<12;h++){
+      if(h===0) continue; // 12 is the triangle/pip area, keep clean
+      var ang=h*30*Math.PI/180, rr=104;
+      var x=200+Math.sin(ang)*rr, y=200-Math.cos(ang)*rr;
+      if(h===3){ continue; } // date window
+      var c=document.createElementNS(svgNS,"circle");
+      c.setAttribute("cx",x.toFixed(1));c.setAttribute("cy",y.toFixed(1));
+      c.setAttribute("r", (h===6||h===9)? "6.5":"6");
+      c.setAttribute("fill","#d7d2c4");
+      c.setAttribute("stroke","#8a8577");c.setAttribute("stroke-width","1");
+      hm.appendChild(c);
+    }
+    // triangle at 12
+    var tri=document.createElementNS(svgNS,"polygon");
+    tri.setAttribute("points","200,86 192,102 208,102");
+    tri.setAttribute("fill","#d7d2c4");
+    hm.appendChild(tri);
+  }
+
+  /* ---------- second hand sweep ---------- */
+  if(!RM){
+    var sh=document.querySelector(".sec-hand");
+    if(sh){
+      var start=null;
+      function sweep(t){
+        if(!start) start=t;
+        var deg=((t-start)/60000*360)%360;
+        sh.setAttribute("transform","rotate("+deg.toFixed(2)+" 200 200)");
+        requestAnimationFrame(sweep);
+      }
+      requestAnimationFrame(sweep);
+    }
+  }
+
+  /* ---------- scan state machine ---------- */
+  var finder=document.getElementById("finder");
+  var status=document.getElementById("finderStatus");
+  var matchState=document.getElementById("matchState");
+  var scanTimers=[];
+  function clearScan(){ scanTimers.forEach(clearTimeout); scanTimers=[]; }
+  function runScan(){
+    if(!finder) return;
+    clearScan();
+    finder.classList.remove("locked");
+    finder.classList.add("scanning");
+    if(status){status.textContent="◉ SCANNING…";status.style.color="var(--lume-dim)";}
+    if(matchState){matchState.textContent="ANALYSING…";}
+    if(RM){ // instant for reduced motion
+      finder.classList.remove("scanning");finder.classList.add("locked");
+      if(status){status.textContent="⊕ LOCKED";status.style.color="var(--lume)";}
+      if(matchState){matchState.textContent="MATCH 99.2%";}
+      return;
+    }
+    scanTimers.push(setTimeout(function(){
+      finder.classList.remove("scanning");
+      finder.classList.add("locked");
+      if(status){status.textContent="⊕ LOCK ACQUIRED";status.style.color="var(--lume)";}
+      if(matchState){matchState.textContent="MATCH 99.2%";}
+    },2000));
+  }
+  var rescan=document.getElementById("rescan");
+  if(rescan) rescan.addEventListener("click",runScan);
+
+  /* ---------- chart ---------- */
+  var DATA=[
+    {m:"JUL '24",p:13850},{m:"AUG",p:13620},{m:"SEP",p:13980},{m:"OCT",p:14240},
+    {m:"NOV",p:14110},{m:"DEC",p:14580},{m:"JAN '25",p:14320},{m:"FEB",p:14690},
+    {m:"MAR",p:15120},{m:"APR",p:14870},{m:"MAY",p:15340},{m:"JUN",p:15610},{m:"JUL '25",p:15420}
+  ];
+  var chart=document.getElementById("chart");
+  var VW=760,VH=320,PADL=8,PADR=8,PADT=18,PADB=30;
+  var pts=[]; // pixel points for crosshair
+  function drawChart(range){
+    if(!chart) return;
+    var data = range==="6" ? DATA.slice(-6) : DATA.slice();
+    var prices=data.map(function(d){return d.p;});
+    var min=Math.min.apply(null,prices), max=Math.max.apply(null,prices);
+    var pad=(max-min)*0.22||500; min-=pad; max-=0; max+=pad*0.4;
+    var iw=VW-PADL-PADR, ih=VH-PADT-PADB;
+    function X(i){return PADL + (data.length===1?0:i/(data.length-1)*iw);}
+    function Y(v){return PADT + (1-(v-min)/(max-min))*ih;}
+    var ns="http://www.w3.org/2000/svg";
+    chart.innerHTML="";
+    // defs gradient
+    var defs=document.createElementNS(ns,"defs");
+    defs.innerHTML='<linearGradient id="area" x1="0" y1="0" x2="0" y2="1">'+
+      '<stop offset="0%" stop-color="#c69a4c" stop-opacity="0.32"/>'+
+      '<stop offset="100%" stop-color="#c69a4c" stop-opacity="0"/></linearGradient>';
+    chart.appendChild(defs);
+    // gridlines + price labels (4)
+    for(var g=0;g<=3;g++){
+      var gv=min+(max-min)*(g/3);
+      var gy=Y(gv);
+      var gl=document.createElementNS(ns,"line");
+      gl.setAttribute("x1",PADL);gl.setAttribute("x2",VW-PADR);
+      gl.setAttribute("y1",gy.toFixed(1));gl.setAttribute("y2",gy.toFixed(1));
+      gl.setAttribute("stroke","rgba(236,231,219,0.06)");gl.setAttribute("stroke-width","1");
+      chart.appendChild(gl);
+      var gt=document.createElementNS(ns,"text");
+      gt.setAttribute("x",PADL+4);gt.setAttribute("y",(gy-5).toFixed(1));
+      gt.setAttribute("font-family","Space Mono, monospace");gt.setAttribute("font-size","10");
+      gt.setAttribute("fill","#5c636e");
+      gt.textContent="$"+(Math.round(gv/100)*100).toLocaleString();
+      chart.appendChild(gt);
+    }
+    // build paths
+    pts=data.map(function(d,i){return {x:X(i),y:Y(d.p),m:d.m,p:d.p};});
+    var line="M"+pts.map(function(pt){return pt.x.toFixed(1)+","+pt.y.toFixed(1);}).join(" L");
+    var area=line+" L"+pts[pts.length-1].x.toFixed(1)+","+(VH-PADB)+" L"+pts[0].x.toFixed(1)+","+(VH-PADB)+" Z";
+    var ap=document.createElementNS(ns,"path");
+    ap.setAttribute("d",area);ap.setAttribute("fill","url(#area)");ap.setAttribute("opacity","0");
+    chart.appendChild(ap);
+    var lp=document.createElementNS(ns,"path");
+    lp.setAttribute("d",line);lp.setAttribute("fill","none");
+    lp.setAttribute("stroke","#c69a4c");lp.setAttribute("stroke-width","2.4");
+    lp.setAttribute("stroke-linecap","round");lp.setAttribute("stroke-linejoin","round");
+    chart.appendChild(lp);
+    // x labels (every other)
+    data.forEach(function(d,i){
+      if(i%2!==0 && i!==data.length-1) return;
+      var xt=document.createElementNS(ns,"text");
+      xt.setAttribute("x",X(i).toFixed(1));xt.setAttribute("y",VH-10);
+      xt.setAttribute("text-anchor", i===data.length-1?"end":(i===0?"start":"middle"));
+      xt.setAttribute("font-family","Space Mono, monospace");xt.setAttribute("font-size","9.5");
+      xt.setAttribute("fill","#5c636e");
+      xt.textContent=d.m;
+      chart.appendChild(xt);
+    });
+    // last point dot
+    var last=pts[pts.length-1];
+    var dot=document.createElementNS(ns,"circle");
+    dot.setAttribute("cx",last.x.toFixed(1));dot.setAttribute("cy",last.y.toFixed(1));
+    dot.setAttribute("r","4.5");dot.setAttribute("fill","#9ff0c4");
+    dot.setAttribute("stroke","#0c0e12");dot.setAttribute("stroke-width","2");
+    chart.appendChild(dot);
+    // crosshair group (hidden)
+    var chgrp=document.createElementNS(ns,"g");chgrp.setAttribute("id","chGrp");chgrp.setAttribute("opacity","0");
+    var vln=document.createElementNS(ns,"line");
+    vln.setAttribute("id","chLine");vln.setAttribute("y1",PADT);vln.setAttribute("y2",VH-PADB);
+    vln.setAttribute("stroke","#9ff0c4");vln.setAttribute("stroke-width","1");vln.setAttribute("stroke-dasharray","3 3");
+    chgrp.appendChild(vln);
+    var cdot=document.createElementNS(ns,"circle");
+    cdot.setAttribute("id","chDot");cdot.setAttribute("r","4");cdot.setAttribute("fill","#9ff0c4");
+    cdot.setAttribute("stroke","#0c0e12");cdot.setAttribute("stroke-width","2");
+    chgrp.appendChild(cdot);
+    chart.appendChild(chgrp);
+
+    // draw-on animation
+    if(!RM){
+      var len=lp.getTotalLength();
+      lp.style.strokeDasharray=len;lp.style.strokeDashoffset=len;
+      lp.style.transition="stroke-dashoffset 1.9s cubic-bezier(.3,.8,.3,1)";
+      ap.style.transition="opacity 1.4s ease .5s";
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){
+        lp.style.strokeDashoffset="0"; ap.setAttribute("opacity","1");
+      });});
+    } else { ap.setAttribute("opacity","1"); }
+  }
+
+  /* crosshair interaction */
+  var cbox=document.getElementById("cbox");
+  function chartMove(clientX){
+    if(!pts.length||!chart) return;
+    var rect=chart.getBoundingClientRect();
+    var relX=(clientX-rect.left)/rect.width*VW;
+    // nearest point
+    var best=0,bd=1e9;
+    for(var i=0;i<pts.length;i++){var dd=Math.abs(pts[i].x-relX);if(dd<bd){bd=dd;best=i;}}
+    var pt=pts[best];
+    var grp=document.getElementById("chGrp"),line=document.getElementById("chLine"),dot=document.getElementById("chDot");
+    if(grp){grp.setAttribute("opacity","1");
+      line.setAttribute("x1",pt.x.toFixed(1));line.setAttribute("x2",pt.x.toFixed(1));
+      dot.setAttribute("cx",pt.x.toFixed(1));dot.setAttribute("cy",pt.y.toFixed(1));}
+    if(cbox){
+      cbox.style.opacity="1";
+      cbox.style.left=(pt.x/VW*rect.width)+"px";
+      cbox.style.top=(pt.y/VH*rect.height)+"px";
+      document.getElementById("cboxM").textContent=pt.m;
+      document.getElementById("cboxP").textContent="$"+pt.p.toLocaleString();
+    }
+  }
+  if(chart){
+    chart.addEventListener("mousemove",function(e){chartMove(e.clientX);});
+    chart.addEventListener("mouseleave",function(){
+      var grp=document.getElementById("chGrp");if(grp)grp.setAttribute("opacity","0");
+      if(cbox)cbox.style.opacity="0";
+    });
+    chart.addEventListener("touchmove",function(e){if(e.touches[0])chartMove(e.touches[0].clientX);},{passive:true});
+  }
+  // range buttons
+  document.querySelectorAll(".rangebar button").forEach(function(b){
+    b.addEventListener("click",function(){
+      document.querySelectorAll(".rangebar button").forEach(function(x){x.classList.remove("on");});
+      b.classList.add("on");
+      drawChart(b.getAttribute("data-r")==="6"?"6":"12");
+    });
+  });
+
+  /* ---------- live price tape ---------- */
+  var base=15420, cur=15420;
+  var priceEl=document.getElementById("livePrice");
+  var deltaEl=document.getElementById("liveDelta");
+  var noteEl=document.getElementById("tickNote");
+  var monthAgo=15234; // ref for 30d delta baseline
+  function fmt(n){return "$"+Math.round(n).toLocaleString();}
+  function tick(){
+    var drift=(Math.random()-0.48)*36;
+    cur=Math.max(15180,Math.min(15680,cur+drift));
+    var up=cur>=monthAgo;
+    if(priceEl){priceEl.textContent=fmt(cur);priceEl.className="now "+(up?"up":"down");}
+    if(deltaEl){
+      var d=cur-monthAgo, pct=(d/monthAgo*100);
+      deltaEl.className="delta "+(up?"up":"down");
+      deltaEl.textContent=(up?"▲ +":"▼ ")+ (up?"":"-") + "$"+Math.abs(Math.round(d)).toLocaleString()+" ("+(up?"+":"")+pct.toFixed(2)+"%) · 30D";
+    }
+    if(noteEl){
+      var t=new Date();
+      noteEl.textContent="LAST TICK · "+String(t.getHours()).padStart(2,"0")+":"+String(t.getMinutes()).padStart(2,"0")+":"+String(t.getSeconds()).padStart(2,"0")+" UTC";
+    }
+  }
+
+  /* ---------- IntersectionObserver: reveal + trigger chart/gauge ---------- */
+  var chartDrawn=false;
+  function initMarket(){
+    if(chartDrawn) return; chartDrawn=true;
+    drawChart("12");
+    var lb=document.getElementById("liqBar"); if(lb) lb.style.width="82%";
+    tick(); setInterval(tick, RM?4000:2400);
+  }
+  if("IntersectionObserver" in window){
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          en.target.classList.add("shown");
+          if(en.target.id==="market") initMarket();
+          io.unobserve(en.target);
+        }
+      });
+    },{threshold:0.16});
+    document.querySelectorAll(".in-view").forEach(function(el){io.observe(el);});
+  } else {
+    document.querySelectorAll(".in-view").forEach(function(el){el.classList.add("shown");});
+    initMarket();
+  }
+
+  /* ---------- kick off hero scan on load ---------- */
+  window.addEventListener("load",function(){ setTimeout(runScan, 650); });
+  // fallback if load already fired
+  if(document.readyState==="complete"){ setTimeout(runScan,650); }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Somnia — a dream journal that listens back</title>
+<meta name="description" content="Somnia is a nightly dream journal that interprets your dreams with AI and presses their recurring symbols into a living herbarium.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Karla:ital,wght@0,400;0,500;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   SOMNIA — Organic / Botanical (nocturnal temperature)
+   bg #0F1F17 · ink #EAF2E4 · clay #D08A5E · moon lilac #C9AFE6
+   primitive: curved section boundaries + asymmetric vine flow
+   ============================================================ */
+:root{
+  --bg:        #0F1F17;   /* deep night moss */
+  --bg-2:      #152A20;   /* logging grove   */
+  --bg-3:      #0B1811;   /* herbarium dark  */
+  --bg-4:      #16301F;   /* privacy grove   */
+  --panel:     #1C3628;
+  --panel-2:   #21402F;
+  --ink:       #EAF2E4;
+  --ink-dim:   #A9C2AB;
+  --ink-faint: #7E9B84;
+  --clay:      #D08A5E;
+  --clay-deep: #B9713F;
+  --lilac:     #C9AFE6;
+  --lilac-dim: #9C87BC;
+  --paper:     #EAEEDB;   /* pressed herbarium sheet */
+  --paper-ink: #23331F;
+  --paper-dim: #5C7050;
+  --moss:      #4E7D5E;
+  --line:      rgba(234,242,228,.16);
+  --leaf-r:    30px 6px 30px 6px;   /* leaf-cornered radius */
+  --leaf-r-alt: 6px 30px 6px 30px;
+}
+*{ margin:0; padding:0; box-sizing:border-box; }
+html{ scroll-behavior:smooth; }
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Karla', sans-serif;
+  font-size:17px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+/* fine organic grain over everything */
+body::after{
+  content:""; position:fixed; inset:0; z-index:99; pointer-events:none; opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+::selection{ background:var(--clay); color:#1B0F06; }
+
+h1,h2,h3{ font-family:'Epilogue', sans-serif; letter-spacing:-.02em; }
+a{ color:var(--ink); }
+img,svg{ display:block; }
+:focus-visible{ outline:2px solid var(--clay); outline-offset:3px; border-radius:4px; }
+
+.skip{
+  position:absolute; left:-9999px; top:0; z-index:200; background:var(--clay); color:#1B0F06;
+  padding:12px 20px; font-weight:700; border-radius:var(--leaf-r);
+}
+.skip:focus{ left:16px; top:12px; }
+
+.wrap{ max-width:1220px; margin:0 auto; padding:0 48px; }
+
+/* the little italic vine label — this family's answer to the section eyebrow */
+.vine-label{
+  font-family:'Karla', sans-serif; font-style:italic; font-weight:500;
+  color:var(--clay); font-size:1.02rem; letter-spacing:0;
+  display:inline-flex; align-items:center; gap:10px;
+}
+.vine-label svg{ flex:none; }
+
+/* ---------- curved section boundaries (the primitive) ---------- */
+.curve{ display:block; width:100%; height:88px; line-height:0; }
+.curve svg{ width:100%; height:100%; }
+
+/* =================== HEADER =================== */
+header.top{
+  position:relative; z-index:5;
+  padding:26px 0 10px;
+}
+.top-row{ display:flex; align-items:center; justify-content:space-between; gap:24px; }
+.brand{
+  display:inline-flex; align-items:center; gap:12px; text-decoration:none;
+  font-family:'Epilogue',sans-serif; font-weight:800; font-size:1.5rem; letter-spacing:-.01em;
+}
+.brand .mark{ width:38px; height:38px; }
+nav.main ul{ list-style:none; display:flex; align-items:center; gap:6px; }
+nav.main a{
+  display:inline-flex; align-items:center; min-height:44px; padding:8px 16px;
+  text-decoration:none; color:var(--ink-dim); font-weight:500; border-radius:22px 8px 22px 8px;
+  transition:color .25s;
+}
+nav.main a:hover{ color:var(--clay); text-decoration:underline wavy; text-underline-offset:6px; text-decoration-thickness:1.5px; }
+nav.main a.nav-cta{
+  background:var(--clay); color:#1B0F06; font-weight:700; padding:10px 22px; margin-left:10px;
+  border-radius:var(--leaf-r); transition:border-radius .4s ease, background .25s;
+}
+nav.main a.nav-cta:hover{ border-radius:var(--leaf-r-alt); background:#DD9A6F; text-decoration:none; }
+
+/* =================== HERO =================== */
+.hero{
+  position:relative; overflow:hidden;
+  background:
+    radial-gradient(760px 560px at 78% 8%, rgba(201,175,230,.13), transparent 62%),
+    radial-gradient(520px 420px at 8% 90%, rgba(78,125,94,.22), transparent 65%),
+    radial-gradient(1.4px 1.4px at 12% 22%, rgba(234,242,228,.5) 45%, transparent 55%),
+    radial-gradient(1.2px 1.2px at 32% 12%, rgba(234,242,228,.4) 45%, transparent 55%),
+    radial-gradient(1.6px 1.6px at 55% 26%, rgba(201,175,230,.5) 45%, transparent 55%),
+    radial-gradient(1.1px 1.1px at 84% 42%, rgba(234,242,228,.35) 45%, transparent 55%),
+    radial-gradient(1.3px 1.3px at 68% 8%, rgba(234,242,228,.45) 45%, transparent 55%),
+    var(--bg);
+}
+.hero-grid{
+  display:grid; grid-template-columns: 1.06fr .94fr; gap:56px; align-items:center;
+  padding:64px 0 110px;
+}
+.hero-copy > *{ opacity:0; transform:translateY(18px); animation:rise .9s cubic-bezier(.22,.9,.32,1) forwards; }
+.hero-copy .vine-label{ animation-delay:.05s; }
+.hero-copy h1{ animation-delay:.18s; }
+.hero-copy .lede{ animation-delay:.32s; }
+.hero-copy .hero-actions{ animation-delay:.46s; }
+.hero-copy .hero-meta{ animation-delay:.58s; }
+@keyframes rise{ to{ opacity:1; transform:none; } }
+
+.hero h1{
+  font-size:clamp(2.5rem, 4.4vw, 4rem); font-weight:800; line-height:1.06;
+  margin:20px 0 22px; max-width:13ch;
+}
+.hero h1 em{
+  font-style:normal; color:var(--lilac);
+  text-decoration:underline wavy; text-decoration-color:rgba(201,175,230,.55);
+  text-decoration-thickness:2px; text-underline-offset:8px;
+}
+.lede{
+  color:var(--ink-dim); font-size:1.16rem; line-height:1.7; max-width:46ch; margin-bottom:34px;
+}
+.lede strong{ color:var(--ink); font-weight:700; }
+.hero-actions{ display:flex; align-items:center; gap:26px; flex-wrap:wrap; }
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  min-height:52px; padding:14px 30px; border:none; cursor:pointer;
+  background:var(--clay); color:#1B0F06;
+  font-family:'Epilogue',sans-serif; font-weight:700; font-size:1.04rem; text-decoration:none;
+  border-radius:var(--leaf-r);
+  transition:border-radius .45s ease, background .25s, transform .3s ease;
+}
+.btn:hover{ border-radius:var(--leaf-r-alt); background:#DD9A6F; transform:translateY(-2px); }
+.quiet-link{
+  color:var(--ink-dim); font-weight:500; text-decoration:none; display:inline-flex; align-items:center;
+  gap:8px; min-height:44px;
+}
+.quiet-link:hover{ color:var(--clay); text-decoration:underline wavy; text-underline-offset:6px; }
+.hero-meta{ margin-top:26px; color:var(--ink-faint); font-size:.95rem; font-style:italic; }
+
+/* hero night-garden vignette in a blob mask */
+.hero-art{ position:relative; }
+.blob-scene{
+  width:100%; max-width:560px; margin-left:auto; aspect-ratio:10/11;
+  border-radius:58% 42% 55% 45% / 48% 55% 45% 52%;
+  overflow:hidden; position:relative;
+  box-shadow:0 0 0 1px rgba(234,242,228,.10), 0 40px 90px -40px rgba(0,0,0,.8);
+  animation:blob-drift 18s ease-in-out infinite alternate;
+}
+@keyframes blob-drift{
+  from{ border-radius:58% 42% 55% 45% / 48% 55% 45% 52%; }
+  to  { border-radius:45% 55% 44% 56% / 55% 45% 58% 42%; }
+}
+.blob-scene svg{ width:100%; height:100%; }
+.fly{ position:absolute; width:5px; height:5px; border-radius:50%; background:var(--clay);
+  box-shadow:0 0 12px 3px rgba(208,138,94,.55); opacity:.8; }
+.fly.f1{ left:14%; top:58%; animation:drift1 9s ease-in-out infinite alternate; }
+.fly.f2{ left:70%; top:44%; width:4px;height:4px; background:var(--lilac);
+  box-shadow:0 0 12px 3px rgba(201,175,230,.5); animation:drift2 12s ease-in-out infinite alternate; }
+.fly.f3{ left:44%; top:72%; width:3px;height:3px; animation:drift3 10s ease-in-out infinite alternate; }
+@keyframes drift1{ 0%{transform:translate(0,0);opacity:.85} 50%{opacity:.3} 100%{transform:translate(46px,-38px);opacity:.85} }
+@keyframes drift2{ 0%{transform:translate(0,0);opacity:.6} 50%{opacity:.95} 100%{transform:translate(-52px,30px);opacity:.4} }
+@keyframes drift3{ 0%{transform:translate(0,0);opacity:.4} 100%{transform:translate(30px,22px);opacity:.9} }
+
+/* =================== NIGHTS (logging flow) =================== */
+.nights{ background:var(--bg-2); position:relative; padding:30px 0 90px; }
+.nights-head{ max-width:640px; margin-bottom:64px; }
+.nights h2, .herbarium h2, .privacy h2{
+  font-size:clamp(1.9rem, 3vw, 2.7rem); font-weight:800; line-height:1.12; margin:16px 0 18px;
+}
+.section-intro{ color:var(--ink-dim); font-size:1.08rem; max-width:52ch; }
+
+.nights-grid{ display:grid; grid-template-columns:1.05fr .95fr; gap:72px; align-items:start; }
+
+/* winding vine behind the steps */
+.steps{ position:relative; list-style:none; counter-reset:step; }
+.steps .vine-path{
+  position:absolute; left:0; top:8px; height:calc(100% - 40px); width:120px; z-index:0;
+}
+.step{
+  position:relative; z-index:1; counter-increment:step;
+  background:var(--panel); border:1px solid var(--line);
+  border-radius:var(--leaf-r); padding:26px 30px 26px 78px; max-width:520px;
+  transition:border-radius .45s ease, background .3s;
+}
+.step + .step{ margin-top:34px; }
+.step:nth-child(odd){ margin-left:56px; border-radius:var(--leaf-r-alt); }
+.step:nth-child(even){ margin-left:0; }
+.step:hover{ background:var(--panel-2); border-radius:44px 10px 44px 10px; }
+.step::before{
+  content:counter(step);
+  position:absolute; left:24px; top:26px; width:36px; height:36px;
+  display:grid; place-items:center;
+  background:var(--clay); color:#1B0F06; font-family:'Epilogue',sans-serif; font-weight:800;
+  border-radius:50% 50% 50% 6px;
+}
+.step h3{ font-size:1.18rem; font-weight:700; margin-bottom:8px; }
+.step p{ color:var(--ink-dim); font-size:.99rem; }
+.step p b{ color:var(--ink); font-weight:700; }
+.step time{ font-style:italic; color:var(--clay); font-size:.92rem; display:block; margin-bottom:6px; }
+
+/* phone mock — the logging form, styled first-class */
+.phone{
+  position:relative; margin:0 auto; max-width:400px;
+  background:#0C1912; border:1px solid var(--line);
+  border-radius:54px 54px 44px 44px; padding:22px 20px 26px;
+  box-shadow:0 60px 110px -50px rgba(0,0,0,.85), inset 0 0 0 6px #14251B;
+}
+.phone-notch{ width:110px; height:8px; background:#24382B; border-radius:8px; margin:4px auto 18px; }
+.phone-head{ display:flex; justify-content:space-between; align-items:center; padding:0 8px 14px; }
+.phone-head .date{ font-family:'Epilogue',sans-serif; font-weight:700; font-size:.98rem; }
+.phone-head .date small{ display:block; font-family:'Karla',sans-serif; font-weight:400; font-style:italic; color:var(--ink-faint); font-size:.82rem; }
+.phone form{ display:flex; flex-direction:column; gap:16px; padding:0 8px; }
+.phone label.q{
+  font-family:'Epilogue',sans-serif; font-weight:700; font-size:1.05rem;
+}
+.phone textarea{
+  width:100%; min-height:150px; resize:vertical;
+  background:#122217; color:var(--ink); border:1px solid var(--line);
+  border-radius:22px 6px 22px 6px; padding:16px 18px;
+  font-family:'Karla',sans-serif; font-size:.98rem; line-height:1.6;
+}
+.phone textarea:focus-visible{ outline:2px solid var(--clay); outline-offset:2px; border-color:transparent; }
+fieldset.moods{ border:none; }
+fieldset.moods legend{ font-size:.92rem; color:var(--ink-dim); font-style:italic; margin-bottom:10px; }
+.mood-row{ display:flex; flex-wrap:wrap; gap:8px; }
+.mood-row input[type="radio"]{ position:absolute; opacity:0; width:1px; height:1px; }
+.mood-row label{
+  display:inline-flex; align-items:center; min-height:44px; padding:8px 16px; cursor:pointer;
+  border:1.5px solid var(--line); border-radius:22px 8px 22px 8px;
+  color:var(--ink-dim); font-size:.94rem; transition:all .25s;
+}
+.mood-row input:checked + label{
+  background:rgba(201,175,230,.14); border-color:var(--lilac); color:var(--lilac); font-weight:700;
+}
+.mood-row input:focus-visible + label{ outline:2px solid var(--clay); outline-offset:3px; }
+.phone-actions{ display:flex; gap:12px; align-items:stretch; }
+.mic-btn{
+  flex:none; display:inline-flex; align-items:center; gap:8px; min-height:48px; padding:10px 16px;
+  background:transparent; border:1.5px solid var(--line); color:var(--ink-dim);
+  border-radius:22px 8px 22px 8px; font-family:'Karla',sans-serif; font-size:.9rem; cursor:pointer;
+  transition:all .25s;
+}
+.mic-btn:hover{ border-color:var(--clay); color:var(--clay); }
+.seal-btn{
+  flex:1; min-height:48px; border:none; cursor:pointer;
+  background:var(--clay); color:#1B0F06; font-family:'Epilogue',sans-serif; font-weight:700; font-size:1rem;
+  border-radius:var(--leaf-r); transition:border-radius .45s ease, background .25s;
+}
+.seal-btn:hover{ border-radius:var(--leaf-r-alt); background:#DD9A6F; }
+.phone-note{ text-align:center; font-size:.88rem; font-style:italic; color:var(--ink-faint); margin-top:18px; }
+.phone-note a{ color:var(--ink-dim); }
+.phone-note a:hover{ color:var(--clay); }
+
+/* =================== HERBARIUM (symbol insights) =================== */
+.herbarium{ background:var(--bg-3); padding:30px 0 96px; position:relative; }
+.herb-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:40px; flex-wrap:wrap; margin-bottom:56px; }
+.herb-head .left{ max-width:600px; }
+
+.specimens{
+  display:grid; grid-template-columns:repeat(4, 1fr); gap:26px; align-items:start;
+}
+.specimen{
+  background:var(--paper); color:var(--paper-ink);
+  border-radius:14px 3px 14px 3px; padding:26px 22px 22px; position:relative;
+  box-shadow:0 24px 50px -28px rgba(0,0,0,.9);
+  transition:transform .35s ease, border-radius .45s ease;
+}
+.specimen:nth-child(1){ transform:rotate(-1.4deg); }
+.specimen:nth-child(2){ transform:rotate(.9deg) translateY(22px); }
+.specimen:nth-child(3){ transform:rotate(-.7deg); }
+.specimen:nth-child(4){ transform:rotate(1.3deg) translateY(14px); }
+.specimen:hover{ transform:rotate(0) translateY(-4px); border-radius:26px 8px 26px 8px; }
+/* herbarium tape strips */
+.specimen::before, .specimen::after{
+  content:""; position:absolute; width:74px; height:20px;
+  background:rgba(208,138,94,.4); mix-blend-mode:multiply;
+  top:-8px;
+}
+.specimen::before{ left:14px; transform:rotate(-5deg); }
+.specimen::after{ right:14px; transform:rotate(4deg); }
+.specimen .flower{ width:120px; height:120px; margin:6px auto 10px; }
+.specimen h3{ text-align:center; font-size:1.22rem; font-weight:800; letter-spacing:0; }
+.specimen .latin{ text-align:center; font-style:italic; color:var(--paper-dim); font-size:.9rem; margin-bottom:12px; }
+.specimen .stats{
+  display:flex; justify-content:space-between; border-top:1px dashed rgba(35,51,31,.3);
+  padding-top:12px; font-size:.86rem; color:var(--paper-dim);
+}
+.specimen .stats b{ color:var(--paper-ink); font-size:1.04rem; font-family:'Epilogue',sans-serif; }
+.specimen .reading{
+  margin-top:12px; font-size:.92rem; line-height:1.55; color:#3C4E36;
+  font-style:italic; border-left:3px solid rgba(208,138,94,.6); padding-left:12px;
+}
+
+/* the Sunday pattern letter */
+.pattern-letter{
+  margin:70px auto 0; max-width:820px;
+  background:linear-gradient(135deg, rgba(201,175,230,.16), rgba(201,175,230,.06));
+  border:1px solid rgba(201,175,230,.35);
+  border-radius:40px 10px 40px 10px; padding:38px 44px;
+  position:relative;
+}
+.pattern-letter .vine-label{ color:var(--lilac); }
+.pattern-letter p{
+  margin-top:14px; font-size:1.22rem; line-height:1.7; color:var(--ink);
+  font-family:'Epilogue',sans-serif; font-weight:400; max-width:58ch;
+}
+.pattern-letter p b{ color:var(--lilac); font-weight:700; }
+
+/* recurrence table — designed, not defaulted */
+.recur{ margin-top:78px; }
+.recur-scroll{ overflow-x:auto; }
+table.recur-table{
+  width:100%; min-width:640px; border-collapse:collapse;
+}
+table.recur-table caption{
+  text-align:left; font-style:italic; color:var(--ink-dim); font-size:1rem; padding-bottom:18px;
+}
+.recur-table th, .recur-table td{ padding:14px 12px; text-align:center; }
+.recur-table thead th{
+  font-family:'Epilogue',sans-serif; font-weight:700; font-size:.9rem; color:var(--ink-faint);
+  border-bottom:1px solid var(--line);
+}
+.recur-table tbody th{
+  text-align:left; font-family:'Epilogue',sans-serif; font-weight:700; font-size:1rem; color:var(--ink);
+  white-space:nowrap;
+}
+.recur-table tbody th small{ display:block; font-family:'Karla',sans-serif; font-weight:400; font-style:italic; color:var(--ink-faint); font-size:.8rem; }
+.recur-table tbody tr{ border-bottom:1px dashed rgba(234,242,228,.09); }
+.recur-table tbody tr:hover{ background:rgba(234,242,228,.035); }
+.recur-table td.total{
+  font-family:'Epilogue',sans-serif; font-weight:800; font-size:1.06rem; color:var(--clay);
+}
+.dot{ display:inline-block; border-radius:50%; background:var(--moss); vertical-align:middle; }
+.dot.d0{ width:6px; height:2px; border-radius:2px; background:rgba(234,242,228,.18); }
+.dot.d1{ width:9px;  height:9px; }
+.dot.d2{ width:14px; height:14px; background:#5E9670; }
+.dot.d3{ width:19px; height:19px; background:#79B389; }
+.dot.d4{ width:24px; height:24px; background:var(--lilac); box-shadow:0 0 14px rgba(201,175,230,.45); }
+.recur-legend{
+  margin-top:18px; display:flex; gap:22px; flex-wrap:wrap; align-items:center;
+  font-size:.88rem; color:var(--ink-faint); font-style:italic;
+}
+.recur-legend span{ display:inline-flex; align-items:center; gap:8px; }
+
+/* =================== PRIVACY =================== */
+.privacy{ background:var(--bg-4); padding:30px 0 100px; position:relative; }
+.grove{
+  position:relative; margin-top:54px;
+  background:var(--panel); border:1px solid var(--line);
+  border-radius:64% 36% 55% 45% / 30px 30px 30px 30px;
+  border-radius:80px 26px 80px 26px;
+  padding:64px 64px 58px;
+}
+.grove-grid{ display:grid; grid-template-columns:1.2fr 1fr; gap:26px 56px; }
+.promise{ padding:10px 0; max-width:420px; }
+.promise:nth-child(2), .promise:nth-child(4){ justify-self:end; }
+.promise h3{ display:flex; align-items:center; gap:12px; font-size:1.2rem; font-weight:700; margin-bottom:8px; }
+.promise h3 svg{ flex:none; }
+.promise p{ color:var(--ink-dim); font-size:.99rem; }
+.promise p b{ color:var(--ink); }
+.seal-stamp{
+  position:absolute; right:52px; bottom:-46px; width:132px; height:132px;
+  transform:rotate(-9deg); filter:drop-shadow(0 14px 30px rgba(0,0,0,.5));
+}
+.privacy-foot{ margin-top:70px; font-style:italic; color:var(--ink-dim); max-width:56ch; }
+.privacy-foot a{ color:var(--clay); }
+
+/* =================== DOWNLOAD CTA =================== */
+.download{
+  position:relative; overflow:hidden; text-align:center;
+  background:
+    radial-gradient(900px 480px at 50% 118%, rgba(201,175,230,.22), transparent 68%),
+    radial-gradient(620px 340px at 50% 128%, rgba(208,138,94,.25), transparent 60%),
+    var(--bg);
+  padding:110px 0 130px;
+}
+.download .moon-arc{
+  position:absolute; left:50%; bottom:-340px; transform:translateX(-50%);
+  width:900px; height:900px; border-radius:50%;
+  background:radial-gradient(circle at 50% 30%, #1E3A2A, #12241A 55%, transparent 72%);
+  border-top:1px solid rgba(234,242,228,.12);
+  pointer-events:none;
+}
+.download .wrap{ position:relative; z-index:1; }
+.download h2{
+  font-size:clamp(2.6rem, 5vw, 4.4rem); font-weight:800; margin:18px 0 16px; letter-spacing:-.02em;
+}
+.download .sub{ color:var(--ink-dim); font-size:1.14rem; max-width:44ch; margin:0 auto 44px; }
+.store-row{ display:flex; justify-content:center; gap:18px; flex-wrap:wrap; }
+.store-btn{
+  display:inline-flex; align-items:center; gap:14px; text-decoration:none;
+  min-height:64px; padding:12px 26px;
+  background:var(--paper); color:var(--paper-ink);
+  border-radius:var(--leaf-r);
+  transition:border-radius .45s ease, transform .3s ease, background .25s;
+}
+.store-btn:hover{ border-radius:var(--leaf-r-alt); transform:translateY(-3px); background:#F4F7E8; }
+.store-btn .txt{ text-align:left; line-height:1.15; }
+.store-btn .txt small{ display:block; font-size:.76rem; font-style:italic; color:var(--paper-dim); }
+.store-btn .txt strong{ font-family:'Epilogue',sans-serif; font-size:1.14rem; font-weight:800; }
+.dl-note{ margin-top:30px; font-size:.94rem; font-style:italic; color:var(--ink-faint); }
+
+/* =================== FOOTER =================== */
+footer{
+  border-top:1px solid var(--line); background:var(--bg-3);
+  padding:44px 0 54px;
+}
+.foot-row{ display:flex; justify-content:space-between; align-items:center; gap:24px; flex-wrap:wrap; }
+.foot-row .tag{ font-style:italic; color:var(--ink-faint); }
+.foot-links{ list-style:none; display:flex; gap:4px 26px; flex-wrap:wrap; }
+.foot-links a{ color:var(--ink-dim); text-decoration:none; font-size:.95rem; display:inline-flex; min-height:44px; align-items:center; }
+.foot-links a:hover{ color:var(--clay); text-decoration:underline wavy; text-underline-offset:5px; }
+
+/* =================== MOTION RESTRAINT =================== */
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{ animation:none !important; transition:none !important; }
+  html{ scroll-behavior:auto; }
+  .hero-copy > *{ opacity:1; transform:none; }
+}
+
+/* =================== RESPONSIVE =================== */
+@media (max-width: 1120px){
+  .hero-grid{ grid-template-columns:1fr; gap:48px; padding-bottom:80px; }
+  .blob-scene{ margin:0 auto; max-width:480px; }
+  .nights-grid{ grid-template-columns:1fr; gap:60px; }
+  .specimens{ grid-template-columns:repeat(2, 1fr); }
+  .specimen:nth-child(2), .specimen:nth-child(4){ transform:rotate(.9deg); }
+  .grove{ padding:48px 40px; }
+  .grove-grid{ grid-template-columns:1fr; }
+  .promise:nth-child(2), .promise:nth-child(4){ justify-self:start; }
+}
+@media (max-width: 640px){
+  body{ font-size:16px; }
+  .wrap{ padding:0 22px; }
+  nav.main ul li:not(:last-child){ display:none; } /* keep only the CTA on small screens */
+  .hero-grid{ padding-top:36px; }
+  .hero h1{ max-width:none; }
+  .steps .vine-path{ display:none; }
+  .step, .step:nth-child(odd){ margin-left:0; padding:22px 22px 22px 72px; border-radius:var(--leaf-r); }
+  .step::before{ left:20px; top:22px; }
+  .specimens{ grid-template-columns:1fr; }
+  .specimen:nth-child(n){ transform:none; }
+  .pattern-letter{ padding:28px 24px; }
+  .pattern-letter p{ font-size:1.06rem; }
+  .phone-actions{ flex-wrap:wrap; }
+  .seal-btn{ flex:1 1 100%; }
+  .privacy h2 br{ display:none; }
+  .grove{ padding:36px 24px; border-radius:44px 16px 44px 16px; }
+  .seal-stamp{ right:18px; bottom:-40px; width:104px; height:104px; }
+  .curve{ height:52px; }
+  .download{ padding:80px 0 100px; }
+  .store-row{ flex-direction:column; align-items:center; }
+  .store-btn{ width:100%; max-width:320px; justify-content:center; }
+  .foot-row{ flex-direction:column; align-items:flex-start; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ================= shared SVG defs ================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- one pressed petal, drawn once, rotated per recurrence -->
+    <path id="petal" d="M0,-7 C8,-15 9,-31 0,-42 C-9,-31 -8,-15 0,-7 Z"/>
+    <!-- small leaf sprig used in vine labels -->
+    <g id="sprig">
+      <path d="M2,14 Q8,7 14,2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M5,10 Q3,6 5,3 Q8,5 8,8 Z" fill="currentColor"/>
+      <path d="M10,6 Q12,2 15,1 Q15,5 12,7 Z" fill="currentColor"/>
+    </g>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="#" aria-label="Somnia home">
+      <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="15" fill="none" stroke="#D08A5E" stroke-width="2"/>
+        <path d="M25.5 12 A10.5 10.5 0 1 0 28 25 A8.6 8.6 0 0 1 25.5 12 Z" fill="#C9AFE6"/>
+        <path d="M20 33 Q17 28 20 24 Q23 28 20 33 Z" fill="#4E7D5E"/>
+      </svg>
+      Somnia
+    </a>
+    <nav class="main" aria-label="Primary">
+      <ul>
+        <li><a href="#nights">Nights</a></li>
+        <li><a href="#herbarium">Herbarium</a></li>
+        <li><a href="#privacy">Privacy</a></li>
+        <li><a class="nav-cta" href="#download">Get Somnia</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="vine-label">
+        <svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><use href="#sprig"/></svg>
+        somnia — a dream journal that listens back
+      </p>
+      <h1>Your dreams repeat themselves. <em>That’s the message.</em></h1>
+      <p class="lede">Somnia interprets each night with AI, then does the slower, stranger work:
+        it presses your <strong>recurring symbols</strong> — the water, the teeth, the old house —
+        into a herbarium, and shows you what blooms when.</p>
+      <div class="hero-actions">
+        <a class="btn" href="#download">Download Somnia</a>
+        <a class="quiet-link" href="#nights">See how a night works
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2 Q5 7 7 12 M7 12 Q5.5 9.5 4 8.5 M7 12 Q8.5 9.5 10 8.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </a>
+      </div>
+      <p class="hero-meta">iOS &amp; Android · a two-minute morning ritual, in 14 languages</p>
+    </div>
+
+    <div class="hero-art">
+      <div class="blob-scene" role="img" aria-label="A night garden: a full moon over dark moss hills, moonflowers open toward it, fireflies drifting.">
+        <svg viewBox="0 0 500 550" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <radialGradient id="sky" cx="62%" cy="24%" r="80%">
+              <stop offset="0%" stop-color="#2C3B55"/>
+              <stop offset="45%" stop-color="#1B2A33"/>
+              <stop offset="100%" stop-color="#0C1A13"/>
+            </radialGradient>
+            <radialGradient id="moonglow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#EAF2E4" stop-opacity=".9"/>
+              <stop offset="60%" stop-color="#C9AFE6" stop-opacity=".22"/>
+              <stop offset="100%" stop-color="#C9AFE6" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="500" height="550" fill="url(#sky)"/>
+          <circle cx="310" cy="130" r="120" fill="url(#moonglow)"/>
+          <circle cx="310" cy="130" r="52" fill="#EDEFDC"/>
+          <circle cx="292" cy="118" r="9" fill="#D6D9C2" opacity=".8"/>
+          <circle cx="325" cy="146" r="6" fill="#D6D9C2" opacity=".7"/>
+          <circle cx="316" cy="112" r="4" fill="#D6D9C2" opacity=".6"/>
+          <!-- stars -->
+          <g fill="#EAF2E4">
+            <circle cx="70" cy="80" r="1.6"/><circle cx="140" cy="50" r="1.1"/>
+            <circle cx="430" cy="70" r="1.4"/><circle cx="460" cy="180" r="1.1"/>
+            <circle cx="60" cy="190" r="1.2"/><circle cx="200" cy="95" r="1"/>
+            <circle cx="395" cy="230" r="1.3" fill="#C9AFE6"/>
+          </g>
+          <!-- hills -->
+          <path d="M0,360 C120,320 220,380 340,350 C420,330 470,350 500,340 L500,550 L0,550 Z" fill="#16301F"/>
+          <path d="M0,420 C90,390 210,440 330,415 C420,396 470,420 500,410 L500,550 L0,550 Z" fill="#122619"/>
+          <path d="M0,480 C140,450 300,500 500,465 L500,550 L0,550 Z" fill="#0D1C12"/>
+          <!-- moonflower stems -->
+          <g fill="none" stroke="#4E7D5E" stroke-width="3" stroke-linecap="round">
+            <path d="M96,540 C92,470 110,430 100,385"/>
+            <path d="M170,545 C176,495 158,462 168,420"/>
+            <path d="M400,540 C404,490 386,470 396,430"/>
+          </g>
+          <g fill="#4E7D5E">
+            <path d="M96,470 Q76,460 72,442 Q94,444 100,462 Z"/>
+            <path d="M170,500 Q190,492 196,474 Q174,474 168,492 Z"/>
+            <path d="M400,495 Q382,486 378,468 Q398,470 404,486 Z"/>
+          </g>
+          <!-- moonflowers: petals rotated around the head -->
+          <g transform="translate(100,378)" fill="#E4E9D0" stroke="#C9AFE6" stroke-width="1">
+            <use href="#petal" transform="scale(.55)"/>
+            <use href="#petal" transform="rotate(60) scale(.55)"/>
+            <use href="#petal" transform="rotate(120) scale(.55)"/>
+            <use href="#petal" transform="rotate(180) scale(.55)"/>
+            <use href="#petal" transform="rotate(240) scale(.55)"/>
+            <use href="#petal" transform="rotate(300) scale(.55)"/>
+            <circle r="6" fill="#D08A5E" stroke="none"/>
+          </g>
+          <g transform="translate(168,414) rotate(15)" fill="#E4E9D0" stroke="#C9AFE6" stroke-width="1">
+            <use href="#petal" transform="scale(.42)"/>
+            <use href="#petal" transform="rotate(72) scale(.42)"/>
+            <use href="#petal" transform="rotate(144) scale(.42)"/>
+            <use href="#petal" transform="rotate(216) scale(.42)"/>
+            <use href="#petal" transform="rotate(288) scale(.42)"/>
+            <circle r="5" fill="#D08A5E" stroke="none"/>
+          </g>
+          <g transform="translate(396,424) rotate(-12)" fill="#E4E9D0" stroke="#C9AFE6" stroke-width="1">
+            <use href="#petal" transform="scale(.48)"/>
+            <use href="#petal" transform="rotate(60) scale(.48)"/>
+            <use href="#petal" transform="rotate(120) scale(.48)"/>
+            <use href="#petal" transform="rotate(180) scale(.48)"/>
+            <use href="#petal" transform="rotate(240) scale(.48)"/>
+            <use href="#petal" transform="rotate(300) scale(.48)"/>
+            <circle r="5.5" fill="#D08A5E" stroke="none"/>
+          </g>
+        </svg>
+        <span class="fly f1" aria-hidden="true"></span>
+        <span class="fly f2" aria-hidden="true"></span>
+        <span class="fly f3" aria-hidden="true"></span>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- curved boundary into the logging grove -->
+<div class="curve" style="background:var(--bg); color:var(--bg-2);" aria-hidden="true">
+  <svg viewBox="0 0 1440 88" preserveAspectRatio="none"><path d="M0,62 C220,18 460,92 740,56 C1020,22 1240,78 1440,38 L1440,88 L0,88 Z" fill="currentColor"/></svg>
+</div>
+
+<!-- ================= NIGHTLY LOGGING FLOW ================= -->
+<section class="nights" id="nights">
+  <div class="wrap">
+    <div class="nights-head">
+      <p class="vine-label">
+        <svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><use href="#sprig"/></svg>
+        the nightly flow
+      </p>
+      <h2>Two minutes at 6&nbsp;a.m., before it fades.</h2>
+      <p class="section-intro">Dreams decay in about ten minutes. Somnia is built for the half-awake
+        hand: no login wall, no feed, one dark screen that’s already listening.</p>
+    </div>
+
+    <div class="nights-grid">
+      <ol class="steps">
+        <svg class="vine-path" viewBox="0 0 120 640" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M60,0 C110,110 10,210 60,320 C110,430 10,530 60,640" fill="none" stroke="#4E7D5E" stroke-width="2" stroke-dasharray="1 9" stroke-linecap="round" opacity=".8"/>
+        </svg>
+        <li class="step">
+          <time>06:12 — eyes barely open</time>
+          <h3>Catch it half-asleep</h3>
+          <p>Murmur it or thumb-type fragments — <b>“hallway… water under the door… late”</b> is enough.
+             Somnia timestamps the entry and tucks it away, encrypted, before the kettle’s on.</p>
+        </li>
+        <li class="step">
+          <time>06:14 — with the first coffee</time>
+          <h3>Read the morning interpretation</h3>
+          <p>The AI reads tonight against <b>your own past entries</b> — not a generic dream dictionary —
+             and closes with one gentle question to sit with on the commute.</p>
+        </li>
+        <li class="step">
+          <time>a moment later</time>
+          <h3>Symbols get pressed</h3>
+          <p>Recurring images are tagged and added to your herbarium. Each reappearance
+             <b>grows the specimen by one petal</b> — tonight, <i>Water</i> reached fourteen.</p>
+        </li>
+        <li class="step">
+          <time>Sunday evening</time>
+          <h3>Patterns surface</h3>
+          <p>A weekly letter connects moods to symbols across the month — the kind of pattern
+             <b>no single morning could show you</b>.</p>
+        </li>
+      </ol>
+
+      <div>
+        <div class="phone">
+          <div class="phone-notch" aria-hidden="true"></div>
+          <div class="phone-head">
+            <p class="date">Thu 2 Jul <small>06:12 · still dark out</small></p>
+            <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+              <path d="M17 4 A9 9 0 1 0 20 16 A7.4 7.4 0 0 1 17 4 Z" fill="#C9AFE6"/>
+            </svg>
+          </div>
+          <form aria-label="Example dream entry (demo)">
+            <label class="q" for="dream-text">What do you remember?</label>
+            <textarea id="dream-text" name="dream" spellcheck="false">Back in my grandmother’s house — the hallway kept getting longer the further I walked. Water under the door at the end. I wasn’t scared, just late for something.</textarea>
+            <fieldset class="moods">
+              <legend>How did it leave you?</legend>
+              <div class="mood-row">
+                <input type="radio" id="m1" name="mood" value="unsettled">
+                <label for="m1">unsettled</label>
+                <input type="radio" id="m2" name="mood" value="curious" checked>
+                <label for="m2">curious</label>
+                <input type="radio" id="m3" name="mood" value="calm">
+                <label for="m3">calm</label>
+                <input type="radio" id="m4" name="mood" value="heavy">
+                <label for="m4">heavy</label>
+              </div>
+            </fieldset>
+            <div class="phone-actions">
+              <button type="button" class="mic-btn">
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                  <rect x="5.5" y="1.5" width="5" height="8" rx="2.5" fill="currentColor"/>
+                  <path d="M3 8 a5 5 0 0 0 10 0 M8 13 v2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                hold to speak
+              </button>
+              <button type="button" class="seal-btn">Seal tonight’s entry</button>
+            </div>
+          </form>
+          <p class="phone-note">Sealed entries never leave the device unencrypted — <a href="#privacy">the promise ↓</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- curved boundary into the herbarium dark -->
+<div class="curve" style="background:var(--bg-2); color:var(--bg-3); margin-bottom:-1px;" aria-hidden="true">
+  <svg viewBox="0 0 1440 88" preserveAspectRatio="none"><path d="M0,40 C260,86 520,14 780,52 C1040,88 1260,30 1440,60 L1440,88 L0,88 Z" fill="currentColor"/></svg>
+</div>
+
+<!-- ================= SYMBOL HERBARIUM ================= -->
+<section class="herbarium" id="herbarium">
+  <div class="wrap">
+    <div class="herb-head">
+      <div class="left">
+        <p class="vine-label">
+          <svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><use href="#sprig"/></svg>
+          symbol-pattern insights — one journal, six months in
+        </p>
+        <h2>Meet your recurring cast.</h2>
+        <p class="section-intro">Most dreamers carry four to six images that keep coming back.
+          Somnia presses each one into a specimen — <b>a petal per appearance</b> — and shows you
+          when, and with what mood, it blooms.</p>
+      </div>
+    </div>
+
+    <div class="specimens">
+      <!-- WATER · 14 petals -->
+      <article class="specimen">
+        <svg class="flower" viewBox="-50 -50 100 100" role="img" aria-label="Pressed flower with 14 petals, one per water dream">
+          <g fill="#6E9E93" stroke="#547E76" stroke-width="1">
+            <use href="#petal"/><use href="#petal" transform="rotate(25.7)"/><use href="#petal" transform="rotate(51.4)"/>
+            <use href="#petal" transform="rotate(77.1)"/><use href="#petal" transform="rotate(102.9)"/><use href="#petal" transform="rotate(128.6)"/>
+            <use href="#petal" transform="rotate(154.3)"/><use href="#petal" transform="rotate(180)"/><use href="#petal" transform="rotate(205.7)"/>
+            <use href="#petal" transform="rotate(231.4)"/><use href="#petal" transform="rotate(257.1)"/><use href="#petal" transform="rotate(282.9)"/>
+            <use href="#petal" transform="rotate(308.6)"/><use href="#petal" transform="rotate(334.3)"/>
+          </g>
+          <circle r="8" fill="#B9713F"/>
+        </svg>
+        <h3>Water</h3>
+        <p class="latin">Aqua somnii · pressed Nov 2025</p>
+        <div class="stats"><span><b>×14</b> nights</span><span>petals = recurrences</span></div>
+        <p class="reading">Rises in your heavy weeks; usually still, rarely storming.</p>
+      </article>
+
+      <!-- FALLING · 9 petals -->
+      <article class="specimen">
+        <svg class="flower" viewBox="-50 -50 100 100" role="img" aria-label="Pressed flower with 9 petals, one per falling dream">
+          <g fill="#8FAE7E" stroke="#6E8C60" stroke-width="1">
+            <use href="#petal"/><use href="#petal" transform="rotate(40)"/><use href="#petal" transform="rotate(80)"/>
+            <use href="#petal" transform="rotate(120)"/><use href="#petal" transform="rotate(160)"/><use href="#petal" transform="rotate(200)"/>
+            <use href="#petal" transform="rotate(240)"/><use href="#petal" transform="rotate(280)"/><use href="#petal" transform="rotate(320)"/>
+          </g>
+          <circle r="8" fill="#B9713F"/>
+        </svg>
+        <h3>Falling</h3>
+        <p class="latin">Casus lenis · pressed Jan 2026</p>
+        <div class="stats"><span><b>×9</b> nights</span><span>petals = recurrences</span></div>
+        <p class="reading">Shows up the week before deadlines. You always land.</p>
+      </article>
+
+      <!-- THE OLD HOUSE · 7 petals -->
+      <article class="specimen">
+        <svg class="flower" viewBox="-50 -50 100 100" role="img" aria-label="Pressed flower with 7 petals, one per old-house dream">
+          <g fill="#C79A6B" stroke="#A07648" stroke-width="1">
+            <use href="#petal"/><use href="#petal" transform="rotate(51.4)"/><use href="#petal" transform="rotate(102.9)"/>
+            <use href="#petal" transform="rotate(154.3)"/><use href="#petal" transform="rotate(205.7)"/><use href="#petal" transform="rotate(257.1)"/>
+            <use href="#petal" transform="rotate(308.6)"/>
+          </g>
+          <circle r="8" fill="#7A4E2A"/>
+        </svg>
+        <h3>The Old House</h3>
+        <p class="latin">Domus avitae · pressed Dec 2025</p>
+        <div class="stats"><span><b>×7</b> nights</span><span>petals = recurrences</span></div>
+        <p class="reading">Grandmother’s hallway. Longer every time you visit.</p>
+      </article>
+
+      <!-- TEETH · 5 petals -->
+      <article class="specimen">
+        <svg class="flower" viewBox="-50 -50 100 100" role="img" aria-label="Pressed flower with 5 petals, one per teeth dream">
+          <g fill="#DCE3C4" stroke="#AAB388" stroke-width="1">
+            <use href="#petal"/><use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/>
+            <use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/>
+          </g>
+          <circle r="8" fill="#B9713F"/>
+        </svg>
+        <h3>Teeth</h3>
+        <p class="latin">Dentes solventes · pressed Feb 2026</p>
+        <div class="stats"><span><b>×5</b> nights</span><span>petals = recurrences</span></div>
+        <p class="reading">The classic worry flag — yours prefers Sunday nights.</p>
+      </article>
+    </div>
+
+    <!-- the Sunday letter: what an insight actually reads like -->
+    <aside class="pattern-letter">
+      <p class="vine-label">
+        <svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><use href="#sprig"/></svg>
+        from your pattern letter · Sunday 28 June
+      </p>
+      <p>“<b>Water</b> swelled in the three weeks you marked <i>heavy</i> — 11 of its 14 nights came
+        within two days of a stressful entry. And on all four nights the <b>old house</b> and water
+        appeared together, your morning mood lifted. The hallway may not be a warning. It may be a door.”</p>
+    </aside>
+
+    <!-- recurrence table, designed not defaulted -->
+    <div class="recur">
+      <div class="recur-scroll">
+        <table class="recur-table">
+          <caption>Six months of nights, pressed flat — recurrences per symbol, January to June 2026</caption>
+          <thead>
+            <tr>
+              <th scope="col">Symbol</th>
+              <th scope="col">Jan</th><th scope="col">Feb</th><th scope="col">Mar</th>
+              <th scope="col">Apr</th><th scope="col">May</th><th scope="col">Jun</th>
+              <th scope="col">6-mo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Water <small>Aqua somnii</small></th>
+              <td><span class="dot d1" aria-hidden="true"></span></td>
+              <td><span class="dot d2" aria-hidden="true"></span></td>
+              <td><span class="dot d1" aria-hidden="true"></span></td>
+              <td><span class="dot d3" aria-hidden="true"></span></td>
+              <td><span class="dot d2" aria-hidden="true"></span></td>
+              <td><span class="dot d3" aria-hidden="true"></span></td>
+              <td class="total">12</td>
+            </tr>
+            <tr>
+              <th scope="row">Falling <small>Casus lenis</small></th>
+              <td><span class="dot d2" aria-hidden="true"></span></td>
+              <td><span class="dot d1" aria-hidden="true"></span></td>
+              <td><span class="dot d2" aria-hidden="true"></span></td>
+              <td><span class="dot d1" aria-hidden="true"></span></td>
+              <td><span class="dot d2" aria-hidden="true"></span></td>
+              <td><span class="dot d1" aria-hidden="true"></span></td>
+              <td class="total">9</td>
+            </tr>
+            <tr>
+              <th scope="row">The Old House <small>Domus avitae</small></th>
+              <td><span class="dot d0" aria-hidden="true"></span></td>
+              <td><span class="dot d1" aria-hidden="true"></span></td>
+              <td><span class="dot d1" aria-hidden="true"></span></td>
+              <td><span class="dot d2" aria-hidden="true"></span></td>
+              <td><span class="dot d1" aria-hidden="true"></span></td>
+              <td><span class="dot d1" aria-hidden="true"></span></td>
+              <td class="total">6</td>
+            </tr>
+            <tr>
+              <th scope="row">Teeth <small>Dentes solventes</small></th>
+              <td><span class="dot d0" aria-hidden="true"></span></td>
+              <td><span class="dot d0" aria-hidden="true"></span></td>
+              <td><span class="dot d2" aria-hidden="true"></span></td>
+              <td><span class="dot d0" aria-hidden="true"></span></td>
+              <td><span class="dot d2" aria-hidden="true"></span></td>
+              <td><span class="dot d1" aria-hidden="true"></span></td>
+              <td class="total">5</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="recur-legend">
+        <span><span class="dot d0"></span> none</span>
+        <span><span class="dot d1"></span> once</span>
+        <span><span class="dot d2"></span> twice</span>
+        <span><span class="dot d3"></span> three</span>
+        <span><span class="dot d4"></span> four+ — a symbol in bloom</span>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- curved boundary into the privacy grove -->
+<div class="curve" style="background:var(--bg-3); color:var(--bg-4); margin-bottom:-1px;" aria-hidden="true">
+  <svg viewBox="0 0 1440 88" preserveAspectRatio="none"><path d="M0,58 C200,16 480,84 720,50 C980,14 1220,74 1440,34 L1440,88 L0,88 Z" fill="currentColor"/></svg>
+</div>
+
+<!-- ================= PRIVACY PROMISE ================= -->
+<section class="privacy" id="privacy">
+  <div class="wrap">
+    <p class="vine-label">
+      <svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><use href="#sprig"/></svg>
+      the privacy promise
+    </p>
+    <h2>What happens in your sleep<br>stays yours.</h2>
+
+    <div class="grove">
+      <div class="grove-grid">
+        <div class="promise">
+          <h3>
+            <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 2 C15 5 18 5 18 5 C18 13 16 17 11 20 C6 17 4 13 4 5 C4 5 7 5 11 2 Z" fill="none" stroke="#D08A5E" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 11 l2.2 2.2 L15 8.5" fill="none" stroke="#D08A5E" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Written on your device
+          </h3>
+          <p>Your journal lives on your phone, encrypted with a key <b>only you hold</b>.
+             Sync between devices is optional and end-to-end encrypted — we couldn’t read a dream if we tried.</p>
+        </div>
+        <div class="promise">
+          <h3>
+            <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="8.5" fill="none" stroke="#D08A5E" stroke-width="1.8"/><path d="M6 11 Q11 6.5 16 11 Q11 15.5 6 11 Z" fill="none" stroke="#D08A5E" stroke-width="1.6"/><path d="M4 18 L18 4" stroke="#D08A5E" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Interpretation without exposure
+          </h3>
+          <p>Entries sent for an AI reading are <b>stripped of names, places and contacts</b> first,
+             processed once, and never used to train anyone’s model. You can also keep any entry fully offline.</p>
+        </div>
+        <div class="promise">
+          <h3>
+            <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 15 C4 9 8 4 11 3 C14 4 18 9 18 15" fill="none" stroke="#D08A5E" stroke-width="1.8" stroke-linecap="round"/><path d="M11 3 V19 M11 19 l-4 -3.4 M11 19 l4 -3.4" fill="none" stroke="#D08A5E" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Leave with everything
+          </h3>
+          <p>One tap exports your whole journal as plain text and your herbarium as images.
+             Delete means <b>deleted — backups included</b> — within 24 hours.</p>
+        </div>
+        <div class="promise">
+          <h3>
+            <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 11 Q11 2 19 11" fill="none" stroke="#D08A5E" stroke-width="1.8" stroke-linecap="round"/><path d="M3 11 Q11 20 19 11" fill="none" stroke="#D08A5E" stroke-width="1.8" stroke-linecap="round"/><line x1="7" y1="7.4" x2="15" y2="14.6" stroke="#D08A5E" stroke-width="1.8" stroke-linecap="round"/></svg>
+            No ads. No data buyers.
+          </h3>
+          <p>Somnia is a paid app, so <b>you are the customer, not the crop</b>. There is no advertising
+             identifier in the codebase and no analytics on entry content — ever.</p>
+        </div>
+      </div>
+
+      <svg class="seal-stamp" viewBox="0 0 132 132" role="img" aria-label="Wax-style seal reading: Somnia — nox tua est (the night is yours)">
+        <circle cx="66" cy="66" r="63" fill="#1C3628" stroke="#D08A5E" stroke-width="2"/>
+        <circle cx="66" cy="66" r="50" fill="none" stroke="#D08A5E" stroke-width="1" stroke-dasharray="3 5"/>
+        <defs><path id="sealArc" d="M66,66 m-40,0 a40,40 0 1,1 80,0 a40,40 0 1,1 -80,0"/></defs>
+        <text font-family="Epilogue, sans-serif" font-size="11.5" font-weight="700" fill="#D08A5E" letter-spacing="2.5">
+          <textPath href="#sealArc">SOMNIA · NOX TUA EST ·</textPath>
+        </text>
+        <path d="M74 46 A22 22 0 1 0 80 76 A18 18 0 0 1 74 46 Z" fill="#C9AFE6"/>
+        <path d="M66 96 Q61 88 66 81 Q71 88 66 96 Z" fill="#4E7D5E"/>
+      </svg>
+    </div>
+
+    <p class="privacy-foot">The full promise is nine sentences long, written in plain language, and
+      versioned in public — <a href="#privacy">read every word</a>. If we ever change it, the app
+      tells you before your next entry, not after.</p>
+  </div>
+
+</section>
+
+<!-- curved boundary into the download night -->
+<div class="curve" style="background:var(--bg-4); color:var(--bg); margin-bottom:-1px;" aria-hidden="true">
+  <svg viewBox="0 0 1440 88" preserveAspectRatio="none"><path d="M0,44 C240,84 500,20 760,56 C1020,88 1240,26 1440,62 L1440,88 L0,88 Z" fill="currentColor"/></svg>
+</div>
+
+<!-- ================= DOWNLOAD CTA ================= -->
+<section class="download" id="download">
+  <div class="moon-arc" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="vine-label" style="justify-content:center; display:inline-flex;">
+      <svg width="18" height="16" viewBox="0 0 18 16" aria-hidden="true"><use href="#sprig"/></svg>
+      the garden opens at bedtime
+    </p>
+    <h2>Tonight, then.</h2>
+    <p class="sub">Put your phone by the bed. Somnia will be there at 6&nbsp;a.m.,
+      half-awake with you, listening.</p>
+    <div class="store-row">
+      <a class="store-btn" href="#download" aria-label="Download Somnia on the App Store">
+        <svg width="30" height="34" viewBox="0 0 30 34" aria-hidden="true">
+          <path d="M24.6 18.1 c0-3.6 3-5.3 3.1-5.4 -1.7-2.5-4.3-2.8-5.2-2.9 -2.2-.2-4.3 1.3-5.4 1.3 -1.1 0-2.9-1.3-4.7-1.2 -2.4 0-4.7 1.4-5.9 3.6 -2.5 4.4-.6 10.9 1.8 14.4 1.2 1.7 2.6 3.7 4.5 3.6 1.8-.1 2.5-1.2 4.7-1.2 2.2 0 2.8 1.2 4.7 1.1 1.9 0 3.2-1.8 4.3-3.5 1.4-2 1.9-4 2-4.1 -.1 0-3.8-1.5-3.9-5.7z" fill="#23331F"/>
+          <path d="M21 6.9 c1-1.2 1.6-2.8 1.5-4.5 -1.4.1-3.1 1-4.1 2.1 -.9 1-1.7 2.7-1.5 4.3 1.6.1 3.2-.8 4.1-1.9z" fill="#23331F"/>
+        </svg>
+        <span class="txt"><small>download on the</small><strong>App Store</strong></span>
+      </a>
+      <a class="store-btn" href="#download" aria-label="Get Somnia on Google Play">
+        <svg width="30" height="32" viewBox="0 0 30 32" aria-hidden="true">
+          <path d="M3 2.8 C2.5 3.3 2.2 4 2.2 5 v22 c0 1 .3 1.7.8 2.2 L15.4 16 3 2.8z" fill="#4E7D5E"/>
+          <path d="M20.6 20.8 L15.4 16 3 29.2 c.7.4 1.6.3 2.6-.3 l15-8.1z" fill="#B9713F"/>
+          <path d="M26.4 13.9 l-5.8-3.1 -5.2 5.2 5.2 5.2 5.8-3.1 c1.8-1 1.8-3.2 0-4.2z" fill="#D08A5E"/>
+          <path d="M3 2.8 L15.4 16 l5.2-5.2 -15-8.1 C4.6 2.2 3.7 2.3 3 2.8z" fill="#8FAE7E"/>
+        </svg>
+        <span class="txt"><small>get it on</small><strong>Google Play</strong></span>
+      </a>
+    </div>
+    <p class="dl-note">Free for your first 14 nights · then $3.99/month or $29/year.<br>
+      Either way, the journal stays on your device.</p>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-row">
+    <a class="brand" href="#" aria-label="Somnia home" style="font-size:1.2rem;">
+      <svg class="mark" style="width:28px;height:28px" viewBox="0 0 40 40" aria-hidden="true">
+        <circle cx="20" cy="20" r="15" fill="none" stroke="#D08A5E" stroke-width="2"/>
+        <path d="M25.5 12 A10.5 10.5 0 1 0 28 25 A8.6 8.6 0 0 1 25.5 12 Z" fill="#C9AFE6"/>
+        <path d="M20 33 Q17 28 20 24 Q23 28 20 33 Z" fill="#4E7D5E"/>
+      </svg>
+      Somnia
+    </a>
+    <p class="tag">Made for the 3&nbsp;a.m. rememberers.</p>
+    <ul class="foot-links">
+      <li><a href="#privacy">Privacy promise</a></li>
+      <li><a href="#herbarium">The herbarium</a></li>
+      <li><a href="#download">Download</a></li>
+      <li><a href="#">Support</a></li>
+    </ul>
+  </div>
+</footer>
+
+</body>
+</html>

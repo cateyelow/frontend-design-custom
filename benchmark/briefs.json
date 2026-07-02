@@ -1,0 +1,45 @@
+{
+  "note": "Style-silent briefs — no aesthetic words anywhere. Any style the generator picks comes from the skill + model prior, which is exactly what this benchmark measures.",
+  "briefs": [
+    {
+      "id": "dental",
+      "brief": "강남역 인근 임플란트 전문 치과 '미학치과'의 랜딩 페이지. 대상은 40-60대 환자와 보호자. 핵심 콘텐츠: 대표원장 소개, 임플란트/뼈이식 시술 안내 3종, 비용 상담 신청 폼, 진료시간과 오시는 길. 신뢰가 전환의 전부인 업종이다."
+    },
+    {
+      "id": "quantdesk",
+      "brief": "Real-time crypto futures trading dashboard 'QuantDesk' for professional quant traders. Must show: live positions table with PnL, funding-rate heatmap across 4 venues, an equity curve chart area, and an alerts feed. Information density is the product."
+    },
+    {
+      "id": "phonicspop",
+      "brief": "Marketing page for 'PhonicsPop', an English phonics learning app for kids aged 4-7. Audience: Korean parents deciding on education apps. Sections: how the daily 10-minute lesson works, character mascots, parent dashboard preview, free-trial signup."
+    },
+    {
+      "id": "chronolens",
+      "brief": "Landing page for 'ChronoLens', a mobile app that identifies any wristwatch from a photo and shows live market prices. Audience: watch collectors and resellers worldwide. Sections: camera-scan demo, price-history example for a Submariner, supported brands, app-store download."
+    },
+    {
+      "id": "gitgrep",
+      "brief": "Docs-plus-landing page for 'gitgrep', an open-source CLI tool that searches code history semantically. Audience: senior developers. Sections: install command, animated usage example, flag reference table, comparison vs plain git log -S, GitHub link."
+    },
+    {
+      "id": "somnia",
+      "brief": "Landing page for 'Somnia', a dream journal app that interprets dreams using AI and tracks recurring symbols over time. Audience: global 20-40s interested in self-reflection. Sections: nightly logging flow, symbol-pattern insights example, privacy promise, download CTA."
+    },
+    {
+      "id": "cargoflow",
+      "brief": "B2B SaaS site for 'CargoFlow', freight-forwarding management software. Audience: logistics operations managers at mid-size exporters. Sections: shipment-tracking board preview, document automation (BL/CO/invoice), quote-request form, security certifications."
+    },
+    {
+      "id": "neoncrypt",
+      "brief": "Press/landing page for 'NEON CRYPT', an indie pixel-art roguelike releasing on Steam. Audience: hardcore roguelike players and games press. Sections: gameplay GIF placeholders, feature list (procedural floors, permadeath, 90+ relics), wishlist CTA, press kit download."
+    },
+    {
+      "id": "stillpoint",
+      "brief": "One-page site for 'Stillpoint', a boutique yoga studio in Seongsu-dong with max 8-person classes. Audience: local 25-40s office workers. Sections: class schedule table, three instructor bios, first-visit pricing, location with map placeholder, Instagram link."
+    },
+    {
+      "id": "datasquare",
+      "brief": "Public open-data portal '데이터광장' for a Korean metropolitan city. Audience: citizens, journalists, civic developers. Sections: dataset search with category filters, most-downloaded datasets list, API key request, monthly data-story highlight."
+    }
+  ]
+}

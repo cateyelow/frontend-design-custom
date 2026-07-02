@@ -1,0 +1,167 @@
+{
+ "id": "somnia",
+ "bg": {
+  "hex": "#0c1c18",
+  "h": 165.0,
+  "s": 0.571,
+  "v": 0.11,
+  "warm_neutral": false,
+  "off_white": false,
+  "dark": true
+ },
+ "headline": {
+  "size": 92.16,
+  "family": "Marcellus, \"Times New Roman\", serif",
+  "serif": true,
+  "italic": false,
+  "centered": false,
+  "align": "start",
+  "text": "The night keeps\na record of you."
+ },
+ "body_font": "\"Spline Sans Mono\", ui-monospace, monospace",
+ "fonts": [
+  "Marcellus",
+  "Spline Sans Mono"
+ ],
+ "ai_default_sans_only": false,
+ "accents": [
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(157, 184, 172)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(111, 141, 130)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(111, 141, 130)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(111, 141, 130)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(111, 141, 130)"
+  },
+  {
+   "bg": "rgb(226, 169, 74)",
+   "fg": "rgb(12, 28, 24)"
+  },
+  {
+   "bg": "rgb(226, 169, 74)",
+   "fg": "rgb(12, 28, 24)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(157, 184, 172)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(226, 169, 74)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(157, 184, 172)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(231, 239, 232)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(231, 239, 232)"
+  }
+ ],
+ "tells": {
+  "backdrop_blur": false,
+  "gradient135": false,
+  "purple_gradient": false,
+  "radius16_count": 0,
+  "softshadow": false,
+  "hover_scale": false,
+  "eyebrow_caps": true,
+  "maxw_1280": false,
+  "marquee": false,
+  "trusted_by": false,
+  "five_star": false,
+  "hero_emoji": false
+ },
+ "tell_count": 1,
+ "editorial_signature": false,
+ "pixel": {
+  "border_dom_rgb": [
+   0,
+   16,
+   16
+  ],
+  "hist": [
+   0.90159,
+   0.0,
+   0.0,
+   0.0,
+   0.0057,
+   0.00937,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00015,
+   0.0,
+   0.0,
+   0.0,
+   0.00784,
+   0.01121,
+   0.0,
+   0.0,
+   0.0,
+   0.00055,
+   0.00134,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00377,
+   0.0003,
+   0.0,
+   0.0,
+   0.00352,
+   0.00342,
+   0.00784,
+   0.0,
+   0.0,
+   0.0,
+   0.00099,
+   0.00089,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00124,
+   0.02242,
+   0.0,
+   0.0,
+   0.0,
+   0.00055,
+   0.00516,
+   0.01215
+  ],
+  "mean_sat": 0.476
+ }
+}

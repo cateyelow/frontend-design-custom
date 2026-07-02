@@ -1,0 +1,5 @@
+> **Roll:** `미학치과` → `미 → M` → `Web 1.0 / Anti-design`; fallback: `+1 to Swiss-International because Web 1.0 anti-design directly destroys the trust requirement of a medical implant clinic for 40–60대 patients — the skill's own cited conflict example (M/Z wraps to A/N)`
+> **Fonts:** display `Archivo (800)` / body `Archivo` / KR `IBM Plex Sans KR` (never Inter, Geist, Satoshi, Manrope, Plus Jakarta Sans, DM Sans, Outfit, Space Grotesk, Roboto, Arial, Fraunces, Instrument Serif, Playfair)
+> **Palette:** bg `#FFFFFF` + ink `#141414` + accent `#0B4EA2` — pure white is structural here: it is the paper of an exposed modular grid whose hairline column rules and 2px zone rules are visible across the entire page (Swiss exception per the skill)
+> **Layout primitive:** `exposed 12-column modular grid — every zone a numbered, ruled chart cell; thin rules divide everything`
+> **Signature move:** `the whole page reads as one continuous clinical chart (진료기록부): oversized flat Archivo numerals 01–05 head each ruled zone, every fact sits in its own bordered cell, and the temperature is calm cold-blue precision — zero motion, instant state changes`

@@ -1,0 +1,167 @@
+{
+ "id": "cargoflow",
+ "bg": {
+  "hex": "#f4e7c6",
+  "h": 43.0,
+  "s": 0.189,
+  "v": 0.957,
+  "warm_neutral": true,
+  "off_white": false,
+  "dark": false
+ },
+ "headline": {
+  "size": 70.4,
+  "family": "\"Archivo Black\", sans-serif",
+  "serif": false,
+  "italic": false,
+  "centered": false,
+  "align": "start",
+  "text": "EVERY BOX. EVERY DOC. ONE BOARD."
+ },
+ "body_font": "Lexend, sans-serif",
+ "fonts": [
+  "Archivo Black",
+  "Lexend"
+ ],
+ "ai_default_sans_only": false,
+ "accents": [
+  {
+   "bg": "rgb(23, 21, 15)",
+   "fg": "rgb(244, 231, 198)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(23, 21, 15)"
+  },
+  {
+   "bg": "rgb(255, 252, 242)",
+   "fg": "rgb(23, 21, 15)"
+  },
+  {
+   "bg": "rgb(255, 252, 242)",
+   "fg": "rgb(23, 21, 15)"
+  },
+  {
+   "bg": "rgb(255, 252, 242)",
+   "fg": "rgb(23, 21, 15)"
+  },
+  {
+   "bg": "rgb(255, 77, 0)",
+   "fg": "rgb(23, 21, 15)"
+  },
+  {
+   "bg": "rgb(255, 77, 0)",
+   "fg": "rgb(23, 21, 15)"
+  },
+  {
+   "bg": "rgb(255, 252, 242)",
+   "fg": "rgb(23, 21, 15)"
+  },
+  {
+   "bg": "rgb(23, 21, 15)",
+   "fg": "rgb(244, 231, 198)"
+  },
+  {
+   "bg": "rgb(255, 252, 242)",
+   "fg": "rgb(0, 0, 0)"
+  },
+  {
+   "bg": "rgb(255, 252, 242)",
+   "fg": "rgb(0, 0, 0)"
+  },
+  {
+   "bg": "rgb(255, 252, 242)",
+   "fg": "rgb(0, 0, 0)"
+  }
+ ],
+ "tells": {
+  "backdrop_blur": false,
+  "gradient135": false,
+  "purple_gradient": false,
+  "radius16_count": 0,
+  "softshadow": false,
+  "hover_scale": true,
+  "eyebrow_caps": false,
+  "maxw_1280": false,
+  "marquee": false,
+  "trusted_by": false,
+  "five_star": false,
+  "hero_emoji": false
+ },
+ "tell_count": 1,
+ "editorial_signature": false,
+ "pixel": {
+  "border_dom_rgb": [
+   240,
+   224,
+   192
+  ],
+  "hist": [
+   0.07897,
+   0.0006,
+   0.00104,
+   0.0006,
+   0.0,
+   0.0,
+   0.0,
+   0.00263,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00933,
+   0.0,
+   0.0,
+   0.0,
+   0.01022,
+   0.03408,
+   0.00079,
+   0.00109,
+   0.0,
+   0.0,
+   0.0,
+   0.00064,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00699,
+   0.0,
+   0.0,
+   0.0,
+   0.00407,
+   0.00451,
+   0.0,
+   0.0,
+   0.0,
+   0.01483,
+   0.08755,
+   0.00327,
+   0.0,
+   0.0,
+   0.0001,
+   0.00109,
+   0.00184,
+   0.0,
+   0.0,
+   0.0,
+   0.02093,
+   0.00015,
+   0.0,
+   0.0,
+   0.0,
+   0.00015,
+   0.01716,
+   0.0,
+   0.0,
+   0.0,
+   0.06285,
+   0.63452
+  ],
+  "mean_sat": 0.187
+ }
+}

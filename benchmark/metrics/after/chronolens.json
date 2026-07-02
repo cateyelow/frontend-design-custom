@@ -1,0 +1,167 @@
+{
+ "id": "chronolens",
+ "bg": {
+  "hex": "#bde3f5",
+  "h": 199.3,
+  "s": 0.229,
+  "v": 0.961,
+  "warm_neutral": false,
+  "off_white": false,
+  "dark": false
+ },
+ "headline": {
+  "size": 74,
+  "family": "\"Archivo Black\", sans-serif",
+  "serif": false,
+  "italic": false,
+  "centered": false,
+  "align": "start",
+  "text": "SNAP THE WRIST."
+ },
+ "body_font": "Lexend, sans-serif",
+ "fonts": [
+  "Archivo Black",
+  "Lexend"
+ ],
+ "ai_default_sans_only": false,
+ "accents": [
+  {
+   "bg": "rgb(255, 210, 30)",
+   "fg": "rgb(19, 19, 19)"
+  },
+  {
+   "bg": "rgb(255, 249, 232)",
+   "fg": "rgb(19, 19, 19)"
+  },
+  {
+   "bg": "rgb(255, 249, 232)",
+   "fg": "rgb(19, 19, 19)"
+  },
+  {
+   "bg": "rgb(255, 249, 232)",
+   "fg": "rgb(19, 19, 19)"
+  },
+  {
+   "bg": "rgb(255, 249, 232)",
+   "fg": "rgb(19, 19, 19)"
+  },
+  {
+   "bg": "rgb(255, 75, 46)",
+   "fg": "rgb(255, 255, 255)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(19, 19, 19)"
+  },
+  {
+   "bg": "rgb(19, 19, 19)",
+   "fg": "rgb(255, 249, 232)"
+  },
+  {
+   "bg": "rgb(255, 210, 30)",
+   "fg": "rgb(19, 19, 19)"
+  },
+  {
+   "bg": "rgb(19, 19, 19)",
+   "fg": "rgb(255, 249, 232)"
+  },
+  {
+   "bg": "rgb(255, 75, 46)",
+   "fg": "rgb(255, 255, 255)"
+  },
+  {
+   "bg": "rgb(255, 249, 232)",
+   "fg": "rgb(0, 0, 0)"
+  }
+ ],
+ "tells": {
+  "backdrop_blur": false,
+  "gradient135": false,
+  "purple_gradient": false,
+  "radius16_count": 0,
+  "softshadow": false,
+  "hover_scale": false,
+  "eyebrow_caps": false,
+  "maxw_1280": true,
+  "marquee": false,
+  "trusted_by": false,
+  "five_star": false,
+  "hero_emoji": false
+ },
+ "tell_count": 1,
+ "editorial_signature": false,
+ "pixel": {
+  "border_dom_rgb": [
+   176,
+   224,
+   240
+  ],
+  "hist": [
+   0.17852,
+   0.00546,
+   0.0,
+   0.0,
+   0.0,
+   0.00456,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00734,
+   0.0,
+   0.0,
+   0.0,
+   0.01111,
+   0.0256,
+   0.00293,
+   0.0,
+   0.0,
+   0.00025,
+   0.01091,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00565,
+   0.0,
+   0.0,
+   0.0,
+   0.006,
+   0.00159,
+   5e-05,
+   0.0,
+   0.00957,
+   0.00422,
+   0.03929,
+   0.00848,
+   0.0,
+   0.0,
+   0.0,
+   0.38775,
+   0.00139,
+   0.0,
+   0.0,
+   0.0,
+   0.06478,
+   0.00615,
+   0.0,
+   0.0,
+   0.0131,
+   0.00268,
+   0.0068,
+   0.0,
+   0.06275,
+   0.0,
+   0.00392,
+   0.12917
+  ],
+  "mean_sat": 0.32
+ }
+}

@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Stillpoint — 성수동 요가 스튜디오 · 8인 정원</title>
+<meta name="description" content="성수동, 정원 8명의 부티크 요가 스튜디오 Stillpoint. 주간 시간표, 선생님 소개, 첫 방문 요금, 오시는 길." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&family=Spline+Sans+Mono:wght@400..600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --paper:#E9E6DB;
+    --paper-2:#E2DECE;
+    --paper-3:#DCD7C4;
+    --ink:#22362B;
+    --ink-70:rgba(34,54,43,.70);
+    --ink-45:rgba(34,54,43,.45);
+    --hair:rgba(34,54,43,.24);
+    --hair-strong:rgba(34,54,43,.42);
+    --clay:#C0563A;
+    --clay-deep:#9E4126;
+    --clay-tint:rgba(192,86,58,.10);
+    --sage:#8B9C80;
+    --disp:"Bricolage Grotesque", sans-serif;
+    --body:"Newsreader", Georgia, serif;
+    --mono:"Spline Sans Mono", ui-monospace, monospace;
+    --edge:88px;
+    --header-h:66px;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--body);
+    font-size:18px;
+    line-height:1.55;
+    font-weight:400;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+    position:relative;
+  }
+
+  /* -------- paper grain overlay -------- */
+  .grain{
+    position:fixed; inset:0; width:100%; height:100%;
+    pointer-events:none; z-index:60;
+    opacity:.055; mix-blend-mode:multiply;
+  }
+
+  /* -------- shared rules -------- */
+  .wrap{ padding-inline:var(--edge); }
+  .rule{ height:1px; background:var(--hair); border:0; transform-origin:left; }
+  .rule--ink{ background:var(--hair-strong); }
+
+  a{ color:inherit; text-decoration:none; }
+  ::selection{ background:var(--clay); color:var(--paper); }
+
+  .mono{ font-family:var(--mono); font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
+  .idx{ font-family:var(--mono); color:var(--clay); font-size:13px; font-weight:600; }
+
+  h1,h2,h3,.disp{ font-family:var(--disp); font-weight:600; line-height:1.02; letter-spacing:-.02em; }
+
+  /* ================= HEADER ================= */
+  header.top{
+    position:sticky; top:0; z-index:50;
+    background:var(--paper);
+    border-bottom:1px solid var(--hair-strong);
+    height:var(--header-h);
+    display:flex; align-items:center;
+  }
+  .top-inner{ width:100%; display:flex; align-items:baseline; gap:24px; }
+  .brand{ font-family:var(--disp); font-weight:700; font-size:22px; letter-spacing:-.03em; }
+  .brand .dot{ color:var(--clay); }
+  .brand-sub{ font-family:var(--mono); font-size:11px; color:var(--ink-70); letter-spacing:.02em; }
+  nav.mainnav{ margin-left:auto; display:flex; gap:6px; align-items:center; }
+  nav.mainnav a{
+    font-family:var(--mono); font-size:12.5px; color:var(--ink-70);
+    padding:7px 11px; position:relative; transition:color .25s ease;
+  }
+  nav.mainnav a .b{ position:absolute; left:11px; bottom:6px; width:5px; height:5px; background:var(--clay); opacity:0; transform:scale(.4); transition:opacity .25s ease, transform .25s ease; }
+  nav.mainnav a:hover{ color:var(--ink); }
+  nav.mainnav a:hover .b{ opacity:1; transform:scale(1); }
+  .ig-btn{
+    font-family:var(--mono); font-size:12.5px; color:var(--paper); background:var(--ink);
+    padding:9px 14px; display:inline-flex; align-items:center; gap:8px;
+    transition:background .25s ease;
+  }
+  .ig-btn:hover{ background:var(--clay); }
+  .ig-btn svg{ width:14px; height:14px; }
+
+  /* ================= HERO ================= */
+  .hero{ padding-top:74px; padding-bottom:34px; }
+  .hero-grid{ display:grid; grid-template-columns:1.15fr .85fr; gap:56px; align-items:center; }
+  .hero-kicker{ font-family:var(--mono); font-size:13px; color:var(--clay); letter-spacing:.04em; margin-bottom:26px; display:flex; align-items:center; gap:12px; }
+  .hero-kicker .ln{ flex:1; height:1px; background:var(--hair); max-width:120px; }
+  h1.hero-title{ font-size:clamp(52px, 6.6vw, 104px); font-weight:700; letter-spacing:-.045em; }
+  h1.hero-title em{ font-family:var(--body); font-style:italic; font-weight:500; color:var(--clay); letter-spacing:-.01em; }
+  .hero-lede{ margin-top:26px; font-size:20px; line-height:1.6; max-width:33ch; color:var(--ink); }
+  .hero-lede .q{ color:var(--ink-70); font-style:italic; }
+
+  .hero-meta{ margin-top:32px; display:flex; flex-wrap:wrap; gap:26px 40px; align-items:flex-end; }
+  .meta-b{ }
+  .meta-b .k{ font-family:var(--mono); font-size:11px; color:var(--ink-45); letter-spacing:.06em; text-transform:uppercase; margin-bottom:5px; }
+  .meta-b .v{ font-family:var(--disp); font-size:20px; font-weight:600; }
+  .cap-dots{ display:flex; gap:6px; margin-top:8px; }
+  .cap-dots i{ width:12px; height:12px; border:1.5px solid var(--ink); display:block; }
+  .cap-dots i:last-child{ background:var(--clay); border-color:var(--clay); }
+
+  /* breathing orb */
+  .breath{ position:relative; aspect-ratio:1/1; display:flex; align-items:center; justify-content:center; }
+  .breath .ring{
+    position:absolute; border-radius:50%; border:1px solid var(--hair-strong);
+  }
+  .breath .r1{ inset:0; }
+  .breath .orb{
+    width:64%; height:64%; border-radius:50%;
+    background:radial-gradient(circle at 42% 38%, rgba(192,86,58,.22), rgba(192,86,58,.05) 60%, transparent 72%);
+    border:1.5px solid var(--clay);
+    display:flex; align-items:center; justify-content:center;
+    animation:breathe 11s ease-in-out infinite;
+  }
+  .breath .core{ width:9px; height:9px; border-radius:50%; background:var(--clay); }
+  .breath .pulse{
+    position:absolute; width:64%; height:64%; border-radius:50%; border:1px solid var(--clay);
+    opacity:0; animation:pulse 11s ease-in-out infinite;
+  }
+  .breath-label{ position:absolute; bottom:2%; left:50%; transform:translateX(-50%); text-align:center; height:26px; }
+  .breath-label span{ position:absolute; left:50%; transform:translateX(-50%); white-space:nowrap; font-family:var(--mono); font-size:12px; letter-spacing:.24em; color:var(--ink-70); }
+  .breath-label .in-l{ animation:inhaleLabel 11s ease-in-out infinite; }
+  .breath-label .ex-l{ animation:exhaleLabel 11s ease-in-out infinite; }
+
+  @keyframes breathe{
+    0%   { transform:scale(.66); }
+    34%  { transform:scale(1); }
+    48%  { transform:scale(1); }
+    88%  { transform:scale(.66); }
+    100% { transform:scale(.66); }
+  }
+  @keyframes pulse{
+    0%   { transform:scale(.66); opacity:.5; }
+    34%  { transform:scale(1.35); opacity:0; }
+    100% { transform:scale(1.35); opacity:0; }
+  }
+  @keyframes inhaleLabel{
+    0%{opacity:0} 8%{opacity:1} 32%{opacity:1} 40%{opacity:0} 100%{opacity:0}
+  }
+  @keyframes exhaleLabel{
+    0%{opacity:0} 48%{opacity:0} 56%{opacity:1} 84%{opacity:1} 92%{opacity:0} 100%{opacity:0}
+  }
+
+  /* ================= SECTION SHELL ================= */
+  section.block{ padding-block:64px; scroll-margin-top:calc(var(--header-h) + 8px); }
+  .sec-head{ display:flex; align-items:baseline; gap:18px; margin-bottom:34px; }
+  .sec-head h2{ font-size:clamp(30px,3.4vw,44px); font-weight:700; }
+  .sec-head .idx{ position:relative; top:-2px; }
+  .sec-head .tail{ flex:1; height:1px; background:var(--hair); align-self:center; margin-left:8px; }
+  .sec-note{ font-family:var(--mono); font-size:12px; color:var(--ink-70); }
+
+  /* ================= SCHEDULE ================= */
+  .table-hint{ display:none; font-family:var(--mono); font-size:11px; color:var(--clay); margin-bottom:10px; }
+  .table-scroll{ overflow-x:auto; }
+  table.sched{ width:100%; border-collapse:collapse; min-width:760px; }
+  table.sched th, table.sched td{ text-align:left; vertical-align:top; border-bottom:1px solid var(--hair); padding:0; }
+  table.sched thead th{
+    font-family:var(--mono); font-size:12px; font-weight:600; letter-spacing:.02em;
+    color:var(--ink-70); padding:0 14px 12px; border-bottom:1.5px solid var(--hair-strong);
+  }
+  table.sched thead th.time-col{ color:var(--clay); }
+  table.sched tbody th{
+    font-family:var(--mono); font-size:15px; font-weight:600; color:var(--ink);
+    padding:18px 14px; width:82px; white-space:nowrap; vertical-align:middle;
+  }
+  table.sched td{ padding:14px; transition:background .3s ease; }
+  td.cls{ cursor:default; }
+  td.cls:hover{ background:var(--clay-tint); }
+  td .cn{ font-family:var(--disp); font-weight:600; font-size:16px; display:block; letter-spacing:-.01em; }
+  td .cm{ font-family:var(--mono); font-size:11px; color:var(--ink-70); display:block; margin-top:3px; letter-spacing:.01em; }
+  td .spots{ font-family:var(--mono); font-size:11px; color:var(--clay); display:inline-block; margin-top:7px; border:1px solid var(--clay); padding:1px 6px; }
+  td.empty{ color:var(--ink-45); font-family:var(--mono); font-size:16px; text-align:center; }
+  .legend{ margin-top:20px; display:flex; flex-wrap:wrap; gap:8px 22px; font-family:var(--mono); font-size:12px; color:var(--ink-70); }
+  .legend b{ color:var(--clay); font-weight:600; }
+
+  /* ================= TEACHERS ================= */
+  .teacher{ display:grid; grid-template-columns:120px 1.1fr 1.4fr auto; gap:28px; align-items:start; padding:30px 0; border-bottom:1px solid var(--hair); }
+  .teacher:first-of-type{ border-top:1px solid var(--hair); }
+  .mono-tile{
+    width:112px; height:112px; border:1.5px solid var(--ink); position:relative;
+    display:flex; align-items:center; justify-content:center; background:var(--paper-2);
+    overflow:hidden;
+  }
+  .mono-tile span{ font-family:var(--disp); font-size:52px; font-weight:700; letter-spacing:-.04em; }
+  .mono-tile:after{ content:""; position:absolute; left:0; right:0; bottom:0; height:34%; background:var(--clay-tint); }
+  .t-name{ }
+  .t-name h3{ font-size:27px; font-weight:600; }
+  .t-name .rom{ font-family:var(--mono); font-size:12px; color:var(--ink-45); letter-spacing:.08em; margin-top:6px; }
+  .t-name .role{ font-family:var(--mono); font-size:12.5px; color:var(--clay); margin-top:12px; }
+  .t-bio{ font-size:17px; line-height:1.62; color:var(--ink); max-width:46ch; }
+  .t-tags{ display:flex; flex-direction:column; gap:6px; text-align:right; }
+  .t-tags span{ font-family:var(--mono); font-size:11px; color:var(--ink-70); }
+
+  /* ================= PRICING ================= */
+  .price-grid{ display:grid; grid-template-columns:1.25fr 1fr; gap:0; border:1.5px solid var(--ink); }
+  .first-visit{ background:var(--ink); color:var(--paper); padding:44px 40px; display:flex; flex-direction:column; }
+  .first-visit .tag{ font-family:var(--mono); font-size:12px; letter-spacing:.14em; color:var(--clay); text-transform:uppercase; }
+  .first-visit h3{ font-size:40px; font-weight:700; margin-top:16px; color:var(--paper); }
+  .first-visit .amt{ font-family:var(--disp); font-size:56px; font-weight:700; margin-top:20px; letter-spacing:-.03em; }
+  .first-visit .amt small{ font-family:var(--mono); font-size:15px; font-weight:400; opacity:.7; letter-spacing:0; }
+  .first-visit ul{ list-style:none; margin-top:26px; display:flex; flex-direction:column; gap:11px; }
+  .first-visit li{ font-size:16px; padding-left:22px; position:relative; color:rgba(233,230,219,.9); }
+  .first-visit li:before{ content:""; position:absolute; left:0; top:11px; width:9px; height:9px; background:var(--clay); }
+  .first-visit .fv-cta{ margin-top:auto; padding-top:30px; }
+  .first-visit .fv-cta a{ font-family:var(--mono); font-size:13px; color:var(--paper); border-bottom:1px solid var(--clay); padding-bottom:3px; transition:color .25s ease; }
+  .first-visit .fv-cta a:hover{ color:var(--clay); }
+
+  .passes{ display:flex; flex-direction:column; }
+  .pass{ padding:26px 34px; border-bottom:1px solid var(--hair); display:flex; justify-content:space-between; align-items:baseline; gap:18px; transition:background .3s ease; }
+  .pass:last-child{ border-bottom:0; }
+  .pass:hover{ background:var(--clay-tint); }
+  .pass .pl h4{ font-family:var(--disp); font-size:19px; font-weight:600; }
+  .pass .pl p{ font-family:var(--mono); font-size:11.5px; color:var(--ink-70); margin-top:5px; }
+  .pass .pp{ font-family:var(--mono); font-size:19px; font-weight:600; white-space:nowrap; }
+  .price-foot{ margin-top:18px; font-family:var(--mono); font-size:12px; color:var(--ink-70); }
+
+  /* ================= LOCATION ================= */
+  .loc-grid{ display:grid; grid-template-columns:1.35fr 1fr; gap:48px; align-items:stretch; }
+  .map-frame{ border:1.5px solid var(--ink); background:var(--paper-2); position:relative; aspect-ratio:16/11; overflow:hidden; }
+  .map-frame svg{ width:100%; height:100%; display:block; }
+  .map-tag{ position:absolute; top:14px; left:14px; font-family:var(--mono); font-size:10.5px; letter-spacing:.1em; color:var(--ink-70); background:var(--paper); padding:4px 8px; border:1px solid var(--hair); }
+  .loc-info{ display:flex; flex-direction:column; }
+  .loc-row{ padding:18px 0; border-bottom:1px solid var(--hair); }
+  .loc-row:first-child{ border-top:1px solid var(--hair); }
+  .loc-row .k{ font-family:var(--mono); font-size:11px; color:var(--ink-45); letter-spacing:.08em; text-transform:uppercase; margin-bottom:7px; }
+  .loc-row .v{ font-size:18px; line-height:1.5; }
+  .loc-row .v strong{ font-family:var(--disp); font-weight:600; }
+  .loc-row .v .mono{ font-size:15px; }
+
+  /* ================= FOOTER ================= */
+  footer{ padding-block:56px 44px; border-top:1.5px solid var(--ink); margin-top:40px; }
+  .foot-grid{ display:flex; justify-content:space-between; align-items:flex-end; gap:40px; flex-wrap:wrap; }
+  .foot-brand{ font-family:var(--disp); font-size:clamp(44px,7vw,110px); font-weight:700; letter-spacing:-.05em; line-height:.9; }
+  .foot-brand .dot{ color:var(--clay); }
+  .foot-right{ text-align:right; display:flex; flex-direction:column; gap:14px; align-items:flex-end; }
+  .foot-ig{ display:inline-flex; align-items:center; gap:9px; font-family:var(--mono); font-size:14px; border:1px solid var(--ink); padding:11px 16px; transition:background .25s ease, color .25s ease; }
+  .foot-ig:hover{ background:var(--clay); color:var(--paper); border-color:var(--clay); }
+  .foot-ig svg{ width:16px; height:16px; }
+  .foot-meta{ font-family:var(--mono); font-size:11.5px; color:var(--ink-70); line-height:1.9; }
+  .foot-copy{ margin-top:30px; font-family:var(--mono); font-size:11px; color:var(--ink-45); }
+
+  /* ================= REVEAL ================= */
+  .reveal{ opacity:0; transform:translateY(16px); transition:opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
+  .reveal.in{ opacity:1; transform:none; }
+  .stagger > *{ opacity:0; transform:translateY(14px); transition:opacity .7s ease, transform .7s ease; }
+  .stagger.in > *{ opacity:1; transform:none; }
+  .stagger.in > *:nth-child(1){ transition-delay:.02s }
+  .stagger.in > *:nth-child(2){ transition-delay:.09s }
+  .stagger.in > *:nth-child(3){ transition-delay:.16s }
+  .stagger.in > *:nth-child(4){ transition-delay:.23s }
+  .stagger.in > *:nth-child(5){ transition-delay:.30s }
+
+  /* load-in for hero */
+  .load{ opacity:0; transform:translateY(18px); animation:loadin .9s cubic-bezier(.2,.7,.2,1) forwards; }
+  .load.d1{ animation-delay:.05s } .load.d2{ animation-delay:.15s } .load.d3{ animation-delay:.25s } .load.d4{ animation-delay:.35s } .load.d5{ animation-delay:.45s }
+  @keyframes loadin{ to{ opacity:1; transform:none; } }
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width:1080px){
+    :root{ --edge:48px; }
+    .hero-grid{ gap:40px; }
+    .teacher{ grid-template-columns:96px 1fr; gap:22px 24px; }
+    .teacher .t-bio{ grid-column:1 / -1; max-width:none; }
+    .teacher .t-tags{ grid-column:2; text-align:left; flex-direction:row; flex-wrap:wrap; gap:6px 14px; }
+    .mono-tile{ width:96px; height:96px; }
+  }
+  @media (max-width:820px){
+    body{ font-size:17px; }
+    .hero-grid{ grid-template-columns:1fr; }
+    .breath{ max-width:340px; margin:8px auto 0; width:100%; }
+    .price-grid{ grid-template-columns:1fr; }
+    .loc-grid{ grid-template-columns:1fr; gap:30px; }
+    .table-hint{ display:block; }
+    nav.mainnav{ display:none; }
+  }
+  @media (max-width:560px){
+    :root{ --edge:22px; --header-h:60px; }
+    .top-inner{ gap:14px; }
+    .brand-sub{ display:none; }
+    .ig-btn span{ display:none; }
+    .ig-btn{ padding:9px 11px; }
+    .hero{ padding-top:48px; }
+    h1.hero-title{ font-size:clamp(44px,13vw,72px); }
+    section.block{ padding-block:48px; }
+    .hero-meta{ gap:22px 30px; }
+    .sec-head{ flex-wrap:wrap; }
+    .sec-head h2{ white-space:nowrap; }
+    .sec-head .tail{ display:none; }
+    .sec-head .sec-note{ flex-basis:100%; margin-top:2px; }
+    .teacher{ grid-template-columns:72px 1fr; }
+    .mono-tile{ width:72px; height:72px; }
+    .mono-tile span{ font-size:34px; }
+    .t-name h3{ font-size:23px; }
+    .first-visit{ padding:34px 26px; }
+    .first-visit h3{ font-size:32px; }
+    .first-visit .amt{ font-size:44px; }
+    .pass{ padding:22px 24px; }
+    .foot-grid{ flex-direction:column; align-items:flex-start; }
+    .foot-right{ text-align:left; align-items:flex-start; }
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{ animation:none !important; transition:none !important; }
+    .breath .orb{ transform:scale(.9); }
+    .reveal, .stagger > *, .load{ opacity:1 !important; transform:none !important; }
+    html{ scroll-behavior:auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- paper grain -->
+<svg class="grain" xmlns="http://www.w3.org/2000/svg"><filter id="grainf"><feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#grainf)"/></svg>
+
+<!-- ================= HEADER ================= -->
+<header class="top">
+  <div class="wrap top-inner">
+    <a href="#top" class="brand">Stillpoint<span class="dot">.</span></a>
+    <span class="brand-sub">성수동 · 정원 8명</span>
+    <nav class="mainnav">
+      <a href="#schedule">시간표<span class="b"></span></a>
+      <a href="#teachers">선생님<span class="b"></span></a>
+      <a href="#pricing">첫 방문<span class="b"></span></a>
+      <a href="#location">오시는 길<span class="b"></span></a>
+    </nav>
+    <a href="https://instagram.com/stillpoint.seongsu" class="ig-btn" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/></svg>
+      <span>@stillpoint.seongsu</span>
+    </a>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ================= HERO ================= -->
+<section class="hero wrap">
+  <div class="hero-grid">
+    <div>
+      <p class="hero-kicker load d1">성동구 성수동 · 요가 &amp; 호흡 스튜디오<span class="ln"></span></p>
+      <h1 class="hero-title load d2">고요한<br>한 점, <em>정지</em>.</h1>
+      <p class="hero-lede load d3">
+        하루 중 딱 한 시간. <span class="q">“돌아가는 세계의 고요한 한 점.”</span>
+        여덟 명만을 위한 작은 수련실에서, 퇴근길의 긴장을 내려놓습니다.
+      </p>
+
+      <div class="hero-meta load d4">
+        <div class="meta-b">
+          <div class="k">Capacity</div>
+          <div class="v">한 클래스 8명</div>
+          <div class="cap-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="meta-b">
+          <div class="k">For</div>
+          <div class="v">성수 근처 직장인</div>
+        </div>
+        <div class="meta-b">
+          <div class="k">Since</div>
+          <div class="v mono" style="font-size:20px">2021</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- breathing orb -->
+    <div class="breath load d5" aria-hidden="true">
+      <div class="ring r1"></div>
+      <div class="pulse"></div>
+      <div class="orb"><div class="core"></div></div>
+      <div class="breath-label">
+        <span class="in-l">들이쉬고</span>
+        <span class="ex-l">내쉬고</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap"><hr class="rule rule--ink" /></div>
+
+<!-- ================= SCHEDULE ================= -->
+<section class="block wrap" id="schedule">
+  <div class="sec-head reveal">
+    <span class="idx">01</span>
+    <h2>주간 시간표</h2>
+    <span class="tail"></span>
+    <span class="sec-note">예약제 · 클래스당 정원 8석</span>
+  </div>
+
+  <p class="table-hint">← 옆으로 밀어서 보세요</p>
+  <div class="table-scroll reveal">
+    <table class="sched">
+      <thead>
+        <tr>
+          <th class="time-col">시간</th>
+          <th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th>토</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th>07:00</th>
+          <td class="cls"><span class="cn">모닝 플로우</span><span class="cm">Vinyasa · 60′ · 유나</span><span class="spots">8석</span></td>
+          <td class="empty">·</td>
+          <td class="cls"><span class="cn">모닝 플로우</span><span class="cm">Vinyasa · 60′ · 유나</span><span class="spots">8석</span></td>
+          <td class="empty">·</td>
+          <td class="cls"><span class="cn">모닝 플로우</span><span class="cm">Vinyasa · 60′ · 유나</span><span class="spots">8석</span></td>
+          <td class="empty">·</td>
+        </tr>
+        <tr>
+          <th>12:10</th>
+          <td class="empty">·</td>
+          <td class="cls"><span class="cn">런치 리셋</span><span class="cm">Flow · 30′ · 도하</span><span class="spots">8석</span></td>
+          <td class="empty">·</td>
+          <td class="cls"><span class="cn">런치 리셋</span><span class="cm">Flow · 30′ · 도하</span><span class="spots">8석</span></td>
+          <td class="empty">·</td>
+          <td class="empty">·</td>
+        </tr>
+        <tr>
+          <th>19:30</th>
+          <td class="cls"><span class="cn">슬로우 &amp; 딥</span><span class="cm">Hatha · 70′ · 세인</span><span class="spots">8석</span></td>
+          <td class="cls"><span class="cn">슬로우 &amp; 딥</span><span class="cm">Hatha · 70′ · 세인</span><span class="spots">8석</span></td>
+          <td class="cls"><span class="cn">슬로우 &amp; 딥</span><span class="cm">Hatha · 70′ · 세인</span><span class="spots">8석</span></td>
+          <td class="cls"><span class="cn">슬로우 &amp; 딥</span><span class="cm">Hatha · 70′ · 세인</span><span class="spots">8석</span></td>
+          <td class="cls"><span class="cn">캔들 인</span><span class="cm">Yin · 70′ · 유나</span><span class="spots">8석</span></td>
+          <td class="empty">·</td>
+        </tr>
+        <tr>
+          <th>20:50</th>
+          <td class="cls"><span class="cn">인 리스토어</span><span class="cm">Yin · 60′ · 도하</span><span class="spots">8석</span></td>
+          <td class="empty">·</td>
+          <td class="cls"><span class="cn">인 리스토어</span><span class="cm">Yin · 60′ · 도하</span><span class="spots">8석</span></td>
+          <td class="empty">·</td>
+          <td class="empty">·</td>
+          <td class="empty">·</td>
+        </tr>
+        <tr>
+          <th>10:00</th>
+          <td class="empty">·</td>
+          <td class="empty">·</td>
+          <td class="empty">·</td>
+          <td class="empty">·</td>
+          <td class="empty">·</td>
+          <td class="cls"><span class="cn">위켄드 롱</span><span class="cm">Slow Flow · 90′ · 세인</span><span class="spots">8석</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="legend reveal">
+    <span><b>Vinyasa</b> 흐르는 움직임</span>
+    <span><b>Hatha</b> 정렬과 호흡</span>
+    <span><b>Yin</b> 깊은 이완</span>
+    <span>· 일요일 휴무 · 시작 10분 전 입실</span>
+  </div>
+</section>
+
+<div class="wrap"><hr class="rule" /></div>
+
+<!-- ================= TEACHERS ================= -->
+<section class="block wrap" id="teachers">
+  <div class="sec-head reveal">
+    <span class="idx">02</span>
+    <h2>선생님</h2>
+    <span class="tail"></span>
+    <span class="sec-note">세 명, 각자의 결</span>
+  </div>
+
+  <div class="stagger">
+    <article class="teacher">
+      <div class="mono-tile" aria-hidden="true"><span>유</span></div>
+      <div class="t-name">
+        <h3>유나</h3>
+        <div class="rom">YUNA — 대표 · 빈야사</div>
+        <div class="role">Morning Flow · Candle Yin</div>
+      </div>
+      <p class="t-bio">
+        10년째 매트 위에 섭니다. 인도 리시케시에서 두 해를 수련했고, 아침의 몸을 부드럽게 여는 흐름을 좋아합니다.
+        “잘하는 것보다, 오늘의 몸을 있는 그대로 만나는 것.”
+      </p>
+      <div class="t-tags"><span>RYT-500</span><span>수련 10년</span><span>리시케시</span></div>
+    </article>
+
+    <article class="teacher">
+      <div class="mono-tile" aria-hidden="true"><span>도</span></div>
+      <div class="t-name">
+        <h3>도하</h3>
+        <div class="rom">DOHA — 인 · 리스토러티브</div>
+        <div class="role">Lunch Reset · Yin Restore</div>
+      </div>
+      <p class="t-bio">
+        물리치료를 전공하고 회복 요가로 방향을 틀었습니다. 오래 앉아 굳은 목과 허리를 위한, 짧지만 정확한 수업을 만듭니다.
+        점심시간 30분이면 충분합니다.
+      </p>
+      <div class="t-tags"><span>물리치료 전공</span><span>회복 중심</span><span>정렬</span></div>
+    </article>
+
+    <article class="teacher">
+      <div class="mono-tile" aria-hidden="true"><span>세</span></div>
+      <div class="t-name">
+        <h3>세인</h3>
+        <div class="rom">SEIN — 하타 · 호흡</div>
+        <div class="role">Slow &amp; Deep · Weekend Long</div>
+      </div>
+      <p class="t-bio">
+        성수동 토박이. 명상과 호흡을 중심으로, 하루의 소음을 가라앉히는 저녁 수업을 이끕니다.
+        느리게, 그러나 끝까지 함께 호흡합니다.
+      </p>
+      <div class="t-tags"><span>호흡·명상</span><span>성수 토박이</span><span>하타</span></div>
+    </article>
+  </div>
+</section>
+
+<div class="wrap"><hr class="rule" /></div>
+
+<!-- ================= PRICING ================= -->
+<section class="block wrap" id="pricing">
+  <div class="sec-head reveal">
+    <span class="idx">03</span>
+    <h2>첫 방문 &amp; 요금</h2>
+    <span class="tail"></span>
+    <span class="sec-note">처음이라면, 여기서 시작</span>
+  </div>
+
+  <div class="price-grid reveal">
+    <div class="first-visit">
+      <span class="tag">First Visit · 첫 방문 체험</span>
+      <h3>딱 한 번,<br>편하게 오세요.</h3>
+      <div class="amt">₩20,000 <small>/ 60분 클래스 1회</small></div>
+      <ul>
+        <li>원하는 정규 클래스 1회 참여</li>
+        <li>매트 · 타월 · 소도구 무료 대여</li>
+        <li>수업 전 10분, 몸 상태 상담</li>
+        <li>등록 시 첫 방문 요금 전액 차감</li>
+      </ul>
+      <div class="fv-cta">
+        <a href="https://instagram.com/stillpoint.seongsu" target="_blank" rel="noopener">DM으로 첫 방문 예약하기 →</a>
+      </div>
+    </div>
+
+    <div class="passes">
+      <div class="pass">
+        <div class="pl"><h4>4회권</h4><p>유효기간 30일 · 주 1회</p></div>
+        <div class="pp">₩120,000</div>
+      </div>
+      <div class="pass">
+        <div class="pl"><h4>8회권</h4><p>유효기간 60일 · 주 2회</p></div>
+        <div class="pp">₩220,000</div>
+      </div>
+      <div class="pass">
+        <div class="pl"><h4>월 무제한</h4><p>정규 클래스 자유 예약 · 자동갱신 없음</p></div>
+        <div class="pp">₩190,000</div>
+      </div>
+      <div class="pass">
+        <div class="pl"><h4>1:1 개인 레슨</h4><p>60분 · 자세 교정 중심</p></div>
+        <div class="pp">₩70,000</div>
+      </div>
+    </div>
+  </div>
+  <p class="price-foot reveal">모든 클래스는 정원 8명 예약제로 운영됩니다. 결제·환불 안내는 첫 방문 시 개별 안내드립니다.</p>
+</section>
+
+<div class="wrap"><hr class="rule" /></div>
+
+<!-- ================= LOCATION ================= -->
+<section class="block wrap" id="location">
+  <div class="sec-head reveal">
+    <span class="idx">04</span>
+    <h2>오시는 길</h2>
+    <span class="tail"></span>
+    <span class="sec-note">성수역 3번 출구 · 도보 4분</span>
+  </div>
+
+  <div class="loc-grid">
+    <div class="map-frame reveal">
+      <span class="map-tag">MAP · 성수동2가</span>
+      <svg viewBox="0 0 640 440" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Stillpoint 위치 약도 — 성수역 3번 출구에서 도보 4분">
+        <!-- block fills -->
+        <g fill="#DCD7C4">
+          <rect x="40" y="40" width="150" height="120"/>
+          <rect x="220" y="40" width="180" height="120"/>
+          <rect x="430" y="40" width="170" height="90"/>
+          <rect x="40" y="200" width="150" height="90"/>
+          <rect x="430" y="170" width="170" height="120"/>
+          <rect x="40" y="330" width="200" height="80"/>
+          <rect x="360" y="330" width="240" height="80"/>
+        </g>
+        <!-- streets (hairline grid) -->
+        <g stroke="rgba(34,54,43,.28)" stroke-width="1">
+          <line x1="205" y1="20" x2="205" y2="420"/>
+          <line x1="415" y1="20" x2="415" y2="420"/>
+          <line x1="20" y1="180" x2="620" y2="180"/>
+          <line x1="20" y1="310" x2="620" y2="310"/>
+        </g>
+        <!-- 연무장길 (named street, clay dashed) -->
+        <line x1="20" y1="245" x2="620" y2="245" stroke="#C0563A" stroke-width="1.4" stroke-dasharray="2 6" opacity=".7"/>
+        <text x="30" y="238" font-family="'Spline Sans Mono',monospace" font-size="11" fill="#9E4126">연무장길</text>
+        <!-- subway line 2 (pine, thick) -->
+        <path d="M 20 120 L 300 120 L 300 400" fill="none" stroke="#22362B" stroke-width="6" stroke-linejoin="round" opacity=".85"/>
+        <text x="34" y="110" font-family="'Spline Sans Mono',monospace" font-size="11" fill="#22362B">Line 2</text>
+        <!-- station -->
+        <circle cx="300" cy="120" r="9" fill="#E9E6DB" stroke="#22362B" stroke-width="3"/>
+        <text x="314" y="116" font-family="'Spline Sans Mono',monospace" font-size="12" font-weight="600" fill="#22362B">성수역</text>
+        <text x="314" y="132" font-family="'Spline Sans Mono',monospace" font-size="10" fill="rgba(34,54,43,.6)">Exit 3</text>
+        <!-- walking path exit 3 -> studio -->
+        <path d="M 312 138 Q 400 200 470 226" fill="none" stroke="#C0563A" stroke-width="1.6" stroke-dasharray="3 5"/>
+        <!-- studio marker -->
+        <g transform="translate(470,226)">
+          <circle r="15" fill="#C0563A"/>
+          <circle r="15" fill="none" stroke="#C0563A" stroke-width="1" opacity=".4" transform="scale(1.7)"/>
+          <circle r="4.5" fill="#E9E6DB"/>
+        </g>
+        <text x="470" y="272" text-anchor="middle" font-family="'Bricolage Grotesque',sans-serif" font-size="15" font-weight="700" fill="#22362B">Stillpoint</text>
+        <text x="470" y="290" text-anchor="middle" font-family="'Spline Sans Mono',monospace" font-size="10" fill="rgba(34,54,43,.6)">도보 4분 · 3F</text>
+      </svg>
+    </div>
+
+    <div class="loc-info reveal">
+      <div class="loc-row">
+        <div class="k">Address</div>
+        <div class="v"><strong>서울 성동구 연무장길 47, 3층</strong><br><span class="mono" style="color:var(--ink-70)">성수동2가 · 지도 앱에 “스틸포인트 성수” 검색</span></div>
+      </div>
+      <div class="loc-row">
+        <div class="k">Subway</div>
+        <div class="v">2호선 <strong>성수역 3번 출구</strong>에서 연무장길 방향 도보 4분<br><span class="mono" style="color:var(--ink-70)">서울숲역에서도 도보 9분</span></div>
+      </div>
+      <div class="loc-row">
+        <div class="k">Hours</div>
+        <div class="v"><span class="mono">평일 06:40 – 22:00</span><br><span class="mono">토요일 09:00 – 14:00 · 일요일 휴무</span></div>
+      </div>
+      <div class="loc-row">
+        <div class="k">Contact</div>
+        <div class="v"><span class="mono">02-465-0088</span><br><a href="mailto:hello@stillpoint.kr" class="mono" style="border-bottom:1px solid var(--clay)">hello@stillpoint.kr</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="wrap">
+  <div class="foot-grid reveal">
+    <div class="foot-brand">Stillpoint<span class="dot">.</span></div>
+    <div class="foot-right">
+      <a href="https://instagram.com/stillpoint.seongsu" class="foot-ig" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/></svg>
+        @stillpoint.seongsu
+      </a>
+      <div class="foot-meta">
+        서울 성동구 연무장길 47, 3층<br>
+        성수역 3번 출구 도보 4분<br>
+        평일 06:40–22:00 · 토 09:00–14:00
+      </div>
+    </div>
+  </div>
+  <div class="foot-copy">© 2026 Stillpoint Yoga, Seongsu-dong. 한 클래스 여덟 명. 돌아가는 세계의 고요한 한 점.</div>
+</footer>
+
+<script>
+  (function(){
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var els = document.querySelectorAll('.reveal, .stagger');
+    function revealAll(){ for(var i=0;i<els.length;i++){ els[i].classList.add('in'); } }
+    if(reduce || !('IntersectionObserver' in window)){ revealAll(); return; }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold:.08, rootMargin:'0px 0px -4% 0px' });
+    els.forEach(function(el){ io.observe(el); });
+    // Safety net: content must never stay hidden if the page is never scrolled
+    // (e.g. short viewport, disabled JS timing, or a full-page screenshot tool).
+    window.addEventListener('load', function(){ setTimeout(revealAll, 1400); });
+  })();
+</script>
+
+</body>
+</html>

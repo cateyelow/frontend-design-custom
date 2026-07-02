@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>스틸포인트 Stillpoint — 성수동 정원 8명 요가 스튜디오</title>
+<meta name="description" content="성수동 골목 안 최대 8인 소규모 요가 스튜디오. 출근 전·점심·퇴근 후 수업, 첫 체험 15,000원.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Crect width='44' height='44' rx='12' fill='%23E9EDDC'/%3E%3Cpath d='M22 7 C31 8 37 14 37 22 C37 31 30 37 21 37 C13 37 7 30 7 21 C7 13 14 7 22 7 Z' fill='none' stroke='%2326352A' stroke-width='2'/%3E%3Ccircle cx='22' cy='22' r='5' fill='%23C4788F'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:ital,wght@0,400;0,500;0,700;1,400&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:        #E9EDDC;  /* sage tint — page base */
+    --bg-deep:   #DEE5C9;  /* deeper sage — schedule zone */
+    --panel:     #F3F5E8;  /* panel tint (never pure white) */
+    --panel-line:#CBD5AC;
+    --ink:       #26352A;  /* deep green ink */
+    --ink-soft:  #4A5A46;
+    --moss:      #2F4A38;  /* dark zone base */
+    --moss-deep: #24382B;
+    --moss-ink:  #1B2A20;  /* footer base */
+    --light:     #EFF3E0;  /* text on dark */
+    --light-soft:#C6D2B4;
+    --clay:      #B85C38;  /* accent */
+    --clay-deep: #8F4527;  /* accent, text-safe on sage */
+    --clay-soft: #E0B094;
+    --floral:    #C4788F;  /* sparse floral secondary */
+    --floral-soft:#DCA8B8;
+    --kr: 'Gowun Dodum','Epilogue',sans-serif;
+    --latin: 'Epilogue','Gowun Dodum',sans-serif;
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior:smooth; }
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--kr);
+    font-size:17px;
+    line-height:1.75;
+    word-break:keep-all; /* 한국어 어절 단위 줄바꿈 */
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  /* paper grain over everything */
+  body::after{
+    content:""; position:fixed; inset:0; z-index:60; pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+    opacity:.05; mix-blend-mode:multiply;
+  }
+
+  ::selection{ background:var(--clay); color:var(--light); }
+  a{ color:var(--clay-deep); }
+  :focus-visible{ outline:3px solid var(--clay); outline-offset:3px; border-radius:2px; }
+
+  .skip{
+    position:absolute; left:-999px; top:12px; z-index:100;
+    background:var(--ink); color:var(--light); padding:12px 20px; border-radius:24px 30px 28px 22px;
+    text-decoration:none;
+  }
+  .skip:focus{ left:12px; }
+
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 48px; }
+
+  /* ---------- wavy hover underline (shared) ---------- */
+  .wavy{
+    text-decoration:none; color:inherit; padding-bottom:6px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27' height='7' viewBox='0 0 27 7'%3E%3Cpath d='M0 4.5 C4.5 1.5 9 1.5 13.5 4.5 C18 7.5 22.5 7.5 27 4.5' fill='none' stroke='%23B85C38' stroke-width='2'/%3E%3C/svg%3E");
+    background-repeat:repeat-x; background-position:0 200%; background-size:27px 7px;
+    transition:background-position .35s ease, color .35s ease;
+  }
+  .wavy:hover, .wavy:focus-visible{ background-position:0 100%; color:var(--clay-deep); }
+  .on-dark .wavy{
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='27' height='7' viewBox='0 0 27 7'%3E%3Cpath d='M0 4.5 C4.5 1.5 9 1.5 13.5 4.5 C18 7.5 22.5 7.5 27 4.5' fill='none' stroke='%23DCA8B8' stroke-width='2'/%3E%3C/svg%3E");
+  }
+  .on-dark .wavy:hover, .on-dark .wavy:focus-visible{ color:var(--floral-soft); }
+
+  /* ---------- header ---------- */
+  header{ padding:30px 0 8px; }
+  .header-row{ display:flex; align-items:center; justify-content:space-between; gap:24px; flex-wrap:wrap; }
+  .brand{ display:flex; align-items:center; gap:14px; text-decoration:none; color:var(--ink); }
+  .brand svg{ display:block; }
+  .brand-name{ font-family:var(--latin); font-weight:700; font-size:24px; letter-spacing:.01em; line-height:1.1; }
+  .brand-name small{ display:block; font-family:var(--kr); font-weight:400; font-size:13px; color:var(--ink-soft); }
+  nav[aria-label="주요 메뉴"] ul{ list-style:none; display:flex; gap:8px 30px; flex-wrap:wrap; }
+  nav a{ font-size:16.5px; min-height:44px; display:inline-flex; align-items:center; }
+
+  /* ---------- hero ---------- */
+  .hero{ padding:64px 0 96px; position:relative; }
+  .hero-grid{
+    display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr);
+    gap:56px; align-items:center;
+  }
+  .hero h1{
+    font-family:var(--kr); font-weight:400;
+    font-size:clamp(34px, 4.3vw, 62px);
+    line-height:1.28; letter-spacing:-.01em;
+    max-width:13em;
+  }
+  .hero h1 em{ font-style:normal; color:var(--clay-deep); }
+  .hero-lede{
+    margin-top:26px; max-width:34em; font-size:18.5px; color:var(--ink-soft);
+  }
+  .hero-lede strong{ color:var(--ink); font-weight:400;
+    box-shadow:inset 0 -0.55em 0 rgba(196,120,143,.28); }
+  .hero-ctas{ margin-top:40px; display:flex; gap:16px; flex-wrap:wrap; align-items:center; }
+  .btn{
+    display:inline-flex; align-items:center; gap:10px;
+    min-height:52px; padding:6px 30px;
+    font-family:var(--kr); font-size:17.5px; text-decoration:none;
+    border-radius:58% 42% 55% 45% / 48% 55% 45% 52%;
+    transition:border-radius .45s ease, background-color .3s ease, color .3s ease;
+  }
+  .btn-clay{ background:var(--clay); color:#FBF6EC; }
+  .btn-clay:hover, .btn-clay:focus-visible{ background:var(--clay-deep); border-radius:45% 55% 42% 58% / 55% 45% 58% 42%; }
+  .btn-ghost{ color:var(--ink); border:2px solid var(--ink); background:transparent; }
+  .btn-ghost:hover, .btn-ghost:focus-visible{ border-color:var(--clay-deep); color:var(--clay-deep); border-radius:45% 55% 42% 58% / 55% 45% 58% 42%; }
+
+  .hero-fact{
+    margin-top:44px; display:flex; gap:14px; align-items:flex-start; max-width:30em;
+    color:var(--ink-soft); font-size:15.5px; line-height:1.65;
+  }
+  .hero-fact svg{ flex:none; margin-top:4px; }
+
+  /* breathing mark */
+  .breath{ justify-self:center; text-align:center; position:relative; }
+  .breath svg{ display:block; width:min(420px, 100%); height:auto; margin:0 auto; }
+  .b-ring{ transform-origin:210px 210px; }
+  .b-ring-1{ animation:inhale 8s ease-in-out infinite alternate; }
+  .b-ring-2{ animation:inhale 8s ease-in-out infinite alternate; animation-delay:-.5s; }
+  .b-core { animation:inhale-core 8s ease-in-out infinite alternate; transform-origin:210px 210px; }
+  @keyframes inhale{ from{ transform:scale(.94); } to{ transform:scale(1.06); } }
+  @keyframes inhale-core{ from{ transform:scale(.86); } to{ transform:scale(1.1); } }
+  .breath-caption{
+    margin-top:6px; font-size:15px; color:var(--ink-soft); height:1.8em; position:relative;
+  }
+  .breath-caption span{ position:absolute; left:0; right:0; }
+  .breath-in { animation:swap-a 16s ease-in-out infinite; }
+  .breath-out{ animation:swap-b 16s ease-in-out infinite; }
+  @keyframes swap-a{ 0%,42%{opacity:1;} 50%,92%{opacity:0;} 100%{opacity:1;} }
+  @keyframes swap-b{ 0%,42%{opacity:0;} 50%,92%{opacity:1;} 100%{opacity:0;} }
+
+  /* hero entrance — the page's single orchestrated entrance */
+  .hero .rise{ animation:rise .9s cubic-bezier(.22,.75,.3,1) both; }
+  .hero .rise:nth-child(1){ animation-delay:.05s; }
+  .hero .rise:nth-child(2){ animation-delay:.16s; }
+  .hero .rise:nth-child(3){ animation-delay:.27s; }
+  .hero .rise:nth-child(4){ animation-delay:.38s; }
+  .hero-grid > .breath{ animation:rise 1.1s cubic-bezier(.22,.75,.3,1) .3s both; }
+  @keyframes rise{ from{ opacity:0; transform:translateY(26px); } to{ opacity:1; transform:none; } }
+
+  /* ---------- curved zone boundaries ---------- */
+  .curve{ display:block; width:100%; height:88px; }
+
+  /* ---------- section scaffolding ---------- */
+  section{ position:relative; }
+  .zone-pad{ padding:72px 0 96px; }
+  .sec-label{
+    display:inline-flex; align-items:center; gap:12px;
+    color:var(--clay-deep); font-size:16px;
+  }
+  .on-dark .sec-label{ color:var(--clay-soft); }
+  .sec-label svg{ flex:none; }
+  h2{
+    font-family:var(--kr); font-weight:400;
+    font-size:clamp(28px, 3vw, 42px); line-height:1.35; margin-top:14px;
+  }
+  .sec-intro{ margin-top:16px; max-width:36em; color:var(--ink-soft); font-size:17.5px; }
+  .on-dark .sec-intro{ color:var(--light-soft); }
+
+  /* ---------- schedule ---------- */
+  .zone-schedule{ background:var(--bg-deep); }
+  .sched-head{ display:flex; align-items:flex-end; justify-content:space-between; gap:32px; flex-wrap:wrap; }
+  .sched-legend{
+    font-size:14.5px; color:var(--ink-soft); display:flex; gap:20px; align-items:center; flex-wrap:wrap;
+    padding-bottom:6px;
+  }
+  .dot{ display:inline-block; width:11px; height:11px; border-radius:50% 44% 52% 48%; vertical-align:-1px; }
+  .dot-open{ background:var(--clay); }
+  .dot-taken{ background:transparent; border:1.5px solid #9FAF8B; }
+
+  .sched-table-wrap{ margin-top:40px; }
+  table.sched{ width:100%; border-collapse:collapse; }
+  table.sched caption{
+    text-align:left; font-size:15px; color:var(--ink-soft); padding-bottom:14px;
+  }
+  .sched th, .sched td{ text-align:left; vertical-align:middle; }
+  .sched thead th{
+    font-weight:400; font-size:14.5px; color:var(--ink-soft);
+    border-bottom:2px solid var(--ink); padding:0 14px 10px;
+  }
+  .sched tbody th[colspan]{  /* time-of-day group bands */
+    font-weight:400; font-family:var(--kr);
+    padding:34px 14px 10px; font-size:16px; color:var(--clay-deep);
+  }
+  .sched tbody th[colspan] .grp{ display:inline-flex; align-items:center; gap:10px; }
+  .sched tbody th[colspan] .grp svg{ flex:none; }
+  .sched tbody td{
+    padding:15px 14px; border-bottom:1px solid var(--panel-line); font-size:16.5px;
+  }
+  .sched .t-time{ font-family:var(--latin); font-weight:500; font-size:16px; white-space:nowrap; }
+  .sched .t-time small{ display:block; font-weight:400; font-size:12.5px; color:var(--ink-soft); }
+  .sched .t-class{ line-height:1.4; }
+  .sched .t-class small{ display:block; font-size:13.5px; color:var(--ink-soft); }
+  .sched .t-days{ white-space:nowrap; }
+  .sched .t-cap{ white-space:nowrap; }
+  .cap-dots{ display:inline-flex; gap:4px; margin-right:10px; }
+  .cap-note{ font-size:14px; color:var(--clay-deep); }
+  .cap-full .cap-note{ color:var(--ink-soft); }
+  tr.is-today td{ background:rgba(184,92,56,.07); }
+  .today-badge{
+    font-style:normal; font-size:12.5px; color:#FBF6EC; background:var(--clay-deep);
+    padding:2px 10px 3px; border-radius:12px 16px 14px 12px; margin-left:8px; white-space:nowrap;
+  }
+  .sched-foot{ margin-top:26px; font-size:15px; color:var(--ink-soft); max-width:44em; }
+  .sched-foot a{ min-height:44px; display:inline-flex; align-items:center; }
+
+  /* ---------- instructors (dark moss zone) ---------- */
+  .zone-teachers{ background:var(--moss); color:var(--light); }
+  .zone-teachers h2{ color:var(--light); }
+  .teacher{
+    display:grid; grid-template-columns:220px minmax(0,1fr);
+    gap:48px; align-items:center;
+    padding:52px 0;
+  }
+  .teacher + .teacher{ border-top:1px solid rgba(239,243,224,.16); }
+  .teacher:nth-of-type(2){ grid-template-columns:minmax(0,1fr) 220px; }
+  .teacher:nth-of-type(2) .t-portrait{ order:2; }
+  .teacher:nth-of-type(1) .t-text{ padding-right:8%; }
+  .teacher:nth-of-type(2) .t-text{ padding-left:8%; }
+  .teacher:nth-of-type(3) .t-text{ padding-right:16%; }
+  .t-portrait{ justify-self:center; }
+  .t-portrait svg{ display:block; }
+  .t-name{ font-size:25px; font-weight:400; line-height:1.3; }
+  .t-name .t-role{ display:inline-block; margin-left:14px; font-size:15px; color:var(--clay-soft); }
+  .t-cred{ margin-top:6px; font-family:var(--latin); font-size:13px; color:var(--light-soft); letter-spacing:.02em; }
+  .t-bio{ margin-top:14px; color:var(--light-soft); max-width:36em; font-size:16.5px; }
+  .t-bio strong{ color:var(--light); font-weight:400; }
+  .t-quote{ margin-top:16px; color:var(--floral-soft); font-size:15.5px; }
+
+  /* ---------- first visit ---------- */
+  .zone-visit{ background:var(--bg); }
+  .visit-grid{ display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:64px; align-items:start; margin-top:8px; }
+  .visit-left{ max-width:26em; }
+  .visit-left p{ margin-top:16px; color:var(--ink-soft); }
+  .visit-left .visit-note{ margin-top:28px; font-size:15px; border-left:3px solid var(--floral); padding-left:16px; color:var(--ink-soft); }
+
+  .price-panel{
+    background:var(--panel); border:1.5px solid var(--panel-line);
+    border-radius:38px 64px 42px 70px / 58px 40px 66px 44px;
+    padding:46px 50px 40px; position:relative;
+  }
+  .price-panel::before{ /* small leaf perched on the panel rim */
+    content:""; position:absolute; top:-17px; right:64px; width:34px; height:34px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Cpath d='M17 31 C7 24 5 12 10 4 C22 6 29 16 27 27 C24 30 20 31 17 31 Z' fill='%232F4A38'/%3E%3Cpath d='M16 28 C15 20 16 13 19 8' stroke='%23E9EDDC' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");
+    background-size:contain; background-repeat:no-repeat;
+  }
+  .price-row{ display:flex; gap:36px; align-items:baseline; flex-wrap:wrap; }
+  .price-row + .price-row{ margin-top:30px; padding-top:30px; border-top:1.5px dashed var(--panel-line); }
+  .price-name{ flex:1 1 200px; }
+  .price-name b{ font-weight:400; font-size:21px; display:block; }
+  .price-name span{ font-size:15px; color:var(--ink-soft); display:block; margin-top:4px; }
+  .price-amount{ font-family:var(--latin); font-weight:700; font-size:40px; color:var(--clay-deep); white-space:nowrap; line-height:1; }
+  .price-amount i{ font-style:normal; font-size:17px; font-weight:400; color:var(--ink-soft); margin-left:2px; }
+  .price-incl{ margin-top:34px; list-style:none; display:grid; grid-template-columns:1fr 1fr; gap:10px 28px; font-size:15.5px; color:var(--ink-soft); }
+  .price-incl li{ display:flex; gap:10px; align-items:baseline; }
+  .price-incl li::before{
+    content:""; flex:none; width:12px; height:12px; align-self:center;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M6 11 C2.5 8.5 2 4.5 4 1.5 C8.5 2.5 10.5 6 9.5 9.5 C8.5 10.5 7 11 6 11 Z' fill='%23B85C38'/%3E%3C/svg%3E");
+    background-size:contain; background-repeat:no-repeat;
+  }
+  .price-cta{ margin-top:36px; display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+  .price-cta .aside{ font-size:14.5px; color:var(--ink-soft); }
+
+  /* ---------- location ---------- */
+  .zone-place{ background:var(--bg-deep); }
+  .place-grid{ display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:56px; align-items:start; margin-top:8px; }
+  .place-list{ list-style:none; margin-top:30px; }
+  .place-list li{ display:flex; gap:16px; padding:16px 0; border-bottom:1px solid var(--panel-line); font-size:16.5px; }
+  .place-list li:first-child{ border-top:2px solid var(--ink); }
+  .place-k{ flex:none; width:84px; color:var(--clay-deep); font-size:15px; padding-top:2px; }
+  .place-v small{ display:block; color:var(--ink-soft); font-size:14.5px; margin-top:2px; }
+  .map-shell{ position:relative; }
+  .map-frame{
+    background:var(--panel); border:1.5px solid var(--panel-line);
+    border-radius:56px 40px 64px 44px / 42px 60px 40px 58px;
+    overflow:hidden;
+  }
+  .map-frame svg{ display:block; width:100%; height:auto; }
+  .pulse{ transform-origin:436px 236px; animation:pulse 3.2s ease-out infinite; }
+  .pulse-2{ animation-delay:1.6s; }
+  @keyframes pulse{ 0%{ transform:scale(.35); opacity:.8; } 70%{ transform:scale(1.25); opacity:0; } 100%{ transform:scale(1.25); opacity:0; } }
+  .map-caption{ margin-top:14px; font-size:14px; color:var(--ink-soft); text-align:right; }
+
+  /* ---------- instagram / footer ---------- */
+  .zone-foot{ background:var(--moss-ink); color:var(--light); }
+  .ig-band{ padding:84px 0 64px; }
+  .ig-grid{ display:grid; grid-template-columns:120px minmax(0,1fr); gap:44px; align-items:center; }
+  .ig-glyph svg{ display:block; }
+  .ig-handle{
+    font-family:var(--latin); font-weight:700; font-size:clamp(24px, 3.4vw, 44px);
+    line-height:1.15; letter-spacing:-.01em; word-break:break-all;
+  }
+  .ig-handle a{ color:var(--light); }
+  .ig-copy{ margin-top:14px; color:var(--light-soft); max-width:38em; font-size:16.5px; }
+  .ig-copy b{ font-weight:400; color:var(--floral-soft); }
+  footer{ border-top:1px solid rgba(239,243,224,.15); padding:36px 0 46px; }
+  .foot-row{ display:flex; justify-content:space-between; gap:20px 48px; flex-wrap:wrap; font-size:14.5px; color:var(--light-soft); }
+  .foot-row p{ line-height:1.9; }
+  .foot-brand{ font-family:var(--latin); font-weight:700; color:var(--light); font-size:17px; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1024px){
+    .wrap{ padding:0 36px; }
+    .hero-grid{ gap:36px; }
+    .teacher{ grid-template-columns:180px minmax(0,1fr); gap:36px; }
+    .teacher:nth-of-type(2){ grid-template-columns:minmax(0,1fr) 180px; }
+    .t-portrait svg{ width:180px; height:180px; }
+  }
+  @media (max-width:860px){
+    .hero{ padding-top:40px; }
+    .hero-grid{ grid-template-columns:1fr; }
+    .breath{ order:-1; }
+    .breath svg{ width:min(300px, 72vw); }
+    .visit-grid, .place-grid{ grid-template-columns:1fr; gap:40px; }
+    .teacher:nth-of-type(n) .t-text{ padding:0; }
+  }
+  @media (max-width:640px){
+    .wrap{ padding:0 22px; }
+    body{ font-size:16px; }
+    .zone-pad{ padding:56px 0 72px; }
+    .curve{ height:52px; }
+    header{ padding-top:22px; }
+    nav[aria-label="본문 바로가기"] ul{ gap:2px 22px; }
+    .price-panel{ padding:34px 26px 32px; }
+    .price-incl{ grid-template-columns:1fr; }
+    .price-amount{ font-size:33px; }
+    .teacher{ grid-template-columns:1fr; gap:24px; padding:44px 0; }
+    .teacher:nth-of-type(2){ grid-template-columns:1fr; }
+    .teacher:nth-of-type(2) .t-portrait{ order:0; }
+    .t-portrait{ justify-self:start; }
+    .ig-grid{ grid-template-columns:1fr; gap:28px; }
+    .ig-glyph svg{ width:84px; height:84px; }
+
+    /* schedule table → stacked cards */
+    .sched thead{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+    .sched tbody th[colspan]{ display:block; padding:30px 0 6px; }
+    .sched tbody tr{ display:block; padding:16px 0 18px; border-bottom:1px solid var(--panel-line); }
+    .sched tbody tr td{ display:block; border:0; padding:2px 0; }
+    .sched td[data-label]::before{
+      content:attr(data-label) "  "; font-size:13px; color:var(--ink-soft);
+    }
+    .sched .t-time{ font-size:18px; }
+    .sched .t-time small{ display:inline; margin-left:8px; }
+    tr.is-today{ background:rgba(184,92,56,.07); }
+    tr.is-today td{ background:none; }
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    html{ scroll-behavior:auto; }
+    .b-ring-1,.b-ring-2,.b-core,.breath-in,.breath-out,.pulse,.pulse-2{ animation:none; }
+    .breath-out{ opacity:0; }
+    .hero .rise, .hero-grid > .breath{ animation:none; }
+    .btn, .wavy{ transition:none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#schedule">시간표로 바로가기</a>
+
+<header class="wrap">
+  <div class="header-row">
+    <a class="brand" href="#top" aria-label="스틸포인트 홈">
+      <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+        <path d="M22 3 C33 4 41 12 41 22 C41 33 32 41 21 41 C11 41 3 32 3 21 C3 11 12 3 22 3 Z" fill="none" stroke="#26352A" stroke-width="1.6"/>
+        <path d="M22 10 C29 11 34 16 34 22 C34 29 28 34 21 34 C15 34 10 28 10 21 C10 15 15 10 22 10 Z" fill="none" stroke="#B85C38" stroke-width="1.6"/>
+        <circle cx="22" cy="22" r="4.5" fill="#C4788F"/>
+      </svg>
+      <span class="brand-name">Stillpoint<small>스틸포인트 · 성수</small></span>
+    </a>
+    <nav aria-label="주요 메뉴">
+      <ul>
+        <li><a class="wavy" href="#schedule">시간표</a></li>
+        <li><a class="wavy" href="#teachers">선생님</a></li>
+        <li><a class="wavy" href="#first-visit">첫 방문</a></li>
+        <li><a class="wavy" href="#place">오시는 길</a></li>
+        <li><a class="wavy" href="https://www.instagram.com/stillpoint_seongsu" rel="noopener">인스타그램</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ======================= HERO ======================= -->
+  <section class="hero wrap" aria-label="소개">
+    <div class="hero-grid">
+      <div>
+        <h1 class="rise">몸이 멈추는 지점에서,<br>하루가 <em>다시 시작</em>됩니다.</h1>
+        <p class="hero-lede rise">성수동 골목 안, 매트 여덟 장이 전부인 작은 요가원.
+          <strong>모든 수업 정원 8명</strong> — 선생님이 여덟 명의 호흡을 전부 지켜볼 수 있는 크기를 지킵니다.
+          출근 전 50분, 점심 40분, 퇴근 후의 조용한 저녁까지.</p>
+        <div class="hero-ctas rise">
+          <a class="btn btn-clay" href="#first-visit">첫 체험 15,000원</a>
+          <a class="btn btn-ghost" href="#schedule">이번 주 시간표</a>
+        </div>
+        <p class="hero-fact rise">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18 C4.5 14.5 3 8.5 6 3 C13 4.5 16.5 10 15 15.5 C13.5 17.3 11.5 18 10 18 Z" fill="#2F4A38"/><path d="M9.5 15.5 C9 11.5 9.8 7.5 11.5 4.8" stroke="#E9EDDC" stroke-width="1.2" fill="none"/></svg>
+          <span>모니터 앞에서 굳은 어깨와 허리를 위해 짠 시퀀스로 진행해요. 요가가 처음이어도, 몸이 뻣뻣해도 괜찮습니다.</span>
+        </p>
+      </div>
+
+      <figure class="breath" aria-label="숨쉬는 스틸포인트 마크 — 8초에 한 번 들이쉬고 내쉽니다">
+        <svg viewBox="0 0 420 420" role="img" aria-hidden="true">
+          <!-- back field blob -->
+          <path d="M210 26 C318 20 398 96 394 208 C390 314 312 396 204 394 C100 392 22 310 26 202 C30 100 108 32 210 26 Z" fill="#D6DFBC"/>
+          <!-- breathing rings -->
+          <g class="b-ring b-ring-1">
+            <path d="M210 76 C286 72 344 130 342 210 C340 288 282 346 206 344 C132 342 76 284 78 206 C80 132 138 80 210 76 Z"
+                  fill="none" stroke="#2F4A38" stroke-width="2.5"/>
+          </g>
+          <g class="b-ring b-ring-2">
+            <path d="M210 116 C264 112 306 156 304 212 C302 266 262 306 208 304 C156 302 116 260 118 206 C120 154 160 120 210 116 Z"
+                  fill="none" stroke="#B85C38" stroke-width="2.5"/>
+          </g>
+          <g class="b-core">
+            <path d="M210 162 C240 160 262 184 260 214 C258 242 236 262 208 260 C182 258 160 236 162 208 C164 182 184 164 210 162 Z"
+                  fill="#C4788F" opacity=".85"/>
+          </g>
+        </svg>
+        <figcaption class="breath-caption" aria-hidden="true">
+          <span class="breath-in">숨을 들이쉬고 —</span>
+          <span class="breath-out">— 천천히 내쉬고</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- curve: sage → deep sage -->
+  <svg class="curve" viewBox="0 0 1440 88" preserveAspectRatio="none" aria-hidden="true" style="background:var(--bg)">
+    <path d="M0 66 C220 18 430 84 690 52 C950 20 1180 78 1440 30 L1440 88 L0 88 Z" fill="#DEE5C9"/>
+  </svg>
+
+  <!-- ======================= SCHEDULE ======================= -->
+  <section id="schedule" class="zone-schedule zone-pad">
+    <div class="wrap">
+      <div class="sched-head">
+        <div>
+          <p class="sec-label">
+            <svg width="26" height="14" viewBox="0 0 26 14" aria-hidden="true"><path d="M1 10 C6 3 10 3 13 8 C16 13 20 13 25 5" stroke="#8F4527" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+            수업 시간표
+          </p>
+          <h2>사무실의 하루에 맞춘<br>세 번의 틈</h2>
+          <p class="sec-intro">출근 전 · 점심 · 퇴근 후. 모든 수업은 예약제이고 정원은 8명입니다.
+            점 여덟 개가 매트 여덟 장 — 채워진 만큼 예약이 남아 있어요.</p>
+        </div>
+        <p class="sched-legend">
+          <span><span class="dot dot-open"></span>&nbsp;남은 자리</span>
+          <span><span class="dot dot-taken"></span>&nbsp;예약 완료</span>
+        </p>
+      </div>
+
+      <div class="sched-table-wrap">
+        <table class="sched">
+          <caption>이번 주(6/29–7/5) 예약 현황 · 매일 아침 갱신 · 취소표는 인스타그램 스토리에 올라옵니다</caption>
+          <thead>
+            <tr>
+              <th scope="col">시간</th>
+              <th scope="col">수업</th>
+              <th scope="col">지도</th>
+              <th scope="col">요일</th>
+              <th scope="col">이번 주 자리</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th colspan="5" scope="colgroup"><span class="grp">
+              <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 13 H16" stroke="#8F4527" stroke-width="1.8" stroke-linecap="round"/><path d="M4.5 13 A4.5 4.5 0 0 1 13.5 13" fill="none" stroke="#8F4527" stroke-width="1.8"/><path d="M9 3 V5.5 M3.5 6 L5.2 7.7 M14.5 6 L12.8 7.7" stroke="#8F4527" stroke-width="1.8" stroke-linecap="round"/></svg>
+              출근 전 — 6:30에 문을 엽니다</span></th></tr>
+            <tr data-days="월·수·금">
+              <td class="t-time" data-label="시간">07:00<small>50분</small></td>
+              <td class="t-class" data-label="수업">모닝 빈야사<small>몸을 깨우는 가벼운 플로우</small></td>
+              <td data-label="지도">도윤</td>
+              <td class="t-days" data-label="요일">월 · 수 · 금</td>
+              <td class="t-cap" data-label="자리">
+                <span class="cap-dots" role="img" aria-label="정원 8명 중 3자리 남음">
+                  <span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-open"></span><span class="dot dot-open"></span><span class="dot dot-open"></span>
+                </span><span class="cap-note">3 남음</span>
+              </td>
+            </tr>
+            <tr data-days="화·목">
+              <td class="t-time" data-label="시간">07:30<small>50분</small></td>
+              <td class="t-class" data-label="수업">하타 베이직<small>기본 자세를 천천히, 초보 환영</small></td>
+              <td data-label="지도">하음</td>
+              <td class="t-days" data-label="요일">화 · 목</td>
+              <td class="t-cap" data-label="자리">
+                <span class="cap-dots" role="img" aria-label="정원 8명 중 5자리 남음">
+                  <span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-open"></span><span class="dot dot-open"></span><span class="dot dot-open"></span><span class="dot dot-open"></span><span class="dot dot-open"></span>
+                </span><span class="cap-note">5 남음</span>
+              </td>
+            </tr>
+
+            <tr><th colspan="5" scope="colgroup"><span class="grp">
+              <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 8 H13 C13 13 11 15.5 8 15.5 C5 15.5 3 13 3 8 Z" fill="none" stroke="#8F4527" stroke-width="1.8" stroke-linejoin="round"/><path d="M13 9.5 C15 9.5 16 10.5 15.5 12 C15 13.3 13.8 13.8 12.4 13.4" fill="none" stroke="#8F4527" stroke-width="1.8"/><path d="M6.5 2.5 C7.5 3.5 6 4.5 7 5.5 M10 2.5 C11 3.5 9.5 4.5 10.5 5.5" fill="none" stroke="#8F4527" stroke-width="1.5" stroke-linecap="round"/></svg>
+              점심 — 40분, 씻고 복귀까지 한 시간</span></th></tr>
+            <tr data-days="월·수">
+              <td class="t-time" data-label="시간">12:10<small>40분</small></td>
+              <td class="t-class" data-label="수업">런치 플로우<small>땀은 덜, 개운함은 그대로</small></td>
+              <td data-label="지도">하음</td>
+              <td class="t-days" data-label="요일">월 · 수</td>
+              <td class="t-cap" data-label="자리">
+                <span class="cap-dots" role="img" aria-label="정원 8명 중 2자리 남음">
+                  <span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-open"></span><span class="dot dot-open"></span>
+                </span><span class="cap-note">2 남음</span>
+              </td>
+            </tr>
+            <tr data-days="화·목">
+              <td class="t-time" data-label="시간">12:10<small>40분</small></td>
+              <td class="t-class" data-label="수업">데스크 리셋<small>어깨 · 목 · 손목 집중</small></td>
+              <td data-label="지도">설</td>
+              <td class="t-days" data-label="요일">화 · 목</td>
+              <td class="t-cap" data-label="자리">
+                <span class="cap-dots" role="img" aria-label="정원 8명 중 1자리 남음">
+                  <span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-open"></span>
+                </span><span class="cap-note">1 남음</span>
+              </td>
+            </tr>
+
+            <tr><th colspan="5" scope="colgroup"><span class="grp">
+              <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M12.5 2.5 C9 3.5 7 6.5 7 9.5 C7 12.5 9 15 12.5 15.5 C8 17.5 3.5 14.5 3.5 9.5 C3.5 5 8 1.5 12.5 2.5 Z" fill="none" stroke="#8F4527" stroke-width="1.8" stroke-linejoin="round"/><circle cx="13.5" cy="9" r="1.2" fill="#8F4527"/></svg>
+              퇴근 후 — 하루를 내려놓는 시간</span></th></tr>
+            <tr data-days="월·수·금">
+              <td class="t-time" data-label="시간">19:00<small>50분</small></td>
+              <td class="t-class" data-label="수업">빈야사 플로우<small>호흡에 맞춰 이어지는 움직임</small></td>
+              <td data-label="지도">도윤</td>
+              <td class="t-days" data-label="요일">월 · 수 · 금</td>
+              <td class="t-cap cap-full" data-label="자리">
+                <span class="cap-dots" role="img" aria-label="정원 8명 마감">
+                  <span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span>
+                </span><span class="cap-note">마감 · 대기 가능</span>
+              </td>
+            </tr>
+            <tr data-days="화·목">
+              <td class="t-time" data-label="시간">19:30<small>50분</small></td>
+              <td class="t-class" data-label="수업">하타 플로우<small>자세를 길게 머무르는 수련</small></td>
+              <td data-label="지도">하음</td>
+              <td class="t-days" data-label="요일">화 · 목</td>
+              <td class="t-cap" data-label="자리">
+                <span class="cap-dots" role="img" aria-label="정원 8명 중 2자리 남음">
+                  <span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-open"></span><span class="dot dot-open"></span>
+                </span><span class="cap-note">2 남음</span>
+              </td>
+            </tr>
+            <tr data-days="금">
+              <td class="t-time" data-label="시간">20:30<small>50분</small></td>
+              <td class="t-class" data-label="수업">캔들라이트 인<small>조도를 낮춘 릴랙스 · 금요일 한정</small></td>
+              <td data-label="지도">설</td>
+              <td class="t-days" data-label="요일">금</td>
+              <td class="t-cap" data-label="자리">
+                <span class="cap-dots" role="img" aria-label="정원 8명 중 4자리 남음">
+                  <span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-open"></span><span class="dot dot-open"></span><span class="dot dot-open"></span><span class="dot dot-open"></span>
+                </span><span class="cap-note">4 남음</span>
+              </td>
+            </tr>
+
+            <tr><th colspan="5" scope="colgroup"><span class="grp">
+              <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="3.6" fill="none" stroke="#8F4527" stroke-width="1.8"/><path d="M9 1.5 V3.5 M9 14.5 V16.5 M1.5 9 H3.5 M14.5 9 H16.5 M3.7 3.7 L5.1 5.1 M12.9 12.9 L14.3 14.3 M14.3 3.7 L12.9 5.1 M5.1 12.9 L3.7 14.3" stroke="#8F4527" stroke-width="1.6" stroke-linecap="round"/></svg>
+              주말 — 조금 길게, 조금 느리게</span></th></tr>
+            <tr data-days="토">
+              <td class="t-time" data-label="시간">10:00<small>75분</small></td>
+              <td class="t-class" data-label="수업">슬로우 플로우<small>주중에 못 편 몸을 길게</small></td>
+              <td data-label="지도">설</td>
+              <td class="t-days" data-label="요일">토</td>
+              <td class="t-cap" data-label="자리">
+                <span class="cap-dots" role="img" aria-label="정원 8명 중 3자리 남음">
+                  <span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-open"></span><span class="dot dot-open"></span><span class="dot dot-open"></span>
+                </span><span class="cap-note">3 남음</span>
+              </td>
+            </tr>
+            <tr data-days="일">
+              <td class="t-time" data-label="시간">11:00<small>75분</small></td>
+              <td class="t-class" data-label="수업">딥 스트레치<small>도구를 써서 깊게 이완</small></td>
+              <td data-label="지도">하음</td>
+              <td class="t-days" data-label="요일">일</td>
+              <td class="t-cap" data-label="자리">
+                <span class="cap-dots" role="img" aria-label="정원 8명 중 6자리 남음">
+                  <span class="dot dot-taken"></span><span class="dot dot-taken"></span><span class="dot dot-open"></span><span class="dot dot-open"></span><span class="dot dot-open"></span><span class="dot dot-open"></span><span class="dot dot-open"></span><span class="dot dot-open"></span>
+                </span><span class="cap-note">6 남음</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sched-foot">예약과 취소는 <a class="wavy" href="https://www.instagram.com/stillpoint_seongsu" rel="noopener">인스타그램 DM</a> 또는 전화(02-6489-0113)로.
+        수업 시작 3시간 전까지 취소하면 횟수가 차감되지 않아요.</p>
+    </div>
+  </section>
+
+  <!-- curve: deep sage → moss (dark) -->
+  <svg class="curve" viewBox="0 0 1440 88" preserveAspectRatio="none" aria-hidden="true" style="background:var(--bg-deep)">
+    <path d="M0 30 C260 82 480 14 740 46 C1000 78 1220 22 1440 60 L1440 88 L0 88 Z" fill="#2F4A38"/>
+  </svg>
+
+  <!-- ======================= TEACHERS ======================= -->
+  <section id="teachers" class="zone-teachers zone-pad on-dark">
+    <div class="wrap">
+      <p class="sec-label">
+        <svg width="26" height="14" viewBox="0 0 26 14" aria-hidden="true"><path d="M1 10 C6 3 10 3 13 8 C16 13 20 13 25 5" stroke="#D9A183" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        세 명의 선생님
+      </p>
+      <h2>여덟 명의 호흡을<br>전부 기억하는 사람들</h2>
+      <p class="sec-intro">스틸포인트의 수업은 세 사람이 나눠 맡습니다. 회원이 적으니 선생님이 이름과 몸 상태,
+        지난주의 통증까지 기억해요.</p>
+
+      <article class="teacher">
+        <div class="t-portrait">
+          <svg width="220" height="220" viewBox="0 0 220 220" role="img" aria-label="서하음 선생님을 상징하는 달과 잎 문양">
+            <path d="M110 14 C168 10 208 52 206 112 C204 168 162 208 106 206 C52 204 12 160 14 106 C16 54 56 18 110 14 Z" fill="#3C5B46"/>
+            <path d="M138 62 C118 70 106 90 106 110 C106 130 118 150 138 158 C114 162 88 148 82 118 C76 88 96 66 138 62 Z" fill="#EFF3E0"/>
+            <circle cx="148" cy="86" r="5" fill="#DCA8B8"/>
+            <path d="M60 168 C74 152 80 134 80 116" stroke="#D9A183" stroke-width="2" fill="none"/>
+          </svg>
+        </div>
+        <div class="t-text">
+          <h3 class="t-name">서하음 <span class="t-role">하타 · 명상</span></h3>
+          <p class="t-cred">RYT-500 · 지도 9년차 · 스틸포인트 대표</p>
+          <p class="t-bio">7년 동안 판교에서 마케터로 일하다 요가로 넘어왔습니다. <strong>“퇴근하고 온 몸이 어떤 상태인지”</strong>를
+            본인이 겪어봐서 알아요. 자세를 오래 붙잡는 하타와 10분 명상으로 수업을 닫습니다.</p>
+          <p class="t-quote">“잘하러 오는 곳이 아니라, 멈추러 오는 곳이에요.”</p>
+        </div>
+      </article>
+
+      <article class="teacher">
+        <div class="t-portrait">
+          <svg width="220" height="220" viewBox="0 0 220 220" role="img" aria-label="김도윤 선생님을 상징하는 물결 문양">
+            <path d="M106 12 C166 8 210 50 208 110 C206 170 162 210 104 208 C50 206 10 162 12 104 C14 50 54 16 106 12 Z" fill="#A05436"/>
+            <g stroke="#EFF3E0" stroke-width="2.5" fill="none" stroke-linecap="round">
+              <path d="M52 92 C72 76 92 76 112 92 C132 108 152 108 172 92"/>
+              <path d="M52 122 C72 106 92 106 112 122 C132 138 152 138 172 122"/>
+              <path d="M72 152 C88 140 104 140 120 152 C136 164 152 164 168 152" stroke="#DCA8B8"/>
+            </g>
+          </svg>
+        </div>
+        <div class="t-text">
+          <h3 class="t-name">김도윤 <span class="t-role">빈야사 · 무브먼트</span></h3>
+          <p class="t-cred">RYT-200 · 전 현대무용수 · 지도 6년차</p>
+          <p class="t-bio">무용수 출신이라 몸을 “고치기”보다 <strong>다시 움직이게 만드는</strong> 데에 관심이 많습니다.
+            아침 수업은 커피보다 빠르게 깨워주고, 저녁 플로우는 심박수를 올렸다가 천천히 내려놓아요.
+            동작마다 쉬운 버전을 항상 같이 보여줍니다.</p>
+          <p class="t-quote">“어제 하루 종일 앉아 있었으면, 오늘은 그걸로 충분한 이유예요.”</p>
+        </div>
+      </article>
+
+      <article class="teacher">
+        <div class="t-portrait">
+          <svg width="220" height="220" viewBox="0 0 220 220" role="img" aria-label="이설 선생님을 상징하는 잎사귀 문양">
+            <path d="M112 14 C170 12 208 54 206 112 C204 168 160 208 104 206 C50 204 12 158 14 104 C16 52 58 16 112 14 Z" fill="#B0798C"/>
+            <path d="M110 176 C74 152 64 108 82 66 C128 74 152 112 142 156 C132 168 120 174 110 176 Z" fill="#EFF3E0"/>
+            <path d="M108 164 C102 132 106 100 118 76" stroke="#2F4A38" stroke-width="2.2" fill="none"/>
+            <path d="M108 140 C100 136 94 130 90 122 M110 118 C118 112 122 104 124 94" stroke="#2F4A38" stroke-width="1.8" fill="none"/>
+          </svg>
+        </div>
+        <div class="t-text">
+          <h3 class="t-name">이설 <span class="t-role">린 · 회복 요가</span></h3>
+          <p class="t-cred">RYT-200 · 물리치료사 면허 · 지도 4년차</p>
+          <p class="t-bio">물리치료실에서 5년을 보내고 매트 위로 왔습니다. 데스크 리셋과 캔들라이트 수업 담당.
+            볼스터와 담요를 아끼지 않고 꺼내는 편이라, <strong>“수업 끝나고 바로 잘 수 있을 것 같다”</strong>는
+            후기를 제일 좋아합니다.</p>
+          <p class="t-quote">“유연함은 조건이 아니라 결과예요. 굳은 채로 오세요.”</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- curve: moss → sage -->
+  <svg class="curve" viewBox="0 0 1440 88" preserveAspectRatio="none" aria-hidden="true" style="background:var(--moss)">
+    <path d="M0 58 C240 14 460 80 720 44 C980 10 1200 72 1440 26 L1440 88 L0 88 Z" fill="#E9EDDC"/>
+  </svg>
+
+  <!-- ======================= FIRST VISIT ======================= -->
+  <section id="first-visit" class="zone-visit zone-pad">
+    <div class="wrap">
+      <p class="sec-label">
+        <svg width="26" height="14" viewBox="0 0 26 14" aria-hidden="true"><path d="M1 10 C6 3 10 3 13 8 C16 13 20 13 25 5" stroke="#8F4527" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        첫 방문
+      </p>
+      <div class="visit-grid">
+        <div class="visit-left">
+          <h2>처음이라면,<br>매트만 들고 오세요</h2>
+          <p>아니, 매트도 두고 오세요 — 여기 있으니까. 운동복만 입고 오시면 됩니다.
+            수업 10분 전에 도착해서 선생님과 몸 상태를 짧게 이야기하고 시작해요.</p>
+          <p class="visit-note">정원이 8명이라 체험도 예약이 꼭 필요합니다.
+            원하는 수업의 남은 자리를 시간표에서 확인하고 DM 주세요.</p>
+        </div>
+
+        <div class="price-panel">
+          <div class="price-row">
+            <p class="price-name">
+              <b>첫 체험 · 1회</b>
+              <span>아무 수업이나 골라서 한 번 — 첫 방문 한정</span>
+            </p>
+            <p class="price-amount">15,000<i>원</i></p>
+          </div>
+          <div class="price-row">
+            <p class="price-name">
+              <b>시작 2주 · 무제한</b>
+              <span>체험 후 7일 안에 등록하면, 2주간 모든 수업</span>
+            </p>
+            <p class="price-amount">49,000<i>원</i></p>
+          </div>
+          <ul class="price-incl">
+            <li>매트 · 수건 · 소도구 무료 대여</li>
+            <li>샤워실 2칸 (드라이어 있음)</li>
+            <li>수업 후 따뜻한 차 한 잔</li>
+            <li>정규권 안내는 체험 뒤에만, 권유 없이</li>
+          </ul>
+          <p class="price-cta">
+            <a class="btn btn-clay" href="https://www.instagram.com/stillpoint_seongsu" rel="noopener">DM으로 체험 예약</a>
+            <span class="aside">전화 02-6489-0113 · 평일 10:00–20:00 응답</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- curve: sage → deep sage -->
+  <svg class="curve" viewBox="0 0 1440 88" preserveAspectRatio="none" aria-hidden="true" style="background:var(--bg)">
+    <path d="M0 40 C200 78 440 16 700 50 C960 84 1220 24 1440 56 L1440 88 L0 88 Z" fill="#DEE5C9"/>
+  </svg>
+
+  <!-- ======================= LOCATION ======================= -->
+  <section id="place" class="zone-place zone-pad">
+    <div class="wrap">
+      <p class="sec-label">
+        <svg width="26" height="14" viewBox="0 0 26 14" aria-hidden="true"><path d="M1 10 C6 3 10 3 13 8 C16 13 20 13 25 5" stroke="#8F4527" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        오시는 길
+      </p>
+      <div class="place-grid">
+        <div>
+          <h2>성수역과 서울숲 사이,<br>붉은 벽돌 3층</h2>
+          <ul class="place-list">
+            <li>
+              <span class="place-k">주소</span>
+              <span class="place-v">서울 성동구 성수이로7길 26, 3층<small>1층에 커피 로스터리가 있는 벽돌 건물이에요</small></span>
+            </li>
+            <li>
+              <span class="place-k">지하철</span>
+              <span class="place-v">2호선 성수역 4번 출구 · 도보 5분<small>뚝섬역 2번 출구에서는 도보 9분</small></span>
+            </li>
+            <li>
+              <span class="place-k">문 여는 시간</span>
+              <span class="place-v">평일 06:30–21:30 · 주말 09:30–13:00<small>수업 10분 전부터 입장 · 주차는 어려워요, 대중교통 추천</small></span>
+            </li>
+            <li>
+              <span class="place-k">연락처</span>
+              <span class="place-v"><a class="wavy" href="tel:0264890113">02-6489-0113</a><small>수업 중에는 못 받아요 — DM이 가장 빨라요</small></span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="map-shell">
+          <div class="map-frame">
+            <svg viewBox="0 0 640 440" role="img" aria-label="약도: 성수역 4번 출구에서 남서쪽으로 도보 5분, 서울숲 방향 골목 안 스틸포인트">
+              <rect width="640" height="440" fill="#F3F5E8"/>
+              <!-- blocks -->
+              <g fill="#E4EAD2">
+                <rect x="70" y="60" width="150" height="90" rx="14" transform="rotate(-4 145 105)"/>
+                <rect x="260" y="40" width="130" height="80" rx="14" transform="rotate(-4 325 80)"/>
+                <rect x="120" y="200" width="120" height="100" rx="14" transform="rotate(-4 180 250)"/>
+                <rect x="300" y="180" width="110" height="110" rx="14" transform="rotate(-4 355 235)"/>
+                <rect x="470" y="120" width="120" height="150" rx="14" transform="rotate(-4 530 195)"/>
+                <rect x="380" y="330" width="180" height="80" rx="14" transform="rotate(-4 470 370)"/>
+              </g>
+              <!-- Seoul Forest -->
+              <path d="M18 320 C10 268 44 234 96 240 C142 246 160 290 142 340 C124 388 60 406 30 378 C18 364 20 344 18 320 Z" fill="#BFD096"/>
+              <path d="M60 330 C70 306 88 292 108 288 M78 344 C86 326 98 314 112 308" stroke="#5E7248" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <text x="52" y="372" font-family="Gowun Dodum" font-size="17" fill="#3E5030">서울숲</text>
+              <!-- streets -->
+              <g stroke="#CBD5AC" stroke-width="14" fill="none" stroke-linecap="round">
+                <path d="M-10 170 C160 150 420 140 650 118"/>
+                <path d="M240 -10 C250 140 260 300 250 450"/>
+                <path d="M-10 330 C180 320 400 316 650 300"/>
+                <path d="M430 130 C440 220 446 320 440 450"/>
+              </g>
+              <!-- subway line 2 -->
+              <path d="M-10 96 C200 84 420 66 650 40" stroke="#7FA86B" stroke-width="6" fill="none" stroke-dasharray="1 14" stroke-linecap="round"/>
+              <g>
+                <circle cx="452" cy="62" r="11" fill="#F3F5E8" stroke="#5E7248" stroke-width="3.5"/>
+                <text x="470" y="56" font-family="Gowun Dodum" font-size="17" fill="#26352A">성수역</text>
+                <text x="470" y="76" font-family="Epilogue" font-size="12" fill="#4A5A46">Line 2 · exit 4</text>
+              </g>
+              <g>
+                <circle cx="128" cy="88" r="9" fill="#F3F5E8" stroke="#5E7248" stroke-width="3"/>
+                <text x="96" y="122" font-family="Gowun Dodum" font-size="15" fill="#4A5A46">뚝섬역</text>
+              </g>
+              <!-- walking path -->
+              <path d="M452 76 C452 130 448 178 436 226" stroke="#8F4527" stroke-width="3" fill="none" stroke-dasharray="2 9" stroke-linecap="round"/>
+              <text x="464" y="170" font-family="Gowun Dodum" font-size="14.5" fill="#8F4527">도보 5분</text>
+              <!-- studio marker -->
+              <circle class="pulse" cx="436" cy="236" r="26" fill="none" stroke="#B85C38" stroke-width="2.5"/>
+              <circle class="pulse pulse-2" cx="436" cy="236" r="26" fill="none" stroke="#B85C38" stroke-width="2.5"/>
+              <circle cx="436" cy="236" r="9" fill="#B85C38"/>
+              <g transform="translate(313 246)">
+                <path d="M0 16 C0 7 7 0 16 0 L104 0 C113 0 120 7 120 16 L120 22 C120 31 113 38 104 38 L16 38 C7 38 0 31 0 22 Z" fill="#26352A"/>
+                <text x="60" y="25" text-anchor="middle" font-family="Epilogue" font-weight="700" font-size="15" fill="#EFF3E0">Stillpoint 3F</text>
+              </g>
+              <text x="20" y="34" font-family="Gowun Dodum" font-size="13" fill="#8B9877">성수이로 · 붉은 벽돌 골목</text>
+            </svg>
+          </div>
+          <p class="map-caption">안내용 약도예요 — 길찾기 앱에는 “스틸포인트 성수”로 검색하세요.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- curve: deep sage → moss ink -->
+  <svg class="curve" viewBox="0 0 1440 88" preserveAspectRatio="none" aria-hidden="true" style="background:var(--bg-deep)">
+    <path d="M0 62 C230 20 470 82 730 48 C990 14 1230 70 1440 34 L1440 88 L0 88 Z" fill="#1B2A20"/>
+  </svg>
+
+  <!-- ======================= INSTAGRAM + FOOTER ======================= -->
+  <section id="instagram" class="zone-foot on-dark" aria-label="인스타그램">
+    <div class="wrap ig-band">
+      <div class="ig-grid">
+        <div class="ig-glyph">
+          <svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true">
+            <path d="M34 12 L86 12 C102 12 110 22 109 38 L108 84 C108 100 98 108 82 108 L36 108 C20 108 11 98 12 82 L12 36 C12 20 20 12 34 12 Z"
+                  fill="none" stroke="#EFF3E0" stroke-width="3"/>
+            <path d="M60 36 C74 35 85 46 84 60 C83 74 72 84 59 84 C46 83 36 72 36 59 C36 46 47 37 60 36 Z"
+                  fill="none" stroke="#D9A183" stroke-width="3"/>
+            <circle cx="89" cy="31" r="6" fill="#C4788F"/>
+          </svg>
+        </div>
+        <div>
+          <p class="ig-handle"><a class="wavy" href="https://www.instagram.com/stillpoint_seongsu" rel="noopener">@stillpoint_seongsu</a></p>
+          <p class="ig-copy">수업 풍경과 이번 주 시간표 변경, 그리고 <b>취소표 알림</b>은 전부 인스타그램 스토리에 먼저 올라와요.
+            팔로우해두면 마감된 저녁 수업 자리가 났을 때 제일 먼저 알 수 있습니다.</p>
+        </div>
+      </div>
+    </div>
+    <footer>
+      <div class="wrap foot-row">
+        <p><span class="foot-brand">Stillpoint</span><br>스틸포인트 요가 스튜디오<br>서울 성동구 성수이로7길 26, 3층</p>
+        <p>평일 06:30–21:30<br>주말 09:30–13:00<br>02-6489-0113</p>
+        <p>사업자등록 000-00-00000 · 대표 서하음<br>© <span id="yr">2026</span> Stillpoint. 여덟 장의 매트, 그대로.</p>
+      </div>
+    </footer>
+  </section>
+</main>
+
+<script>
+  // 오늘 요일에 해당하는 수업 행에 '오늘' 배지를 붙입니다 (JS 없이도 표는 완전히 동작).
+  (function(){
+    var day = ['일','월','화','수','목','금','토'][new Date().getDay()];
+    document.querySelectorAll('tr[data-days]').forEach(function(tr){
+      if(tr.getAttribute('data-days').split('·').indexOf(day) > -1){
+        tr.classList.add('is-today');
+        var cell = tr.querySelector('.t-days');
+        if(cell && !cell.querySelector('.today-badge')){
+          var em = document.createElement('em');
+          em.className = 'today-badge';
+          em.textContent = '오늘';
+          cell.appendChild(em);
+        }
+      }
+    });
+    var yr = document.getElementById('yr');
+    if(yr) yr.textContent = new Date().getFullYear();
+  })();
+</script>
+</body>
+</html>

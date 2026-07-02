@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Somnia — a field journal for the sleeping mind</title>
+<meta name="description" content="Somnia is a dream journal that listens. Log dreams in the fog of 6 a.m., let the AI read between the lines, and watch the symbols your sleep keeps returning to.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredericka+the+Great&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Caveat:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#111b33;
+    --night-2:#0b1226;
+    --ink:#e9e2cf;
+    --ink-dim:rgba(233,226,207,.72);
+    --ink-faint:rgba(233,226,207,.38);
+    --amber:#f0b95a;
+    --amber-dim:rgba(240,185,90,.55);
+    --sage:#8fb3a9;
+    --seal:#b05442;
+    --rule:rgba(233,226,207,.16);
+    --display:'Fredericka the Great', cursive;
+    --body:'Alegreya', georgia, serif;
+    --hand:'Caveat', cursive;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{
+    background:var(--night);
+    color:var(--ink);
+    font-family:var(--body);
+    font-size:18px;
+    line-height:1.72;
+    overflow-x:hidden;
+  }
+  /* paper grain over everything */
+  body::after{
+    content:"";
+    position:fixed; inset:0;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+    opacity:.055;
+    mix-blend-mode:soft-light;
+    pointer-events:none;
+    z-index:60;
+  }
+  ::selection{background:var(--amber);color:var(--night)}
+
+  h1,h2{font-family:var(--display);font-weight:400;line-height:1.08;letter-spacing:.01em}
+  .hand{font-family:var(--hand)}
+  a{color:var(--ink)}
+  a:focus-visible,button:focus-visible{outline:2px dashed var(--amber);outline-offset:5px}
+
+  .wrap{width:min(1200px,92%);margin-inline:auto}
+
+  /* ---------- wobbly hand-drawn borders (SVG displacement) ---------- */
+  .wob{position:relative}
+  .wob::before{
+    content:"";
+    position:absolute; inset:0;
+    border:2px solid var(--ink-faint);
+    filter:url(#sq1);
+    pointer-events:none;
+  }
+  .wob.wob-amber::before{border-color:var(--amber-dim)}
+  .wob.wob-2::before{filter:url(#sq2)}
+  .wob.wob-3::before{filter:url(#sq3)}
+
+  /* ---------- ink-draw / write-in reveals (JS-gated so no-JS stays visible) ---------- */
+  .js .write{clip-path:inset(-12% 103% -12% -3%);transition:clip-path 1.3s cubic-bezier(.6,.05,.3,1);transition-delay:var(--d,0s)}
+  .js .inked .write, .js .write.inked{clip-path:inset(-12% -3% -12% -3%)}
+  .js .draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.7s ease;transition-delay:var(--d,0s)}
+  .js .inked .draw, .js .draw.inked{stroke-dashoffset:0}
+  .js .appear{opacity:0;transition:opacity 1.1s ease;transition-delay:var(--d,0s)}
+  .js .inked .appear, .js .appear.inked{opacity:1}
+  @media (prefers-reduced-motion: reduce){
+    .js .write{clip-path:none;transition:none}
+    .js .draw{stroke-dasharray:none;stroke-dashoffset:0;transition:none}
+    .js .appear{opacity:1;transition:none}
+    .tw{animation:none !important}
+  }
+
+  /* ---------- header ---------- */
+  header{
+    display:flex;align-items:baseline;justify-content:space-between;gap:20px;
+    padding:26px 4vw 10px;
+    position:relative;z-index:5;
+  }
+  .logotype{font-family:var(--display);font-size:30px;text-decoration:none;letter-spacing:.02em;white-space:nowrap}
+  .logotype .dot{color:var(--amber)}
+  nav{display:flex;gap:30px;align-items:baseline;flex-wrap:wrap}
+  nav a{
+    font-style:italic;font-size:17px;text-decoration:none;color:var(--ink-dim);
+    position:relative;padding-bottom:2px;
+  }
+  nav a::after{
+    content:"";position:absolute;left:-2px;right:-2px;bottom:-1px;height:0;
+    border-bottom:2px solid var(--amber);filter:url(#sqfine);
+    opacity:0;transform:rotate(-1.2deg);
+  }
+  nav a:hover{color:var(--ink)}
+  nav a:hover::after{opacity:1} /* the pen strikes at once — no left-to-right growth */
+  nav a.get{
+    color:var(--amber);font-style:normal;font-family:var(--hand);font-size:20px;
+    padding:4px 14px;
+  }
+  nav a.get::after{content:none}
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;
+    padding:60px 4vw 130px 7vw;
+    display:grid;
+    grid-template-columns:minmax(0,1.05fr) minmax(0,.85fr);
+    gap:40px;
+    align-items:center;
+    min-height:78vh;
+  }
+  .sky{position:absolute;inset:0;pointer-events:none;overflow:visible}
+  .tw{animation:tw var(--t,3.4s) ease-in-out infinite;animation-delay:var(--td,0s)}
+  @keyframes tw{50%{opacity:.18}}
+
+  .hero-copy{position:relative;z-index:2;max-width:620px}
+  .entry-note{
+    font-family:var(--hand);font-size:26px;color:var(--sage);
+    transform:rotate(-2.2deg);display:inline-block;margin-bottom:20px;
+  }
+  .hero h1{font-size:clamp(46px,5.4vw,84px);margin-bottom:28px}
+  .hero h1 em{font-style:normal;color:var(--amber)}
+  .hero p.lede{font-size:20px;color:var(--ink-dim);max-width:54ch;margin-bottom:40px}
+  .cta-row{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+  .btn{
+    position:relative;display:inline-block;
+    font-family:var(--body);font-weight:700;font-size:19px;letter-spacing:.02em;
+    color:var(--night);text-decoration:none;
+    padding:16px 34px;
+    background:transparent;border:none;cursor:pointer;
+  }
+  .btn::after{ /* wobbly amber fill */
+    content:"";position:absolute;inset:0;background:var(--amber);
+    filter:url(#sq2);z-index:-1;transition:transform .25s ease;
+  }
+  .btn::before{ /* offset ink outline, like a pen went round twice */
+    content:"";position:absolute;inset:0;border:2px solid var(--ink);
+    filter:url(#sq3);transform:translate(5px,6px);z-index:-2;transition:transform .25s ease;
+  }
+  .btn:hover::after{transform:translate(2px,3px)}
+  .btn:hover::before{transform:translate(3px,3px)}
+  .btn:active::after{transform:translate(5px,6px)}
+  .btn:active::before{transform:translate(5px,6px)}
+  .cta-aside{font-family:var(--hand);font-size:22px;color:var(--ink-faint);transform:rotate(-1.4deg);max-width:210px;line-height:1.25}
+
+  .hero-art{position:relative;z-index:1;justify-self:end;width:min(480px,100%)}
+  .hero-art svg{width:100%;height:auto;overflow:visible;display:block}
+  .const-label{font-family:var(--hand);font-size:21px;fill:var(--ink-faint)}
+  .const-label.hot{fill:var(--amber-dim)}
+
+  /* ---------- hand-drawn horizontal rules between sections ---------- */
+  .rule-line{display:block;width:min(1240px,94%);margin:0 auto;overflow:visible}
+
+  /* ---------- shared section furniture ---------- */
+  section{position:relative;padding:110px 0 120px}
+  .margin-tag{
+    font-family:var(--hand);font-size:27px;color:var(--sage);
+    display:inline-block;transform:rotate(-2deg);margin-bottom:14px;
+  }
+  .margin-tag::before{content:"( ";color:var(--ink-faint)}
+  .margin-tag::after{content:" )";color:var(--ink-faint)}
+  h2{font-size:clamp(34px,3.6vw,56px);max-width:20ch;margin-bottom:22px}
+  .section-lede{color:var(--ink-dim);font-size:19px;max-width:60ch}
+
+  /* ---------- ritual timeline ---------- */
+  #ritual .head{padding-left:7vw;max-width:900px}
+  .ritual-flow{position:relative;margin-top:90px;width:min(1150px,94%);margin-inline:auto;padding-bottom:10px}
+  .thread{
+    position:absolute;left:50%;top:-30px;bottom:-10px;width:0;
+    border-left:3px dashed var(--amber-dim);
+    filter:url(#sq2);
+    transform:translateX(-1.5px);
+  }
+  .step{position:relative;width:calc(50% - 78px);margin-bottom:74px}
+  .step:last-child{margin-bottom:0}
+  .step.right{margin-left:auto}
+  .step::after{ /* node blot on the thread */
+    content:"";position:absolute;top:16px;width:15px;height:15px;
+    background:var(--amber);border-radius:53% 42% 58% 46%;
+    filter:url(#sqfine);
+  }
+  .step.left::after{right:-86px}
+  .step.right::after{left:-86px}
+  .when{
+    position:absolute;top:2px;font-family:var(--hand);font-size:25px;color:var(--amber);
+    white-space:nowrap;
+  }
+  .step.left .when{left:calc(100% + 118px);transform:rotate(1.6deg)}
+  .step.right .when{right:calc(100% + 118px);transform:rotate(-1.6deg)}
+  .entry{
+    padding:30px 32px 32px;
+    background:
+      repeating-linear-gradient(transparent,transparent 30px,var(--rule) 30px,var(--rule) 31px),
+      rgba(233,226,207,.028);
+  }
+  .entry h3{font-family:var(--body);font-weight:700;font-size:23px;margin-bottom:10px;letter-spacing:.01em}
+  .entry h3 .no{font-family:var(--hand);font-weight:600;color:var(--sage);font-size:24px;margin-right:10px}
+  .entry p{color:var(--ink-dim);font-size:17.5px}
+  .entry .scrawl{
+    font-family:var(--hand);font-size:23px;color:var(--ink);line-height:1.3;
+    display:inline-block;transform:rotate(-.8deg);margin-top:12px;
+  }
+  .doodle{position:absolute;top:-26px;width:64px;height:64px}
+  .step.left .doodle{right:18px;transform:rotate(6deg)}
+  .step.right .doodle{left:auto;right:18px;transform:rotate(-5deg)}
+  .doodle svg{width:100%;height:100%;overflow:visible}
+  .margin-note{
+    margin-top:18px;padding:12px 16px 12px 20px;
+    border-left:3px solid var(--amber-dim);
+    filter:none;
+    font-family:var(--hand);font-size:22.5px;line-height:1.32;color:var(--amber);
+    background:rgba(240,185,90,.05);
+    transform:rotate(-.5deg);
+  }
+  .margin-note b{font-weight:600}
+
+  /* ---------- ledger ---------- */
+  #ledger .head{padding-left:7vw;max-width:960px}
+  .ledger-spread{
+    width:min(1180px,94%);margin:80px auto 0;
+    display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+    gap:64px;align-items:start;
+  }
+  .ledger-book{padding:34px 34px 26px}
+  .ledger-book .book-title{
+    font-family:var(--hand);font-size:26px;color:var(--sage);margin-bottom:18px;display:block;transform:rotate(-1.3deg);
+  }
+  table.tallies{width:100%;border-collapse:collapse}
+  table.tallies td{padding:13px 4px 11px;border-bottom:1.5px dashed var(--rule);vertical-align:middle}
+  table.tallies tr:last-child td{border-bottom:none}
+  .sym{font-style:italic;font-size:19px;white-space:nowrap;padding-right:14px}
+  .tally-cell{width:100%}
+  .tally-cell svg{display:block;height:26px;overflow:visible}
+  .tally-cell line{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+  .count{font-family:var(--hand);font-size:25px;color:var(--amber);text-align:right;white-space:nowrap;padding-left:12px}
+  .ledger-foot{font-family:var(--hand);font-size:21px;color:var(--ink-faint);margin-top:16px;display:block;transform:rotate(-.9deg)}
+
+  .chart-panel{position:relative}
+  .chart-title{font-family:var(--hand);font-size:26px;color:var(--sage);display:block;margin-bottom:6px;transform:rotate(-1deg)}
+  .chart-panel svg.chart{width:100%;height:auto;overflow:visible;display:block}
+  .axis{stroke:var(--ink-faint);stroke-width:2;fill:none}
+  .gridline{stroke:var(--rule);stroke-width:1.2;stroke-dasharray:3 7}
+  .dataline{stroke:var(--amber);stroke-width:3;fill:none;stroke-linejoin:round;stroke-linecap:round}
+  .datafill{fill:url(#hatch);opacity:.5}
+  .xmark{stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}
+  .ticklabel{font-family:var(--hand);font-size:19px;fill:var(--ink-faint)}
+  .anno{font-family:var(--hand);font-size:23px;fill:var(--amber)}
+  .anno-arrow{stroke:var(--amber-dim);stroke-width:2;fill:none;stroke-dasharray:2 6;stroke-linecap:round}
+
+  .reading-card{margin-top:40px;padding:26px 30px}
+  .reading-card .from{font-family:var(--hand);font-size:24px;color:var(--sage);display:block;margin-bottom:8px;transform:rotate(-1deg)}
+  .reading-card p{font-size:18.5px;color:var(--ink)}
+  .reading-card p b{color:var(--amber);font-weight:700}
+
+  .constellation{width:min(1180px,94%);margin:90px auto 0;overflow-x:auto;overscroll-behavior-x:contain}
+  .constellation svg{width:100%;min-width:660px;height:auto;overflow:visible;display:block}
+  .co-line{stroke:var(--ink-faint);stroke-width:1.6;stroke-dasharray:1 8;stroke-linecap:round}
+  .star-node{fill:var(--amber)}
+  .star-node.dim{fill:var(--ink-faint)}
+  .node-label{font-family:var(--hand);font-size:23px;fill:var(--ink-dim)}
+  .node-count{font-family:var(--hand);font-size:19px;fill:var(--amber-dim)}
+  .const-caption{font-family:var(--hand);font-size:21px;color:var(--ink-faint);text-align:right;display:block;margin-top:8px;transform:rotate(-.6deg)}
+
+  /* ---------- privacy ---------- */
+  #promise{background:var(--night-2)}
+  .oath{
+    width:min(1100px,94%);margin:0 auto;
+    display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);
+    gap:70px;align-items:center;
+  }
+  .oath-list{list-style:none;margin-top:44px;max-width:56ch}
+  .oath-list li{
+    position:relative;padding:0 0 26px 52px;font-size:19px;color:var(--ink-dim);
+  }
+  .oath-list li b{color:var(--ink);font-weight:700}
+  .oath-list li .oath-x{position:absolute;left:0;top:4px;width:30px;height:30px}
+  .oath-x line{stroke:var(--seal);stroke-width:3;stroke-linecap:round;filter:url(#sqfine)}
+  .signature{
+    margin-top:12px;font-family:var(--hand);font-size:27px;color:var(--ink);
+    transform:rotate(-2deg);display:inline-block;
+  }
+  .signature small{display:block;font-size:19px;color:var(--ink-faint);transform:none}
+  .seal-art{justify-self:center;width:min(360px,80%)}
+  .seal-art svg{width:100%;height:auto;overflow:visible;display:block}
+
+  /* ---------- download ---------- */
+  #tonight{padding-bottom:0;overflow:hidden}
+  .tonight-inner{position:relative;text-align:left;width:min(900px,92%);margin:0 auto;padding-bottom:210px}
+  .tonight-inner h2{max-width:16ch}
+  .badges{display:flex;gap:30px;margin-top:48px;flex-wrap:wrap;position:relative;z-index:2}
+  .badge{
+    position:relative;display:flex;align-items:center;gap:14px;
+    padding:16px 26px 16px 20px;text-decoration:none;color:var(--ink);
+  }
+  .badge::before{
+    content:"";position:absolute;inset:0;border:2.5px solid var(--ink-dim);
+    filter:url(#sq1);transition:border-color .25s ease;
+  }
+  .badge:hover::before{border-color:var(--amber)}
+  .badge svg{width:38px;height:38px;flex:none}
+  .badge .b-txt small{display:block;font-family:var(--hand);font-size:18px;color:var(--ink-faint);line-height:1}
+  .badge .b-txt strong{font-size:21px;letter-spacing:.02em;line-height:1.25}
+  .free-note{font-family:var(--hand);font-size:24px;color:var(--sage);margin-top:34px;display:inline-block;transform:rotate(-1.4deg);position:relative;z-index:2}
+  .setting-moon{
+    position:absolute;left:50%;bottom:-320px;transform:translateX(-14%);
+    width:640px;max-width:90vw;pointer-events:none;z-index:1;opacity:.9;
+  }
+  .setting-moon svg{width:100%;height:auto;overflow:visible;display:block}
+
+  /* ---------- footer ---------- */
+  footer{
+    position:relative;border-top:2px dashed var(--rule);
+    padding:34px 4vw 44px;
+    display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;
+    font-size:15.5px;color:var(--ink-faint);
+    background:var(--night-2);
+  }
+  footer a{color:var(--ink-faint);text-decoration-style:dashed;text-underline-offset:4px}
+  footer a:hover{color:var(--ink)}
+  footer .f-hand{font-family:var(--hand);font-size:20px;color:var(--ink-dim)}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1080px){
+    .hero{grid-template-columns:1fr;min-height:0;padding-bottom:90px}
+    .hero-art{justify-self:center;width:min(400px,86%);order:-1;margin-bottom:10px}
+    .ledger-spread{grid-template-columns:1fr;gap:56px}
+    .oath{grid-template-columns:1fr;gap:50px}
+    .seal-art{width:min(280px,70%)}
+  }
+  @media (max-width:860px){
+    .thread{left:16px;transform:none}
+    .step,.step.right{width:auto;margin-left:52px;margin-right:0}
+    .step.left::after,.step.right::after{left:-43px;right:auto}
+    .step.left .when,.step.right .when{position:static;display:block;margin-bottom:8px;transform:rotate(-1.2deg);text-align:left}
+    .doodle{top:-20px;width:50px;height:50px}
+  }
+  @media (max-width:640px){
+    body{font-size:17px}
+    header{padding-top:20px}
+    nav{gap:18px}
+    nav a{font-size:15.5px}
+    .logotype{font-size:26px}
+    section{padding:80px 0 90px}
+    .hero{padding-left:5vw;padding-right:5vw}
+    .hero p.lede{font-size:18px}
+    #ritual .head,#ledger .head{padding-left:5vw;padding-right:5vw}
+    .entry{padding:24px 20px 26px}
+    .ledger-book{padding:26px 20px 20px}
+    .sym{white-space:normal}
+    .badges{gap:18px}
+    .tonight-inner{padding-bottom:170px}
+    .setting-moon{bottom:-260px;width:480px}
+    .cta-aside{transform:rotate(0)}
+  }
+</style>
+</head>
+<body>
+
+<!-- ======= SVG defs: the wobble filters that make everything hand-drawn ======= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="sq1" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.015 0.045" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="5"/>
+    </filter>
+    <filter id="sq2" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03 0.02" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="4"/>
+    </filter>
+    <filter id="sq3" x="-25%" y="-25%" width="150%" height="150%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.03" numOctaves="2" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="7"/>
+    </filter>
+    <filter id="sqfine" x="-30%" y="-30%" width="160%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="19" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.5"/>
+    </filter>
+    <pattern id="hatch" width="9" height="9" patternTransform="rotate(-42)" patternUnits="userSpaceOnUse">
+      <line x1="0" y1="0" x2="0" y2="9" stroke="#f0b95a" stroke-width="1.1" opacity=".5"/>
+    </pattern>
+  </defs>
+</svg>
+
+<header>
+  <a class="logotype" href="#top">Somnia<span class="dot"> ✶</span></a>
+  <nav aria-label="Sections">
+    <a href="#ritual">the ritual</a>
+    <a href="#ledger">the ledger</a>
+    <a href="#promise">the promise</a>
+    <a class="get wob wob-amber" href="#tonight">get the app ↓</a>
+  </nav>
+</header>
+
+<!-- =============================== HERO =============================== -->
+<main id="top">
+<section class="hero" data-ink>
+  <svg class="sky" viewBox="0 0 1440 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g fill="#e9e2cf">
+      <circle class="tw" style="--t:3.1s" cx="90" cy="120" r="1.6"/>
+      <circle class="tw" style="--t:4.4s;--td:.7s" cx="220" cy="60" r="1.2"/>
+      <circle class="tw" style="--t:3.8s;--td:1.4s" cx="360" cy="180" r="1.8"/>
+      <circle class="tw" style="--t:5s;--td:.3s" cx="520" cy="90" r="1.1"/>
+      <circle class="tw" style="--t:3.4s;--td:2s" cx="640" cy="220" r="1.5"/>
+      <circle class="tw" style="--t:4.1s;--td:1s" cx="760" cy="70" r="1.3"/>
+      <circle class="tw" style="--t:3.6s;--td:.5s" cx="880" cy="160" r="1.7"/>
+      <circle class="tw" style="--t:4.8s;--td:1.8s" cx="1020" cy="50" r="1.2"/>
+      <circle class="tw" style="--t:3.2s;--td:.9s" cx="1150" cy="130" r="1.4"/>
+      <circle class="tw" style="--t:4.6s;--td:.2s" cx="1290" cy="80" r="1.6"/>
+      <circle class="tw" style="--t:3.9s;--td:1.2s" cx="1380" cy="240" r="1.3"/>
+      <circle class="tw" style="--t:4.2s;--td:2.4s" cx="150" cy="420" r="1.2"/>
+      <circle class="tw" style="--t:3.5s;--td:.6s" cx="60" cy="620" r="1.5"/>
+      <circle class="tw" style="--t:4.9s;--td:1.6s" cx="420" cy="560" r="1.1"/>
+      <circle class="tw" style="--t:3.3s;--td:2.2s" cx="700" cy="640" r="1.4"/>
+      <circle class="tw" style="--t:4.5s;--td:.8s" cx="1240" cy="520" r="1.5"/>
+      <circle class="tw" style="--t:3.7s;--td:1.1s" cx="1390" cy="660" r="1.2"/>
+      <circle class="tw" style="--t:4s;--td:.4s" cx="980" cy="700" r="1.3"/>
+    </g>
+  </svg>
+
+  <div class="hero-copy">
+    <span class="entry-note write">entry № 214 — the ocean again, third night running…</span>
+    <h1><span class="write" style="--d:.15s">Write down</span><br><span class="write" style="--d:.4s">the <em>night</em>.</span></h1>
+    <p class="lede appear" style="--d:.7s">Somnia is a dream journal that listens. Log a dream in the fog of 6&nbsp;a.m., let the AI read between the lines, and watch the symbols your sleep keeps returning to — mapped over months, not mornings.</p>
+    <div class="cta-row appear" style="--d:.95s">
+      <a class="btn" href="#tonight">Begin tonight’s entry</a>
+      <span class="cta-aside">two minutes before bed.<br>that’s all it asks.</span>
+    </div>
+  </div>
+
+  <div class="hero-art" aria-hidden="true">
+    <svg viewBox="0 0 480 460">
+      <!-- hand-inked moon -->
+      <g fill="none" stroke="#e9e2cf" stroke-width="3" stroke-linecap="round">
+        <circle class="draw" cx="230" cy="220" r="138" pathLength="1"/>
+        <circle class="draw" cx="230" cy="220" r="132" pathLength="1" style="--d:.2s" stroke-width="1.4" opacity=".5" filter="url(#sq2)"/>
+        <!-- shading hatches, lower left -->
+        <g stroke-width="1.6" opacity=".45" filter="url(#sqfine)">
+          <path class="draw" style="--d:.5s" pathLength="1" d="M120 280 L200 340"/>
+          <path class="draw" style="--d:.56s" pathLength="1" d="M115 258 L212 330"/>
+          <path class="draw" style="--d:.62s" pathLength="1" d="M112 236 L190 296"/>
+          <path class="draw" style="--d:.68s" pathLength="1" d="M126 300 L182 344"/>
+          <path class="draw" style="--d:.74s" pathLength="1" d="M110 214 L166 258"/>
+        </g>
+        <!-- craters -->
+        <g stroke-width="2" opacity=".7" filter="url(#sq2)">
+          <circle class="draw" style="--d:.8s" pathLength="1" cx="192" cy="176" r="22"/>
+          <circle class="draw" style="--d:.9s" pathLength="1" cx="272" cy="252" r="14"/>
+          <circle class="draw" style="--d:1s" pathLength="1" cx="256" cy="150" r="9"/>
+        </g>
+      </g>
+      <!-- constellation of tonight's symbols -->
+      <g>
+        <path class="anno-arrow draw" style="--d:1.1s" pathLength="1" d="M356 96 C398 118 420 170 402 226 C388 272 398 322 366 356"/>
+        <g fill="#f0b95a">
+          <circle class="tw" style="--t:3.4s" cx="356" cy="96" r="4"/>
+          <circle class="tw" style="--t:4.2s;--td:.8s" cx="404" cy="222" r="5"/>
+          <circle class="tw" style="--t:3.8s;--td:1.5s" cx="366" cy="356" r="4"/>
+        </g>
+        <text class="const-label hot" x="372" y="86">teeth</text>
+        <text class="const-label hot" x="420" y="216">water</text>
+        <text class="const-label hot" x="382" y="372">flying</text>
+      </g>
+      <!-- drifting z's -->
+      <g class="const-label" opacity=".8">
+        <text class="appear" style="--d:1.3s" x="66" y="96" transform="rotate(-8 66 96)">z</text>
+        <text class="appear" style="--d:1.5s" x="94" y="66" font-size="27" transform="rotate(6 94 66)">z</text>
+        <text class="appear" style="--d:1.7s" x="130" y="38" font-size="33" transform="rotate(-5 130 38)">z</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<svg class="rule-line" viewBox="0 0 1240 30" aria-hidden="true">
+  <path d="M10 15 H560" stroke="#e9e2cf" stroke-opacity=".3" stroke-width="2" fill="none" filter="url(#sqfine)"/>
+  <path d="M620 8 l6 14 M614 15 l18 0 M620 8 l-6 14" transform="translate(0,0)" stroke="#f0b95a" stroke-width="1.6" fill="none" opacity="0"/>
+  <path d="M612 15 l8 -8 8 8 -8 8 z" stroke="#f0b95a" stroke-width="1.8" fill="none" filter="url(#sqfine)"/>
+  <path d="M680 15 H1230" stroke="#e9e2cf" stroke-opacity=".3" stroke-width="2" fill="none" filter="url(#sqfine)"/>
+</svg>
+
+<!-- =========================== NIGHTLY RITUAL =========================== -->
+<section id="ritual">
+  <div class="head" data-ink>
+    <span class="margin-tag write">the ritual</span>
+    <h2 class="write" style="--d:.15s">Four small acts between dusk and coffee.</h2>
+    <p class="section-lede appear" style="--d:.4s">No streaks, no guilt, no fifty-field forms. Somnia bends around how dreaming actually works: hazy, out of order, gone by breakfast.</p>
+  </div>
+
+  <div class="ritual-flow">
+    <div class="thread" aria-hidden="true"></div>
+
+    <article class="step left" data-ink>
+      <span class="when">10:52 pm</span>
+      <div class="entry wob">
+        <span class="doodle" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" stroke="#8fb3a9" stroke-width="2.4" stroke-linecap="round">
+            <path class="draw" pathLength="1" d="M40 8 a22 22 0 1 0 16 36 a26 26 0 0 1 -16 -36 z" filter="url(#sq2)"/>
+          </svg>
+        </span>
+        <h3><span class="no">i.</span>Leave the door open</h3>
+        <p>Before sleep, jot one line about your day and — if you like — a question for the night. Priming recall is half the craft; Somnia dims the screen to candlelight so it doesn’t wake you up doing it.</p>
+        <span class="scrawl">“asked about the job thing. we’ll see.”</span>
+      </div>
+    </article>
+
+    <article class="step right" data-ink>
+      <span class="when">6:14 am</span>
+      <div class="entry wob wob-2">
+        <span class="doodle" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" stroke="#8fb3a9" stroke-width="2.4" stroke-linecap="round">
+            <path class="draw" pathLength="1" d="M8 34 q6 -16 12 0 q6 16 12 0 q6 -16 12 0 q6 16 12 0" filter="url(#sq2)"/>
+          </svg>
+        </span>
+        <h3><span class="no">ii.</span>Catch it before it dissolves</h3>
+        <p>Mumble into the mic or scrawl fragments with your eyes half shut. Half-sentences are welcome — dreams don’t arrive in paragraphs, and Somnia never asks them to.</p>
+        <span class="scrawl">“airport… grandmother… water rising, but not afraid??”</span>
+      </div>
+    </article>
+
+    <article class="step left" data-ink>
+      <span class="when">6:15 am</span>
+      <div class="entry wob wob-3">
+        <span class="doodle" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" stroke="#8fb3a9" stroke-width="2.4" stroke-linecap="round">
+            <path class="draw" pathLength="1" d="M14 50 L44 14 l8 6 L22 56 l-10 2 z M40 20 l8 6" filter="url(#sq2)"/>
+          </svg>
+        </span>
+        <h3><span class="no">iii.</span>The reading, in the margins</h3>
+        <p>Somnia’s AI drafts an interpretation <em>beside</em> your words, never over them — weighing symbol traditions from around the world against your own history with each image.</p>
+        <div class="margin-note">water rising + calm is <b>new</b> for you. in 12 earlier water dreams you woke anxious. something shifted — worth a line in tonight’s intention?</div>
+      </div>
+    </article>
+
+    <article class="step right" data-ink>
+      <span class="when">sunday, coffee</span>
+      <div class="entry wob">
+        <span class="doodle" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" stroke="#8fb3a9" stroke-width="2.4" stroke-linecap="round">
+            <path class="draw" pathLength="1" d="M12 22 l20 -12 22 12 v28 h-44 z M12 22 h44 M28 50 v-16 h10 v16" filter="url(#sq2)"/>
+          </svg>
+        </span>
+        <h3><span class="no">iv.</span>File the symbols</h3>
+        <p>Every image joins your private lexicon — the ocean, the old house, teeth — each with its own page of appearances, moods, and readings. The ledger grows quietly while you live your life.</p>
+        <span class="scrawl">“the old house” → 9th appearance. hm.</span>
+      </div>
+    </article>
+  </div>
+</section>
+
+<svg class="rule-line" viewBox="0 0 1240 30" aria-hidden="true">
+  <path d="M10 15 H560" stroke="#e9e2cf" stroke-opacity=".3" stroke-width="2" fill="none" filter="url(#sqfine)"/>
+  <path d="M612 15 l8 -8 8 8 -8 8 z" stroke="#f0b95a" stroke-width="1.8" fill="none" filter="url(#sqfine)"/>
+  <path d="M680 15 H1230" stroke="#e9e2cf" stroke-opacity=".3" stroke-width="2" fill="none" filter="url(#sqfine)"/>
+</svg>
+
+<!-- ============================ SYMBOL LEDGER ============================ -->
+<section id="ledger">
+  <div class="head" data-ink>
+    <span class="margin-tag write">the ledger</span>
+    <h2 class="write" style="--d:.15s">Your sleep keeps better records than you do.</h2>
+    <p class="section-lede appear" style="--d:.4s">One dream means little. Ninety nights start to rhyme. Somnia counts what recurs, when it recurs, and what was happening in your waking life at the time. Here’s a real shape of a season — a sample journal, not a stock chart.</p>
+  </div>
+
+  <div class="ledger-spread">
+    <div class="ledger-book wob" data-ink>
+      <span class="book-title">symbol ledger — spring, 90 nights</span>
+      <table class="tallies">
+        <tbody>
+          <tr><td class="sym">water</td><td class="tally-cell"><span data-tally="14"></span></td><td class="count">14</td></tr>
+          <tr><td class="sym">the old house</td><td class="tally-cell"><span data-tally="9"></span></td><td class="count">9</td></tr>
+          <tr><td class="sym">teeth</td><td class="tally-cell"><span data-tally="7"></span></td><td class="count">7</td></tr>
+          <tr><td class="sym">flying</td><td class="tally-cell"><span data-tally="6"></span></td><td class="count">6</td></tr>
+          <tr><td class="sym">locked doors</td><td class="tally-cell"><span data-tally="4"></span></td><td class="count">4</td></tr>
+          <tr><td class="sym">missed trains</td><td class="tally-cell"><span data-tally="3"></span></td><td class="count">3</td></tr>
+        </tbody>
+      </table>
+      <span class="ledger-foot">tap any symbol in the app to read its whole history.</span>
+    </div>
+
+    <div class="chart-panel" data-ink>
+      <span class="chart-title">nights with water in them — by week</span>
+      <svg class="chart" viewBox="0 0 660 348" role="img" aria-label="Hand-drawn chart of water dreams per week over 90 nights, spiking to four the week of a house move">
+        <!-- gridlines + y labels -->
+        <g>
+          <line class="gridline" x1="64" y1="290" x2="630" y2="290"/>
+          <line class="gridline" x1="64" y1="235" x2="630" y2="235"/>
+          <line class="gridline" x1="64" y1="180" x2="630" y2="180"/>
+          <line class="gridline" x1="64" y1="125" x2="630" y2="125"/>
+          <line class="gridline" x1="64" y1="70" x2="630" y2="70"/>
+          <text class="ticklabel" x="44" y="296">0</text>
+          <text class="ticklabel" x="44" y="241">1</text>
+          <text class="ticklabel" x="44" y="186">2</text>
+          <text class="ticklabel" x="44" y="131">3</text>
+          <text class="ticklabel" x="44" y="76">4</text>
+        </g>
+        <!-- axes, hand wobbled -->
+        <g filter="url(#sqfine)">
+          <path class="axis draw" pathLength="1" d="M64 52 V292 H636"/>
+        </g>
+        <!-- hatched area under the line -->
+        <path class="datafill appear" style="--d:.9s" d="M70 236 L116 288 L162 233 L208 238 L254 289 L300 234 L346 181 L392 237 L438 288 L484 233 L530 72 L576 236 L622 232 L622 290 L70 290 Z"/>
+        <!-- the data line -->
+        <path class="dataline draw" style="--d:.3s" pathLength="1" filter="url(#sqfine)"
+          d="M70 236 L116 288 L162 233 L208 238 L254 289 L300 234 L346 181 L392 237 L438 288 L484 233 L530 72 L576 236 L622 232"/>
+        <!-- x marks at each point -->
+        <g class="appear" style="--d:1.1s">
+          <g class="xmark"><path d="M65 231 l10 10 M75 231 l-10 10"/></g>
+          <g class="xmark"><path d="M111 283 l10 10 M121 283 l-10 10"/></g>
+          <g class="xmark"><path d="M157 228 l10 10 M167 228 l-10 10"/></g>
+          <g class="xmark"><path d="M203 233 l10 10 M213 233 l-10 10"/></g>
+          <g class="xmark"><path d="M249 284 l10 10 M259 284 l-10 10"/></g>
+          <g class="xmark"><path d="M295 229 l10 10 M305 229 l-10 10"/></g>
+          <g class="xmark"><path d="M341 176 l10 10 M351 176 l-10 10"/></g>
+          <g class="xmark"><path d="M387 232 l10 10 M397 232 l-10 10"/></g>
+          <g class="xmark"><path d="M433 283 l10 10 M443 283 l-10 10"/></g>
+          <g class="xmark"><path d="M479 228 l10 10 M489 228 l-10 10"/></g>
+          <g class="xmark" stroke="#f0b95a"><path d="M525 67 l10 10 M535 67 l-10 10"/></g>
+          <g class="xmark"><path d="M571 231 l10 10 M581 231 l-10 10"/></g>
+          <g class="xmark"><path d="M617 227 l10 10 M627 227 l-10 10"/></g>
+        </g>
+        <!-- month labels -->
+        <text class="ticklabel" x="96" y="322">april</text>
+        <text class="ticklabel" x="320" y="322">may</text>
+        <text class="ticklabel" x="540" y="322">june</text>
+        <!-- annotation -->
+        <g class="appear" style="--d:1.3s">
+          <text class="anno" x="332" y="46" transform="rotate(-2 332 46)">the week you moved flats →</text>
+          <path class="anno-arrow" d="M520 52 C528 56 530 60 531 64"/>
+        </g>
+      </svg>
+
+      <div class="reading-card wob wob-amber">
+        <span class="from">somnia’s reading — 14 june ✶</span>
+        <p>Water shows up when deadlines do — <b>11 of your 14</b> water dreams landed within three days of one. And the calm ones began in <b>march</b>, the month you started swimming again. Bring that to Thursday’s journal prompt?</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="constellation" data-ink>
+    <svg viewBox="0 0 900 270" role="img" aria-label="A constellation map linking recurring dream symbols that appear in the same dreams">
+      <g filter="url(#sqfine)">
+        <path class="co-line draw" pathLength="1" d="M158 132 L330 76"/>
+        <path class="co-line draw" style="--d:.2s" pathLength="1" d="M158 132 L468 168"/>
+        <path class="co-line draw" style="--d:.4s" pathLength="1" d="M330 76 L468 168"/>
+        <path class="co-line draw" style="--d:.6s" pathLength="1" d="M468 168 L648 84"/>
+        <path class="co-line draw" style="--d:.8s" pathLength="1" d="M648 84 L780 178"/>
+        <path class="co-line draw" style="--d:1s" pathLength="1" d="M468 168 L588 226"/>
+      </g>
+      <g class="appear" style="--d:.5s">
+        <g transform="translate(158 132)"><path class="star-node" d="M0 -22 Q4 -4 22 0 Q4 4 0 22 Q-4 4 -22 0 Q-4 -4 0 -22"/><text class="node-label" x="-26" y="48">water</text><text class="node-count" x="26" y="-18">×14</text></g>
+        <g transform="translate(330 76)"><path class="star-node dim" d="M0 -17 Q3 -3 17 0 Q3 3 0 17 Q-3 3 -17 0 Q-3 -3 0 -17"/><text class="node-label" x="-46" y="-26">the old house</text><text class="node-count" x="20" y="34">×9</text></g>
+        <g transform="translate(468 168)"><path class="star-node dim" d="M0 -15 Q3 -3 15 0 Q3 3 0 15 Q-3 3 -15 0 Q-3 -3 0 -15"/><text class="node-label" x="-20" y="44">teeth</text><text class="node-count" x="18" y="-16">×7</text></g>
+        <g transform="translate(648 84)"><path class="star-node dim" d="M0 -14 Q3 -3 14 0 Q3 3 0 14 Q-3 3 -14 0 Q-3 -3 0 -14"/><text class="node-label" x="-20" y="-22">flying</text><text class="node-count" x="16" y="30">×6</text></g>
+        <g transform="translate(780 178)"><path class="star-node dim" d="M0 -12 Q2 -2 12 0 Q2 2 0 12 Q-2 2 -12 0 Q-2 -2 0 -12"/><text class="node-label" x="-44" y="40">locked doors</text><text class="node-count" x="14" y="-14">×4</text></g>
+        <g transform="translate(588 226)"><path class="star-node dim" d="M0 -10 Q2 -2 10 0 Q2 2 0 10 Q-2 2 -10 0 Q-2 -2 0 -10"/><text class="node-label" x="-46" y="34">missed trains</text><text class="node-count" x="12" y="-10">×3</text></g>
+      </g>
+    </svg>
+    <span class="const-caption">lines join symbols that keep appearing in the same dreams — your teeth dreams are rarely dry.</span>
+  </div>
+</section>
+
+<svg class="rule-line" viewBox="0 0 1240 30" aria-hidden="true">
+  <path d="M10 15 H560" stroke="#e9e2cf" stroke-opacity=".3" stroke-width="2" fill="none" filter="url(#sqfine)"/>
+  <path d="M612 15 l8 -8 8 8 -8 8 z" stroke="#f0b95a" stroke-width="1.8" fill="none" filter="url(#sqfine)"/>
+  <path d="M680 15 H1230" stroke="#e9e2cf" stroke-opacity=".3" stroke-width="2" fill="none" filter="url(#sqfine)"/>
+</svg>
+
+<!-- ============================== PRIVACY ============================== -->
+<section id="promise">
+  <div class="oath">
+    <div data-ink>
+      <span class="margin-tag write">the promise</span>
+      <h2 class="write" style="--d:.15s">Written in ink only you can read.</h2>
+      <ul class="oath-list">
+        <li class="appear" style="--d:.35s">
+          <span class="oath-x" aria-hidden="true"><svg viewBox="0 0 30 30"><line x1="4" y1="4" x2="26" y2="26"/><line x1="26" y1="4" x2="4" y2="26"/></svg></span>
+          <b>Your journal is encrypted end-to-end.</b> Entries are sealed on your phone before they ever travel; not even Somnia can open them.
+        </li>
+        <li class="appear" style="--d:.55s">
+          <span class="oath-x" aria-hidden="true"><svg viewBox="0 0 30 30"><line x1="4" y1="4" x2="26" y2="26"/><line x1="26" y1="4" x2="4" y2="26"/></svg></span>
+          <b>Readings happen on your device by default.</b> The deeper cloud readings are opt-in, per entry — and anonymised when you do.
+        </li>
+        <li class="appear" style="--d:.75s">
+          <span class="oath-x" aria-hidden="true"><svg viewBox="0 0 30 30"><line x1="4" y1="4" x2="26" y2="26"/><line x1="26" y1="4" x2="4" y2="26"/></svg></span>
+          <b>Your dreams never train anyone’s models.</b> Not ours, not a partner’s, not “aggregated”, not ever.
+        </li>
+        <li class="appear" style="--d:.95s">
+          <span class="oath-x" aria-hidden="true"><svg viewBox="0 0 30 30"><line x1="4" y1="4" x2="26" y2="26"/><line x1="26" y1="4" x2="4" y2="26"/></svg></span>
+          <b>No ads, no trackers, no third-party analytics.</b> Export everything as plain text — or burn the whole book — any time, in two taps.
+        </li>
+      </ul>
+      <span class="signature appear" style="--d:1.15s">— the somnia keepers<small>sworn in the app’s plain-language privacy note, not just here.</small></span>
+    </div>
+
+    <div class="seal-art" data-ink aria-hidden="true">
+      <svg viewBox="0 0 360 400">
+        <!-- locked diary -->
+        <g fill="none" stroke="#e9e2cf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#sq2)">
+          <path class="draw" pathLength="1" d="M64 70 h200 a18 18 0 0 1 18 18 v224 a18 18 0 0 1 -18 18 h-200 z"/>
+          <path class="draw" style="--d:.2s" pathLength="1" d="M64 70 v260 M84 70 v260" opacity=".6"/>
+          <path class="draw" style="--d:.35s" pathLength="1" d="M282 150 h30 v70 h-30" opacity=".9"/>
+          <circle class="draw" style="--d:.5s" pathLength="1" cx="297" cy="185" r="9"/>
+          <path class="draw" style="--d:.6s" pathLength="1" d="M297 185 v14"/>
+          <path class="draw" style="--d:.7s" pathLength="1" d="M116 130 h120 M116 162 h96" opacity=".45"/>
+        </g>
+        <!-- wax seal -->
+        <g transform="translate(190 300)">
+          <path class="appear" style="--d:.8s" fill="#b05442" filter="url(#sq3)" d="M0 -58 C14 -56 22 -46 38 -46 C42 -32 56 -26 56 -8 C56 8 44 16 42 32 C28 38 22 54 2 56 C-16 56 -24 44 -40 42 C-46 28 -58 22 -56 2 C-56 -16 -44 -22 -42 -38 C-28 -42 -18 -56 0 -58 Z"/>
+          <circle class="draw" style="--d:1s" pathLength="1" r="36" fill="none" stroke="#111b33" stroke-width="2.4" opacity=".65" filter="url(#sq2)"/>
+          <text x="0" y="17" text-anchor="middle" font-family="'Fredericka the Great', cursive" font-size="48" fill="#111b33" opacity=".82">S</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== DOWNLOAD ============================== -->
+<section id="tonight">
+  <div class="tonight-inner" data-ink>
+    <span class="margin-tag write">tonight, then</span>
+    <h2 class="write" style="--d:.15s">The next dream is hours away.</h2>
+    <p class="section-lede appear" style="--d:.4s">Keeping the journal is free, forever. The deeper readings and the season ledgers are a small subscription — priced like a notebook, not a gym.</p>
+
+    <div class="badges appear" style="--d:.65s">
+      <a class="badge" href="#" aria-label="Download Somnia on the App Store">
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#sq2)" aria-hidden="true">
+          <path d="M20 12 c-7 -2 -12 3 -12 11 c0 8 5 14 9 14 c2 0 3 -1.4 5 -1.4 c2 0 3 1.4 5 1.4 c3 0 7 -5 8 -10 c-4 -2 -6 -5 -5 -9 c-2 -3 -6 -4 -10 -6 z"/>
+          <path d="M22 11 c0 -4 3 -7 6 -7 c0 4 -2 7 -6 7 z"/>
+        </svg>
+        <span class="b-txt"><small>down from the</small><strong>App Store</strong></span>
+      </a>
+      <a class="badge" href="#" aria-label="Get Somnia on Google Play">
+        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#sq2)" aria-hidden="true">
+          <path d="M9 6 l24 14 l-24 14 z"/>
+          <path d="M9 6 l16 14 l-16 14" opacity=".5"/>
+        </svg>
+        <span class="b-txt"><small>fetch it on</small><strong>Google Play</strong></span>
+      </a>
+    </div>
+
+    <span class="free-note">put the phone by the bed. we’ll take the night shift. ✶</span>
+
+    <div class="setting-moon" aria-hidden="true">
+      <svg viewBox="0 0 640 640">
+        <g fill="none" stroke="#e9e2cf" stroke-width="3" opacity=".8">
+          <circle class="draw" style="--d:.5s" pathLength="1" cx="320" cy="320" r="250" filter="url(#sq2)"/>
+          <g stroke-width="1.5" opacity=".4" filter="url(#sqfine)">
+            <path class="draw" style="--d:.8s" pathLength="1" d="M130 380 L300 520"/>
+            <path class="draw" style="--d:.9s" pathLength="1" d="M120 340 L330 500"/>
+            <path class="draw" style="--d:1s" pathLength="1" d="M140 420 L260 520"/>
+          </g>
+          <circle class="draw" style="--d:1.1s" pathLength="1" cx="250" cy="230" r="38" stroke-width="2" opacity=".6" filter="url(#sq2)"/>
+          <circle class="draw" style="--d:1.2s" pathLength="1" cx="410" cy="310" r="22" stroke-width="2" opacity=".6" filter="url(#sq2)"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span class="f-hand">somnia — a field journal for the sleeping mind ✶</span>
+  <span>
+    <a href="#promise">privacy</a> &nbsp;·&nbsp; <a href="#">terms</a> &nbsp;·&nbsp; <a href="#">press@somnia.app</a>
+  </span>
+  <span>© <span id="yr">2026</span> somnia. dreams remain the author’s.</span>
+</footer>
+
+<script>
+  document.documentElement.classList.add('js');
+
+  // reveal-on-scroll: adds .inked to [data-ink] blocks (ink-draw + write-in effects)
+  (function(){
+    var els = document.querySelectorAll('[data-ink]');
+    if (!('IntersectionObserver' in window)) {
+      els.forEach ? els.forEach(function(e){e.classList.add('inked')}) : null;
+      return;
+    }
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting){ en.target.classList.add('inked'); io.unobserve(en.target); }
+      });
+    }, {threshold:.18, rootMargin:'0px 0px -6% 0px'});
+    Array.prototype.forEach.call(els, function(el){ io.observe(el); });
+  })();
+
+  // hand-drawn tally marks: groups of five (four strokes + one diagonal)
+  (function(){
+    var NS = 'http://www.w3.org/2000/svg';
+    function jitter(i){ return ((i * 37) % 9) - 4; } // deterministic wobble
+    Array.prototype.forEach.call(document.querySelectorAll('[data-tally]'), function(span, si){
+      var n = parseInt(span.getAttribute('data-tally'), 10) || 0;
+      var groups = Math.floor(n / 5), rem = n % 5;
+      var w = groups * 40 + rem * 8 + 8;
+      var svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('viewBox', '0 0 ' + w + ' 30');
+      svg.setAttribute('width', w);
+      svg.setAttribute('aria-hidden', 'true');
+      var x = 2, k = si * 3;
+      function stroke(x1,y1,x2,y2,rot){
+        var l = document.createElementNS(NS, 'line');
+        l.setAttribute('x1',x1); l.setAttribute('y1',y1);
+        l.setAttribute('x2',x2); l.setAttribute('y2',y2);
+        l.setAttribute('transform','rotate(' + rot + ' ' + ((x1+x2)/2) + ' 15)');
+        svg.appendChild(l);
+      }
+      for (var g = 0; g < groups; g++){
+        for (var s = 0; s < 4; s++){ stroke(x + s*8, 4, x + s*8, 26, jitter(k++)); }
+        stroke(x - 4, 24, x + 28, 6, jitter(k++) * 0.6);
+        x += 40;
+      }
+      for (var r = 0; r < rem; r++){ stroke(x + r*8, 4, x + r*8, 26, jitter(k++)); }
+      span.appendChild(svg);
+    });
+  })();
+</script>
+</body>
+</html>

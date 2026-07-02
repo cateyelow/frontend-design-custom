@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChronoLens — Know the Watch. Know Its Worth.</title>
+<meta name="description" content="ChronoLens identifies any wristwatch from a photograph and returns its live market value. The horological archive, in your pocket.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1L31 16L16 31L1 16Z' fill='%230b1a14' stroke='%23c8a55e'/%3E%3Ctext x='16' y='21' font-size='13' text-anchor='middle' fill='%23c8a55e' font-family='serif'%3EC%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Josefin+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   CHRONOLENS — Art Deco horological salon
+   base: deep enamel green · accent: polished brass
+   ============================================================ */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --ink:#0b1a14;
+  --ink-2:#0d1e17;
+  --panel:#0f221a;
+  --line:rgba(200,165,94,.30);
+  --line-soft:rgba(200,165,94,.13);
+  --brass:#c8a55e;
+  --brass-bright:#e8d194;
+  --ivory:#ece3cd;
+  --muted:#8fa697;
+  --ox:#c06a50;
+  --serif:'Cinzel',serif;
+  --sans:'Josefin Sans',sans-serif;
+}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{
+  background-color:var(--ink);
+  background-image:
+    radial-gradient(1300px 750px at 50% -8%, rgba(200,165,94,.075), transparent 62%),
+    radial-gradient(900px 600px at 50% 110%, rgba(200,165,94,.05), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cpath d='M36 0L72 36L36 72L0 36Z' fill='none' stroke='%23c8a55e' stroke-opacity='.055'/%3E%3C/svg%3E");
+  color:var(--ivory);
+  font-family:var(--sans);
+  font-weight:400;
+  font-size:16px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:clip;
+}
+::selection{background:var(--brass);color:var(--ink)}
+a{color:inherit;text-decoration:none}
+img,svg{display:block}
+section{scroll-margin-top:26px}
+
+/* ---------- fixed case frame around the whole page ---------- */
+.pageframe{position:fixed;inset:10px;border:1px solid rgba(200,165,94,.42);pointer-events:none;z-index:80}
+.pageframe::before{content:"";position:absolute;inset:4px;border:1px solid rgba(200,165,94,.16)}
+.pageframe b{position:absolute;width:7px;height:7px;background:var(--brass);transform:rotate(45deg)}
+.pageframe b:nth-child(1){top:-4px;left:-4px}
+.pageframe b:nth-child(2){top:-4px;right:-4px}
+.pageframe b:nth-child(3){bottom:-4px;left:-4px}
+.pageframe b:nth-child(4){bottom:-4px;right:-4px}
+
+.wrap{max-width:1280px;margin:0 auto;padding:0 56px}
+
+/* ---------- masthead ---------- */
+.masthead{border-bottom:1px solid var(--line);position:relative}
+.masthead::after{content:"";display:block;height:1px;background:var(--line-soft);margin-top:3px}
+.masthead .wrap{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding-top:26px;padding-bottom:22px;gap:20px}
+.m-nav{display:flex;gap:36px;font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.m-nav.left{justify-content:flex-end}
+.m-nav.right{justify-content:flex-start}
+.m-nav a{padding:6px 0;position:relative;transition:color .25s}
+.m-nav a:hover{color:var(--brass-bright)}
+.m-nav a::before{content:"";position:absolute;left:50%;top:-7px;width:5px;height:5px;background:var(--brass);transform:translateX(-50%) rotate(45deg) scale(0);transition:transform .25s}
+.m-nav a:hover::before{transform:translateX(-50%) rotate(45deg) scale(1)}
+.brand{text-align:center;display:flex;flex-direction:column;align-items:center;gap:7px;padding:0 44px}
+.b-diamond{width:34px;height:34px;border:1px solid var(--brass);transform:rotate(45deg);display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.b-diamond i{transform:rotate(-45deg);font-family:var(--serif);font-style:normal;font-weight:700;font-size:15px;color:var(--brass);padding-top:2px}
+.b-word{font-family:var(--serif);font-weight:600;font-size:21px;letter-spacing:.42em;padding-left:.42em;color:var(--ivory)}
+.b-sub{font-size:8.5px;letter-spacing:.34em;padding-left:.34em;color:var(--muted);text-transform:uppercase}
+
+/* ---------- chapter dividers ---------- */
+.chapter{display:flex;align-items:center;gap:16px;max-width:1280px;margin:104px auto 44px;padding:0 56px}
+.chapter .rl{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--line))}
+.chapter .rr{flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.chapter .dm{width:6px;height:6px;background:var(--brass);transform:rotate(45deg);flex:none}
+.chapter .plate{border:1px solid var(--line);padding:11px 26px 8px;font-family:var(--serif);font-weight:600;font-size:12px;letter-spacing:.34em;padding-left:calc(26px + .34em);color:var(--brass);white-space:nowrap}
+
+.sec-head{text-align:center;max-width:760px;margin:0 auto 58px}
+.sec-title{font-family:var(--serif);font-weight:500;font-size:clamp(28px,3vw,42px);line-height:1.2;color:var(--ivory)}
+.sec-lead{margin-top:18px;color:var(--muted);font-weight:300;font-size:17px}
+
+/* ---------- buttons ---------- */
+.btn{--cut:11px;display:inline-block;position:relative;background:linear-gradient(180deg,var(--brass-bright),#a8853f);
+  clip-path:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut));
+  padding:1px;cursor:pointer;border:0;font-family:var(--serif)}
+.btn > span{display:block;padding:19px 46px 15px;font-family:var(--serif);font-weight:700;font-size:13.5px;letter-spacing:.26em;padding-left:calc(46px + .26em);color:var(--ink);
+  clip-path:polygon(var(--cut) 0,calc(100% - var(--cut)) 0,100% var(--cut),100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,var(--cut) 100%,0 calc(100% - var(--cut)),0 var(--cut));
+  background:linear-gradient(180deg,var(--brass-bright),#b08d45);transition:background .3s,color .3s}
+.btn:hover > span{background:var(--ink-2);color:var(--brass-bright)}
+.btn-ghost > span{background:var(--ink);color:var(--brass)}
+.btn-ghost:hover > span{background:linear-gradient(180deg,var(--brass-bright),#b08d45);color:var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{padding-top:84px}
+.hero-grid{display:grid;grid-template-columns:1fr minmax(340px,560px) 1fr;align-items:center;gap:48px}
+.flank h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,3.3vw,50px);line-height:1.16;color:var(--ivory)}
+.flank.l{text-align:right}
+.flank.r{text-align:left}
+.flank .orn{display:flex;align-items:center;gap:10px;margin:24px 0 20px}
+.flank.l .orn{justify-content:flex-end}
+.flank .orn s{display:block;width:110px;height:1px;background:var(--line);text-decoration:none}
+.flank .orn b{width:5px;height:5px;background:var(--brass);transform:rotate(45deg)}
+.flank p{color:var(--muted);font-weight:300;font-size:16px;max-width:300px}
+.flank.l p{margin-left:auto}
+
+/* medallion */
+.medallion{position:relative;width:100%;aspect-ratio:1;margin:0 auto}
+.rays{position:absolute;inset:-15%;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,rgba(200,165,94,.12) 0deg .5deg,transparent .5deg 6deg);
+  -webkit-mask:radial-gradient(closest-side,transparent 34%,#000 48%,transparent 74%);
+          mask:radial-gradient(closest-side,transparent 34%,#000 48%,transparent 74%);
+  animation:spin 300s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.arc{position:absolute;inset:0;width:100%;height:100%}
+.arc text{font-family:var(--serif);font-weight:600;font-size:15.5px;letter-spacing:.44em;fill:var(--brass)}
+.heroWatch{position:absolute;inset:13%;width:74%;height:74%}
+.hero-cta{text-align:center;margin-top:58px}
+.hero-cta .cap{margin-top:16px;font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+
+/* the tape */
+.tape{margin-top:84px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(13,30,23,.6)}
+.tape .wrap{display:flex;align-items:stretch;padding-left:0;padding-right:0}
+.tape-label{flex:none;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:18px 30px;border-right:1px solid var(--line);font-family:var(--serif);font-weight:700;font-size:13px;letter-spacing:.24em;color:var(--brass)}
+.tape-label span{font-family:var(--sans);font-weight:400;font-size:8.5px;letter-spacing:.26em;color:var(--muted)}
+.tape-row{flex:1;display:grid;grid-template-columns:repeat(6,1fr)}
+.tk{padding:16px 20px 14px;border-right:1px solid var(--line-soft);display:flex;flex-direction:column;gap:3px;transition:background .5s}
+.tk:last-child{border-right:0}
+.tk.flash{background:rgba(200,165,94,.10)}
+.tk-name{font-size:10px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;font-weight:500}
+.tk-ref{font-size:9px;letter-spacing:.1em;color:rgba(143,166,151,.6)}
+.tk-val{display:flex;align-items:baseline;gap:8px;margin-top:3px}
+.tk-val b{font-family:var(--serif);font-weight:600;font-size:15.5px;color:var(--ivory)}
+.tk-val i{font-style:normal;font-size:10px}
+.tk-val i.up{color:var(--brass-bright)}
+.tk-val i.dn{color:var(--ox)}
+
+/* ---------- section I : the lens ---------- */
+.lens-grid{display:grid;grid-template-columns:minmax(320px,430px) 1fr;gap:90px;align-items:center}
+.phone-col{display:flex;justify-content:center}
+.phone{width:308px;border-radius:44px;border:1px solid rgba(200,165,94,.55);background:linear-gradient(160deg,#182a22,#0a1410);padding:11px;box-shadow:0 40px 70px -45px rgba(0,0,0,.9)}
+.screen{border-radius:34px;overflow:hidden;background:#081009;position:relative;display:flex;flex-direction:column}
+.statusbar{display:flex;justify-content:space-between;align-items:center;padding:12px 22px 4px;font-size:10.5px;letter-spacing:.08em;color:var(--muted)}
+.notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:84px;height:20px;border-radius:10px;background:#050b07;border:1px solid rgba(200,165,94,.2)}
+.app-title{text-align:center;font-family:var(--serif);font-weight:600;font-size:10px;letter-spacing:.4em;padding-left:.4em;color:var(--brass);padding-top:10px;padding-bottom:4px}
+.vf{position:relative;overflow:hidden;margin:10px 16px 6px;aspect-ratio:1;background:
+   linear-gradient(rgba(200,165,94,.09) 1px,transparent 1px) 0 0/100% 33.4%,
+   linear-gradient(90deg,rgba(200,165,94,.09) 1px,transparent 1px) 0 0/33.4% 100%,
+   radial-gradient(circle at 50% 46%,rgba(200,165,94,.06),transparent 70%)}
+.vf .cnr{position:absolute;width:20px;height:20px;border-color:var(--brass);border-style:solid;border-width:0;transition:border-color .3s}
+.vf .cnr.tl{top:0;left:0;border-top-width:2px;border-left-width:2px}
+.vf .cnr.tr{top:0;right:0;border-top-width:2px;border-right-width:2px}
+.vf .cnr.bl{bottom:0;left:0;border-bottom-width:2px;border-left-width:2px}
+.vf .cnr.br{bottom:0;right:0;border-bottom-width:2px;border-right-width:2px}
+.scanning .vf .cnr{animation:cnrPulse 0.9s ease-in-out infinite}
+@keyframes cnrPulse{0%,100%{border-color:var(--brass)}50%{border-color:var(--brass-bright)}}
+.demo-watch{position:absolute;inset:9%;width:82%;height:82%;display:none}
+.demo-watch.on{display:block}
+.scanline{position:absolute;left:5%;right:5%;top:8%;height:2px;opacity:0;
+  background:linear-gradient(90deg,transparent,var(--brass-bright) 30%,var(--brass-bright) 70%,transparent);
+  filter:drop-shadow(0 0 7px rgba(232,209,148,.9))}
+.scanning .scanline{opacity:1;animation:scan 1.8s cubic-bezier(.45,0,.55,1) infinite alternate}
+@keyframes scan{from{top:6%}to{top:92%}}
+.vf-cap{text-align:center;font-size:8.5px;letter-spacing:.3em;color:var(--muted);text-transform:uppercase;padding:8px 0 2px}
+.shutter-row{display:flex;align-items:center;justify-content:center;gap:34px;padding:14px 0 26px}
+.shutter{width:56px;height:56px;border-radius:50%;border:1px solid var(--brass);background:transparent;cursor:pointer;position:relative;transition:transform .15s}
+.shutter::after{content:"";position:absolute;inset:5px;border-radius:50%;background:radial-gradient(circle at 40% 35%,var(--brass-bright),#96742f);transition:filter .2s}
+.shutter:hover::after{filter:brightness(1.15)}
+.shutter:active{transform:scale(.94)}
+.mini-dm{width:6px;height:6px;background:var(--line);transform:rotate(45deg)}
+/* result card */
+.result{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;background:linear-gradient(180deg,#11251c,#0c1b14);border:1px solid var(--line);padding:16px 18px 15px;transform:translateY(130%);opacity:0;transition:transform .65s cubic-bezier(.2,.85,.25,1),opacity .5s}
+.done .result{transform:none;opacity:1}
+.result .r-top{display:flex;justify-content:space-between;align-items:baseline;font-size:8.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--brass)}
+.result .r-top b{font-weight:600;color:var(--brass-bright);font-size:11px;letter-spacing:.08em}
+.r-brand{margin-top:9px;font-size:9.5px;letter-spacing:.3em;color:var(--muted);text-transform:uppercase}
+.r-model{font-family:var(--serif);font-weight:600;font-size:19px;color:var(--ivory);margin-top:2px}
+.r-ref{font-size:11px;color:var(--muted);letter-spacing:.06em;margin-top:3px}
+.r-bar{height:3px;background:var(--line-soft);margin:12px 0 0;position:relative}
+.r-bar i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#96742f,var(--brass-bright))}
+.done .r-bar i{width:var(--conf,99%);transition:width 1s .25s cubic-bezier(.2,.8,.2,1)}
+.r-price-row{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line-soft);margin-top:13px;padding-top:11px}
+.r-price-row .lbl{font-size:8.5px;letter-spacing:.26em;color:var(--muted);text-transform:uppercase}
+.r-price{font-family:var(--serif);font-weight:600;font-size:21px;color:var(--brass-bright)}
+.r-note{font-size:10px;margin-top:2px;text-align:right;color:var(--muted)}
+.r-note.up{color:var(--brass)}
+.r-note.dn{color:var(--ox)}
+
+/* lens copy column */
+.lens-copy h2{font-family:var(--serif);font-weight:500;font-size:clamp(28px,2.8vw,40px);line-height:1.22}
+.lens-copy > p{color:var(--muted);font-weight:300;margin:20px 0 8px;max-width:560px}
+.ledger{list-style:none;margin-top:34px;border-top:1px solid var(--line)}
+.ledger li{display:grid;grid-template-columns:70px 1fr;gap:24px;padding:24px 4px 22px;border-bottom:1px solid var(--line-soft)}
+.ledger .no{font-family:var(--serif);font-weight:500;font-size:24px;color:var(--brass);line-height:1}
+.ledger h3{font-family:var(--serif);font-weight:600;font-size:16px;letter-spacing:.06em;color:var(--ivory)}
+.ledger p{font-size:14.5px;color:var(--muted);font-weight:300;margin-top:6px;max-width:520px}
+.lens-actions{display:flex;align-items:center;gap:26px;margin-top:36px;flex-wrap:wrap}
+.lens-privacy{font-size:10.5px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;max-width:280px;line-height:1.8}
+
+/* ---------- section II : the market ---------- */
+.board{border:1px solid var(--line);background:linear-gradient(180deg,rgba(15,34,26,.85),rgba(11,24,18,.9));position:relative}
+.board > .cx{position:absolute;width:7px;height:7px;background:var(--brass);transform:rotate(45deg)}
+.cx.a{top:-4px;left:-4px}.cx.b{top:-4px;right:-4px}.cx.c{bottom:-4px;left:-4px}.cx.d{bottom:-4px;right:-4px}
+.board-head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;padding:38px 46px 30px}
+.bh-brand{font-size:11px;letter-spacing:.34em;color:var(--brass);text-transform:uppercase}
+.bh-model{font-family:var(--serif);font-weight:600;font-size:clamp(26px,2.6vw,36px);color:var(--ivory);margin-top:6px}
+.bh-spec{font-size:12px;letter-spacing:.1em;color:var(--muted);margin-top:8px}
+.bh-right{text-align:right;flex:none}
+.bh-idx{font-size:9.5px;letter-spacing:.28em;color:var(--muted);text-transform:uppercase}
+.bh-price{font-family:var(--serif);font-weight:600;font-size:clamp(30px,3vw,44px);color:var(--brass-bright);margin-top:4px;line-height:1.1}
+.bh-delta{font-size:12.5px;letter-spacing:.08em;margin-top:6px}
+.bh-delta.up{color:var(--brass)}
+.bh-delta.dn{color:var(--ox)}
+.board-tabs{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);border-bottom:1px solid var(--line-soft);padding:0 46px}
+.bt-label{font-size:10px;letter-spacing:.3em;color:var(--muted);text-transform:uppercase}
+.tabs{display:flex}
+.tab{background:none;border:0;border-left:1px solid var(--line-soft);padding:15px 26px 12px;font-family:var(--serif);font-weight:600;font-size:12.5px;letter-spacing:.18em;color:var(--muted);cursor:pointer;transition:color .25s,background .25s}
+.tab:last-child{border-right:1px solid var(--line-soft)}
+.tab:hover{color:var(--brass-bright)}
+.tab[aria-pressed="true"]{background:var(--brass);color:var(--ink)}
+.chart-wrap{position:relative;padding:26px 24px 10px}
+#chart{width:100%;height:auto;display:block}
+#chart text{font-family:var(--sans)}
+.axl{fill:var(--muted);font-size:11px;letter-spacing:.05em}
+.retail-lbl{fill:var(--muted);font-size:10px;letter-spacing:.18em}
+.tip{position:absolute;pointer-events:none;background:#0a1712;border:1px solid var(--brass);padding:9px 14px 7px;font-size:11px;letter-spacing:.05em;color:var(--muted);opacity:0;transition:opacity .15s;white-space:nowrap;z-index:5}
+.tip b{display:block;font-family:var(--serif);font-weight:600;font-size:15px;color:var(--brass-bright);letter-spacing:.04em}
+.board-stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line)}
+.bs{padding:22px 30px 20px;border-right:1px solid var(--line-soft)}
+.bs:last-child{border-right:0}
+.bs .l{font-size:9.5px;letter-spacing:.26em;color:var(--muted);text-transform:uppercase}
+.bs .v{font-family:var(--serif);font-weight:600;font-size:22px;color:var(--ivory);margin-top:8px}
+.bs .s{font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:.06em}
+.board-note{text-align:center;font-size:10.5px;letter-spacing:.16em;color:rgba(143,166,151,.65);text-transform:uppercase;margin-top:22px}
+
+/* ---------- section III : maisons ---------- */
+.archive-strip{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);margin-bottom:52px;background:rgba(15,34,26,.5)}
+.as-cell{text-align:center;padding:24px 16px 20px;border-right:1px solid var(--line-soft)}
+.as-cell:last-child{border-right:0}
+.as-cell .v{font-family:var(--serif);font-weight:600;font-size:26px;color:var(--brass-bright)}
+.as-cell .l{font-size:9.5px;letter-spacing:.26em;color:var(--muted);text-transform:uppercase;margin-top:6px}
+.lattice{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line-soft);border:1px solid var(--line)}
+.maison{background:var(--ink-2);text-align:center;padding:34px 18px 28px;transition:background .3s}
+.maison:hover{background:#132a20}
+.mono{width:40px;height:40px;border:1px solid var(--brass);transform:rotate(45deg);margin:0 auto 20px;display:flex;align-items:center;justify-content:center;transition:background .3s}
+.mono i{transform:rotate(-45deg);font-style:normal;font-family:var(--serif);font-weight:600;font-size:13px;color:var(--brass);padding-top:2px;transition:color .3s}
+.maison:hover .mono{background:var(--brass)}
+.maison:hover .mono i{color:var(--ink)}
+.maison h3{font-family:var(--serif);font-weight:500;font-size:16.5px;color:var(--ivory);letter-spacing:.04em}
+.maison .meta{font-size:9.5px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase;margin-top:8px}
+.maison-more{grid-column:1/-1;background:rgba(15,34,26,.7);text-align:center;padding:26px 30px 22px;font-weight:300;color:var(--muted);font-size:15px}
+.maison-more em{font-style:normal;color:var(--brass)}
+
+/* ---------- section IV : download ---------- */
+.dl-sec{text-align:center;padding-bottom:20px}
+.dl-mono{width:62px;height:62px;border:1px solid var(--brass);transform:rotate(45deg);margin:0 auto 44px;display:flex;align-items:center;justify-content:center;position:relative}
+.dl-mono::after{content:"";position:absolute;inset:5px;border:1px solid var(--line-soft)}
+.dl-mono i{transform:rotate(-45deg);font-style:normal;font-family:var(--serif);font-weight:700;font-size:22px;color:var(--brass);padding-top:3px}
+.badges{display:flex;justify-content:center;align-items:stretch;gap:26px;margin-top:52px;flex-wrap:wrap}
+.badge{display:flex;align-items:center;gap:18px;border:1px solid var(--line);padding:16px 34px 16px 24px;position:relative;transition:border-color .3s,background .3s;text-align:left}
+.badge::before{content:"";position:absolute;top:-1px;left:-1px;width:10px;height:10px;border-top:2px solid var(--brass);border-left:2px solid var(--brass)}
+.badge::after{content:"";position:absolute;bottom:-1px;right:-1px;width:10px;height:10px;border-bottom:2px solid var(--brass);border-right:2px solid var(--brass)}
+.badge:hover{border-color:var(--brass);background:rgba(200,165,94,.07)}
+.badge svg{width:34px;height:40px;flex:none}
+.badge .s1{display:block;font-size:9px;letter-spacing:.3em;color:var(--muted);text-transform:uppercase}
+.badge .s2{display:block;font-family:var(--serif);font-weight:600;font-size:21px;color:var(--ivory);margin-top:3px;transition:color .3s}
+.badge:hover .s2{color:var(--brass-bright)}
+.qrplate{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;border:1px solid var(--line);padding:14px 22px 12px}
+.qrplate .qc{font-size:8.5px;letter-spacing:.24em;color:var(--muted)}
+.dl-meta{margin-top:44px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);line-height:2.2}
+.dl-meta em{font-style:normal;color:var(--brass)}
+
+/* ---------- footer ---------- */
+footer{margin-top:110px;border-top:1px solid var(--line);position:relative}
+footer::before{content:"";display:block;height:1px;background:var(--line-soft);margin-top:3px}
+.foot-in{text-align:center;padding:54px 56px 60px}
+.f-word{font-family:var(--serif);font-weight:600;font-size:17px;letter-spacing:.5em;padding-left:.5em;color:var(--ivory)}
+.f-links{display:flex;justify-content:center;gap:34px;margin-top:26px;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);flex-wrap:wrap}
+.f-links a:hover{color:var(--brass-bright)}
+.f-cities{margin-top:26px;font-size:9.5px;letter-spacing:.3em;color:rgba(143,166,151,.55)}
+.f-legal{margin-top:16px;font-size:10.5px;color:rgba(143,166,151,.55);font-weight:300;letter-spacing:.04em}
+
+/* ---------- responsive ---------- */
+@media (max-width:1120px){
+  .lens-grid{gap:56px}
+  .m-nav{gap:22px}
+}
+@media (max-width:920px){
+  .wrap{padding:0 32px}
+  .chapter{padding:0 32px;margin-top:84px}
+  .hero-grid{grid-template-columns:1fr;gap:44px}
+  .flank.l,.flank.r{text-align:center}
+  .flank p{max-width:420px;margin:0 auto}
+  .flank.l p{margin:0 auto}
+  .flank .orn,.flank.l .orn{justify-content:center}
+  .medallion{max-width:440px}
+  .lens-grid{grid-template-columns:1fr}
+  .board-head{flex-direction:column;align-items:flex-start;gap:22px}
+  .bh-right{text-align:left}
+  .board-stats{grid-template-columns:1fr 1fr}
+  .bs:nth-child(2){border-right:0}
+  .bs:nth-child(1),.bs:nth-child(2){border-bottom:1px solid var(--line-soft)}
+  .lattice{grid-template-columns:1fr 1fr}
+  .archive-strip{grid-template-columns:1fr 1fr}
+  .as-cell:nth-child(2){border-right:0}
+  .as-cell:nth-child(1),.as-cell:nth-child(2){border-bottom:1px solid var(--line-soft)}
+  .tape-row{grid-template-columns:repeat(3,1fr)}
+  .tk:nth-child(3){border-right:0}
+  .tk:nth-child(-n+3){border-bottom:1px solid var(--line-soft)}
+  .m-nav.left,.m-nav.right{display:none}
+  .masthead .wrap{grid-template-columns:1fr}
+}
+@media (max-width:680px){
+  .tape .wrap{flex-direction:column}
+  .tape-label{flex-direction:row;align-items:baseline;justify-content:center;gap:14px;padding:13px 18px 10px;border-right:0;border-bottom:1px solid var(--line)}
+  .tape-row{grid-template-columns:1fr 1fr}
+  .tk{border-right:1px solid var(--line-soft)}
+  .tk:nth-child(even){border-right:0}
+  .tk:nth-child(-n+4){border-bottom:1px solid var(--line-soft)}
+  .tk:nth-child(n+5){border-bottom:0}
+}
+@media (max-width:520px){
+  .pageframe{inset:6px}
+  .wrap{padding:0 20px}
+  .chapter{padding:0 20px;margin-top:70px}
+  .chapter .plate{font-size:10px;padding:9px 14px 6px;letter-spacing:.24em}
+  .hero{padding-top:56px}
+  .medallion{max-width:320px}
+  .arc text{font-size:19px;letter-spacing:.3em}
+  .board-head,.board-tabs{padding-left:22px;padding-right:22px}
+  .board-tabs{flex-direction:column;align-items:stretch;gap:0}
+  .bt-label{padding:12px 0 8px;text-align:center}
+  .tabs{border-top:1px solid var(--line-soft)}
+  .tab{flex:1;border-left:0;border-right:1px solid var(--line-soft)}
+  .tab:first-child{border-left:1px solid var(--line-soft)}
+  .board-stats{grid-template-columns:1fr 1fr}
+  .bs{padding:16px 18px 14px}
+  .bs .v{font-size:18px}
+  .lattice{grid-template-columns:1fr 1fr}
+  .maison{padding:24px 10px 20px}
+  .phone{width:280px}
+  .ledger li{grid-template-columns:50px 1fr;gap:14px}
+  .btn > span{padding:16px 26px 13px;font-size:12px;letter-spacing:.2em;padding-left:calc(26px + .2em);white-space:nowrap}
+  .result{padding:11px 13px 10px}
+  .r-brand{margin-top:6px;font-size:8.5px}
+  .r-model{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .r-ref{font-size:10px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .r-bar{margin-top:8px}
+  .r-price-row{margin-top:9px;padding-top:8px}
+  .r-price{font-size:17px}
+  .r-note{font-size:9px}
+  .badges{gap:16px}
+  .badge{padding:13px 22px 13px 18px}
+  .badge .s2{font-size:18px}
+  .foot-in{padding:40px 20px 46px}
+  .f-links{gap:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  .rays{animation:none}
+  .scanning .scanline{animation:none;opacity:0}
+  .scanning .vf .cnr{animation:none}
+  html{scroll-behavior:auto}
+  .result,.done .r-bar i{transition:none}
+}
+</style>
+</head>
+<body>
+
+<div class="pageframe" aria-hidden="true"><b></b><b></b><b></b><b></b></div>
+
+<header class="masthead">
+  <div class="wrap">
+    <nav class="m-nav left" aria-label="Primary">
+      <a href="#lens">The Lens</a>
+      <a href="#market">The Market</a>
+    </nav>
+    <a class="brand" href="#top" aria-label="ChronoLens home">
+      <span class="b-diamond" aria-hidden="true"><i>C</i></span>
+      <span class="b-word">CHRONOLENS</span>
+      <span class="b-sub">Horological Intelligence · Genève</span>
+    </a>
+    <nav class="m-nav right" aria-label="Secondary">
+      <a href="#maisons">The Maisons</a>
+      <a href="#app">Download</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ==================== HERO ==================== -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div class="flank l">
+        <h1>Know<br>the watch.</h1>
+        <div class="orn" aria-hidden="true"><s></s><b></b></div>
+        <p>Frame any wristwatch. The exact reference reads itself in under half a second — entirely on your device.</p>
+      </div>
+
+      <div class="medallion">
+        <div class="rays" aria-hidden="true"></div>
+        <svg class="arc" viewBox="0 0 560 560" aria-hidden="true">
+          <defs>
+            <path id="arcTop" d="M 66,280 A 214,214 0 0 1 494,280" fill="none"/>
+            <path id="arcBot" d="M 48,280 A 232,232 0 0 0 512,280" fill="none"/>
+          </defs>
+          <circle cx="280" cy="280" r="252" fill="none" stroke="rgba(200,165,94,.28)" stroke-width="1"/>
+          <circle cx="280" cy="280" r="206" fill="none" stroke="rgba(200,165,94,.16)" stroke-width="1"/>
+          <text><textPath href="#arcTop" startOffset="50%" text-anchor="middle">HOROLOGICAL&#160;INTELLIGENCE</textPath></text>
+          <text><textPath href="#arcBot" startOffset="50%" text-anchor="middle">POINT&#160;·&#160;IDENTIFY&#160;·&#160;APPRAISE</textPath></text>
+          <rect x="275" y="23" width="10" height="10" transform="rotate(45 280 28)" fill="#c8a55e"/>
+          <rect x="275" y="527" width="10" height="10" transform="rotate(45 280 532)" fill="#c8a55e"/>
+          <rect x="23" y="275" width="10" height="10" transform="rotate(45 28 280)" fill="#c8a55e"/>
+          <rect x="527" y="275" width="10" height="10" transform="rotate(45 532 280)" fill="#c8a55e"/>
+        </svg>
+
+        <!-- the hero watch — live movement -->
+        <svg class="heroWatch" viewBox="0 0 420 420" role="img" aria-label="An engraved wristwatch, its hands showing the current time">
+          <defs>
+            <linearGradient id="brassG" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#e8d194"/><stop offset=".5" stop-color="#c8a55e"/><stop offset="1" stop-color="#8a6a30"/>
+            </linearGradient>
+            <radialGradient id="dialG" cx=".5" cy=".42" r=".72">
+              <stop offset="0" stop-color="#183129"/><stop offset="1" stop-color="#0a1712"/>
+            </radialGradient>
+          </defs>
+          <!-- bracelet -->
+          <g fill="#0f2019" stroke="rgba(200,165,94,.4)">
+            <rect x="156" y="0" width="108" height="14"/>
+            <rect x="170" y="15" width="80" height="13"/>
+            <rect x="156" y="29" width="108" height="14"/>
+            <path d="M162 44 L258 44 L250 66 L170 66 Z"/>
+            <path d="M170 354 L250 354 L258 376 L162 376 Z"/>
+            <rect x="156" y="377" width="108" height="14"/>
+            <rect x="170" y="392" width="80" height="13"/>
+            <rect x="156" y="406" width="108" height="14"/>
+          </g>
+          <!-- crown -->
+          <rect x="366" y="199" width="18" height="22" rx="4" fill="#0f2019" stroke="url(#brassG)" stroke-width="1.5"/>
+          <line x1="372" y1="201" x2="372" y2="219" stroke="rgba(200,165,94,.5)"/>
+          <line x1="377" y1="201" x2="377" y2="219" stroke="rgba(200,165,94,.5)"/>
+          <!-- case -->
+          <circle cx="210" cy="210" r="158" fill="#0d1c16" stroke="url(#brassG)" stroke-width="3"/>
+          <circle cx="210" cy="210" r="148" fill="none" stroke="rgba(232,209,148,.22)" stroke-width="1"/>
+          <!-- bezel -->
+          <circle cx="210" cy="210" r="139" fill="none" stroke="#16281f" stroke-width="15"/>
+          <circle cx="210" cy="210" r="134" fill="none" stroke="rgba(200,165,94,.65)" stroke-width="9" stroke-dasharray="1.8 12.23" stroke-dashoffset=".9"/>
+          <circle cx="210" cy="210" r="134" fill="none" stroke="url(#brassG)" stroke-width="13" stroke-dasharray="3.5 66.68" stroke-dashoffset="1.75"/>
+          <circle cx="210" cy="210" r="126" fill="none" stroke="rgba(232,209,148,.3)" stroke-width="1"/>
+          <!-- dial -->
+          <circle cx="210" cy="210" r="117" fill="url(#dialG)" stroke="#2a3d33" stroke-width="1.5"/>
+          <circle cx="210" cy="210" r="103" fill="none" stroke="rgba(236,227,205,.32)" stroke-width="4" stroke-dasharray="1 9.79"/>
+          <!-- indices -->
+          <g fill="#e9dfc4" stroke="rgba(138,106,48,.9)" stroke-width="1">
+            <path d="M210 94 L219 112 L201 112 Z"/>
+            <g transform="rotate(30 210 210)"><rect x="205" y="97" width="10" height="18"/></g>
+            <g transform="rotate(60 210 210)"><rect x="205" y="97" width="10" height="18"/></g>
+            <g transform="rotate(120 210 210)"><rect x="205" y="97" width="10" height="18"/></g>
+            <g transform="rotate(150 210 210)"><rect x="205" y="97" width="10" height="18"/></g>
+            <g transform="rotate(180 210 210)"><rect x="205" y="95" width="10" height="22"/></g>
+            <g transform="rotate(210 210 210)"><rect x="205" y="97" width="10" height="18"/></g>
+            <g transform="rotate(240 210 210)"><rect x="205" y="97" width="10" height="18"/></g>
+            <g transform="rotate(270 210 210)"><rect x="205" y="95" width="10" height="22"/></g>
+            <g transform="rotate(300 210 210)"><rect x="205" y="97" width="10" height="18"/></g>
+            <g transform="rotate(330 210 210)"><rect x="205" y="97" width="10" height="18"/></g>
+          </g>
+          <!-- date -->
+          <rect x="292" y="201" width="25" height="18" fill="#0a1310" stroke="rgba(200,165,94,.6)"/>
+          <text x="304.5" y="215" text-anchor="middle" font-size="12" fill="#e9dfc4" font-family="Josefin Sans">28</text>
+          <!-- dial text -->
+          <text x="210" y="153" text-anchor="middle" font-family="Cinzel" font-weight="600" font-size="14" letter-spacing="4" fill="#e9dfc4">CHRONOLENS</text>
+          <rect x="207" y="161" width="6" height="6" transform="rotate(45 210 164)" fill="#c8a55e"/>
+          <text x="210" y="288" text-anchor="middle" font-family="Josefin Sans" font-size="8" letter-spacing="3.5" fill="#93a89a">AUTOMATIC</text>
+          <text x="210" y="301" text-anchor="middle" font-family="Josefin Sans" font-size="7" letter-spacing="2.5" fill="#93a89a">GENÈVE · MMXXVI</text>
+          <!-- hands -->
+          <g id="handH"><path d="M205 212 L205 152 L210 138 L215 152 L215 212 Z" fill="url(#brassG)" stroke="#0a1310" stroke-width="1"/></g>
+          <g id="handM"><path d="M206.5 212 L206.5 122 L210 110 L213.5 122 L213.5 212 Z" fill="url(#brassG)" stroke="#0a1310" stroke-width="1"/></g>
+          <g id="handS">
+            <line x1="210" y1="238" x2="210" y2="112" stroke="#e9dfc4" stroke-width="1.6"/>
+            <circle cx="210" cy="122" r="5" fill="#e9dfc4"/>
+            <circle cx="210" cy="232" r="3.6" fill="none" stroke="#e9dfc4" stroke-width="1.6"/>
+          </g>
+          <circle cx="210" cy="210" r="6" fill="url(#brassG)" stroke="#0a1310" stroke-width="1.5"/>
+          <!-- crystal glint -->
+          <path d="M112 158 A116 116 0 0 1 266 98" stroke="rgba(255,255,255,.05)" stroke-width="22" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="flank r">
+        <h1>Know<br>its worth.</h1>
+        <div class="orn" aria-hidden="true"><b></b><s></s></div>
+        <p>Live valuations reconciled hourly from thirty-four auction houses and two hundred vetted dealers worldwide.</p>
+      </div>
+    </div>
+
+    <div class="hero-cta">
+      <a class="btn" href="#app"><span>Download ChronoLens</span></a>
+      <div class="cap">Complimentary · iOS &amp; Android</div>
+    </div>
+  </div>
+
+  <!-- the tape -->
+  <div class="tape" aria-label="Indicative market prices">
+    <div class="wrap">
+      <div class="tape-label">THE TAPE<span>LIVE INDICATIVE · USD</span></div>
+      <div class="tape-row" id="tape">
+        <div class="tk" data-v="14250"><span class="tk-name">Submariner</span><span class="tk-ref">126610LN</span><span class="tk-val"><b>$14,250</b><i class="up">▲</i></span></div>
+        <div class="tk" data-v="28900"><span class="tk-name">Daytona</span><span class="tk-ref">116500LN</span><span class="tk-val"><b>$28,900</b><i class="up">▲</i></span></div>
+        <div class="tk" data-v="98400"><span class="tk-name">Nautilus</span><span class="tk-ref">5711/1A</span><span class="tk-val"><b>$98,400</b><i class="dn">▼</i></span></div>
+        <div class="tk" data-v="41300"><span class="tk-name">Royal Oak</span><span class="tk-ref">15500ST</span><span class="tk-val"><b>$41,300</b><i class="up">▲</i></span></div>
+        <div class="tk" data-v="20750"><span class="tk-name">GMT-Master II</span><span class="tk-ref">126710BLRO</span><span class="tk-val"><b>$20,750</b><i class="up">▲</i></span></div>
+        <div class="tk" data-v="7120"><span class="tk-name">Speedmaster</span><span class="tk-ref">310.30.42</span><span class="tk-val"><b>$7,120</b><i class="up">▲</i></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== I · THE LENS ==================== -->
+<div class="chapter" id="lens">
+  <span class="rl"></span><span class="dm"></span>
+  <span class="plate">Nº I — THE LENS</span>
+  <span class="dm"></span><span class="rr"></span>
+</div>
+
+<section class="wrap" aria-labelledby="lens-title">
+  <div class="lens-grid">
+    <div class="phone-col">
+      <div class="phone">
+        <div class="screen">
+          <div class="notch" aria-hidden="true"></div>
+          <div class="statusbar"><span>10:08</span><span>◆◆◆&#160;LTE</span></div>
+          <div class="app-title">THE LENS</div>
+
+          <div id="scanStage" class="done">
+            <div class="vf">
+              <span class="cnr tl"></span><span class="cnr tr"></span><span class="cnr bl"></span><span class="cnr br"></span>
+
+              <!-- watch 0 · diver -->
+              <svg class="demo-watch on" viewBox="0 0 220 220" aria-hidden="true">
+                <g fill="#0e1a15" stroke="rgba(170,182,172,.5)">
+                  <rect x="78" y="2" width="64" height="12"/><rect x="86" y="15" width="48" height="11"/>
+                  <path d="M82 27 L138 27 L132 44 L88 44 Z"/>
+                  <path d="M88 176 L132 176 L138 193 L82 193 Z"/>
+                  <rect x="86" y="194" width="48" height="11"/><rect x="78" y="206" width="64" height="12"/>
+                </g>
+                <rect x="186" y="103" width="11" height="14" rx="3" fill="#0e1a15" stroke="rgba(170,182,172,.6)"/>
+                <circle cx="110" cy="110" r="78" fill="#0c1613" stroke="#9fb0a6" stroke-width="2"/>
+                <circle cx="110" cy="110" r="66" fill="none" stroke="#142a20" stroke-width="14"/>
+                <circle cx="110" cy="110" r="66" fill="none" stroke="rgba(200,165,94,.55)" stroke-width="9" stroke-dasharray="1.5 5.41"/>
+                <path d="M110 34 L116 47 L104 47 Z" fill="#c8a55e"/>
+                <circle cx="110" cy="44" r="1.8" fill="#ece3cd"/>
+                <circle cx="110" cy="110" r="50" fill="#070d0a" stroke="#24352c" stroke-width="1.5"/>
+                <g fill="#e9dfc4">
+                  <path d="M110 64 L115 74 L105 74 Z"/>
+                  <g transform="rotate(30 110 110)"><circle cx="110" cy="72" r="3.2"/></g>
+                  <g transform="rotate(60 110 110)"><circle cx="110" cy="72" r="3.2"/></g>
+                  <g transform="rotate(120 110 110)"><circle cx="110" cy="72" r="3.2"/></g>
+                  <g transform="rotate(150 110 110)"><circle cx="110" cy="72" r="3.2"/></g>
+                  <g transform="rotate(180 110 110)"><rect x="108" y="66" width="4" height="12"/></g>
+                  <g transform="rotate(210 110 110)"><circle cx="110" cy="72" r="3.2"/></g>
+                  <g transform="rotate(240 110 110)"><circle cx="110" cy="72" r="3.2"/></g>
+                  <g transform="rotate(270 110 110)"><rect x="108" y="66" width="4" height="12"/></g>
+                  <g transform="rotate(300 110 110)"><circle cx="110" cy="72" r="3.2"/></g>
+                  <g transform="rotate(330 110 110)"><circle cx="110" cy="72" r="3.2"/></g>
+                </g>
+                <rect x="146" y="106" width="11" height="9" fill="#0a0f0d" stroke="rgba(200,165,94,.5)"/>
+                <g transform="rotate(304 110 110)" stroke="#e9dfc4"><line x1="110" y1="110" x2="110" y2="86" stroke-width="3"/><circle cx="110" cy="81" r="4.5" fill="none" stroke-width="2"/></g>
+                <g transform="rotate(48 110 110)"><line x1="110" y1="110" x2="110" y2="65" stroke="#e9dfc4" stroke-width="2.5"/></g>
+                <g transform="rotate(222 110 110)" stroke="#c8a55e"><line x1="110" y1="118" x2="110" y2="60" stroke-width="1"/><circle cx="110" cy="66" r="2.5" fill="#c8a55e"/></g>
+                <circle cx="110" cy="110" r="3" fill="#e9dfc4"/>
+              </svg>
+
+              <!-- watch 1 · chronograph -->
+              <svg class="demo-watch" viewBox="0 0 220 220" aria-hidden="true">
+                <g fill="#0e1a15" stroke="rgba(170,182,172,.5)">
+                  <rect x="78" y="2" width="64" height="12"/><rect x="86" y="15" width="48" height="11"/>
+                  <path d="M82 27 L138 27 L132 44 L88 44 Z"/>
+                  <path d="M88 176 L132 176 L138 193 L82 193 Z"/>
+                  <rect x="86" y="194" width="48" height="11"/><rect x="78" y="206" width="64" height="12"/>
+                </g>
+                <g fill="#0e1a15" stroke="rgba(170,182,172,.6)">
+                  <rect x="184" y="80" width="10" height="12" rx="2" transform="rotate(24 189 86)"/>
+                  <rect x="186" y="104" width="11" height="13" rx="3"/>
+                  <rect x="184" y="128" width="10" height="12" rx="2" transform="rotate(-24 189 134)"/>
+                </g>
+                <circle cx="110" cy="110" r="78" fill="#0c1613" stroke="#aab6ac" stroke-width="2"/>
+                <circle cx="110" cy="110" r="69" fill="none" stroke="#0d1713" stroke-width="12"/>
+                <circle cx="110" cy="110" r="69" fill="none" stroke="rgba(236,227,205,.4)" stroke-width="7" stroke-dasharray="1 4.42"/>
+                <circle cx="110" cy="110" r="56" fill="#080d0b" stroke="#24302a" stroke-width="1.5"/>
+                <g stroke="#e9dfc4" stroke-width="2">
+                  <line x1="110" y1="58" x2="110" y2="68"/>
+                  <g transform="rotate(30 110 110)"><line x1="110" y1="58" x2="110" y2="66"/></g>
+                  <g transform="rotate(60 110 110)"><line x1="110" y1="58" x2="110" y2="66"/></g>
+                  <g transform="rotate(120 110 110)"><line x1="110" y1="58" x2="110" y2="66"/></g>
+                  <g transform="rotate(150 110 110)"><line x1="110" y1="58" x2="110" y2="66"/></g>
+                  <g transform="rotate(180 110 110)"><line x1="110" y1="58" x2="110" y2="66"/></g>
+                  <g transform="rotate(210 110 110)"><line x1="110" y1="58" x2="110" y2="66"/></g>
+                  <g transform="rotate(330 110 110)"><line x1="110" y1="58" x2="110" y2="66"/></g>
+                </g>
+                <g fill="#0b1210" stroke="#2c3a32" stroke-width="1.5">
+                  <circle cx="78" cy="110" r="13"/><circle cx="142" cy="110" r="13"/><circle cx="110" cy="142" r="13"/>
+                </g>
+                <g stroke="#93a89a"><line x1="78" y1="102" x2="78" y2="110"/><line x1="142" y1="110" x2="148" y2="104"/><line x1="110" y1="142" x2="105" y2="137"/></g>
+                <g transform="rotate(304 110 110)"><line x1="110" y1="110" x2="110" y2="84" stroke="#e9dfc4" stroke-width="3"/></g>
+                <g transform="rotate(48 110 110)"><line x1="110" y1="110" x2="110" y2="62" stroke="#e9dfc4" stroke-width="2.5"/></g>
+                <g transform="rotate(150 110 110)"><line x1="110" y1="120" x2="110" y2="58" stroke="#c8a55e" stroke-width="1"/></g>
+                <circle cx="110" cy="110" r="3" fill="#e9dfc4"/>
+              </svg>
+
+              <!-- watch 2 · integrated sports -->
+              <svg class="demo-watch" viewBox="0 0 220 220" aria-hidden="true">
+                <g fill="#0d1420" stroke="rgba(169,182,194,.5)">
+                  <path d="M70 2 L150 2 L146 20 L74 20 Z"/>
+                  <path d="M76 22 L144 22 L141 36 L79 36 Z"/>
+                  <path d="M79 184 L141 184 L144 198 L76 198 Z"/>
+                  <path d="M74 200 L146 200 L150 218 L70 218 Z"/>
+                </g>
+                <rect x="30" y="96" width="10" height="28" fill="#0d1420" stroke="rgba(169,182,194,.5)"/>
+                <rect x="180" y="96" width="10" height="28" fill="#0d1420" stroke="rgba(169,182,194,.5)"/>
+                <rect x="40" y="40" width="140" height="140" rx="54" fill="#0c1420" stroke="#a9b6c2" stroke-width="2.5"/>
+                <rect x="52" y="52" width="116" height="116" rx="45" fill="none" stroke="#2a3a4c" stroke-width="2"/>
+                <rect x="62" y="62" width="96" height="96" rx="37" fill="#0e2033"/>
+                <g stroke="#1d3752" stroke-width="2.5">
+                  <line x1="88" y1="78" x2="132" y2="78"/>
+                  <line x1="76" y1="90" x2="144" y2="90"/>
+                  <line x1="71" y1="102" x2="149" y2="102"/>
+                  <line x1="71" y1="114" x2="149" y2="114"/>
+                  <line x1="74" y1="126" x2="146" y2="126"/>
+                  <line x1="80" y1="138" x2="140" y2="138"/>
+                  <line x1="92" y1="150" x2="128" y2="150"/>
+                </g>
+                <g fill="#e9dfc4" stroke="rgba(138,106,48,.7)" stroke-width=".8">
+                  <rect x="107" y="66" width="6" height="11"/>
+                  <rect x="107" y="143" width="6" height="11"/>
+                  <rect x="143" y="107" width="11" height="6"/>
+                  <rect x="66" y="107" width="11" height="6"/>
+                  <g transform="rotate(45 110 110)"><rect x="107" y="68" width="6" height="9"/></g>
+                  <g transform="rotate(135 110 110)"><rect x="107" y="68" width="6" height="9"/></g>
+                  <g transform="rotate(225 110 110)"><rect x="107" y="68" width="6" height="9"/></g>
+                  <g transform="rotate(315 110 110)"><rect x="107" y="68" width="6" height="9"/></g>
+                </g>
+                <g transform="rotate(304 110 110)"><line x1="110" y1="110" x2="110" y2="86" stroke="#e9dfc4" stroke-width="3.5"/></g>
+                <g transform="rotate(48 110 110)"><line x1="110" y1="110" x2="110" y2="74" stroke="#e9dfc4" stroke-width="2.5"/></g>
+                <g transform="rotate(222 110 110)"><line x1="110" y1="116" x2="110" y2="72" stroke="#c8a55e" stroke-width="1"/></g>
+                <circle cx="110" cy="110" r="3" fill="#e9dfc4"/>
+              </svg>
+
+              <div class="scanline" aria-hidden="true"></div>
+
+              <div class="result" role="status" aria-live="polite">
+                <div class="r-top"><span>Identified · <span id="rTime">0.42</span> s</span><b id="rConf">99.4%</b></div>
+                <div class="r-brand" id="rBrand">ROLEX</div>
+                <div class="r-model" id="rModel">Submariner Date</div>
+                <div class="r-ref" id="rRef">Ref. 126610LN · 2020 — present</div>
+                <div class="r-bar"><i id="rBar" style="--conf:99.4%"></i></div>
+                <div class="r-price-row">
+                  <span class="lbl">Est. market</span>
+                  <span class="r-price" id="rPrice">$14,250</span>
+                </div>
+                <div class="r-note up" id="rNote">▲ 4.8% · five years</div>
+              </div>
+            </div>
+
+            <div class="vf-cap">Align dial within frame</div>
+            <div class="shutter-row">
+              <span class="mini-dm" aria-hidden="true"></span>
+              <button class="shutter" id="shutter" aria-label="Identify the watch in frame"></button>
+              <span class="mini-dm" aria-hidden="true"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lens-copy">
+      <h2 id="lens-title">Identification,<br>at a glance.</h2>
+      <p>ChronoLens reads a dial the way a watchmaker does — case geometry, bezel furniture, hand-set, lume plots — and returns the exact reference, not a guess.</p>
+      <ol class="ledger">
+        <li>
+          <span class="no">I.</span>
+          <div><h3>Frame the dial</h3><p>On-device vision reads the case, bezel and dial furniture. No serial number, no paperwork, no network required to identify.</p></div>
+        </li>
+        <li>
+          <span class="no">II.</span>
+          <div><h3>Match the reference</h3><p>12,418 references across forty-eight maisons — current catalogue, discontinued lines and transitional variants alike.</p></div>
+        </li>
+        <li>
+          <span class="no">III.</span>
+          <div><h3>Price it, live</h3><p>Valuations reconciled hourly from hammer results and vetted dealer listings, adjusted for condition, set and provenance.</p></div>
+        </li>
+      </ol>
+      <div class="lens-actions">
+        <button class="btn btn-ghost" id="runDemo"><span>Run the demonstration</span></button>
+        <p class="lens-privacy">Identification runs on-device — photographs never leave your camera roll.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== II · THE MARKET ==================== -->
+<div class="chapter" id="market">
+  <span class="rl"></span><span class="dm"></span>
+  <span class="plate">Nº II — THE MARKET</span>
+  <span class="dm"></span><span class="rr"></span>
+</div>
+
+<section class="wrap" aria-labelledby="market-title">
+  <div class="sec-head">
+    <h2 class="sec-title" id="market-title">Every reference is a market.</h2>
+    <p class="sec-lead">Follow any watch as you would a share of stock. Below, the record for the reference collectors ask after most.</p>
+  </div>
+
+  <div class="board">
+    <span class="cx a"></span><span class="cx b"></span><span class="cx c"></span><span class="cx d"></span>
+    <div class="board-head">
+      <div>
+        <div class="bh-brand">Rolex</div>
+        <div class="bh-model">Submariner Date</div>
+        <div class="bh-spec">Ref. 126610LN &nbsp;·&nbsp; Oystersteel, 41 mm &nbsp;·&nbsp; Cal. 3235</div>
+      </div>
+      <div class="bh-right">
+        <div class="bh-idx">ChronoLens Index · USD</div>
+        <div class="bh-price" id="bigPrice">$14,250</div>
+        <div class="bh-delta up" id="headDelta">▲ 4.8% over five years</div>
+      </div>
+    </div>
+
+    <div class="board-tabs">
+      <span class="bt-label">Sale history</span>
+      <div class="tabs" role="group" aria-label="Chart range">
+        <button class="tab" data-r="12" aria-pressed="false">1 Y</button>
+        <button class="tab" data-r="36" aria-pressed="false">3 Y</button>
+        <button class="tab" data-r="60" aria-pressed="true">5 Y</button>
+      </div>
+    </div>
+
+    <div class="chart-wrap" id="chartWrap">
+      <svg id="chart" viewBox="0 0 1040 410" aria-label="Price history chart for Rolex Submariner 126610LN">
+        <defs>
+          <linearGradient id="areaG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#c8a55e" stop-opacity=".22"/>
+            <stop offset="1" stop-color="#c8a55e" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        <g id="gGrid"></g>
+        <path id="gArea" fill="url(#areaG)" d=""/>
+        <path id="gLine" fill="none" stroke="#d9ba71" stroke-width="2" d=""/>
+        <g id="gRetail"></g>
+        <line id="gXhair" stroke="rgba(236,227,205,.3)" stroke-dasharray="3 4" visibility="hidden"/>
+        <circle id="gDot" r="4" fill="#0b1a14" stroke="#e8d194" stroke-width="2" visibility="hidden"/>
+        <rect id="gHit" fill="transparent" x="0" y="0" width="100%" height="100%"/>
+      </svg>
+      <div class="tip" id="tip"></div>
+    </div>
+
+    <div class="board-stats">
+      <div class="bs"><div class="l">Range high</div><div class="v" id="stHiV">$17,450</div><div class="s" id="stHiS">Mar ’22</div></div>
+      <div class="bs"><div class="l">Range low</div><div class="v" id="stLoV">$13,180</div><div class="s" id="stLoS">Oct ’23</div></div>
+      <div class="bs"><div class="l">Premium over retail</div><div class="v" id="stPrV">+39.0%</div><div class="s">vs. boutique $10,250</div></div>
+      <div class="bs"><div class="l">30-day liquidity</div><div class="v">312 lots</div><div class="s">$4.4 M traded</div></div>
+    </div>
+  </div>
+  <p class="board-note">Indicative pricing — hammer results incl. premium, and asking prices · ChronoLens Index methodology v4.2</p>
+</section>
+
+<!-- ==================== III · THE MAISONS ==================== -->
+<div class="chapter" id="maisons">
+  <span class="rl"></span><span class="dm"></span>
+  <span class="plate">Nº III — THE MAISONS</span>
+  <span class="dm"></span><span class="rr"></span>
+</div>
+
+<section class="wrap" aria-labelledby="maisons-title">
+  <div class="sec-head">
+    <h2 class="sec-title" id="maisons-title">The maisons of record.</h2>
+    <p class="sec-lead">From the great Geneva houses to Glashütte and Shiojiri — every catalogued line, current and discontinued.</p>
+  </div>
+
+  <div class="archive-strip">
+    <div class="as-cell"><div class="v">48</div><div class="l">Maisons</div></div>
+    <div class="as-cell"><div class="v">12,418</div><div class="l">References</div></div>
+    <div class="as-cell"><div class="v">4.1 M</div><div class="l">Sale records</div></div>
+    <div class="as-cell"><div class="v">34</div><div class="l">Auction houses</div></div>
+  </div>
+
+  <div class="lattice">
+    <div class="maison"><div class="mono"><i>R</i></div><h3>Rolex</h3><div class="meta">Genève · Est. 1905</div></div>
+    <div class="maison"><div class="mono"><i>PP</i></div><h3>Patek Philippe</h3><div class="meta">Genève · Est. 1839</div></div>
+    <div class="maison"><div class="mono"><i>AP</i></div><h3>Audemars Piguet</h3><div class="meta">Le Brassus · Est. 1875</div></div>
+    <div class="maison"><div class="mono"><i>VC</i></div><h3>Vacheron Constantin</h3><div class="meta">Genève · Est. 1755</div></div>
+    <div class="maison"><div class="mono"><i>AL</i></div><h3>A. Lange &amp; Söhne</h3><div class="meta">Glashütte · Est. 1845</div></div>
+    <div class="maison"><div class="mono"><i>JL</i></div><h3>Jaeger-LeCoultre</h3><div class="meta">Le Sentier · Est. 1833</div></div>
+    <div class="maison"><div class="mono"><i>O</i></div><h3>Omega</h3><div class="meta">Biel/Bienne · Est. 1848</div></div>
+    <div class="maison"><div class="mono"><i>C</i></div><h3>Cartier</h3><div class="meta">Paris · Est. 1847</div></div>
+    <div class="maison"><div class="mono"><i>I</i></div><h3>IWC Schaffhausen</h3><div class="meta">Schaffhausen · Est. 1868</div></div>
+    <div class="maison"><div class="mono"><i>GS</i></div><h3>Grand Seiko</h3><div class="meta">Shiojiri · Est. 1960</div></div>
+    <div class="maison"><div class="mono"><i>T</i></div><h3>Tudor</h3><div class="meta">Genève · Est. 1926</div></div>
+    <div class="maison"><div class="mono"><i>B</i></div><h3>Breitling</h3><div class="meta">Grenchen · Est. 1884</div></div>
+    <div class="maison-more">…and <em>thirty-six further houses</em>, from Blancpain to Zenith — each catalogued to reference level.</div>
+  </div>
+</section>
+
+<!-- ==================== IV · THE APP ==================== -->
+<div class="chapter" id="app">
+  <span class="rl"></span><span class="dm"></span>
+  <span class="plate">Nº IV — THE APP</span>
+  <span class="dm"></span><span class="rr"></span>
+</div>
+
+<section class="wrap dl-sec" aria-labelledby="dl-title">
+  <div class="dl-mono" aria-hidden="true"><i>C</i></div>
+  <h2 class="sec-title" id="dl-title">Carry the archive.</h2>
+  <p class="sec-lead" style="max-width:620px;margin:18px auto 0">ChronoLens travels with you — to the fair, the auction room, and the flea market at dawn. The lens, the index and one watchlist, complimentary.</p>
+
+  <div class="badges">
+    <a class="badge" href="#" aria-label="Download on the App Store">
+      <svg viewBox="0 0 40 44" fill="none" stroke="#c8a55e" stroke-width="1.6" aria-hidden="true">
+        <path d="M20 13c2.8-2.2 7.4-1.9 9.8 1.6 3.1 4.6 1.6 12.4-1.9 17.3-1.6 2.2-3.9 3.6-6.2 2.3-1.1-.6-2.3-.6-3.4 0-2.3 1.3-4.6-.1-6.2-2.3-3.5-4.9-5-12.7-1.9-17.3 2.4-3.5 7-3.8 9.8-1.6z"/>
+        <path d="M20 12c-.3-3.4 2.2-6.4 5.6-6.8.3 3.4-2.2 6.4-5.6 6.8z"/>
+      </svg>
+      <span><span class="s1">Download on the</span><span class="s2">App Store</span></span>
+    </a>
+    <a class="badge" href="#" aria-label="Get it on Google Play">
+      <svg viewBox="0 0 40 44" fill="none" stroke="#c8a55e" stroke-width="1.6" aria-hidden="true">
+        <path d="M9 7l23 15L9 37z" stroke-linejoin="round"/>
+        <line x1="9" y1="7" x2="24.5" y2="26.8"/>
+      </svg>
+      <span><span class="s1">Available on</span><span class="s2">Google Play</span></span>
+    </a>
+    <div class="qrplate" aria-label="QR code placeholder linking to chronolens.app/get">
+      <svg id="qrGrid" width="108" height="108" viewBox="0 0 150 150" aria-hidden="true"></svg>
+      <span class="qc">CHRONOLENS.APP/GET</span>
+    </div>
+  </div>
+
+  <p class="dl-meta">Complimentary download · iOS 17 &amp; Android 13 or later<br><em>ChronoLens Pro</em> for dealers arrives autumn MMXXVI</p>
+</section>
+</main>
+
+<footer>
+  <div class="foot-in">
+    <div class="f-word">CHRONOLENS</div>
+    <nav class="f-links" aria-label="Footer">
+      <a href="#lens">The Lens</a>
+      <a href="#market">The Market</a>
+      <a href="#maisons">The Maisons</a>
+      <a href="#">Data Methodology</a>
+      <a href="#">Privacy</a>
+      <a href="#">Press</a>
+    </nav>
+    <div class="f-cities">GENÈVE · LONDON · NEW YORK · HONG KONG · TOKYO</div>
+    <p class="f-legal">© MMXXVI ChronoLens SA — Market data is indicative, drawn from public auction results and dealer listings. Brand names are the property of their respective maisons.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+var $ = function(s){ return document.querySelector(s); };
+
+/* ---------- hero watch · live movement ---------- */
+var hH=$('#handH'), hM=$('#handM'), hS=$('#handS');
+function setHands(){
+  var d=new Date();
+  var s=d.getSeconds()+d.getMilliseconds()/1000;
+  var m=d.getMinutes()+s/60;
+  var h=d.getHours()%12+m/60;
+  hS.setAttribute('transform','rotate('+(s*6)+' 210 210)');
+  hM.setAttribute('transform','rotate('+(m*6)+' 210 210)');
+  hH.setAttribute('transform','rotate('+(h*30)+' 210 210)');
+}
+if(RM){ setHands(); setInterval(setHands,1000); }
+else{ (function loop(){ setHands(); requestAnimationFrame(loop); })(); }
+
+/* ---------- the tape · quiet live ticks ---------- */
+if(!RM){
+  var cells=[].slice.call(document.querySelectorAll('#tape .tk'));
+  setInterval(function(){
+    var c=cells[Math.floor(Math.random()*cells.length)];
+    var v=parseFloat(c.dataset.v);
+    var nv=Math.max(100, Math.round(v*(1+(Math.random()-.48)*0.004)));
+    var up=nv>=v;
+    c.dataset.v=nv;
+    c.querySelector('b').textContent='$'+nv.toLocaleString('en-US');
+    var i=c.querySelector('i');
+    i.textContent=up?'▲':'▼';
+    i.className=up?'up':'dn';
+    c.classList.add('flash');
+    setTimeout(function(){ c.classList.remove('flash'); },600);
+  },3800);
+}
+
+/* ---------- section I · scan demonstration ---------- */
+var WATCHES=[
+  {brand:'ROLEX', model:'Submariner Date', ref:'Ref. 126610LN · 2020 — present', conf:'99.4', t:'0.42', price:'$14,250', note:'▲ 4.8% · five years', dir:'up'},
+  {brand:'OMEGA', model:'Speedmaster Moonwatch', ref:'Ref. 310.30.42.50.01.001 · 2021 — present', conf:'98.7', t:'0.51', price:'$7,120', note:'▲ 2.1% · five years', dir:'up'},
+  {brand:'PATEK PHILIPPE', model:'Nautilus', ref:'Ref. 5711/1A-010 · 2006 — 2021', conf:'99.1', t:'0.47', price:'$98,400', note:'▼ 11.2% · five years', dir:'dn'}
+];
+var stage=$('#scanStage'), cur=0, busy=false;
+var demoWatches=[].slice.call(document.querySelectorAll('.demo-watch'));
+function showWatch(i){ demoWatches.forEach(function(el,k){ el.classList.toggle('on',k===i); }); }
+function fillResult(i){
+  var w=WATCHES[i];
+  $('#rBrand').textContent=w.brand;
+  $('#rModel').textContent=w.model;
+  $('#rRef').textContent=w.ref;
+  $('#rConf').textContent=w.conf+'%';
+  $('#rTime').textContent=w.t;
+  $('#rPrice').textContent=w.price;
+  var n=$('#rNote'); n.textContent=w.note; n.className='r-note '+w.dir;
+  $('#rBar').style.setProperty('--conf', w.conf+'%');
+}
+function runScan(i){
+  if(busy) return;
+  busy=true;
+  stage.classList.remove('done');
+  showWatch(i);
+  stage.classList.add('scanning');
+  var t=RM?250:2050;
+  setTimeout(function(){
+    fillResult(i);
+    stage.classList.remove('scanning');
+    stage.classList.add('done');
+    cur=i; busy=false;
+  },t);
+}
+$('#runDemo').addEventListener('click',function(){ runScan((cur+1)%WATCHES.length); });
+$('#shutter').addEventListener('click',function(){ runScan((cur+1)%WATCHES.length); });
+/* first pass runs itself when the vitrine scrolls into view */
+stage.classList.remove('done');
+if('IntersectionObserver' in window){
+  var seen=false;
+  new IntersectionObserver(function(es,obs){
+    es.forEach(function(e){
+      if(e.isIntersecting && !seen){ seen=true; setTimeout(function(){ runScan(0); },450); obs.disconnect(); }
+    });
+  },{threshold:.45}).observe(stage);
+}else{ stage.classList.add('done'); }
+
+/* ---------- section II · the market board ---------- */
+var VALS=[13600,13850,14100,14420,14780,15200,15900,16700,17450,17100,16400,15800,
+15350,15050,14900,14620,14450,14300,14050,13900,13780,13650,13560,13480,
+13400,13330,13260,13180,13210,13250,13230,13270,13340,13300,13380,13420,
+13460,13440,13500,13520,13550,13580,13610,13650,13700,13680,13740,13790,
+13830,13880,13860,13920,13950,13980,14020,14060,14110,14160,14210,14250];
+var RETAIL=10250;
+var RANGE_WORD={12:'the past year',36:'three years',60:'five years'};
+function mLabel(g){
+  var d=new Date(2021,6+g,1);
+  return d.toLocaleString('en',{month:'short'})+' ’'+String(d.getFullYear()).slice(2);
+}
+function fmt(v){ return '$'+Math.round(v).toLocaleString('en-US'); }
+
+var svg=$('#chart'), wrap=$('#chartWrap'), tip=$('#tip');
+var gGrid=$('#gGrid'), gArea=$('#gArea'), gLine=$('#gLine'), gRetail=$('#gRetail');
+var xhair=$('#gXhair'), dot=$('#gDot');
+var range=60, geo=null;
+
+function render(animate){
+  var w=Math.max(320, wrap.clientWidth-48);
+  var H=w<600?340:410;
+  svg.setAttribute('viewBox','0 0 '+w+' '+H);
+  var L=w<600?52:74, R=w-20, T=28, B=H-52;
+  var slice=VALS.slice(60-range);
+  var withRetail=(range>=36);
+  var dmin=Math.min.apply(null,slice), dmax=Math.max.apply(null,slice);
+  if(withRetail) dmin=Math.min(dmin,RETAIL);
+  var pad=(dmax-dmin)*.1+60; dmin-=pad; dmax+=pad;
+  var X=function(i){ return L+(R-L)*i/(slice.length-1); };
+  var Y=function(v){ return B-(B-T)*(v-dmin)/(dmax-dmin); };
+
+  /* grid + y labels */
+  var raw=(dmax-dmin)/4, steps=[250,500,1000,2000,2500,5000], step=steps[steps.length-1];
+  for(var si=0;si<steps.length;si++){ if(steps[si]>=raw){ step=steps[si]; break; } }
+  var g='', t0=Math.ceil(dmin/step)*step;
+  for(var tv=t0; tv<=dmax; tv+=step){
+    var yy=Y(tv);
+    g+='<line x1="'+L+'" y1="'+yy+'" x2="'+R+'" y2="'+yy+'" stroke="rgba(200,165,94,.12)"/>';
+    g+='<text class="axl" x="'+(L-10)+'" y="'+(yy+4)+'" text-anchor="end">$'+(tv/1000).toFixed(1)+'k</text>';
+  }
+  /* x labels */
+  var xstep=range===12?2:(range===36?6:12);
+  if(w<560) xstep*=2;
+  for(var i=0;i<slice.length;i+=xstep){
+    g+='<text class="axl" x="'+X(i)+'" y="'+(B+26)+'" text-anchor="middle">'+mLabel(60-range+i)+'</text>';
+  }
+  g+='<line x1="'+L+'" y1="'+B+'" x2="'+R+'" y2="'+B+'" stroke="rgba(200,165,94,.3)"/>';
+  gGrid.innerHTML=g;
+
+  /* series */
+  var d='';
+  for(var j=0;j<slice.length;j++){ d+=(j?' L ':'M ')+X(j).toFixed(1)+' '+Y(slice[j]).toFixed(1); }
+  gLine.setAttribute('d',d);
+  gArea.setAttribute('d',d+' L '+R+' '+B+' L '+L+' '+B+' Z');
+
+  /* retail reference */
+  if(withRetail){
+    var ry=Y(RETAIL);
+    gRetail.innerHTML='<line x1="'+L+'" y1="'+ry+'" x2="'+R+'" y2="'+ry+'" stroke="rgba(236,227,205,.35)" stroke-dasharray="5 6"/>'+
+      '<text class="retail-lbl" x="'+(R-4)+'" y="'+(ry-8)+'" text-anchor="end">BOUTIQUE RETAIL — $10,250</text>';
+  }else{ gRetail.innerHTML=''; }
+
+  /* draw-in */
+  if(animate && !RM){
+    var len=gLine.getTotalLength();
+    gLine.style.transition='none';
+    gLine.style.strokeDasharray=len+' '+len;
+    gLine.style.strokeDashoffset=len;
+    gArea.style.transition='none'; gArea.style.opacity=0;
+    void gLine.getBoundingClientRect();
+    gLine.style.transition='stroke-dashoffset 1.3s cubic-bezier(.4,0,.2,1)';
+    gLine.style.strokeDashoffset=0;
+    gArea.style.transition='opacity .9s .55s'; gArea.style.opacity=1;
+  }else{
+    gLine.style.strokeDasharray='none'; gLine.style.strokeDashoffset=0; gArea.style.opacity=1;
+  }
+
+  /* header + stats */
+  var last=slice[slice.length-1], first=slice[0];
+  var delta=(last/first-1)*100;
+  var hi=-Infinity, lo=Infinity, hiI=0, loI=0;
+  for(var k=0;k<slice.length;k++){
+    if(slice[k]>hi){ hi=slice[k]; hiI=k; }
+    if(slice[k]<lo){ lo=slice[k]; loI=k; }
+  }
+  $('#bigPrice').textContent=fmt(last);
+  var hd=$('#headDelta');
+  hd.textContent=(delta>=0?'▲ ':'▼ ')+Math.abs(delta).toFixed(1)+'% over '+RANGE_WORD[range];
+  hd.className='bh-delta '+(delta>=0?'up':'dn');
+  $('#stHiV').textContent=fmt(hi); $('#stHiS').textContent=mLabel(60-range+hiI);
+  $('#stLoV').textContent=fmt(lo); $('#stLoS').textContent=mLabel(60-range+loI);
+  $('#stPrV').textContent='+'+((last/RETAIL-1)*100).toFixed(1)+'%';
+
+  geo={slice:slice, X:X, Y:Y, L:L, R:R, T:T, B:B, w:w};
+  xhair.setAttribute('y1',T); xhair.setAttribute('y2',B);
+  hideTip();
+}
+
+function hideTip(){ tip.style.opacity=0; xhair.setAttribute('visibility','hidden'); dot.setAttribute('visibility','hidden'); }
+svg.addEventListener('pointermove',function(e){
+  if(!geo) return;
+  var r=svg.getBoundingClientRect();
+  var px=(e.clientX-r.left)*(geo.w/r.width);
+  if(px<geo.L-8||px>geo.R+8){ hideTip(); return; }
+  var n=geo.slice.length-1;
+  var i=Math.max(0,Math.min(n,Math.round((px-geo.L)/(geo.R-geo.L)*n)));
+  var cx=geo.X(i), cy=geo.Y(geo.slice[i]);
+  xhair.setAttribute('x1',cx); xhair.setAttribute('x2',cx); xhair.setAttribute('visibility','visible');
+  dot.setAttribute('cx',cx); dot.setAttribute('cy',cy); dot.setAttribute('visibility','visible');
+  tip.innerHTML='<b>'+fmt(geo.slice[i])+'</b><span>'+mLabel(60-range+i)+'</span>';
+  var sc=r.width/geo.w;
+  var tx=cx*sc+24, ty=cy*sc+26-10;
+  tip.style.opacity=1;
+  var tw=tip.offsetWidth;
+  if(tx+tw>r.width-6) tx=cx*sc+24-tw-34;
+  tip.style.left=tx+'px'; tip.style.top=Math.max(4,ty-52)+'px';
+});
+svg.addEventListener('pointerleave',hideTip);
+
+[].slice.call(document.querySelectorAll('.tab')).forEach(function(b){
+  b.addEventListener('click',function(){
+    range=+b.dataset.r;
+    [].slice.call(document.querySelectorAll('.tab')).forEach(function(x){ x.setAttribute('aria-pressed', x===b?'true':'false'); });
+    render(true);
+  });
+});
+var rto;
+addEventListener('resize',function(){ clearTimeout(rto); rto=setTimeout(function(){ render(false); },160); });
+
+/* chart draws itself when it enters view */
+if('IntersectionObserver' in window && !RM){
+  render(false); gLine.style.strokeDasharray='1 0'; /* layout ready, hidden draw pending */
+  var cseen=false;
+  new IntersectionObserver(function(es,obs){
+    es.forEach(function(e){ if(e.isIntersecting&&!cseen){ cseen=true; render(true); obs.disconnect(); } });
+  },{threshold:.3}).observe(wrap);
+}else{
+  render(false);
+}
+
+/* ---------- section IV · deco QR plate ---------- */
+(function(){
+  var el=$('#qrGrid'); if(!el) return;
+  var seed=987654321;
+  function rnd(){ seed^=seed<<13; seed^=seed>>>17; seed^=seed<<5; return (seed>>>0)/4294967296; }
+  var N=21, cs=6, q=12, out='';
+  function finder(px,py){
+    out+='<rect x="'+px+'" y="'+py+'" width="42" height="42" fill="#c8a55e"/>';
+    out+='<rect x="'+(px+6)+'" y="'+(py+6)+'" width="30" height="30" fill="#0b1a14"/>';
+    out+='<rect x="'+(px+12)+'" y="'+(py+12)+'" width="18" height="18" fill="#c8a55e"/>';
+  }
+  for(var r=0;r<N;r++){
+    for(var c=0;c<N;c++){
+      var inF=(r<7&&c<7)||(r<7&&c>=N-7)||(r>=N-7&&c<7);
+      if(inF) continue;
+      var fill=(r===6||c===6)?((r+c)%2===0):(rnd()>0.52);
+      if(fill) out+='<rect x="'+(q+c*cs)+'" y="'+(q+r*cs)+'" width="5" height="5" fill="#c8a55e"/>';
+    }
+  }
+  finder(q,q); finder(q+(N-7)*cs,q); finder(q,q+(N-7)*cs);
+  el.innerHTML='<rect x="0" y="0" width="150" height="150" fill="#0b1a14"/>'+out;
+})();
+})();
+</script>
+</body>
+</html>

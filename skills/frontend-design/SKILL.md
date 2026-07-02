@@ -14,6 +14,10 @@ Before coding, understand the context and commit to a BOLD aesthetic direction:
 - **Purpose**: What problem does this interface solve? Who uses it?
 - **Tone**: Pick an extreme: brutally minimal, maximalist chaos, retro-futuristic, organic/natural, luxury/refined, playful/toy-like, brutalist/raw, art deco/geometric, soft/pastel, industrial/utilitarian, neo-brutalism, vaporwave, swiss-international, claymorphism, glassmorphism, cyberpunk/terminal, hand-drawn/sketchy, monospace/dev-tool, mid-century modern, anti-design/web1.0, etc. There are so many flavors to choose from. Use these for inspiration but design one that is true to the aesthetic direction.
 
+  **Adjectives are not styles**: words like "고급스럽게", "세련되게", "프리미엄", "premium", "luxury", "refined", "polished", "sophisticated", "modern", "clean" in a brief are QUALITY demands, not style specifications. They tell you how well to execute — never which aesthetic to pick. Translating them into cream + large serif + editorial layout is this skill's most-measured failure mode. Luxury is rendered *inside* whichever direction you choose: through material depth, spacing discipline, and precision — a luxury terminal UI and a luxury toy UI both exist.
+
+  **Regeneration rule**: if this is a regeneration, iteration, or another page for the same product/brief (check for an earlier commitment ritual or your own previous output in this session), the previously used aesthetic family is disqualified — commit to a genuinely different one. The user asking again means they want to see something else, not the same design re-rendered.
+
   **Anti-default rule**: Editorial/magazine layouts (giant centered serif headlines, asymmetric two-column grids, tiny mono navigation, oversized lockups, "WORLD'S FIRST"-style display copy, beige/off-white + black + single accent palettes) are this skill's most overused failure mode — they read as the AI default for any "polished/refined" brief. Do NOT pick editorial unless the user EXPLICITLY asks for editorial, magazine, or print-style design. If you find yourself reaching for serif display + asymmetric grid + tiny caps nav, stop and pick a different direction from the list.
 
   **Commitment ritual** — before writing any code, output this block verbatim to the user (fill in the angle brackets):
@@ -117,11 +121,17 @@ Pick ONE family and execute its signatures consistently. Don't blend.
 
 ## Post-implementation Self-Audit
 
-After implementing, before reporting the task complete, scan your output against the AI Tell Catalogue above and emit:
+After implementing, before reporting the task complete, scan your output against the AI Tell Catalogue above, then verify three hard checks (measured to catch real slippage — declared-but-not-applied commitments):
 
-> **AI-tell audit:** `<PASS | FAIL>` — tells matched: `<list, or "none">`
+1. The COMPUTED body background equals the committed base hex from the ritual — not #fff/#fafafa/cream drift unless the chosen family makes it structural. A dark ritual with an ivory body is a fail, not a nuance.
+2. The committed display font is actually loaded and applied — check the computed font-family on the largest heading, not just the `<link>` tag.
+3. The page structure follows the committed layout primitive — not hero → 3-card grid → testimonials → CTA wearing new colors.
 
-If 2+ tells from the catalogue match, the design reads as AI. Restart from the Commitment ritual with a different aesthetic family. Don't just rename variables — change the mechanical signatures (font family, layout primitive, motion vocabulary).
+Emit:
+
+> **AI-tell audit:** `<PASS | FAIL>` — tells matched: `<list, or "none">`; bg `<hex>` ok; display `<font>` ok; primitive `<phrase>` ok
+
+If 2+ tells from the catalogue match, or any hard check fails, the design reads as AI or broke its own commitment. Restart from the Commitment ritual with a different aesthetic family. Don't just rename variables — change the mechanical signatures (font family, layout primitive, motion vocabulary).
 
 Interpret creatively and make unexpected choices that feel genuinely designed for the context. No design should be the same. Vary between light and dark themes, different fonts, different aesthetics. NEVER converge on common choices across generations. If two consecutive briefs would land you on the same aesthetic family, deliberately pick a different one.
 

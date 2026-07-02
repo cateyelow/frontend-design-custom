@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Somnia is a field journal for your dreams: capture them the moment you surface, let AI read them against your own history, and watch the symbols that keep coming back.">
+<meta name="theme-color" content="#0D1624">
+<title>Somnia — a field journal for your dreams</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400;1,500&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* ============ OBSERVATORY NIGHT-LEDGER ============ */
+:root{
+  --rail: 104px;
+  --ink:  #0D1624;
+  --ink2: #111D31;
+  --ink3: #17263E;
+  --rule:      #26364F;
+  --rule-soft: #1B2940;
+  --chalk: #E9E2D0;
+  --dim:   #94A1B5;
+  --faint: #5F6E86;
+  --amber: #E2A356;
+  --teal:  #6FC4B4;
+  --rose:  #D98A80;
+  --blue:  #7FA6D6;
+  --lilac: #A79ADF;
+  --other: #45566F;
+  --paper:      #ECE4CF;
+  --paper-ink:  #282217;
+  --paper-dim:  #6E6249;
+  --paper-rule: #C4B694;
+  --seal:  #993A24;
+  --mono:  'IBM Plex Mono', 'Courier New', monospace;
+  --serif: 'Alegreya', Georgia, serif;
+  --disp:  'Young Serif', Georgia, serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{
+  background-color:var(--ink);
+  /* faint ledger ruling across the whole page */
+  background-image:repeating-linear-gradient(to bottom, transparent 0 35px, rgba(233,226,208,.035) 35px 36px);
+  color:var(--chalk);
+  font-family:var(--serif);
+  font-size:17px;
+  line-height:1.62;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--amber);color:#241804}
+a{color:inherit}
+a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--amber);color:#241804;padding:10px 16px;font-family:var(--mono);font-size:13px;z-index:99}
+.skip:focus{left:8px;top:8px}
+
+/* grain */
+.grain{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='4'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+/* ---------- masthead ---------- */
+.masthead{
+  position:sticky;top:0;z-index:50;
+  display:flex;align-items:stretch;
+  background:var(--ink);
+  border-bottom:1px solid var(--rule);
+  min-height:60px;
+}
+.masthead .brand{
+  display:flex;align-items:center;gap:14px;
+  width:var(--rail);flex:0 0 auto;justify-content:flex-end;
+  border-right:1px solid var(--rule);padding:0 16px;
+}
+.brand svg{display:block}
+.masthead .mast-inner{flex:1;display:flex;align-items:center;gap:26px;padding:0 clamp(18px,3.4vw,48px)}
+.wordmark{font-family:var(--disp);font-size:21px;letter-spacing:.02em;color:var(--chalk);text-decoration:none;line-height:1}
+.wordmark span{color:var(--amber)}
+.mast-date{font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.06em;white-space:nowrap}
+.mast-nav{margin-left:auto;display:flex;gap:4px}
+.mast-nav a{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.07em;text-decoration:none;
+  color:var(--dim);padding:14px 12px;display:inline-flex;align-items:center;min-height:44px;
+}
+.mast-nav a:hover{color:var(--amber)}
+.mast-nav a.dl{border:1px solid var(--rule);color:var(--chalk);margin-left:10px;padding:0 16px}
+.mast-nav a.dl:hover{border-color:var(--amber);color:var(--amber)}
+
+/* ---------- ledger skeleton ---------- */
+.ledger{width:100%}
+.entry{display:grid;grid-template-columns:var(--rail) minmax(0,1fr);border-bottom:1px solid var(--rule)}
+.stamp{
+  border-right:1px solid var(--rule);
+  padding:30px 16px;text-align:right;
+  font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.05em;
+}
+.stamp .t{display:block;color:var(--chalk);font-size:15px;font-weight:600;letter-spacing:.02em}
+.stamp .sub{display:block;margin-top:4px;font-size:10px}
+.stamp-inner{position:sticky;top:88px}
+.page{padding:clamp(34px,4.5vw,64px) clamp(18px,3.4vw,52px);min-width:0}
+
+/* index row on section heads */
+.index-row{display:flex;align-items:baseline;gap:14px;font-family:var(--mono);font-size:12px;letter-spacing:.06em;margin-bottom:26px}
+.index-row .no{color:var(--amber);font-weight:600}
+.index-row .name{color:var(--dim)}
+.index-row .leader{flex:1;border-bottom:1px dashed var(--rule);transform:translateY(-4px)}
+.index-row .pg{color:var(--faint);font-size:11px;white-space:nowrap}
+h2{font-family:var(--disp);font-weight:400;font-size:clamp(28px,3.1vw,44px);line-height:1.14;max-width:20ch;color:var(--chalk)}
+.lede{margin-top:20px;font-size:clamp(17px,1.35vw,19.5px);color:var(--dim);max-width:62ch}
+.lede em{color:var(--chalk);font-style:italic}
+
+/* ---------- hero ---------- */
+.hero .page{position:relative;overflow:hidden;padding-top:clamp(44px,6vw,84px);padding-bottom:clamp(48px,6vw,88px)}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px 22px;font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;color:var(--faint);margin-bottom:30px}
+.hero-meta b{color:var(--amber);font-weight:600}
+h1{
+  font-family:var(--disp);font-weight:400;
+  font-size:clamp(40px,4.7vw,68px);
+  line-height:1.06;letter-spacing:-.005em;
+  max-width:16.5ch;color:var(--chalk);
+  position:relative;z-index:2;
+}
+h1 .under{box-shadow:inset 0 -0.14em var(--ink), inset 0 -0.24em var(--amber)}
+.hero-lede{margin-top:28px;font-size:clamp(17.5px,1.42vw,20.5px);color:var(--dim);max-width:56ch;position:relative;z-index:2}
+.hero-lede strong{color:var(--chalk);font-weight:500}
+.loglines{margin-top:34px;font-family:var(--mono);font-size:13.5px;line-height:1.9;color:var(--dim);position:relative;z-index:2}
+.loglines .p{color:var(--faint)}
+.loglines .q{color:var(--teal)}
+.loglines .amberln{color:var(--amber)}
+.cursor{display:inline-block;width:.62em;height:1.05em;background:var(--amber);vertical-align:-.18em;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.hero-cta{margin-top:38px;display:flex;flex-wrap:wrap;gap:14px;position:relative;z-index:2}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;
+  min-height:54px;padding:0 26px;text-decoration:none;
+  font-family:var(--mono);font-size:13.5px;letter-spacing:.05em;
+  border:1px solid var(--chalk);color:var(--chalk);background:transparent;
+}
+.btn:hover{border-color:var(--amber);color:var(--amber)}
+.btn-solid{background:var(--amber);border-color:var(--amber);color:#241804;font-weight:600}
+.btn-solid:hover{background:#EFB569;color:#241804}
+.hero-foot{margin-top:26px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--faint)}
+/* lunar chart */
+.lunar{position:absolute;top:50%;right:clamp(-160px,-2vw,20px);transform:translateY(-52%);width:clamp(300px,34vw,480px);opacity:.95;z-index:1;pointer-events:none}
+.lunar .orbit{transform-origin:210px 210px;animation:orbit 140s linear infinite}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.lunar .orbit{animation:none}.cursor{animation:none}}
+
+/* ---------- ritual panels ---------- */
+.entry-h3{font-family:var(--disp);font-weight:400;font-size:clamp(21px,1.85vw,26px);color:var(--chalk);margin-bottom:14px;max-width:24ch}
+.entry-copy{color:var(--dim);max-width:58ch;font-size:16.5px}
+.entry-copy strong{color:var(--chalk);font-weight:500}
+.ritual-grid{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1fr);gap:clamp(26px,3.4vw,54px);align-items:start}
+.panel{border:1px solid var(--rule);background:var(--ink2)}
+.panel-head{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  border-bottom:1px solid var(--rule);padding:11px 16px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--faint);
+}
+.panel-head b{color:var(--dim);font-weight:500}
+.panel-body{padding:20px 18px}
+.q-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--faint);margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:12px;letter-spacing:.03em;
+  border:1px solid var(--rule);color:var(--dim);padding:9px 13px;background:var(--ink);
+}
+.chip .sq{width:8px;height:8px;background:var(--faint);flex:0 0 auto}
+.chip.on{border-color:var(--amber);color:var(--amber)}
+.chip.on .sq{background:var(--amber)}
+.chip.c-teal{border-color:var(--teal);color:var(--teal)} .chip.c-teal .sq{background:var(--teal)}
+.chip.c-rose{border-color:var(--rose);color:var(--rose)} .chip.c-rose .sq{background:var(--rose)}
+.chip.c-blue{border-color:var(--blue);color:var(--blue)} .chip.c-blue .sq{background:var(--blue)}
+.panel-note{margin-top:16px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--faint)}
+.wave-row{display:flex;align-items:center;gap:16px}
+.wave{flex:1;min-width:0}
+.wave svg{display:block;width:100%;height:44px}
+.timer{font-family:var(--mono);font-size:17px;color:var(--amber);font-weight:600;letter-spacing:.04em}
+.transcript{margin-top:16px;font-style:italic;font-size:16.5px;color:var(--chalk);border-left:3px solid var(--rule);padding-left:14px}
+.reading-p{font-size:16.5px;color:var(--chalk);font-style:italic}
+.reading-p b{font-style:normal;font-weight:700}
+.reading-src{margin-top:14px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--faint)}
+
+/* ---------- register ---------- */
+.register-note{font-family:var(--mono);font-size:11px;letter-spacing:.05em;color:var(--faint);margin-top:14px}
+.register{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,.92fr);gap:clamp(28px,3.6vw,56px);margin-top:42px;align-items:start}
+.reg-table{width:100%;border-collapse:collapse}
+.reg-table th{
+  font-family:var(--mono);font-weight:500;font-size:10.5px;letter-spacing:.1em;
+  color:var(--faint);text-align:left;padding:0 14px 10px 14px;border-bottom:1px solid var(--rule);
+}
+.reg-table th.num,.reg-table td.count{text-align:right}
+.reg-table td{padding:15px 14px;border-bottom:1px solid var(--rule-soft);vertical-align:top}
+.reg-table tbody tr{cursor:crosshair}
+.reg-table tbody tr:hover,.reg-table tbody tr:focus-visible{background:var(--ink2)}
+.sym-name{display:flex;align-items:center;gap:11px;font-weight:500;font-size:17.5px;white-space:nowrap}
+.sym-name .glyph{display:inline-flex;flex:0 0 auto}
+.sym-name .glyph svg{display:block}
+td.count{font-family:var(--mono);font-size:19px;font-weight:600}
+td.count small{font-size:10px;color:var(--faint);font-weight:400;letter-spacing:.08em}
+td.first{font-family:var(--mono);font-size:11.5px;color:var(--dim);white-space:nowrap;padding-top:20px}
+td.trend svg{display:block}
+td.note{font-size:14.5px;color:var(--dim);line-height:1.5;min-width:180px}
+tr.r-t{color:var(--amber)} tr.r-w{color:var(--teal)} tr.r-d{color:var(--blue)} tr.r-f{color:var(--lilac)} tr.r-h{color:var(--rose)}
+.reg-table .sym-name,.reg-table td.count{color:inherit}
+.reg-table td.note,.reg-table td.first{color:var(--dim)}
+
+/* matrix */
+.matrix{border:1px solid var(--rule);background:var(--ink2);padding:18px 18px 16px}
+.matrix-head{display:flex;justify-content:space-between;gap:10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--faint);margin-bottom:16px}
+.matrix-wrap{display:flex;gap:8px}
+.dow{display:grid;grid-template-rows:repeat(7,var(--cell,22px));row-gap:5px;font-family:var(--mono);font-size:9px;color:var(--faint);text-align:center}
+.dow span{display:flex;align-items:center;justify-content:center}
+.matrix-grid{
+  --cell:22px;
+  display:grid;grid-template-rows:repeat(7,var(--cell));grid-auto-flow:column;
+  grid-auto-columns:var(--cell);gap:5px;
+}
+.cell{width:var(--cell);height:var(--cell);background:var(--other);transition:opacity .25s,transform .45s}
+.cell.empty{background:transparent;border:1px solid var(--rule-soft)}
+.cell.s-t{background:var(--amber)} .cell.s-w{background:var(--teal)}
+.cell.s-d{background:var(--blue)}  .cell.s-f{background:var(--lilac)}
+.cell.s-h{background:var(--rose)}  .cell.s-o{background:var(--other)}
+.matrix[data-f] .cell{opacity:.13}
+.matrix[data-f="t"] .cell.s-t,.matrix[data-f="w"] .cell.s-w,
+.matrix[data-f="d"] .cell.s-d,.matrix[data-f="f"] .cell.s-f,
+.matrix[data-f="h"] .cell.s-h{opacity:1;transform:scale(1.12)}
+.months{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;color:var(--faint);margin-top:10px;padding-left:26px}
+.legend{display:flex;flex-wrap:wrap;gap:12px 18px;margin-top:16px;padding-top:14px;border-top:1px solid var(--rule-soft)}
+.legend span{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--dim)}
+.legend i{width:10px;height:10px;flex:0 0 auto}
+.legend .l-t i{background:var(--amber)} .legend .l-w i{background:var(--teal)}
+.legend .l-d i{background:var(--blue)} .legend .l-f i{background:var(--lilac)}
+.legend .l-h i{background:var(--rose)} .legend .l-o i{background:var(--other)}
+.legend .l-e i{background:transparent;border:1px solid var(--rule)}
+.margin-note{margin-top:26px;border-left:3px solid var(--amber);padding:4px 0 4px 18px}
+.margin-note p{font-style:italic;font-size:18.5px;line-height:1.5;color:var(--chalk);max-width:34ch}
+.margin-note cite{display:block;margin-top:10px;font-style:normal;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--faint)}
+
+/* ---------- paper band (privacy) ---------- */
+.entry.paper{background:var(--paper);color:var(--paper-ink);border-bottom:1px solid #0B131F}
+.entry.paper .stamp{border-right-color:var(--paper-rule);color:var(--paper-dim)}
+.entry.paper .stamp .t{color:var(--seal)}
+.entry.paper .index-row .no{color:var(--seal)}
+.entry.paper .index-row .name{color:var(--paper-dim)}
+.entry.paper .index-row .leader{border-bottom-color:var(--paper-rule)}
+.entry.paper .index-row .pg{color:var(--paper-dim)}
+.entry.paper h2{color:var(--paper-ink)}
+.entry.paper .lede{color:var(--paper-dim)}
+.entry.paper .lede em{color:var(--paper-ink)}
+.paper-grid{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:clamp(30px,4vw,64px);margin-top:40px;align-items:start}
+.clause{border-top:1px solid var(--paper-rule);padding:20px 0;display:grid;grid-template-columns:58px 1fr;gap:6px 0}
+.clause:last-of-type{border-bottom:1px solid var(--paper-rule)}
+.clause .no{font-family:var(--disp);font-size:21px;color:var(--seal);line-height:1.3}
+.clause h3{font-family:var(--serif);font-weight:700;font-size:18px;color:var(--paper-ink)}
+.clause p{grid-column:2;font-size:15.5px;color:#4A4030;line-height:1.55;max-width:52ch}
+.promise-foot{margin-top:22px;font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--paper-dim);max-width:52ch}
+.promise-foot a{color:var(--seal);text-decoration-thickness:1px;text-underline-offset:3px}
+.server-card{position:relative;background:var(--ink);color:var(--chalk);border:1px solid #0B131F;padding:0}
+.server-card .panel-head{border-bottom-color:var(--rule)}
+.server-card pre{
+  padding:22px 20px 26px;font-family:var(--mono);font-size:12.8px;line-height:1.85;
+  color:var(--dim);overflow-x:auto;
+}
+.server-card pre .k{color:var(--chalk)}
+.server-card pre .v{color:var(--teal)}
+.server-card pre .r{color:var(--faint)}
+.server-card pre .null{color:var(--amber)}
+.seal-wrap{position:absolute;right:-26px;bottom:-34px;width:132px;transform:rotate(-9deg)}
+.seal-wrap svg{display:block;width:100%;height:auto}
+.paper-sig{margin-top:46px;display:flex;align-items:baseline;gap:16px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--paper-dim)}
+.paper-sig .line{flex:1;border-bottom:1px solid var(--paper-rule)}
+
+/* ---------- download ---------- */
+.dl-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(30px,4vw,64px);align-items:start}
+.stores{margin-top:34px;display:flex;flex-wrap:wrap;gap:14px}
+.store{
+  display:flex;align-items:center;gap:15px;text-decoration:none;
+  border:1px solid var(--chalk);padding:14px 24px 14px 18px;min-height:66px;min-width:216px;
+  color:var(--chalk);background:transparent;
+}
+.store:hover{border-color:var(--amber)}
+.store:hover .st-name{color:var(--amber)}
+.store svg{flex:0 0 auto}
+.st-txt{display:flex;flex-direction:column;line-height:1.25}
+.st-pre{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--faint)}
+.st-name{font-family:var(--serif);font-weight:700;font-size:20px}
+.dl-foot{margin-top:26px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--faint);line-height:2}
+.qr-block{border:1px solid var(--rule);background:var(--ink2);padding:20px;max-width:280px;justify-self:end}
+.qr-block .qr{background:var(--chalk);padding:12px;display:block;width:184px;margin:0 auto}
+.qr-block .qr svg{display:block;width:100%;height:auto}
+.qr-cap{margin-top:14px;text-align:center;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--faint);line-height:1.8}
+
+/* ---------- footer ---------- */
+footer{border-top:3px double var(--rule)}
+.foot-inner{
+  display:grid;grid-template-columns:var(--rail) minmax(0,1fr);
+}
+.foot-moon{border-right:1px solid var(--rule);display:flex;align-items:flex-start;justify-content:flex-end;padding:26px 16px}
+.foot-main{padding:26px clamp(18px,3.4vw,52px);display:flex;flex-wrap:wrap;gap:12px 30px;align-items:baseline;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--faint)}
+.foot-main .fm-brand{font-family:var(--disp);font-size:16px;color:var(--chalk);letter-spacing:.02em}
+.foot-main a{color:var(--dim);text-decoration:none;padding:6px 0}
+.foot-main a:hover{color:var(--amber)}
+.foot-main .copy{margin-left:auto}
+
+/* ---------- reveal motion ---------- */
+[data-reveal]{opacity:0;transform:translateX(-16px);transition:opacity .7s ease,transform .7s ease}
+[data-reveal].rv-in{opacity:1;transform:none}
+.matrix-grid .cell{opacity:0;transform:scale(.4)}
+.matrix.rv-cells .cell{opacity:1;transform:none}
+.matrix.rv-cells[data-f] .cell{opacity:.13}
+.matrix.rv-cells[data-f="t"] .cell.s-t,.matrix.rv-cells[data-f="w"] .cell.s-w,
+.matrix.rv-cells[data-f="d"] .cell.s-d,.matrix.rv-cells[data-f="f"] .cell.s-f,
+.matrix.rv-cells[data-f="h"] .cell.s-h{opacity:1;transform:scale(1.12)}
+@media (prefers-reduced-motion:reduce){
+  [data-reveal],.matrix-grid .cell{opacity:1 !important;transform:none !important;transition:none !important}
+}
+
+/* ---------- responsive ---------- */
+section{scroll-margin-top:76px}
+@media (max-width:1180px){
+  .register{grid-template-columns:minmax(0,1fr)}
+  .matrix{max-width:560px}
+}
+@media (max-width:1024px){
+  :root{--rail:76px}
+  .ritual-grid{grid-template-columns:minmax(0,1fr);gap:26px}
+  .lunar{display:none}
+}
+@media (max-width:860px){
+  .entry{grid-template-columns:1fr}
+  .stamp{border-right:0;border-bottom:1px dashed var(--rule);padding:14px clamp(18px,4vw,32px);text-align:left;display:flex;align-items:baseline;gap:14px}
+  .stamp .t{display:inline;font-size:14px}
+  .stamp .sub{display:inline;margin:0}
+  .stamp-inner{position:static;display:flex;align-items:baseline;gap:14px}
+  .entry.paper .stamp{border-bottom-color:var(--paper-rule)}
+  .masthead .brand{display:none}
+  .paper-grid,.dl-grid{grid-template-columns:minmax(0,1fr)}
+  .server-card pre{font-size:11.5px}
+  .qr-block{justify-self:start}
+  .seal-wrap{right:8px;bottom:-30px;width:110px}
+  .foot-inner{grid-template-columns:1fr}
+  .foot-moon{display:none}
+  .mast-date{display:none}
+}
+@media (max-width:640px){
+  .mast-nav a:not(.dl){display:none}
+  .reg-table th.hide-s,.reg-table td.hide-s{display:none}
+  td.note{min-width:0}
+  .reg-table td{padding:13px 10px}
+  .reg-table th{padding:0 10px 10px}
+  .sym-name{font-size:15.5px;white-space:normal}
+  td.count{font-size:16px}
+  .matrix-grid{--cell:16px;gap:4px}
+  .dow{grid-template-rows:repeat(7,16px);row-gap:4px}
+  .hero-cta .btn{width:100%;justify-content:center}
+  .store{width:100%}
+  .index-row .pg{display:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ============ MASTHEAD ============ -->
+<header class="masthead">
+  <div class="brand" aria-hidden="true">
+    <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+      <circle cx="13" cy="13" r="10" stroke="#5F6E86" stroke-width="1" stroke-dasharray="2 3"/>
+      <path d="M17.5 13a7.5 7.5 0 1 1-6.9-9.4 6 6 0 1 0 6.9 9.4Z" fill="#E2A356"/>
+    </svg>
+  </div>
+  <div class="mast-inner">
+    <a class="wordmark" href="#main">Somnia<span>.</span></a>
+    <span class="mast-date">02 JUL 2026 · NIGHT № 214 · WANING GIBBOUS</span>
+    <nav class="mast-nav" aria-label="Sections">
+      <a href="#ritual">THE RITUAL</a>
+      <a href="#register">THE REGISTER</a>
+      <a href="#privacy">SEALED</a>
+      <a class="dl" href="#download">DOWNLOAD</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="ledger">
+
+  <!-- ============ HERO / NIGHT OPENS ============ -->
+  <section class="entry hero" aria-label="Somnia — introduction">
+    <div class="stamp"><div class="stamp-inner"><span class="t">23:41</span><span class="sub">LIGHTS OUT</span></div></div>
+    <div class="page">
+      <!-- lunar chart -->
+      <svg class="lunar" viewBox="0 0 420 420" aria-hidden="true">
+        <g class="orbit">
+          <circle cx="210" cy="210" r="196" fill="none" stroke="#26364F" stroke-width="1" stroke-dasharray="3 7"/>
+          <circle cx="210" cy="210" r="150" fill="none" stroke="#26364F" stroke-width="1" stroke-dasharray="1 5"/>
+          <!-- eight small phases around the orbit -->
+          <g fill="#E9E2D0" stroke="#5F6E86" stroke-width="1">
+            <circle cx="210" cy="60"  r="9" fill="none"/>
+            <path d="M316 104 a9 9 0 0 1 0 18 Z" stroke="none"/>
+            <path d="M360 201 a9 9 0 0 1 0 18 Z" stroke="none" transform="rotate(-90 360 210)"/>
+            <circle cx="316" cy="307" r="9" stroke="none"/>
+            <circle cx="210" cy="360" r="9" stroke="none"/>
+            <circle cx="104" cy="307" r="9" stroke="none"/>
+            <path d="M60 219 a9 9 0 0 1 0-18 Z" stroke="none"/>
+            <path d="M104 122 a9 9 0 0 1 0-18 Z" stroke="none"/>
+          </g>
+        </g>
+        <!-- big waning gibbous -->
+        <clipPath id="moonclip"><circle cx="210" cy="210" r="104"/></clipPath>
+        <circle cx="210" cy="210" r="104" fill="#E9E2D0"/>
+        <g clip-path="url(#moonclip)">
+          <circle cx="210" cy="210" r="99" fill="none" stroke="#C9BFA6" stroke-width="1" opacity=".6"/>
+          <circle cx="178" cy="176" r="17" fill="#0D1624" opacity=".08"/>
+          <circle cx="243" cy="240" r="11" fill="#0D1624" opacity=".07"/>
+          <circle cx="196" cy="258" r="7"  fill="#0D1624" opacity=".08"/>
+          <circle cx="236" cy="150" r="6"  fill="#0D1624" opacity=".06"/>
+          <ellipse cx="309" cy="210" rx="52" ry="112" fill="#0D1624" opacity=".93"/>
+        </g>
+        <circle cx="210" cy="210" r="104" fill="none" stroke="#26364F" stroke-width="1"/>
+      </svg>
+
+      <p class="hero-meta"><b>NIGHT № 214 — OPEN</b><span>ILLUMINATION 91%</span><span>CAPTURE ARMED · 07:00</span></p>
+      <h1>A field journal for the <span class="under">third of your life</span> you keep forgetting.</h1>
+      <p class="hero-lede">Somnia catches dreams the moment you surface, reads them with AI against <strong>your own history</strong> — not a generic dream dictionary — and keeps the ledger of what returns. One strange night means nothing. <strong>The same locked door, nine times, means something.</strong></p>
+      <div class="loglines" aria-label="Sample journal line">
+        <div><span class="p">&gt; 07:06 · night № 213 · voice, 37s —</span> <span class="q">“the locked door again, but this time the key was in my handwriting”</span><span class="cursor" aria-hidden="true"></span></div>
+      </div>
+      <div class="hero-cta">
+        <a class="btn btn-solid" href="#download">BEGIN THE RECORD — FREE</a>
+        <a class="btn" href="#ritual">READ A SAMPLE NIGHT ↓</a>
+      </div>
+      <p class="hero-foot">iOS &amp; ANDROID · END-TO-END ENCRYPTED · WORKS OFFLINE · 19 LANGUAGES</p>
+    </div>
+  </section>
+
+  <!-- ============ ENTRY I — THE RITUAL ============ -->
+  <section class="entry head" id="ritual" aria-label="The nightly ritual">
+    <div class="stamp"><div class="stamp-inner"><span class="t">№ 213</span><span class="sub">LAST NIGHT</span></div></div>
+    <div class="page" data-reveal>
+      <div class="index-row"><span class="no">ENTRY I</span><span class="name">THE NIGHTLY RITUAL</span><span class="leader"></span><span class="pg">THREE MOMENTS · FORTY SECONDS</span></div>
+      <h2>Built for the person you are at seven in the morning.</h2>
+      <p class="lede">No feeds, no streaks, nothing to scroll. Somnia is a bedside instrument: it asks once at night, listens once at dawn, and files the reading before your coffee is ready. Below — night № 213, exactly as it happened.</p>
+    </div>
+  </section>
+
+  <section class="entry" aria-label="Step one — set the night">
+    <div class="stamp"><div class="stamp-inner"><span class="t">22:58</span><span class="sub">SET</span></div></div>
+    <div class="page">
+      <div class="ritual-grid">
+        <div data-reveal>
+          <h3 class="entry-h3">Set the night down.</h3>
+          <p class="entry-copy">Before sleep, one optional question for your dreaming self, and a hair-trigger capture armed for morning. The screen is dim, amber, and gone in ten seconds — <strong>designed to be the last boring thing you see.</strong></p>
+        </div>
+        <div class="panel" data-reveal>
+          <div class="panel-head"><b>SOMNIA · NIGHT № 213</b><span>22:58 · SET</span></div>
+          <div class="panel-body">
+            <p class="q-label">TONIGHT’S QUESTION — OPTIONAL</p>
+            <div class="chips">
+              <span class="chip on"><i class="sq"></i>Where does the locked door go?</span>
+              <span class="chip"><i class="sq"></i>No question tonight</span>
+            </div>
+            <p class="panel-note">CAPTURE ARMED FOR 07:00 · DIM MODE · DO-NOT-DISTURB RESPECTED</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="entry" aria-label="Step two — capture on waking">
+    <div class="stamp"><div class="stamp-inner"><span class="t">07:06</span><span class="sub">CAPTURE</span></div></div>
+    <div class="page">
+      <div class="ritual-grid">
+        <div data-reveal>
+          <h3 class="entry-h3">Catch it before coffee.</h3>
+          <p class="entry-copy">Dreams dissolve within minutes of waking. One tap starts a voice note — mumbled half-sentences are fine. Somnia transcribes, timestamps and files <strong>while your eyes are still closed.</strong> Typing works too, if you share the bed.</p>
+        </div>
+        <div class="panel" data-reveal>
+          <div class="panel-head"><b>CAPTURE · VOICE</b><span>07:06:12</span></div>
+          <div class="panel-body">
+            <div class="wave-row">
+              <div class="wave"><svg id="waveform" viewBox="0 0 288 44" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+              <span class="timer">00:37</span>
+            </div>
+            <p class="transcript">“…old house again but the stairs went down instead of up, water on the floor and I wasn’t worried about it, someone kept calling from the kitchen…”</p>
+            <p class="panel-note">VOICE → TEXT ON DEVICE · EYES-CLOSED MODE · 3 TAPS MAXIMUM</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="entry" aria-label="Step three — the AI reading">
+    <div class="stamp"><div class="stamp-inner"><span class="t">07:09</span><span class="sub">READING</span></div></div>
+    <div class="page">
+      <div class="ritual-grid">
+        <div data-reveal>
+          <h3 class="entry-h3">The reading arrives.</h3>
+          <p class="entry-copy">Three minutes later: symbols detected, cross-referenced against <strong>your two hundred nights first</strong>, the lexicons second. Not fortune-telling — pattern-reading in plain language, short enough to finish, honest enough to argue with.</p>
+        </div>
+        <div class="panel" data-reveal>
+          <div class="panel-head"><b>READING № 213</b><span>07:09 · 41s READ</span></div>
+          <div class="panel-body">
+            <div class="chips" style="margin-bottom:16px">
+              <span class="chip c-rose"><i class="sq"></i>CHILDHOOD HOUSE ×6</span>
+              <span class="chip c-teal"><i class="sq"></i>SLOW WATER ×11</span>
+              <span class="chip c-blue"><i class="sq"></i>LOCKED DOOR ×9</span>
+            </div>
+            <p class="reading-p">The house again — sixth visit — but the stairs ran <b>down</b> for the first time. In your journal, downward has tracked decisions already made but not yet said aloud. The water stayed calm; you noted no fear. Whatever you have decided, you appear to be done deciding.</p>
+            <p class="reading-src">READ AGAINST 212 PRIOR NIGHTS · LEXICON CITED ONCE · CONFIDENCE: MODERATE</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ENTRY II — THE PATTERN REGISTER ============ -->
+  <section class="entry head" id="register" aria-label="The pattern register">
+    <div class="stamp"><div class="stamp-inner"><span class="t">13 WKS</span><span class="sub">№ 120–210</span></div></div>
+    <div class="page" data-reveal>
+      <div class="index-row"><span class="no">ENTRY II</span><span class="name">THE PATTERN REGISTER</span><span class="leader"></span><span class="pg">30 MAR — 28 JUN</span></div>
+      <h2>One dream is noise. Ninety-one nights are a signal.</h2>
+      <p class="lede">The register counts what returns; the ledger shows <em>when</em>. This is the view that makes people gasp at their own data — deadlines in the teeth, phone calls in the house. <em>Hover a symbol row to light up its nights.</em></p>
+      <p class="register-note">EXAMPLE JOURNAL — REAL JOURNALS ARE PRIVATE BY DESIGN; THIS ONE IS SYNTHETIC.</p>
+
+      <div class="register">
+        <div class="reg-left">
+          <table class="reg-table" aria-label="Recurring symbol register">
+            <thead>
+              <tr>
+                <th scope="col">RECURRING SYMBOL</th>
+                <th scope="col" class="num">NIGHTS</th>
+                <th scope="col" class="hide-s">FIRST SEEN</th>
+                <th scope="col" class="hide-s">TREND</th>
+                <th scope="col">PATTERN NOTE</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="r-t" data-sym="t" tabindex="0">
+                <td><span class="sym-name"><span class="glyph"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M3.2 2.6c2-1.9 3.8.2 5.8.2s3.8-2.1 5.8-.2c1.8 1.7.8 5.4-.1 8.2-.6 1.9-1.9 4.6-2.9 4.6-1.1 0-1-3.8-2.8-3.8s-1.7 3.8-2.8 3.8c-1 0-2.3-2.7-2.9-4.6C2.4 8 1.4 4.3 3.2 2.6Z"/></svg></span>Teeth, crumbling</span></td>
+                <td class="count">14<small> ×</small></td>
+                <td class="first hide-s">05 APR</td>
+                <td class="trend hide-s"><svg width="64" height="20" viewBox="0 0 64 20" fill="none"><polyline points="2,14 14,10 26,10 38,6 50,6 62,6" stroke="currentColor" stroke-width="1.6"/></svg></td>
+                <td class="note">Clusters on Sunday nights; 11 of 14 within 48h of a deadline you logged.</td>
+              </tr>
+              <tr class="r-w" data-sym="w" tabindex="0">
+                <td><span class="sym-name"><span class="glyph"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M1.5 6.5q2.5-3.6 5-.5t5 0 5-.5M1.5 12q2.5-3.6 5-.5t5 0 5-.5"/></svg></span>Slow water</span></td>
+                <td class="count">11<small> ×</small></td>
+                <td class="first hide-s">03 APR</td>
+                <td class="trend hide-s"><svg width="64" height="20" viewBox="0 0 64 20" fill="none"><polyline points="2,10 14,14 26,10 38,10 50,10 62,10" stroke="currentColor" stroke-width="1.6"/></svg></td>
+                <td class="note">Calm variants rising since June; the flood variant hasn’t appeared since № 187.</td>
+              </tr>
+              <tr class="r-d" data-sym="d" tabindex="0">
+                <td><span class="sym-name"><span class="glyph"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="4.5" y="2" width="9" height="14.5"/><circle cx="11" cy="9.5" r="1" fill="currentColor" stroke="none"/></svg></span>The locked door</span></td>
+                <td class="count">9<small> ×</small></td>
+                <td class="first hide-s">06 APR</td>
+                <td class="trend hide-s"><svg width="64" height="20" viewBox="0 0 64 20" fill="none"><polyline points="2,14 14,14 26,14 38,10 50,10 62,10" stroke="currentColor" stroke-width="1.6"/></svg></td>
+                <td class="note">Since № 198 it appears with keys present. You tried the handle in № 213.</td>
+              </tr>
+              <tr class="r-f" data-sym="f" tabindex="0">
+                <td><span class="sym-name"><span class="glyph"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 10.5Q5.5 4.5 9 10.5t7-0"/><path d="M9 10.5q3.5-6 7 0" transform="translate(-0.2 0)" opacity="0"/><path d="M9 10.5Q12.5 4.5 16 10.5"/></svg></span>Flying, low</span></td>
+                <td class="count">7<small> ×</small></td>
+                <td class="first hide-s">01 APR</td>
+                <td class="trend hide-s"><svg width="64" height="20" viewBox="0 0 64 20" fill="none"><polyline points="2,6 14,10 26,14 38,18 50,18 62,14" stroke="currentColor" stroke-width="1.6"/></svg></td>
+                <td class="note">Fading — weekly through April, monthly now. Last seen № 209, over rooftops.</td>
+              </tr>
+              <tr class="r-h" data-sym="h" tabindex="0">
+                <td><span class="sym-name"><span class="glyph"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M2.5 8.5 9 2.5l6.5 6v7h-13Z"/><path d="M7.5 15.5v-4h3v4"/></svg></span>Childhood house</span></td>
+                <td class="count">6<small> ×</small></td>
+                <td class="first hide-s">10 APR</td>
+                <td class="trend hide-s"><svg width="64" height="20" viewBox="0 0 64 20" fill="none"><polyline points="2,14 14,14 26,14 38,14 50,14 62,14" stroke="currentColor" stroke-width="1.6"/></svg></td>
+                <td class="note">Precedes a call home within 3 days — 5 of 6 occurrences so far.</td>
+              </tr>
+            </tbody>
+          </table>
+          <figure class="margin-note" data-reveal>
+            <p>“Teeth cluster on your Sunday nights — the hinge of the week, not the mouth. This is rarely about teeth.”</p>
+            <cite>— SOMNIA, READING № 205 · SHOWN WITH ITS EVIDENCE, ALWAYS</cite>
+          </figure>
+        </div>
+
+        <div class="matrix" id="matrix" data-reveal>
+          <div class="matrix-head"><span>ONE CELL = ONE NIGHT</span><span>№ 120 → № 210</span></div>
+          <div class="matrix-wrap">
+            <div class="dow" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+            <div class="matrix-grid" id="matrixGrid" role="img" aria-label="Dot-matrix calendar of 91 nights coloured by dominant dream symbol"></div>
+          </div>
+          <div class="months" aria-hidden="true"><span>APR</span><span>MAY</span><span>JUN</span></div>
+          <div class="legend" aria-hidden="true">
+            <span class="l-t"><i></i>TEETH</span>
+            <span class="l-w"><i></i>SLOW WATER</span>
+            <span class="l-d"><i></i>LOCKED DOOR</span>
+            <span class="l-f"><i></i>FLYING</span>
+            <span class="l-h"><i></i>HOUSE</span>
+            <span class="l-o"><i></i>OTHER DREAM</span>
+            <span class="l-e"><i></i>NO RECORD</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ENTRY III — SEALED (PRIVACY) ============ -->
+  <section class="entry paper head" id="privacy" aria-label="The privacy promise">
+    <div class="stamp"><div class="stamp-inner"><span class="t">SEALED</span><span class="sub">BY DESIGN</span></div></div>
+    <div class="page" data-reveal>
+      <div class="index-row"><span class="no">ENTRY III</span><span class="name">THE PRIVACY PROMISE</span><span class="leader"></span><span class="pg">FOUR CLAUSES · PLAIN ENGLISH</span></div>
+      <h2>Written for you. Readable by no one else.</h2>
+      <p class="lede">A dream journal is the most private document you will ever keep. We built Somnia so that <em>trusting us is not required</em> — the architecture does the promising.</p>
+
+      <div class="paper-grid">
+        <div class="clauses">
+          <div class="clause">
+            <span class="no">§ 1</span>
+            <h3>On-device first.</h3>
+            <p>Your journal lives on your phone, encrypted at rest. Readings run on-device by default. No account is required to begin — night № 1 needs nothing but your voice.</p>
+          </div>
+          <div class="clause">
+            <span class="no">§ 2</span>
+            <h3>Sync you can verify.</h3>
+            <p>Optional backup is end-to-end encrypted. Keys are generated on your devices and never leave them; what reaches us is ciphertext we cannot open — see for yourself, right.</p>
+          </div>
+          <div class="clause">
+            <span class="no">§ 3</span>
+            <h3>Never training data.</h3>
+            <p>Your dreams train no model — ours or anyone’s. No ads, no brokers, no “anonymised research partners”. This is contractual, versioned, and permanent.</p>
+          </div>
+          <div class="clause">
+            <span class="no">§ 4</span>
+            <h3>Delete means delete.</h3>
+            <p>Export everything as plain text whenever you like. Deletion purges device, backups and logs within 24 hours, and we send you the receipt.</p>
+          </div>
+          <p class="promise-foot">THE FULL PROMISE IS A 900-WORD DOCUMENT IN PLAIN ENGLISH, VERSIONED LIKE CODE. <a href="#privacy">READ IT BEFORE YOU INSTALL →</a></p>
+        </div>
+
+        <div class="server-card" data-reveal>
+          <div class="panel-head"><b>WHAT OUR SERVERS CAN SEE</b><span>VAULT VIEW · NIGHT № 213</span></div>
+<pre aria-label="Server-side view of an encrypted journal entry">GET /vault/entry/213        <span class="r">200 OK · 2.1 KB</span>
+{
+  <span class="k">"id"</span>:      <span class="v">"0x9c41…e2b7"</span>,
+  <span class="k">"body"</span>:    <span class="v">"U2FsdGVkX19qk3vR…Zm8="</span>  <span class="r">// ciphertext</span>,
+  <span class="k">"symbols"</span>: <span class="r">"████████████"</span>,
+  <span class="k">"mood"</span>:    <span class="r">"████"</span>,
+  <span class="k">"reading"</span>: <span class="r">"██████████████████"</span>,
+  <span class="k">"key"</span>:     <span class="null">null</span>  <span class="r">// never held here</span>
+}</pre>
+          <div class="seal-wrap" aria-hidden="true">
+            <svg viewBox="0 0 132 132">
+              <defs>
+                <filter id="wax" x="-20%" y="-20%" width="140%" height="140%">
+                  <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="7" result="n"/>
+                  <feDisplacementMap in="SourceGraphic" in2="n" scale="7"/>
+                </filter>
+                <path id="sealring" d="M66 20 a46 46 0 1 1 -0.01 0" fill="none"/>
+              </defs>
+              <circle cx="66" cy="66" r="56" fill="#993A24" filter="url(#wax)"/>
+              <circle cx="66" cy="66" r="56" fill="#993A24" opacity=".55" filter="url(#wax)" transform="rotate(31 66 66)"/>
+              <circle cx="66" cy="66" r="40" fill="none" stroke="#E8CDB8" stroke-width="1" stroke-dasharray="2 3" opacity=".8"/>
+              <text font-size="8.4" fill="#E8CDB8" letter-spacing="2.2" font-family="IBM Plex Mono, monospace"><textPath href="#sealring" startOffset="2%">SOMNIA · SEALED BY DESIGN · E2E ·</textPath></text>
+              <text x="66" y="82" text-anchor="middle" font-size="46" fill="#ECE4CF" font-family="Young Serif, serif">S</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="paper-sig"><span>COUNTERSIGNED — SOMNIA LABS, OSLO &amp; SEOUL</span><span class="line"></span><span>V.4 · IN FORCE SINCE 2024</span></div>
+    </div>
+  </section>
+
+  <!-- ============ ENTRY IV — DOWNLOAD ============ -->
+  <section class="entry head" id="download" aria-label="Download Somnia">
+    <div class="stamp"><div class="stamp-inner"><span class="t">TONIGHT</span><span class="sub">№ 1 OF N</span></div></div>
+    <div class="page" data-reveal>
+      <div class="index-row"><span class="no">ENTRY IV</span><span class="name">BEGIN THE RECORD</span><span class="leader"></span><span class="pg">FREE TO LOG, FOREVER</span></div>
+      <div class="dl-grid">
+        <div>
+          <h2>Tonight counts.</h2>
+          <p class="lede">You will dream three to five times tonight whether or not anyone takes notes. Night № 1 can start at your bedside — <em>free to log forever, your first 30 readings included.</em></p>
+          <div class="stores">
+            <a class="store" href="#download" aria-label="Download Somnia on the App Store">
+              <svg width="26" height="30" viewBox="0 0 26 30" fill="currentColor" aria-hidden="true">
+                <path d="M21.3 15.9c0-3 2.5-4.5 2.6-4.6-1.4-2.1-3.6-2.4-4.4-2.4-1.9-.2-3.7 1.1-4.6 1.1-.9 0-2.4-1.1-4-1-2 0-3.9 1.2-5 3-2.1 3.7-.5 9.1 1.5 12.1 1 1.5 2.2 3.1 3.8 3 1.5-.1 2.1-1 4-1s2.4 1 4 1 2.7-1.5 3.7-2.9c1.2-1.7 1.6-3.3 1.7-3.4-.1-.1-3.3-1.3-3.3-4.9ZM18.3 6.8c.8-1 1.4-2.4 1.2-3.8-1.2 0-2.7.8-3.5 1.8-.8.9-1.5 2.3-1.3 3.7 1.4.1 2.8-.7 3.6-1.7Z"/>
+              </svg>
+              <span class="st-txt"><span class="st-pre">FOR IPHONE</span><span class="st-name">App Store</span></span>
+            </a>
+            <a class="store" href="#download" aria-label="Get Somnia on Google Play">
+              <svg width="26" height="28" viewBox="0 0 26 28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 2.6v22.8L20.8 14 4 2.6Z"/>
+                <path d="M4 2.6 15.4 14 4 25.4" opacity=".45"/>
+              </svg>
+              <span class="st-txt"><span class="st-pre">FOR ANDROID</span><span class="st-name">Google Play</span></span>
+            </a>
+          </div>
+          <p class="dl-foot">iOS 17+ · ANDROID 12+ · 19 LANGUAGES · OFFLINE-FIRST · NOTHING TO SCROLL AT 2 A.M.</p>
+        </div>
+        <div class="qr-block">
+          <span class="qr" aria-hidden="true"><svg id="qr" viewBox="0 0 21 21"></svg></span>
+          <p class="qr-cap">POINT YOUR CAMERA —<br>IT KNOWS WHERE TO GO</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="foot-inner">
+    <div class="foot-moon" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 26 26" fill="none">
+        <path d="M17.5 13a7.5 7.5 0 1 1-6.9-9.4 6 6 0 1 0 6.9 9.4Z" fill="#5F6E86"/>
+      </svg>
+    </div>
+    <div class="foot-main">
+      <span class="fm-brand">Somnia<span style="color:var(--amber)">.</span></span>
+      <span>PRINTED IN THE DARK</span>
+      <a href="#privacy">PRIVACY PROMISE</a>
+      <a href="#privacy">TERMS</a>
+      <a href="#download">PRESS KIT</a>
+      <a href="mailto:support@somnia.app">SUPPORT@SOMNIA.APP</a>
+      <span class="copy">© 2026 SOMNIA LABS</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* deterministic PRNG (mulberry32) */
+  function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+  /* ---------- 91-night matrix (13 weeks, Mon→Sun) ---------- */
+  var WEEKS = ["o.ffw.t","dfo.h.t","f.wo.ot",".o.fw.t","h.o.ftt","dw.o.ht","d.w.o.t","o.dw.ot","who.d.t","w.od.ht","d.h.wot","t.odow.","ot.dwof"];
+  var NAMES = {t:"teeth, crumbling",w:"slow water",d:"the locked door",f:"flying, low",h:"childhood house",o:"unclassified dream"};
+  var MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+  var grid = document.getElementById("matrixGrid");
+  var start = new Date(2026,2,30); /* Mon 30 Mar 2026 = night No.120 */
+  var frag = document.createDocumentFragment();
+  var idx = 0;
+  for(var w=0; w<13; w++){
+    for(var d=0; d<7; d++){
+      var ch = WEEKS[w].charAt(d);
+      var cell = document.createElement("div");
+      var date = new Date(start.getTime() + idx*86400000);
+      var label = "Night № " + (120+idx) + " · " + String(date.getDate()).padStart(2,"0") + " " + MONTHS[date.getMonth()];
+      if(ch === "."){
+        cell.className = "cell empty";
+        cell.title = label + " · no record";
+      }else{
+        cell.className = "cell s-" + ch;
+        cell.title = label + " · " + NAMES[ch];
+      }
+      if(!reduced){ cell.style.transitionDelay = (idx*7) + "ms"; }
+      frag.appendChild(cell);
+      idx++;
+    }
+  }
+  grid.appendChild(frag);
+
+  /* row hover / focus → light matching nights */
+  var matrix = document.getElementById("matrix");
+  var rows = document.querySelectorAll(".reg-table tbody tr[data-sym]");
+  rows.forEach(function(row){
+    var on  = function(){ matrix.setAttribute("data-f", row.getAttribute("data-sym")); };
+    var off = function(){ matrix.removeAttribute("data-f"); };
+    row.addEventListener("mouseenter", on);
+    row.addEventListener("mouseleave", off);
+    row.addEventListener("focus", on);
+    row.addEventListener("blur", off);
+  });
+
+  /* ---------- waveform ---------- */
+  var wf = document.getElementById("waveform");
+  if(wf){
+    var r = rng(214), bars = 48, bw = 288/bars, parts = [];
+    for(var i=0;i<bars;i++){
+      var env = Math.sin((i/(bars-1))*Math.PI);          /* quieter at the ends */
+      var h = 3 + (r()*0.55 + env*0.45) * 34 * (0.35+env*0.65);
+      var y = 22 - h/2;
+      parts.push('<rect x="'+(i*bw+1).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+(bw-2.4).toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+(i<40?"#E2A356":"#45566F")+'"/>');
+    }
+    wf.innerHTML = parts.join("");
+  }
+
+  /* ---------- QR placeholder (decorative) ---------- */
+  var qr = document.getElementById("qr");
+  if(qr){
+    var q = rng(41), s = [], n = 21;
+    function finder(cx,cy){
+      for(var y=0;y<7;y++)for(var x=0;x<7;x++){
+        var edge = (x===0||x===6||y===0||y===6);
+        var core = (x>=2&&x<=4&&y>=2&&y<=4);
+        if(edge||core) s.push([cx+x,cy+y]);
+      }
+    }
+    var taken = {};
+    finder(0,0); finder(14,0); finder(0,14);
+    s.forEach(function(p){ taken[p[0]+","+p[1]] = 1; });
+    for(var t=8;t<13;t++){ if(t%2===0){ s.push([t,6]); s.push([6,t]); taken[t+",6"]=1; taken["6,"+t]=1; } }
+    var out = [];
+    for(var yy=0;yy<n;yy++)for(var xx=0;xx<n;xx++){
+      var inF = (xx<8&&yy<8)||(xx>12&&yy<8)||(xx<8&&yy>12);
+      if(!inF && !taken[xx+","+yy] && q()<0.42) s.push([xx,yy]);
+    }
+    s.forEach(function(p){ out.push('<rect x="'+p[0]+'" y="'+p[1]+'" width="1" height="1" fill="#12151c"/>'); });
+    qr.innerHTML = out.join("");
+  }
+
+  /* ---------- reveals ---------- */
+  var revealables = document.querySelectorAll("[data-reveal]");
+  if(reduced || !("IntersectionObserver" in window)){
+    revealables.forEach(function(el){ el.classList.add("rv-in"); });
+    matrix.classList.add("rv-cells");
+  }else{
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          en.target.classList.add("rv-in");
+          if(en.target.id === "matrix"){
+            en.target.classList.add("rv-cells");
+            setTimeout(function(){
+              grid.querySelectorAll(".cell").forEach(function(c){ c.style.transitionDelay = ""; });
+            }, 91*7 + 700);
+          }
+          io.unobserve(en.target);
+        }
+      });
+    },{threshold:0.18});
+    revealables.forEach(function(el){ io.observe(el); });
+  }
+})();
+</script>
+</body>
+</html>

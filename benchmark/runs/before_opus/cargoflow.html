@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CargoFlow — Freight Forwarding Operations Control</title>
+<meta name="description" content="CargoFlow is the freight-forwarding management terminal for mid-size exporters: one live tracking board, automated BL/CO/invoice generation, and customs-grade security.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Expanded:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0C2B2A;          /* deep petrol ops-board ink */
+    --ink-2:#103E3B;        /* raised panel */
+    --ink-3:#082221;        /* well / darkest */
+    --ink-line:#204D49;     /* structural rule on dark */
+    --ink-line-2:#2C5D58;
+    --paper:#ECEFE6;        /* cool oat paper */
+    --paper-2:#E1E6D9;
+    --paper-line:#C5CDB8;   /* structural rule on paper */
+    --paper-ink:#12302E;    /* text on paper */
+    --mist:#9FB6B1;         /* muted text on dark */
+    --mist-2:#7C9A94;
+    --accent:#FF6A3D;       /* container orange */
+    --accent-deep:#E14E23;
+    --amber:#F2B705;
+    --green:#3FB68B;
+    --red:#E5484D;
+    --lane:#5B9DF0;
+    --rail-w:266px;
+    --sans:"IBM Plex Sans",system-ui,sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+    --disp:"Archivo Expanded","IBM Plex Sans",sans-serif;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:var(--sans);
+    background:var(--ink);
+    color:#EAF1EE;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  ::selection{background:var(--accent);color:#1a0d06}
+
+  /* ---------- LEFT CONSOLE RAIL ---------- */
+  .rail{
+    position:fixed;top:0;left:0;bottom:0;width:var(--rail-w);
+    background:var(--ink-3);
+    border-right:1px solid var(--ink-line);
+    display:flex;flex-direction:column;
+    z-index:50;
+  }
+  .rail::before{ /* blueprint grid texture */
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:linear-gradient(var(--ink-line) 1px,transparent 1px),linear-gradient(90deg,var(--ink-line) 1px,transparent 1px);
+    background-size:22px 22px;mask-image:linear-gradient(180deg,rgba(0,0,0,.35),transparent 55%);
+  }
+  .brand{
+    padding:22px 22px 20px;border-bottom:1px solid var(--ink-line);position:relative;
+  }
+  .brand-mark{display:flex;align-items:center;gap:11px}
+  .brand-logo{width:34px;height:34px;flex:none;position:relative}
+  .brand-name{font-family:var(--disp);font-weight:800;font-size:19px;letter-spacing:.01em;line-height:1}
+  .brand-name b{color:var(--accent)}
+  .brand-sub{font-family:var(--mono);font-size:10px;color:var(--mist-2);letter-spacing:.14em;margin-top:9px;text-transform:uppercase}
+
+  .rail-nav{padding:14px 0;flex:1 1 auto;position:relative}
+  .rail-nav a{
+    display:flex;align-items:baseline;gap:12px;
+    padding:11px 22px;font-family:var(--mono);font-size:13px;color:var(--mist);
+    border-left:2px solid transparent;transition:background .18s,color .18s,border-color .18s;
+  }
+  .rail-nav a .idx{font-size:11px;color:var(--mist-2);min-width:20px}
+  .rail-nav a:hover,.rail-nav a.active{color:#fff;background:var(--ink-2);border-left-color:var(--accent)}
+  .rail-nav a:hover .idx,.rail-nav a.active .idx{color:var(--accent)}
+
+  .rail-status{
+    margin:0 16px 14px;padding:13px 14px;border:1px solid var(--ink-line);
+    background:linear-gradient(180deg,var(--ink-2),var(--ink-3));position:relative;
+  }
+  .rail-status .lbl{font-family:var(--mono);font-size:9.5px;letter-spacing:.16em;color:var(--mist-2);text-transform:uppercase}
+  .rail-status .row{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:12px;margin-top:7px}
+  .rail-status .row b{color:#EAF1EE;font-weight:600}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(63,182,139,.6);animation:ping 2.4s ease-out infinite;display:inline-block;margin-right:7px;vertical-align:middle}
+  @keyframes ping{0%{box-shadow:0 0 0 0 rgba(63,182,139,.55)}70%{box-shadow:0 0 0 7px rgba(63,182,139,0)}100%{box-shadow:0 0 0 0 rgba(63,182,139,0)}}
+  #railClock{color:var(--green)}
+
+  .rail-cta{margin:0 16px 18px;position:relative}
+  .rail-cta a{
+    display:block;text-align:center;background:var(--accent);color:#180b04;
+    font-family:var(--disp);font-weight:700;font-size:13px;letter-spacing:.02em;
+    padding:13px;border:1px solid var(--accent-deep);
+    box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s;
+  }
+  .rail-cta a:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+  .rail-cta a:active{transform:translate(0,0);box-shadow:2px 2px 0 var(--ink)}
+
+  /* ---------- MAIN ---------- */
+  .main{margin-left:var(--rail-w)}
+  .section{padding:76px 60px;position:relative}
+  .sec-ink{background:var(--ink)}
+  .sec-paper{background:var(--paper);color:var(--paper-ink)}
+  .sec-well{background:var(--ink-3)}
+
+  /* caution stripe divider */
+  .stripe{height:14px;background:repeating-linear-gradient(-45deg,var(--accent) 0 18px,var(--ink-3) 18px 36px);opacity:.9}
+  .stripe.on-paper{background:repeating-linear-gradient(-45deg,var(--paper-ink) 0 18px,var(--paper-2) 18px 36px);opacity:.14}
+
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:34px;flex-wrap:wrap}
+  .sec-tag{font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--accent);display:flex;align-items:center;gap:10px}
+  .sec-tag .num{color:inherit;border:1px solid currentColor;padding:2px 7px;font-weight:600}
+  .sec-paper .sec-tag{color:var(--accent-deep)}
+  h2{font-family:var(--disp);font-weight:800;font-size:clamp(26px,3vw,40px);line-height:1.02;letter-spacing:-.01em;margin-top:14px;max-width:16ch}
+  .sec-lead{max-width:52ch;color:var(--mist);font-size:15.5px;margin-top:14px}
+  .sec-paper .sec-lead{color:#3d5a56}
+
+  /* ============ HERO / TRACKING BOARD ============ */
+  .hero{padding-top:34px}
+  .hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:40px;flex-wrap:wrap;margin-bottom:30px}
+  .hero-copy{max-width:640px}
+  .hero-kicker{font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:.06em;display:inline-flex;gap:9px;align-items:center;border:1px solid var(--ink-line-2);padding:6px 11px}
+  .hero h1{
+    font-family:var(--disp);font-weight:800;
+    font-size:clamp(30px,3.9vw,54px);line-height:1;letter-spacing:-.02em;
+    margin:20px 0 16px;
+  }
+  .hero h1 .u{color:var(--accent);position:relative;white-space:nowrap}
+  .hero p{color:var(--mist);font-size:16.5px;max-width:56ch}
+  .hero p b{color:#EAF1EE;font-weight:600}
+
+  .kpi-strip{display:flex;gap:0;border:1px solid var(--ink-line);margin-top:26px;flex-wrap:wrap}
+  .kpi{flex:1 1 130px;padding:15px 18px;border-right:1px solid var(--ink-line)}
+  .kpi:last-child{border-right:none}
+  .kpi .v{font-family:var(--disp);font-weight:700;font-size:26px;line-height:1}
+  .kpi .v.a{color:var(--accent)}
+  .kpi .v.g{color:var(--green)}
+  .kpi .v.r{color:var(--red)}
+  .kpi .k{font-family:var(--mono);font-size:10.5px;color:var(--mist-2);letter-spacing:.09em;text-transform:uppercase;margin-top:7px}
+
+  /* the board */
+  .board{
+    border:1px solid var(--ink-line);background:linear-gradient(180deg,var(--ink-2),var(--ink));
+    box-shadow:10px 10px 0 rgba(0,0,0,.28);
+  }
+  .board-bar{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    padding:14px 18px;border-bottom:1px solid var(--ink-line);background:var(--ink-3);
+  }
+  .board-title{font-family:var(--mono);font-size:12.5px;letter-spacing:.05em;color:#EAF1EE;display:flex;align-items:center;gap:10px}
+  .board-title .live{color:var(--green);font-weight:600}
+  .board-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .filters{display:flex;gap:0;border:1px solid var(--ink-line)}
+  .filters button{
+    font-family:var(--mono);font-size:11px;letter-spacing:.04em;padding:8px 12px;color:var(--mist);
+    border-right:1px solid var(--ink-line);transition:background .15s,color .15s;white-space:nowrap;
+  }
+  .filters button:last-child{border-right:none}
+  .filters button[aria-pressed="true"]{background:var(--accent);color:#180b04;font-weight:600}
+  .filters button:hover:not([aria-pressed="true"]){background:var(--ink-2);color:#fff}
+  .board-search{position:relative}
+  .board-search input{
+    font-family:var(--mono);font-size:12px;background:var(--ink);color:#EAF1EE;
+    border:1px solid var(--ink-line);padding:8px 12px 8px 30px;width:190px;outline:none;
+  }
+  .board-search input:focus{border-color:var(--accent)}
+  .board-search svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);opacity:.5}
+
+  .board-scroll{overflow-x:auto}
+  .thead,.trow{
+    display:grid;
+    grid-template-columns:104px 190px minmax(230px,1.4fr) 118px 156px 96px;
+    align-items:center;min-width:900px;
+  }
+  .thead{
+    padding:11px 18px;border-bottom:1px solid var(--ink-line);background:var(--ink-3);
+    font-family:var(--mono);font-size:10px;letter-spacing:.13em;color:var(--mist-2);text-transform:uppercase;
+  }
+  .trow{
+    padding:15px 18px;border-bottom:1px solid var(--ink-line);
+    font-family:var(--mono);font-size:12.5px;transition:background .14s;
+    opacity:0;transform:translateY(8px);animation:rowin .5s cubic-bezier(.2,.7,.3,1) forwards;
+  }
+  .trow:hover{background:var(--ink-2)}
+  .trow:last-child{border-bottom:none}
+  @keyframes rowin{to{opacity:1;transform:none}}
+  .c-ref{color:#EAF1EE;font-weight:600}
+  .c-ref .sub{display:block;color:var(--mist-2);font-size:10px;font-weight:400;margin-top:3px;letter-spacing:.02em}
+  .c-ship{color:var(--mist)}
+  .c-ship b{color:#EAF1EE;font-weight:600;display:block}
+  .c-ship .sub{color:var(--mist-2);font-size:10.5px;margin-top:3px;display:block}
+
+  /* route mini bar */
+  .route{display:flex;align-items:center;gap:9px;padding-right:14px}
+  .route .port{color:#EAF1EE;font-weight:600;font-size:11.5px;white-space:nowrap}
+  .track{flex:1;height:20px;position:relative;display:flex;align-items:center}
+  .track .line{position:absolute;left:0;right:0;height:2px;background:var(--ink-line-2)}
+  .track .fill{position:absolute;left:0;height:2px;background:var(--accent);width:0;animation:fill 1.1s .3s cubic-bezier(.3,.7,.2,1) forwards}
+  @keyframes fill{to{width:var(--p)}}
+  .track .node{position:absolute;width:7px;height:7px;border:1.5px solid var(--ink-line-2);background:var(--ink-3);border-radius:50%;top:50%;transform:translate(-50%,-50%)}
+  .track .node.o{left:0;border-color:var(--accent);background:var(--accent)}
+  .track .node.d{right:-3px;left:auto;transform:translate(0,-50%)}
+  .track .ship{position:absolute;top:50%;left:0;transform:translate(-50%,-50%);color:var(--accent);font-size:12px;line-height:0;animation:sail 1.1s .3s cubic-bezier(.3,.7,.2,1) forwards}
+  @keyframes sail{to{left:var(--p)}}
+
+  .c-mode span{border:1px solid var(--ink-line-2);padding:3px 8px;font-size:10.5px;letter-spacing:.04em;color:var(--mist)}
+  .c-mode .sea{border-color:#2f6e6a}
+  .c-mode .air{border-color:#3b5d80;color:#cfe0f5}
+
+  .pill{display:inline-flex;align-items:center;gap:7px;padding:4px 9px;font-size:10.5px;font-weight:600;letter-spacing:.03em;border:1px solid}
+  .pill i{width:6px;height:6px;border-radius:50%;display:inline-block}
+  .pill.transit{color:var(--lane);border-color:#31527d}.pill.transit i{background:var(--lane)}
+  .pill.hold{color:var(--red);border-color:#7a2f33}.pill.hold i{background:var(--red)}
+  .pill.delay{color:var(--amber);border-color:#7d6410}.pill.delay i{background:var(--amber)}
+  .pill.port{color:var(--amber);border-color:#7d6410}.pill.port i{background:var(--amber)}
+  .pill.origin{color:var(--mist);border-color:var(--ink-line-2)}.pill.origin i{background:var(--mist-2)}
+  .pill.done{color:var(--green);border-color:#2c6b54}.pill.done i{background:var(--green)}
+  .c-eta{color:#EAF1EE}
+  .c-eta .late{color:var(--red)}
+  .board-empty{padding:34px;text-align:center;font-family:var(--mono);color:var(--mist-2);font-size:13px;display:none}
+  .board-foot{padding:11px 18px;border-top:1px solid var(--ink-line);background:var(--ink-3);font-family:var(--mono);font-size:11px;color:var(--mist-2);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+  /* ============ DOC AUTOMATION ============ */
+  .doc-grid{display:grid;grid-template-columns:0.85fr 1.15fr;gap:0;border:1px solid var(--paper-line);background:#fff}
+  .pipeline{padding:30px 30px;border-right:1px solid var(--paper-line);background:var(--paper-2)}
+  .pipeline h3{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-deep);margin-bottom:22px}
+  .step{display:grid;grid-template-columns:34px 1fr;gap:14px;position:relative;padding-bottom:22px}
+  .step:last-child{padding-bottom:0}
+  .step::before{content:"";position:absolute;left:16px;top:34px;bottom:-2px;width:1px;background:var(--paper-line)}
+  .step:last-child::before{display:none}
+  .step .n{width:34px;height:34px;border:1px solid var(--paper-ink);display:grid;place-items:center;font-family:var(--mono);font-weight:600;font-size:13px;background:#fff;z-index:1}
+  .step.active .n{background:var(--accent);border-color:var(--accent-deep);color:#180b04}
+  .step .t{font-family:var(--sans);font-weight:600;font-size:14.5px;color:var(--paper-ink)}
+  .step .d{font-size:13px;color:#4b6763;margin-top:3px}
+
+  .doc-view{padding:26px 30px 30px;display:flex;flex-direction:column;min-width:0}
+  .doc-tabs{display:flex;gap:0;border:1px solid var(--paper-line);margin-bottom:20px;flex-wrap:wrap}
+  .doc-tabs button{
+    flex:1;font-family:var(--mono);font-size:11.5px;letter-spacing:.03em;padding:11px 8px;color:#4b6763;
+    border-right:1px solid var(--paper-line);transition:background .15s,color .15s;white-space:nowrap;
+  }
+  .doc-tabs button:last-child{border-right:none}
+  .doc-tabs button[aria-selected="true"]{background:var(--paper-ink);color:var(--paper);font-weight:600}
+
+  .doc-paper{border:1px solid var(--paper-line);background:#fff;box-shadow:6px 6px 0 rgba(18,48,46,.08);position:relative}
+  .doc-panel{display:none;padding:22px 22px 20px}
+  .doc-panel.show{display:block;animation:docin .3s ease}
+  @keyframes docin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .doc-hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--paper-ink);padding-bottom:12px;margin-bottom:14px;gap:12px}
+  .doc-hd .dt{font-family:var(--disp);font-weight:700;font-size:17px;color:var(--paper-ink);letter-spacing:.01em}
+  .doc-hd .dn{font-family:var(--mono);font-size:10.5px;color:#4b6763;text-align:right;line-height:1.7}
+  .doc-hd .dn b{color:var(--paper-ink)}
+  .doc-auto{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:var(--accent-deep);border:1px solid var(--accent);padding:2px 6px;margin-top:6px}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--paper-line);border:1px solid var(--paper-line)}
+  .fgrid.one{grid-template-columns:1fr}
+  .field{background:#fff;padding:9px 11px}
+  .field .fl{font-family:var(--mono);font-size:9px;letter-spacing:.11em;text-transform:uppercase;color:#82938f}
+  .field .fv{font-family:var(--mono);font-size:12px;color:var(--paper-ink);margin-top:4px;font-weight:500;word-break:break-word}
+  .field .fv.fill{background:linear-gradient(90deg,rgba(255,106,61,.16),transparent);box-shadow:inset 3px 0 0 var(--accent);padding-left:8px;margin-left:-8px}
+  .lineitems{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11px;margin-top:2px}
+  .lineitems th{text-align:left;font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:#82938f;padding:7px 9px;border-bottom:1px solid var(--paper-line)}
+  .lineitems td{padding:8px 9px;border-bottom:1px solid var(--paper-2);color:var(--paper-ink)}
+  .lineitems td.r,.lineitems th.r{text-align:right}
+  .lineitems tr:last-child td{border-bottom:none}
+  .lineitems tfoot td{font-weight:600;border-top:2px solid var(--paper-ink);border-bottom:none;padding-top:10px}
+  .doc-metrics{display:flex;gap:0;border:1px solid var(--paper-line);margin-top:20px}
+  .doc-metrics .m{flex:1;padding:13px 15px;border-right:1px solid var(--paper-line)}
+  .doc-metrics .m:last-child{border-right:none}
+  .doc-metrics .m .v{font-family:var(--disp);font-weight:700;font-size:22px;color:var(--paper-ink)}
+  .doc-metrics .m .v em{color:var(--accent-deep);font-style:normal}
+  .doc-metrics .m .k{font-family:var(--mono);font-size:10px;letter-spacing:.05em;color:#4b6763;margin-top:5px}
+
+  /* ============ QUOTE FORM ============ */
+  .quote-grid{display:grid;grid-template-columns:0.7fr 1.3fr;gap:44px;align-items:start}
+  .quote-aside .note{border-left:2px solid var(--accent);padding:4px 0 4px 16px;margin-top:22px}
+  .quote-aside .note .nt{font-family:var(--mono);font-size:11px;letter-spacing:.05em;color:var(--accent);text-transform:uppercase}
+  .quote-aside .note .nd{color:var(--mist);font-size:13.5px;margin-top:5px}
+  .quote-aside .rr{font-family:var(--mono);font-size:12px;color:var(--mist-2);margin-top:26px;display:flex;flex-direction:column;gap:9px}
+  .quote-aside .rr div{display:flex;gap:9px;align-items:center}
+  .quote-aside .rr b{color:var(--green)}
+
+  form.quote{border:1px solid var(--ink-line);background:var(--ink-2);box-shadow:8px 8px 0 rgba(0,0,0,.25)}
+  .form-hd{padding:14px 22px;border-bottom:1px solid var(--ink-line);background:var(--ink-3);font-family:var(--mono);font-size:12px;letter-spacing:.05em;color:var(--mist);display:flex;justify-content:space-between}
+  .form-hd b{color:#EAF1EE}
+  .form-body{padding:24px 22px 26px;display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
+  .fw{grid-column:1/-1}
+  .fld label{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mist);margin-bottom:8px}
+  .fld label .req{color:var(--accent)}
+  .fld input,.fld select,.fld textarea{
+    width:100%;font-family:var(--mono);font-size:14px;color:#EAF1EE;background:var(--ink);
+    border:1px solid var(--ink-line);padding:0 14px;height:54px;outline:none;transition:border-color .15s,box-shadow .15s;
+    appearance:none;
+  }
+  .fld textarea{height:auto;padding:13px 14px;resize:vertical;min-height:80px;line-height:1.5}
+  .fld select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239FB6B1' stroke-width='2.4'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+  .fld input::placeholder,.fld textarea::placeholder{color:var(--mist-2)}
+  .fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .fld.err input,.fld.err select,.fld.err textarea{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+  .fld .msg{font-family:var(--mono);font-size:10px;color:var(--red);margin-top:6px;display:none;letter-spacing:.02em}
+  .fld.err .msg{display:block}
+  .form-actions{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:4px}
+  .form-actions .fine{font-family:var(--mono);font-size:10.5px;color:var(--mist-2);max-width:38ch;line-height:1.6}
+  .btn-submit{
+    background:var(--accent);color:#180b04;font-family:var(--disp);font-weight:700;font-size:14px;letter-spacing:.02em;
+    padding:16px 30px;border:1px solid var(--accent-deep);box-shadow:5px 5px 0 var(--ink-3);
+    transition:transform .12s,box-shadow .12s;display:inline-flex;align-items:center;gap:10px;
+  }
+  .btn-submit:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink-3)}
+  .btn-submit:active{transform:translate(0,0);box-shadow:2px 2px 0 var(--ink-3)}
+
+  .confirm{display:none;padding:40px 30px;text-align:left}
+  .confirm.show{display:block;animation:docin .35s ease}
+  .confirm .ok{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;color:var(--green);letter-spacing:.06em;border:1px solid #2c6b54;padding:7px 12px}
+  .confirm h3{font-family:var(--disp);font-weight:800;font-size:28px;margin:18px 0 8px;color:#EAF1EE}
+  .confirm .ref{font-family:var(--mono);font-size:15px;color:var(--accent);margin-bottom:18px}
+  .confirm .recap{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--ink-line);border:1px solid var(--ink-line)}
+  .confirm .recap div{background:var(--ink);padding:12px 14px;font-family:var(--mono);font-size:12px}
+  .confirm .recap span{display:block;font-size:9.5px;color:var(--mist-2);letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
+  .confirm .recap b{color:#EAF1EE;font-weight:600}
+  .confirm .again{margin-top:20px;font-family:var(--mono);font-size:12px;color:var(--mist);border-bottom:1px solid var(--mist-2);padding-bottom:2px}
+  .confirm .again:hover{color:var(--accent);border-color:var(--accent)}
+
+  /* ============ CERTIFICATIONS ============ */
+  .cert-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--paper-line);border-bottom:none}
+  .cert{
+    padding:24px 22px 22px;border-right:1px solid var(--paper-line);border-bottom:1px solid var(--paper-line);
+    background:#fff;position:relative;transition:background .16s;
+  }
+  .cert:hover{background:var(--paper-2)}
+  .cert-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+  .seal{width:52px;height:52px;flex:none;border:1.5px solid var(--paper-ink);border-radius:50%;display:grid;place-items:center;position:relative;background:var(--paper)}
+  .seal span{font-family:var(--disp);font-weight:800;font-size:12.5px;color:var(--paper-ink);letter-spacing:.02em;text-align:center;line-height:.95}
+  .seal::before{content:"";position:absolute;inset:4px;border:1px dashed var(--paper-line);border-radius:50%}
+  .cert .status{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--green);border:1px solid #9ecab8;padding:3px 7px;white-space:nowrap;background:#f2f8f5}
+  .cert h4{font-family:var(--sans);font-weight:700;font-size:15px;color:var(--paper-ink)}
+  .cert .std{font-family:var(--mono);font-size:11px;color:var(--accent-deep);margin-top:3px}
+  .cert p{font-size:12.5px;color:#4b6763;margin-top:10px;line-height:1.55}
+  .cert .meta{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:#82938f;margin-top:14px;border-top:1px solid var(--paper-line);padding-top:10px;letter-spacing:.02em}
+  .cert .meta b{color:var(--paper-ink)}
+
+  .sec-ledger{border:1px solid var(--paper-line);border-top:none;background:var(--paper-2);display:grid;grid-template-columns:repeat(3,1fr)}
+  .sec-ledger .li{padding:16px 22px;border-right:1px solid var(--paper-line);display:flex;gap:12px;align-items:flex-start}
+  .sec-ledger .li:nth-child(3n){border-right:none}
+  .sec-ledger .li svg{flex:none;margin-top:2px;color:var(--accent-deep)}
+  .sec-ledger .li .t{font-family:var(--sans);font-weight:600;font-size:13px;color:var(--paper-ink)}
+  .sec-ledger .li .d{font-family:var(--mono);font-size:11px;color:#4b6763;margin-top:3px}
+
+  /* ============ FOOTER ============ */
+  .foot{background:var(--ink-3);border-top:1px solid var(--ink-line);padding:52px 60px 34px}
+  .foot-cta{display:flex;align-items:center;justify-content:space-between;gap:30px;flex-wrap:wrap;border:1px solid var(--ink-line);padding:30px 32px;background:linear-gradient(120deg,var(--ink-2),var(--ink-3));margin-bottom:44px}
+  .foot-cta h3{font-family:var(--disp);font-weight:800;font-size:clamp(22px,2.4vw,32px);line-height:1.04;max-width:20ch}
+  .foot-cta h3 em{color:var(--accent);font-style:normal}
+  .foot-cta a{background:var(--accent);color:#180b04;font-family:var(--disp);font-weight:700;font-size:14px;padding:15px 28px;border:1px solid var(--accent-deep);box-shadow:5px 5px 0 var(--ink);transition:transform .12s,box-shadow .12s;white-space:nowrap}
+  .foot-cta a:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+  .foot-cols{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:30px;padding-bottom:34px;border-bottom:1px solid var(--ink-line)}
+  .foot-brand .brand-name{font-size:22px}
+  .foot-brand p{color:var(--mist);font-size:13.5px;max-width:34ch;margin-top:14px}
+  .foot-lanes{font-family:var(--mono);font-size:11px;color:var(--mist-2);margin-top:18px;line-height:1.9}
+  .foot-lanes b{color:var(--mist)}
+  .foot-col h5{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mist-2);margin-bottom:14px}
+  .foot-col a,.foot-col span{display:block;font-size:13.5px;color:var(--mist);padding:5px 0;transition:color .15s}
+  .foot-col a:hover{color:var(--accent)}
+  .foot-bottom{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;color:var(--mist-2);padding-top:22px;letter-spacing:.02em}
+
+  /* mobile-only top brand (hidden on desktop) */
+  .mtop{display:none}
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:1120px){
+    .doc-grid{grid-template-columns:1fr}
+    .pipeline{border-right:none;border-bottom:1px solid var(--paper-line)}
+    .quote-grid{grid-template-columns:1fr;gap:28px}
+    .cert-grid,.sec-ledger{grid-template-columns:1fr 1fr}
+    .sec-ledger .li:nth-child(3n){border-right:1px solid var(--paper-line)}
+    .sec-ledger .li:nth-child(2n){border-right:none}
+    .foot-cols{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:900px){
+    :root{--rail-w:0px}
+    .rail{position:static;width:100%;height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;border-right:none;border-bottom:1px solid var(--ink-line)}
+    .rail::before{display:none}
+    .brand{border-bottom:none;border-right:1px solid var(--ink-line);padding:16px 18px;flex:1 1 auto}
+    .brand-sub{display:none}
+    .rail-nav{display:flex;overflow-x:auto;padding:0;flex:1 1 100%;order:3;border-top:1px solid var(--ink-line)}
+    .rail-nav a{border-left:none;border-bottom:2px solid transparent;padding:12px 15px;white-space:nowrap}
+    .rail-nav a:hover,.rail-nav a.active{border-left-color:transparent;border-bottom-color:var(--accent)}
+    .rail-nav a .idx{display:none}
+    .rail-status{display:none}
+    .rail-cta{margin:0 16px 0 0;order:2}
+    .rail-cta a{padding:11px 16px}
+    .main{margin-left:0}
+    .section{padding:52px 22px}
+    .foot{padding:40px 22px 30px}
+  }
+  @media (max-width:560px){
+    .hero h1{font-size:30px}
+    .form-body{grid-template-columns:1fr}
+    .cert-grid,.sec-ledger{grid-template-columns:1fr}
+    .sec-ledger .li{border-right:none!important}
+    .foot-cols{grid-template-columns:1fr 1fr}
+    .kpi{flex:1 1 46%}
+    .kpi{border-bottom:1px solid var(--ink-line)}
+    .confirm .recap{grid-template-columns:1fr}
+    .rail-cta{display:none}
+    .brand{flex:1 1 100%;border-right:none}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto}
+    .trow{opacity:1;transform:none}
+    .track .fill{width:var(--p)}
+  }
+</style>
+</head>
+<body>
+
+<!-- =================== LEFT CONSOLE RAIL =================== -->
+<aside class="rail">
+  <div class="brand">
+    <div class="brand-mark">
+      <svg class="brand-logo" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+        <rect x="1" y="1" width="32" height="32" stroke="#FF6A3D" stroke-width="1.5"/>
+        <rect x="6" y="14" width="9" height="7" fill="#FF6A3D"/>
+        <rect x="16" y="10" width="9" height="11" fill="#EAF1EE"/>
+        <path d="M4 24h26" stroke="#3FB68B" stroke-width="1.5"/>
+        <circle cx="10" cy="27" r="1.6" fill="#9FB6B1"/><circle cx="24" cy="27" r="1.6" fill="#9FB6B1"/>
+      </svg>
+      <div>
+        <div class="brand-name">Cargo<b>Flow</b></div>
+      </div>
+    </div>
+    <div class="brand-sub">Freight Operations Terminal</div>
+  </div>
+
+  <nav class="rail-nav" aria-label="Primary">
+    <a href="#board" class="active"><span class="idx">00</span> Live Tracking Board</a>
+    <a href="#docs"><span class="idx">01</span> Document Automation</a>
+    <a href="#quote"><span class="idx">02</span> Request a Quote</a>
+    <a href="#security"><span class="idx">03</span> Security &amp; Compliance</a>
+  </nav>
+
+  <div class="rail-status" aria-hidden="true">
+    <div class="lbl">System Status</div>
+    <div class="row"><span><span class="live-dot"></span>Terminal</span><b style="color:var(--green)">OPERATIONAL</b></div>
+    <div class="row"><span>Sync UTC</span><b id="railClock">--:--:--</b></div>
+    <div class="row"><span>Carrier APIs</span><b>38 / 38</b></div>
+  </div>
+
+  <div class="rail-cta">
+    <a href="#quote">Get a Rate →</a>
+  </div>
+</aside>
+
+<main class="main">
+
+  <!-- =================== 00 · HERO / TRACKING BOARD =================== -->
+  <section class="section sec-ink hero" id="board">
+    <div class="hero-top">
+      <div class="hero-copy">
+        <span class="hero-kicker"><span class="live-dot"></span> LIVE OPS · 6,412 SHIPMENTS UNDER MANAGEMENT</span>
+        <h1>Run every freight file from <span class="u">one control board.</span></h1>
+        <p>CargoFlow pulls carrier, port, and customs feeds into a single operations terminal — so your desk sees an <b>exception before the consignee calls about it</b>. Built for the operations managers who move mid-size exporters, sailing to sailing.</p>
+      </div>
+    </div>
+
+    <div class="kpi-strip" aria-label="Fleet snapshot">
+      <div class="kpi"><div class="v a">247</div><div class="k">Active files</div></div>
+      <div class="kpi"><div class="v">163</div><div class="k">On water</div></div>
+      <div class="kpi"><div class="v r">9</div><div class="k">Exceptions</div></div>
+      <div class="kpi"><div class="v g">98.2%</div><div class="k">On-time to ETA</div></div>
+      <div class="kpi"><div class="v">1,204</div><div class="k">Docs auto-filed / wk</div></div>
+    </div>
+
+    <div class="board" style="margin-top:26px" role="region" aria-label="Shipment tracking board">
+      <div class="board-bar">
+        <div class="board-title"><span class="live-dot"></span><span class="live">LIVE</span> · SHIPMENT TRACKING · <span id="boardClock" style="color:var(--mist)">refreshing…</span></div>
+        <div class="board-tools">
+          <div class="filters" role="group" aria-label="Filter shipments">
+            <button data-f="all" aria-pressed="true">ALL</button>
+            <button data-f="sea" aria-pressed="false">SEA</button>
+            <button data-f="air" aria-pressed="false">AIR</button>
+            <button data-f="exception" aria-pressed="false">EXCEPTIONS</button>
+            <button data-f="done" aria-pressed="false">DELIVERED</button>
+          </div>
+          <div class="board-search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9FB6B1" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="boardSearch" placeholder="ref / container / port" aria-label="Search shipments">
+          </div>
+        </div>
+      </div>
+
+      <div class="board-scroll">
+        <div class="thead" aria-hidden="true">
+          <div>Ref</div><div>Shipment</div><div>Route</div><div>Mode</div><div>Status</div><div>ETA</div>
+        </div>
+        <div id="rows"><!-- rows injected --></div>
+        <div class="board-empty" id="boardEmpty">// no shipments match this filter</div>
+      </div>
+
+      <div class="board-foot">
+        <span>Feeds: Maersk · MSC · CMA CGM · Hapag-Lloyd · Lufthansa Cargo · 33 more</span>
+        <span id="boardCount">showing 8 / 8 files</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="stripe"></div>
+
+  <!-- =================== 01 · DOCUMENT AUTOMATION =================== -->
+  <section class="section sec-paper" id="docs">
+    <div class="sec-head">
+      <div>
+        <div class="sec-tag"><span class="num">01</span> DOCUMENT AUTOMATION</div>
+        <h2>Bills, certificates &amp; invoices that draft themselves.</h2>
+      </div>
+      <p class="sec-lead">One booking becomes a complete, customs-checked document set. CargoFlow reuses party master data, HS codes, and Incoterms already on file — no re-keying the same consignee for the fourth time this month.</p>
+    </div>
+
+    <div class="doc-grid">
+      <div class="pipeline">
+        <h3>Generation pipeline</h3>
+        <div class="step active"><div class="n">1</div><div><div class="t">Booking confirmed</div><div class="d">Carrier space accepted; shipment record locked.</div></div></div>
+        <div class="step active"><div class="n">2</div><div><div class="t">Master data pulled</div><div class="d">Shipper, consignee, notify party, HS codes &amp; Incoterms auto-loaded.</div></div></div>
+        <div class="step active"><div class="n">3</div><div><div class="t">Document set drafted</div><div class="d">B/L, Certificate of Origin, Commercial Invoice &amp; Packing List built in one pass.</div></div></div>
+        <div class="step"><div class="n">4</div><div><div class="t">Customs rules validated</div><div class="d">Checked against destination-country requirements before anything is filed.</div></div></div>
+        <div class="step"><div class="n">5</div><div><div class="t">e-Signed &amp; distributed</div><div class="d">Routed to carrier, bank &amp; consignee with a full audit trail.</div></div></div>
+      </div>
+
+      <div class="doc-view">
+        <div class="doc-tabs" role="tablist" aria-label="Document type">
+          <button role="tab" aria-selected="true" data-doc="bl">BILL OF LADING</button>
+          <button role="tab" aria-selected="false" data-doc="co">CERT. OF ORIGIN</button>
+          <button role="tab" aria-selected="false" data-doc="inv">COMMERCIAL INVOICE</button>
+          <button role="tab" aria-selected="false" data-doc="pl">PACKING LIST</button>
+        </div>
+
+        <div class="doc-paper">
+          <!-- BILL OF LADING -->
+          <div class="doc-panel show" data-panel="bl" role="tabpanel">
+            <div class="doc-hd">
+              <div><div class="dt">Bill of Lading</div><div class="doc-auto">◆ AUTO-DRAFTED · 38s</div></div>
+              <div class="dn">B/L NO. <b>CFXBL-88213</b><br>SEA WAYBILL · ORIGINAL 3/3<br>ISSUE <b>02 JUL 2026 · SGSIN</b></div>
+            </div>
+            <div class="fgrid">
+              <div class="field"><div class="fl">Shipper</div><div class="fv fill">Meridian Textile Exports Pte Ltd</div></div>
+              <div class="field"><div class="fl">Consignee</div><div class="fv fill">Rotterdam Home Living B.V.</div></div>
+              <div class="field"><div class="fl">Vessel / Voyage</div><div class="fv">MAERSK SEVILLE / 431W</div></div>
+              <div class="field"><div class="fl">Notify Party</div><div class="fv">Same as consignee</div></div>
+              <div class="field"><div class="fl">Port of Loading</div><div class="fv">SGSIN · Singapore</div></div>
+              <div class="field"><div class="fl">Port of Discharge</div><div class="fv">NLRTM · Rotterdam</div></div>
+              <div class="field"><div class="fl">Container / Seal</div><div class="fv fill">MSKU 774 2319 3 / SL-90441</div></div>
+              <div class="field"><div class="fl">Freight Terms</div><div class="fv">PREPAID · CIF Rotterdam</div></div>
+            </div>
+            <div class="fgrid one" style="margin-top:1px">
+              <div class="field"><div class="fl">Description of Goods · 40' HC</div><div class="fv fill">840 CTN — Woven cotton home textiles, HS 6304.92 — Gross 12,480 KG — Meas. 68.400 CBM</div></div>
+            </div>
+          </div>
+
+          <!-- CERTIFICATE OF ORIGIN -->
+          <div class="doc-panel" data-panel="co" role="tabpanel">
+            <div class="doc-hd">
+              <div><div class="dt">Certificate of Origin</div><div class="doc-auto">◆ AUTO-DRAFTED · 41s</div></div>
+              <div class="dn">CERT NO. <b>CFXCO-40218</b><br>FORM: NON-PREFERENTIAL<br>ISSUER <b>SG Chamber of Commerce</b></div>
+            </div>
+            <div class="fgrid">
+              <div class="field"><div class="fl">Exporter</div><div class="fv fill">Meridian Textile Exports Pte Ltd</div></div>
+              <div class="field"><div class="fl">Consignee</div><div class="fv fill">Rotterdam Home Living B.V.</div></div>
+              <div class="field"><div class="fl">Country of Origin</div><div class="fv fill">SINGAPORE (SG)</div></div>
+              <div class="field"><div class="fl">Country of Destination</div><div class="fv">NETHERLANDS (NL)</div></div>
+              <div class="field"><div class="fl">Transport</div><div class="fv">Sea · MAERSK SEVILLE 431W</div></div>
+              <div class="field"><div class="fl">HS Heading</div><div class="fv fill">6304.92</div></div>
+            </div>
+            <div class="fgrid one" style="margin-top:1px">
+              <div class="field"><div class="fl">Goods Declaration</div><div class="fv">840 cartons woven cotton home textiles, wholly obtained &amp; finished in Singapore. Certifying body signature on file.</div></div>
+            </div>
+          </div>
+
+          <!-- COMMERCIAL INVOICE -->
+          <div class="doc-panel" data-panel="inv" role="tabpanel">
+            <div class="doc-hd">
+              <div><div class="dt">Commercial Invoice</div><div class="doc-auto">◆ AUTO-DRAFTED · 35s</div></div>
+              <div class="dn">INV NO. <b>CFXIN-77190</b><br>INCOTERMS <b>CIF ROTTERDAM</b><br>DATE <b>02 JUL 2026 · USD</b></div>
+            </div>
+            <div class="fgrid">
+              <div class="field"><div class="fl">Seller</div><div class="fv fill">Meridian Textile Exports Pte Ltd</div></div>
+              <div class="field"><div class="fl">Buyer</div><div class="fv fill">Rotterdam Home Living B.V.</div></div>
+            </div>
+            <table class="lineitems" style="margin-top:14px">
+              <thead><tr><th>HS · Item</th><th class="r">Qty</th><th class="r">Unit</th><th class="r">Amount</th></tr></thead>
+              <tbody>
+                <tr><td>6304.92 · Cotton duvet sets</td><td class="r">3,600</td><td class="r">18.50</td><td class="r">66,600.00</td></tr>
+                <tr><td>6304.92 · Woven throws</td><td class="r">5,040</td><td class="r">7.20</td><td class="r">36,288.00</td></tr>
+                <tr><td>6302.31 · Pillow shams</td><td class="r">4,200</td><td class="r">4.10</td><td class="r">17,220.00</td></tr>
+              </tbody>
+              <tfoot><tr><td colspan="3">TOTAL · CIF ROTTERDAM (USD)</td><td class="r">120,108.00</td></tr></tfoot>
+            </table>
+          </div>
+
+          <!-- PACKING LIST -->
+          <div class="doc-panel" data-panel="pl" role="tabpanel">
+            <div class="doc-hd">
+              <div><div class="dt">Packing List</div><div class="doc-auto">◆ AUTO-DRAFTED · 29s</div></div>
+              <div class="dn">REF <b>CFXPL-88213</b><br>CONTAINER <b>MSKU 774 2319 3</b><br>40' HIGH CUBE · 1x</div>
+            </div>
+            <table class="lineitems">
+              <thead><tr><th>Marks</th><th class="r">Cartons</th><th class="r">Net KG</th><th class="r">Gross KG</th></tr></thead>
+              <tbody>
+                <tr><td>MTE / RHL · 1–360</td><td class="r">360</td><td class="r">4,860</td><td class="r">5,220</td></tr>
+                <tr><td>MTE / RHL · 361–720</td><td class="r">360</td><td class="r">4,680</td><td class="r">5,040</td></tr>
+                <tr><td>MTE / RHL · 721–840</td><td class="r">120</td><td class="r">2,040</td><td class="r">2,220</td></tr>
+              </tbody>
+              <tfoot><tr><td>TOTAL · 68.400 CBM</td><td class="r">840</td><td class="r">11,580</td><td class="r">12,480</td></tr></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="doc-metrics">
+          <div class="m"><div class="v"><em>38</em>s</div><div class="k">Median set build</div></div>
+          <div class="m"><div class="v"><em>94</em>%</div><div class="k">Fields auto-filled</div></div>
+          <div class="m"><div class="v"><em>0</em></div><div class="k">Customs rejections / 4,200 filings</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== 02 · QUOTE REQUEST =================== -->
+  <section class="section sec-well" id="quote">
+    <div class="quote-grid">
+      <div class="quote-aside">
+        <div class="sec-tag"><span class="num">02</span> REQUEST A QUOTE</div>
+        <h2>Tell us the lane. We'll rate it.</h2>
+        <p class="sec-lead">Submit a shipment and a CargoFlow forwarder returns an all-in rate with routing options — typically same business day. No account required to get a number.</p>
+        <div class="note">
+          <div class="nt">Ops-desk SLA</div>
+          <div class="nd">Rates on standard sea &amp; air lanes returned within 4 working hours, port-to-port or door-to-door.</div>
+        </div>
+        <div class="rr">
+          <div><b>✓</b> FCL · LCL · Air &amp; multimodal</div>
+          <div><b>✓</b> Customs brokerage &amp; door delivery</div>
+          <div><b>✓</b> Cargo insurance quoted on request</div>
+        </div>
+      </div>
+
+      <div>
+        <form class="quote" id="quoteForm" novalidate>
+          <div class="form-hd"><span>SHIPMENT · <b>NEW RATE REQUEST</b></span><span id="formCode">FORM CFX-RFQ</span></div>
+          <div class="form-body">
+            <div class="fld">
+              <label for="origin">Origin port / city <span class="req">*</span></label>
+              <input id="origin" name="origin" type="text" placeholder="e.g. Singapore (SGSIN)" required>
+              <div class="msg">Enter an origin.</div>
+            </div>
+            <div class="fld">
+              <label for="dest">Destination port / city <span class="req">*</span></label>
+              <input id="dest" name="dest" type="text" placeholder="e.g. Rotterdam (NLRTM)" required>
+              <div class="msg">Enter a destination.</div>
+            </div>
+            <div class="fld">
+              <label for="mode">Mode <span class="req">*</span></label>
+              <select id="mode" name="mode" required>
+                <option value="">Select mode</option>
+                <option>Sea — FCL</option>
+                <option>Sea — LCL</option>
+                <option>Air freight</option>
+                <option>Multimodal</option>
+              </select>
+              <div class="msg">Choose a mode.</div>
+            </div>
+            <div class="fld">
+              <label for="load">Load type</label>
+              <select id="load" name="load">
+                <option value="">Select load</option>
+                <option>20' Standard</option>
+                <option>40' Standard</option>
+                <option>40' High Cube</option>
+                <option>Reefer</option>
+                <option>LCL / loose</option>
+                <option>Air ULD / palletized</option>
+              </select>
+            </div>
+            <div class="fld">
+              <label for="incoterm">Incoterms <span class="req">*</span></label>
+              <select id="incoterm" name="incoterm" required>
+                <option value="">Select terms</option>
+                <option>EXW</option><option>FOB</option><option>FCA</option>
+                <option>CIF</option><option>CFR</option><option>DAP</option><option>DDP</option>
+              </select>
+              <div class="msg">Select Incoterms.</div>
+            </div>
+            <div class="fld">
+              <label for="ready">Cargo ready date</label>
+              <input id="ready" name="ready" type="date">
+            </div>
+            <div class="fld">
+              <label for="weight">Gross weight (KG)</label>
+              <input id="weight" name="weight" type="number" min="0" placeholder="e.g. 12480" inputmode="numeric">
+            </div>
+            <div class="fld">
+              <label for="volume">Volume (CBM)</label>
+              <input id="volume" name="volume" type="number" min="0" step="0.01" placeholder="e.g. 68.4" inputmode="decimal">
+            </div>
+            <div class="fld fw">
+              <label for="commodity">Commodity &amp; notes</label>
+              <textarea id="commodity" name="commodity" placeholder="e.g. Woven cotton home textiles, HS 6304.92 — stackable, non-hazardous"></textarea>
+            </div>
+            <div class="fld">
+              <label for="company">Company <span class="req">*</span></label>
+              <input id="company" name="company" type="text" placeholder="Registered exporter name" required>
+              <div class="msg">Enter your company.</div>
+            </div>
+            <div class="fld">
+              <label for="email">Work email <span class="req">*</span></label>
+              <input id="email" name="email" type="email" placeholder="ops@yourcompany.com" required>
+              <div class="msg">Enter a valid work email.</div>
+            </div>
+            <div class="form-actions">
+              <div class="fine">Encrypted in transit (TLS 1.3). Used only to prepare your rate — never sold. See §03 below.</div>
+              <button type="submit" class="btn-submit">Request rate →</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- confirmation replaces form -->
+        <div class="quote confirm" id="quoteConfirm" style="border:1px solid var(--ink-line);background:var(--ink-2);box-shadow:8px 8px 0 rgba(0,0,0,.25)">
+          <span class="ok"><span class="live-dot"></span> RFQ LOGGED TO OPS QUEUE</span>
+          <h3>Your rate request is in.</h3>
+          <div class="ref" id="confirmRef">REF —</div>
+          <div class="recap" id="confirmRecap"></div>
+          <a class="again" id="quoteAgain" href="#quote">← Submit another lane</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="stripe"></div>
+
+  <!-- =================== 03 · SECURITY & COMPLIANCE =================== -->
+  <section class="section sec-paper" id="security">
+    <div class="sec-head">
+      <div>
+        <div class="sec-tag"><span class="num">03</span> SECURITY &amp; COMPLIANCE</div>
+        <h2>Customs-grade trust, audited on schedule.</h2>
+      </div>
+      <p class="sec-lead">You are moving your clients' cargo, their commercial terms, and their customs data through our terminal. Every certification below is current and independently audited — with the paperwork to prove it.</p>
+    </div>
+
+    <div class="cert-grid">
+      <div class="cert">
+        <div class="cert-top"><div class="seal"><span>SOC 2</span></div><div class="status">● ACTIVE</div></div>
+        <h4>SOC 2 Type II</h4>
+        <div class="std">AICPA · Security, Availability, Confidentiality</div>
+        <p>Continuous controls over the platform handling shipment and party data, examined across a rolling 12-month observation window.</p>
+        <div class="meta"><span>Auditor <b>Prescott Assurance</b></span><span>Report <b>FY26</b></span></div>
+      </div>
+      <div class="cert">
+        <div class="cert-top"><div class="seal"><span>ISO 27001</span></div><div class="status">● ACTIVE</div></div>
+        <h4>ISO/IEC 27001:2022</h4>
+        <div class="std">Information Security Management System</div>
+        <p>Certified ISMS covering the full CargoFlow terminal, from developer laptops to production data centres and vendor management.</p>
+        <div class="meta"><span>Cert <b>IS-774219</b></span><span>Valid <b>→ 08/2027</b></span></div>
+      </div>
+      <div class="cert">
+        <div class="cert-top"><div class="seal"><span>C-TPAT</span></div><div class="status">● TIER 3</div></div>
+        <h4>C-TPAT Partner</h4>
+        <div class="std">U.S. CBP · Supply-chain security</div>
+        <p>Validated Customs-Trade Partnership Against Terrorism member — the highest tier, giving your U.S.-bound cargo reduced inspection exposure.</p>
+        <div class="meta"><span>SVI <b>on file</b></span><span>Review <b>04/2026</b></span></div>
+      </div>
+      <div class="cert">
+        <div class="cert-top"><div class="seal"><span>AEO</span></div><div class="status">● ACTIVE</div></div>
+        <h4>AEO-Full (F)</h4>
+        <div class="std">EU · Authorised Economic Operator</div>
+        <p>Customs simplification &amp; security status recognised across the EU and mutual-recognition partners — faster clearance on European lanes.</p>
+        <div class="meta"><span>Auth <b>NL AEOF 0921</b></span><span>Since <b>2023</b></span></div>
+      </div>
+      <div class="cert">
+        <div class="cert-top"><div class="seal"><span>GDPR</span></div><div class="status">● COMPLIANT</div></div>
+        <h4>GDPR &amp; UK GDPR</h4>
+        <div class="std">EU 2016/679 · Data protection</div>
+        <p>Lawful processing, DPA &amp; SCCs available, EU/UK data residency options, and a named DPO for subject-access and breach handling.</p>
+        <div class="meta"><span>DPO <b>appointed</b></span><span>DPA <b>on request</b></span></div>
+      </div>
+      <div class="cert">
+        <div class="cert-top"><div class="seal"><span>PCI DSS</span></div><div class="status">● SAQ-A</div></div>
+        <h4>PCI DSS v4.0</h4>
+        <div class="std">Payments · Card data handling</div>
+        <p>Freight charge settlement handled through a PCI-certified processor; CargoFlow never stores raw cardholder data on its systems.</p>
+        <div class="meta"><span>Scope <b>SAQ-A</b></span><span>Attested <b>FY26</b></span></div>
+      </div>
+    </div>
+
+    <div class="sec-ledger">
+      <div class="li"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="1"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><div><div class="t">AES-256 at rest</div><div class="d">All shipment &amp; party data encrypted on disk.</div></div></div>
+      <div class="li"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 6v6c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6z"/></svg><div><div class="t">TLS 1.3 in transit</div><div class="d">Modern ciphers only; HSTS enforced end-to-end.</div></div></div>
+      <div class="li"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><path d="M17 11l2 2 4-4"/></svg><div><div class="t">SSO / SAML &amp; RBAC</div><div class="d">Okta, Entra ID &amp; role-scoped desk permissions.</div></div></div>
+      <div class="li"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><div><div class="t">Immutable audit log</div><div class="d">Every document &amp; status change is signed and retained.</div></div></div>
+      <div class="li"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><div class="t">Quarterly pen-testing</div><div class="d">Independent testing plus a public disclosure program.</div></div></div>
+      <div class="li"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="9"/></svg><div><div class="t">EU / US data residency</div><div class="d">Choose where your data is stored at contract time.</div></div></div>
+    </div>
+  </section>
+
+  <!-- =================== FOOTER =================== -->
+  <footer class="foot">
+    <div class="foot-cta">
+      <h3>Move your next sailing on a board <em>your whole desk can read.</em></h3>
+      <a href="#quote">Start with a rate →</a>
+    </div>
+    <div class="foot-cols">
+      <div class="foot-brand">
+        <div class="brand-name">Cargo<b style="color:var(--accent)">Flow</b></div>
+        <p>Freight-forwarding management for mid-size exporters — tracking, documents &amp; compliance in one operations terminal.</p>
+        <div class="foot-lanes">
+          <b>Lanes:</b> Asia ⇄ Europe · Transpacific · Intra-Asia<br>
+          <b>Coverage:</b> 420+ ports · 38 carrier integrations<br>
+          <b>Desks:</b> Singapore · Rotterdam · Los Angeles
+        </div>
+      </div>
+      <div class="foot-col">
+        <h5>Platform</h5>
+        <a href="#board">Tracking board</a>
+        <a href="#docs">Document automation</a>
+        <a href="#quote">Rate request</a>
+        <a href="#security">Security</a>
+      </div>
+      <div class="foot-col">
+        <h5>Company</h5>
+        <a href="#">About CargoFlow</a>
+        <a href="#">Carrier network</a>
+        <a href="#">Customs brokerage</a>
+        <a href="#">Contact ops desk</a>
+      </div>
+      <div class="foot-col">
+        <h5>Trust</h5>
+        <a href="#security">Certifications</a>
+        <a href="#">Data processing (DPA)</a>
+        <a href="#">Status &amp; uptime</a>
+        <a href="#">Security disclosure</a>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 CargoFlow Logistics Systems Pte Ltd · UEN 202614472K</span>
+      <span>SOC 2 · ISO 27001 · C-TPAT · AEO-F · GDPR</span>
+    </div>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- shipment data ---------- */
+  var SHIPMENTS = [
+    {ref:"CFX-88213", type:"SEA WAYBILL", box:"MSKU 774 2319 3", desc:"Cotton home textiles", o:"SGSIN", d:"NLRTM", oc:"Singapore", dc:"Rotterdam", mode:"sea", modeTxt:"SEA · 40'HC", status:"transit", statusTxt:"IN TRANSIT", eta:"12 JUL", late:false, p:62},
+    {ref:"CFX-88190", type:"MASTER B/L", box:"HLXU 288 1907 5", desc:"Injection-moulded parts", o:"CNSHA", d:"USLAX", oc:"Shanghai", dc:"Los Angeles", mode:"sea", modeTxt:"SEA · 20'", status:"hold", statusTxt:"CUSTOMS HOLD", eta:"09 JUL", late:true, p:88, exception:true},
+    {ref:"CFX-88176", type:"AIR WAYBILL", box:"176-4429 8830", desc:"Automotive spares", o:"DEHAM", d:"INMAA", oc:"Hamburg", dc:"Chennai", mode:"air", modeTxt:"AIR · ULD", status:"origin", statusTxt:"AT ORIGIN", eta:"05 JUL", late:false, p:8},
+    {ref:"CFX-88155", type:"SEA WAYBILL", box:"TCLU 559 0021 2", desc:"Stainless fittings", o:"KRPUS", d:"AEJEA", oc:"Busan", dc:"Jebel Ali", mode:"sea", modeTxt:"SEA · 40'", status:"transit", statusTxt:"IN TRANSIT", eta:"15 JUL", late:false, p:41},
+    {ref:"CFX-88142", type:"AIR WAYBILL", box:"020-9981 1123", desc:"Pharma, temp-controlled", o:"NLAMS", d:"BRSSZ", oc:"Amsterdam", dc:"Santos", mode:"air", modeTxt:"AIR · COOL", status:"delay", statusTxt:"DELAYED", eta:"07 JUL", late:true, p:55, exception:true},
+    {ref:"CFX-88120", type:"SEA WAYBILL", box:"MRKU 662 8890 4", desc:"Machined components", o:"USNYC", d:"GBFXT", oc:"New York", dc:"Felixstowe", mode:"sea", modeTxt:"SEA · 20'", status:"done", statusTxt:"DELIVERED", eta:"30 JUN", late:false, p:100, done:true},
+    {ref:"CFX-88101", type:"HOUSE B/L", box:"CMAU 771 3345 9", desc:"Rattan furniture (LCL)", o:"VNSGN", d:"JPTYO", oc:"Ho Chi Minh", dc:"Tokyo", mode:"sea", modeTxt:"SEA · LCL", status:"port", statusTxt:"AT PORT", eta:"04 JUL", late:false, p:76},
+    {ref:"CFX-88097", type:"AIR WAYBILL", box:"176-5520 4410", desc:"Textile machinery parts", o:"INBOM", d:"DEFRA", oc:"Mumbai", dc:"Frankfurt", mode:"air", modeTxt:"AIR · ULD", status:"transit", statusTxt:"IN TRANSIT", eta:"03 JUL", late:false, p:92}
+  ];
+
+  var rowsEl = document.getElementById("rows");
+  var emptyEl = document.getElementById("boardEmpty");
+  var countEl = document.getElementById("boardCount");
+  var curFilter = "all", curQuery = "";
+
+  function esc(s){return String(s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
+
+  function rowHTML(s, i){
+    return '<div class="trow" data-mode="'+s.mode+'" data-status="'+s.status+'"'+
+      (s.exception?' data-exception="1"':'')+(s.done?' data-done="1"':'')+
+      ' data-hay="'+esc((s.ref+" "+s.box+" "+s.o+" "+s.d+" "+s.oc+" "+s.dc+" "+s.desc).toLowerCase())+'"'+
+      ' style="animation-delay:'+(i*70)+'ms">'+
+      '<div class="c-ref">'+s.ref+'<span class="sub">'+s.type+'</span></div>'+
+      '<div class="c-ship"><b>'+s.box+'</b><span class="sub">'+esc(s.desc)+'</span></div>'+
+      '<div class="c-ship"><div class="route">'+
+        '<span class="port">'+s.o+'</span>'+
+        '<span class="track" title="'+s.oc+' → '+s.dc+'"><span class="line"></span>'+
+          '<span class="fill" style="--p:'+s.p+'%"></span>'+
+          '<span class="node o"></span><span class="node d"></span>'+
+          '<span class="ship" style="--p:'+s.p+'%">'+(s.mode==="air"?"✈":"▸")+'</span>'+
+        '</span>'+
+        '<span class="port">'+s.d+'</span>'+
+      '</div></div>'+
+      '<div class="c-mode"><span class="'+s.mode+'">'+s.modeTxt+'</span></div>'+
+      '<div><span class="pill '+s.status+'"><i></i>'+s.statusTxt+'</span></div>'+
+      '<div class="c-eta '+(s.late?'':'')+'">'+(s.late?'<span class="late">'+s.eta+' ⚠</span>':s.eta)+'</div>'+
+    '</div>';
+  }
+
+  function render(){
+    rowsEl.innerHTML = SHIPMENTS.map(rowHTML).join("");
+    apply();
+  }
+
+  function matchFilter(row){
+    if(curFilter==="all") return true;
+    if(curFilter==="sea") return row.dataset.mode==="sea";
+    if(curFilter==="air") return row.dataset.mode==="air";
+    if(curFilter==="exception") return row.dataset.exception==="1";
+    if(curFilter==="done") return row.dataset.done==="1";
+    return true;
+  }
+
+  function apply(){
+    var rows = rowsEl.querySelectorAll(".trow"), shown=0;
+    rows.forEach(function(r){
+      var ok = matchFilter(r) && (curQuery==="" || r.dataset.hay.indexOf(curQuery)>-1);
+      r.style.display = ok ? "" : "none";
+      if(ok) shown++;
+    });
+    emptyEl.style.display = shown===0 ? "block" : "none";
+    countEl.textContent = "showing "+shown+" / "+SHIPMENTS.length+" files";
+  }
+
+  document.querySelectorAll(".filters button").forEach(function(b){
+    b.addEventListener("click", function(){
+      document.querySelectorAll(".filters button").forEach(function(x){x.setAttribute("aria-pressed","false");});
+      b.setAttribute("aria-pressed","true");
+      curFilter = b.dataset.f;
+      apply();
+    });
+  });
+  document.getElementById("boardSearch").addEventListener("input", function(e){
+    curQuery = e.target.value.trim().toLowerCase();
+    apply();
+  });
+
+  render();
+
+  /* ---------- clocks ---------- */
+  function tick(){
+    var d = new Date();
+    var t = [d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds()]
+      .map(function(n){return (n<10?"0":"")+n;}).join(":");
+    var rc = document.getElementById("railClock");
+    var bc = document.getElementById("boardClock");
+    if(rc) rc.textContent = t;
+    if(bc) bc.textContent = "synced "+t+" UTC";
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* ---------- document tabs ---------- */
+  document.querySelectorAll(".doc-tabs button").forEach(function(tab){
+    tab.addEventListener("click", function(){
+      document.querySelectorAll(".doc-tabs button").forEach(function(t){t.setAttribute("aria-selected","false");});
+      tab.setAttribute("aria-selected","true");
+      var key = tab.dataset.doc;
+      document.querySelectorAll(".doc-panel").forEach(function(p){
+        p.classList.toggle("show", p.dataset.panel===key);
+      });
+    });
+  });
+
+  /* ---------- nav active state (scroll spy) ---------- */
+  var navLinks = document.querySelectorAll(".rail-nav a");
+  var sections = ["board","docs","quote","security"].map(function(id){return document.getElementById(id);});
+  if("IntersectionObserver" in window){
+    var spy = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          navLinks.forEach(function(a){
+            a.classList.toggle("active", a.getAttribute("href")==="#"+en.target.id);
+          });
+        }
+      });
+    }, {rootMargin:"-45% 0px -50% 0px"});
+    sections.forEach(function(s){ if(s) spy.observe(s); });
+  }
+
+  /* ---------- quote form ---------- */
+  var form = document.getElementById("quoteForm");
+  var confirmEl = document.getElementById("quoteConfirm");
+
+  function setErr(field, on){
+    field.closest(".fld").classList.toggle("err", on);
+  }
+  function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var ok = true;
+    var required = ["origin","dest","mode","incoterm","company","email"];
+    required.forEach(function(id){
+      var el = document.getElementById(id);
+      var bad = !el.value.trim() || (id==="email" && !validEmail(el.value.trim()));
+      setErr(el, bad);
+      if(bad) ok = false;
+    });
+    if(!ok){
+      form.querySelector(".fld.err input, .fld.err select").focus();
+      return;
+    }
+
+    var ref = "Q-2026-" + Math.floor(4000 + Math.random()*5999);
+    document.getElementById("confirmRef").textContent = "REF " + ref;
+
+    var g = function(id){ return document.getElementById(id).value.trim(); };
+    var lane = (g("origin")||"—") + "  →  " + (g("dest")||"—");
+    var recap = [
+      ["Lane", lane],
+      ["Mode", g("mode")||"—"],
+      ["Load", g("load")||"—"],
+      ["Incoterms", g("incoterm")||"—"],
+      ["Ready", g("ready")||"TBC"],
+      ["Requested by", g("company")||"—"]
+    ];
+    document.getElementById("confirmRecap").innerHTML = recap.map(function(r){
+      return '<div><span>'+r[0]+'</span><b>'+esc(r[1])+'</b></div>';
+    }).join("");
+
+    form.style.display = "none";
+    confirmEl.classList.add("show");
+    confirmEl.scrollIntoView({behavior:"smooth", block:"center"});
+  });
+
+  document.getElementById("quoteAgain").addEventListener("click", function(e){
+    e.preventDefault();
+    confirmEl.classList.remove("show");
+    form.style.display = "";
+    form.reset();
+    form.querySelectorAll(".fld.err").forEach(function(f){f.classList.remove("err");});
+    form.scrollIntoView({behavior:"smooth", block:"center"});
+  });
+})();
+</script>
+</body>
+</html>

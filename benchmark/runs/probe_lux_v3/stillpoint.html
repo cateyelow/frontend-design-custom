@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stillpoint — Yoga, Seongsu-dong · Max 8 per class</title>
+<meta name="description" content="A one-room yoga studio in a converted Seongsu shoe factory. Eight mats, one teacher. First visit ₩15,000.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23141b17'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23c96a41'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Sans+KR:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#141b17;          /* page — deep pine ink */
+    --ink-deep:#0f1512;
+    --ink-footer:#0b100d;
+    --panel:#1a231d;
+    --panel-2:#1e2921;
+    --line:#2a352e;
+    --line-strong:#3d4c42;
+    --bone:#e9e4d6;         /* primary text */
+    --bone-dim:#a9b0a2;     /* muted text */
+    --clay:#c96a41;         /* Seongsu brick */
+    --clay-soft:#d97e52;
+    --moss:#7e9180;         /* GROUND classes */
+    --sand:#d8bd8a;         /* RESTORE classes */
+    --paper:#e9e4d6;        /* inverted band */
+    --paper-line:#c9c2ae;
+    --ink-on-paper:#171d19;
+    --rail-w:64px;
+    --gutter:clamp(20px,4.2vw,64px);
+    --disp:"Big Shoulders Display","IBM Plex Sans KR",sans-serif;
+    --body:"IBM Plex Sans","IBM Plex Sans KR",sans-serif;
+    --mono:"IBM Plex Mono","IBM Plex Sans KR",monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--ink);
+    color:var(--bone);
+    font-family:var(--body);
+    font-weight:300;
+    font-size:16px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--clay);color:var(--ink)}
+
+  /* ---------- grain ---------- */
+  .grain{
+    position:fixed;inset:0;z-index:90;pointer-events:none;opacity:.055;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .skip{
+    position:fixed;left:var(--rail-w);top:-64px;z-index:200;
+    background:var(--clay);color:var(--ink);font-family:var(--mono);font-size:13px;
+    padding:14px 20px;text-decoration:none;transition:top .2s;
+  }
+  .skip:focus{top:0}
+
+  a{color:inherit}
+  :focus-visible{outline:2px solid var(--clay);outline-offset:3px}
+
+  /* ---------- left rail ---------- */
+  .rail{
+    position:fixed;top:0;left:0;bottom:0;width:var(--rail-w);z-index:60;
+    background:var(--ink);border-right:1px solid var(--line);
+    display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+    padding:18px 0;
+  }
+  .rail .r-dot{width:12px;height:12px;background:var(--clay);border-radius:50%;flex:none;animation:breath 7.5s ease-in-out infinite}
+  .rail .r-text{
+    writing-mode:vertical-rl;font-family:var(--mono);font-size:11px;letter-spacing:.28em;
+    color:var(--bone-dim);white-space:nowrap;
+  }
+  .rail .r-ig{
+    writing-mode:vertical-rl;font-family:var(--mono);font-size:11px;letter-spacing:.2em;
+    color:var(--bone-dim);text-decoration:none;padding:14px 10px;
+  }
+  .rail .r-ig:hover{color:var(--clay)}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:80;
+    margin-left:var(--rail-w);
+    background:var(--ink);border-bottom:1px solid var(--line);
+    display:flex;align-items:stretch;justify-content:space-between;
+    height:64px;
+  }
+  .wordmark{
+    display:flex;align-items:center;gap:14px;
+    padding:0 var(--gutter);text-decoration:none;border-right:1px solid var(--line);
+  }
+  .wordmark .wm{
+    font-family:var(--disp);font-weight:700;font-size:26px;letter-spacing:.06em;color:var(--bone);
+  }
+  .wm-o{position:relative;color:transparent}
+  .wm-o::after{
+    content:"";position:absolute;left:50%;top:54%;width:.62em;height:.62em;
+    transform:translate(-50%,-50%);background:var(--clay);border-radius:50%;
+    animation:breath 7.5s ease-in-out infinite;
+  }
+  .wordmark .wm-kr{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--bone-dim)}
+  .topnav{display:flex;align-items:stretch}
+  .topnav a{
+    display:flex;align-items:center;gap:8px;
+    font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-decoration:none;
+    color:var(--bone-dim);padding:0 22px;border-left:1px solid var(--line);
+    min-height:44px;
+  }
+  .topnav a i{
+    font-style:normal;width:5px;height:5px;border-radius:50%;
+    background:var(--line-strong);flex:none;transition:background .2s;
+  }
+  .topnav a:hover{color:var(--bone)}
+  .topnav a:hover i{background:var(--clay)}
+  .book-btn{
+    display:flex;align-items:center;
+    font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-decoration:none;
+    background:var(--clay);color:var(--ink);font-weight:500;
+    padding:0 28px;border-left:1px solid var(--line);
+    transition:background .2s;
+  }
+  .book-btn:hover{background:var(--clay-soft)}
+
+  main{margin-left:var(--rail-w)}
+
+  /* ---------- bands ---------- */
+  .band{border-bottom:1px solid var(--line);padding:0 var(--gutter)}
+  .band-inner{padding:clamp(56px,7vw,104px) 0}
+
+  /* ---------- section heads: stencil numeral fused to condensed title ---------- */
+  .sec-head{
+    display:flex;align-items:flex-end;justify-content:space-between;gap:24px;
+    border-bottom:2px solid var(--line-strong);padding-bottom:20px;margin-bottom:44px;
+    flex-wrap:wrap;
+  }
+  .sec-title{display:flex;align-items:baseline;gap:22px;flex-wrap:wrap}
+  .sec-num{
+    font-family:var(--mono);font-weight:400;font-size:clamp(34px,4.4vw,58px);
+    color:var(--clay);line-height:.9;
+  }
+  .sec-name{
+    font-family:var(--disp);font-weight:700;font-size:clamp(44px,6.4vw,88px);
+    letter-spacing:.03em;line-height:.88;text-transform:uppercase;color:var(--bone);
+  }
+  .sec-note{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--bone-dim);text-align:right;padding-bottom:6px}
+  .sec-note b{color:var(--sand);font-weight:500}
+
+  /* ---------- opening band ---------- */
+  .band-open{background:var(--ink)}
+  .open-grid{
+    display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);
+    gap:clamp(32px,5vw,88px);align-items:end;
+    padding:clamp(56px,7.5vw,116px) 0 clamp(44px,5vw,72px);
+  }
+  .open-kicker{
+    font-family:var(--mono);font-size:13px;letter-spacing:.18em;color:var(--bone-dim);
+    display:flex;align-items:center;gap:14px;margin-bottom:30px;
+  }
+  .open-kicker::before{content:"";width:44px;height:1px;background:var(--clay)}
+  .open-h1{
+    font-family:var(--disp);font-weight:700;text-transform:uppercase;
+    font-size:clamp(64px,9.6vw,148px);line-height:.86;letter-spacing:.015em;
+    color:var(--bone);
+  }
+  .open-h1 .l2{color:var(--moss)}
+  .open-h1 .dot{
+    display:inline-block;width:.42em;height:.42em;background:var(--clay);border-radius:50%;
+    margin-left:.1em;animation:breath 7.5s ease-in-out infinite;
+  }
+  .open-copy p{max-width:46ch;color:var(--bone-dim);font-size:16.5px}
+  .open-copy p+p{margin-top:18px}
+  .open-copy strong{color:var(--bone);font-weight:500}
+  .open-copy .kr{font-family:var(--mono);font-size:12px;letter-spacing:.3em;color:var(--moss);display:block;margin-bottom:22px}
+
+  .fact-strip{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    border-top:1px solid var(--line);
+  }
+  .fact{
+    padding:22px 24px 24px 0;border-right:1px solid var(--line);
+    padding-left:24px;
+  }
+  .fact:first-child{padding-left:0}
+  .fact:last-child{border-right:none}
+  .fact .f-val{font-family:var(--disp);font-weight:600;font-size:clamp(26px,2.6vw,38px);letter-spacing:.03em;line-height:1;color:var(--bone)}
+  .fact .f-val em{font-style:normal;color:var(--clay)}
+  .fact .f-key{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--bone-dim);margin-top:10px}
+
+  /* ---------- schedule ---------- */
+  .band-schedule{background:var(--ink-deep)}
+  .tt-wrap{overflow-x:auto;border:1px solid var(--line);background:var(--panel)}
+  table.tt{border-collapse:collapse;width:100%;min-width:920px}
+  .tt th,.tt td{border:1px solid var(--line);vertical-align:top}
+  .tt thead th{
+    font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.2em;
+    color:var(--bone-dim);text-align:left;padding:14px 16px;background:var(--ink-deep);
+  }
+  .tt thead th.t-time{color:var(--clay)}
+  .tt tbody th{
+    font-family:var(--mono);font-weight:400;text-align:left;padding:16px;
+    background:var(--ink-deep);white-space:nowrap;
+  }
+  /* keep the time column pinned while the board scrolls sideways */
+  .tt tbody th,.tt thead th.t-time{
+    position:sticky;left:0;z-index:2;
+    box-shadow:1px 0 0 var(--line);
+  }
+  .tt tbody th .tm{display:block;font-size:17px;color:var(--bone);letter-spacing:.04em}
+  .tt tbody th .tm-end{display:block;font-size:11px;color:var(--bone-dim);margin-top:4px;letter-spacing:.08em}
+  .tt td{padding:0;min-width:104px}
+  .tt td.off{
+    text-align:center;color:var(--line-strong);font-family:var(--mono);font-size:13px;
+    vertical-align:middle;padding:16px 8px;
+  }
+  .cls{display:block;padding:14px 14px 12px;border-left:3px solid transparent;min-height:100%}
+  .cls .c-name{display:block;font-family:var(--body);font-weight:500;font-size:13.5px;line-height:1.3;color:var(--bone)}
+  .cls .c-meta{display:flex;gap:8px;align-items:center;margin-top:8px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--bone-dim)}
+  .cls .c-meta i{font-style:normal}
+  .cls.ground{border-left-color:var(--moss)}
+  .cls.flow{border-left-color:var(--clay)}
+  .cls.restore{border-left-color:var(--sand)}
+  .cls.ground .c-meta i.lv{color:var(--moss)}
+  .cls.flow .c-meta i.lv{color:var(--clay)}
+  .cls.restore .c-meta i.lv{color:var(--sand)}
+  tr:hover .cls{background:var(--panel-2)}
+
+  /* today column */
+  .tt .today{background:rgba(201,106,65,.08)}
+  .tt thead th.today{color:var(--clay)}
+  .today-tag{
+    display:inline-block;margin-left:8px;padding:2px 6px;background:var(--clay);color:var(--ink);
+    font-size:9px;letter-spacing:.14em;font-weight:500;vertical-align:2px;
+  }
+
+  .tt-legend{
+    display:flex;flex-wrap:wrap;gap:0;margin-top:0;border:1px solid var(--line);border-top:none;
+    background:var(--ink-deep);
+  }
+  .lg{
+    display:flex;align-items:center;gap:10px;padding:16px 22px;border-right:1px solid var(--line);
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;color:var(--bone-dim);
+  }
+  .lg i{font-style:normal;width:9px;height:9px;border-radius:50%;flex:none}
+  .lg.g i{background:var(--moss)} .lg.f i{background:var(--clay)} .lg.r i{background:var(--sand)}
+  .lg.who{margin-left:auto;border-right:none;border-left:1px solid var(--line);color:var(--bone-dim)}
+  .tt-foot{
+    display:flex;justify-content:space-between;align-items:center;gap:24px;margin-top:28px;flex-wrap:wrap;
+  }
+  .tt-foot p{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--bone-dim);max-width:62ch;line-height:1.8}
+  .tt-foot p b{color:var(--bone);font-weight:500}
+  .btn{
+    display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:0 32px;
+    font-family:var(--mono);font-size:13px;letter-spacing:.14em;text-decoration:none;
+    border:1px solid var(--bone);color:var(--bone);background:transparent;
+    transition:background .2s,color .2s,border-color .2s;white-space:nowrap;
+  }
+  .btn::after{content:"→";font-family:var(--body)}
+  .btn:hover{background:var(--clay);border-color:var(--clay);color:var(--ink)}
+  .btn.solid{background:var(--clay);border-color:var(--clay);color:var(--ink);font-weight:500}
+  .btn.solid:hover{background:var(--clay-soft);border-color:var(--clay-soft)}
+
+  /* ---------- teachers ---------- */
+  .band-teachers{background:var(--ink)}
+  .teacher{
+    display:grid;grid-template-columns:minmax(0,90px) minmax(0,300px) minmax(0,1fr);
+    gap:clamp(24px,4vw,64px);
+    padding:clamp(36px,4vw,56px) 0;border-bottom:1px solid var(--line);align-items:start;
+  }
+  .teacher:last-of-type{border-bottom:none;padding-bottom:8px}
+  .teacher.flip{grid-template-columns:minmax(0,90px) minmax(0,1fr) minmax(0,300px)}
+  .teacher.flip .t-fig{order:3}
+  .teacher.flip .t-body{order:2}
+  .t-idx{
+    font-family:var(--mono);font-size:clamp(26px,2.6vw,40px);color:var(--line-strong);
+    line-height:1;padding-top:6px;
+  }
+  .t-fig{
+    aspect-ratio:5/6;background:var(--panel);border:1px solid var(--line);position:relative;
+    display:flex;align-items:center;justify-content:center;overflow:hidden;
+  }
+  .t-fig svg{width:78%;height:auto;display:block}
+  .t-fig .pose{
+    position:absolute;left:14px;bottom:12px;font-family:var(--mono);font-size:10px;
+    letter-spacing:.24em;color:var(--bone-dim);
+  }
+  .t-fig .fig-n{
+    position:absolute;right:14px;top:10px;font-family:var(--mono);font-size:11px;color:var(--line-strong);letter-spacing:.2em;
+  }
+  .t-fig path,.t-fig polyline,.t-fig line{fill:none;stroke:var(--bone);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+  .t-fig .wave{stroke:var(--sand);stroke-width:1.6;opacity:.85}
+  .t-fig .head{fill:var(--clay);stroke:none}
+  /* strokes stay visible by default; the draw effect only plays once revealed */
+  .rv.in .draw{animation:drawline 1.6s cubic-bezier(.6,0,.2,1) backwards}
+  .rv.in .draw.d2{animation-delay:.25s}
+  .rv.in .draw.d3{animation-delay:.5s}
+  @keyframes drawline{from{stroke-dasharray:520;stroke-dashoffset:520}to{stroke-dasharray:520;stroke-dashoffset:0}}
+  .t-name{
+    font-family:var(--disp);font-weight:700;font-size:clamp(36px,3.8vw,58px);
+    text-transform:uppercase;letter-spacing:.03em;line-height:.95;
+  }
+  .t-name .kr{
+    font-family:var(--mono);font-size:13px;letter-spacing:.3em;color:var(--bone-dim);
+    margin-left:16px;vertical-align:8px;
+  }
+  .t-role{
+    font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--clay);
+    margin:14px 0 18px;
+  }
+  .teacher .t-role.g{color:var(--moss)}
+  .teacher .t-role.r{color:var(--sand)}
+  .t-bio{max-width:60ch;color:var(--bone-dim);font-size:16px}
+  .t-bio strong{color:var(--bone);font-weight:500}
+  .t-tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .t-tags span{
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--bone-dim);
+    border:1px solid var(--line-strong);padding:7px 12px;
+  }
+
+  /* ---------- pricing (paper band) ---------- */
+  .band-paper{background:var(--paper);color:var(--ink-on-paper)}
+  .band-paper .sec-head{border-bottom-color:var(--ink-on-paper)}
+  .band-paper .sec-name{color:var(--ink-on-paper)}
+  .band-paper .sec-note{color:#6b6a5c}
+  .band-paper .sec-note b{color:var(--clay)}
+  .price-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(32px,4.5vw,72px);align-items:start}
+
+  .ticket{
+    background:#f2eee2;border:1.5px solid var(--ink-on-paper);
+    display:grid;grid-template-columns:1fr 128px;position:relative;
+    box-shadow:6px 6px 0 rgba(23,29,25,.16);
+  }
+  .tk-main{padding:clamp(24px,3vw,40px)}
+  .tk-row{
+    display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+    font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:#6b6a5c;
+    border-bottom:1px solid var(--paper-line);padding-bottom:14px;margin-bottom:22px;
+  }
+  .tk-row span:last-child{white-space:nowrap}
+  .tk-title{
+    font-family:var(--disp);font-weight:700;text-transform:uppercase;
+    font-size:clamp(40px,4.6vw,64px);line-height:.9;letter-spacing:.02em;
+  }
+  .tk-price{
+    font-family:var(--disp);font-weight:600;font-size:clamp(48px,5.6vw,84px);line-height:1;
+    color:var(--clay);margin:16px 0 18px;letter-spacing:.01em;
+  }
+  .tk-price sub{font-size:.32em;color:#6b6a5c;font-family:var(--mono);letter-spacing:.14em;vertical-align:6px;white-space:nowrap}
+  .tk-desc{font-size:15.5px;color:#3c4038;max-width:44ch;font-weight:400}
+  .tk-desc b{font-weight:600;color:var(--ink-on-paper)}
+  .tk-fine{font-family:var(--mono);font-size:11px;color:#6b6a5c;letter-spacing:.04em;margin-top:20px;line-height:1.9}
+  .tk-stub{
+    border-left:2px dashed var(--ink-on-paper);position:relative;
+    display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+    padding:20px 0;gap:14px;
+  }
+  .tk-stub::before,.tk-stub::after{
+    content:"";position:absolute;left:-11px;width:20px;height:20px;border-radius:50%;
+    background:var(--paper);border:1.5px solid var(--ink-on-paper);
+  }
+  .tk-stub::before{top:-11px;border-top-color:transparent;border-left-color:transparent}
+  .tk-stub::after{bottom:-11px;border-bottom-color:transparent;border-right-color:transparent}
+  .tk-admit{
+    writing-mode:vertical-rl;font-family:var(--mono);font-size:12px;letter-spacing:.5em;
+    color:var(--ink-on-paper);
+  }
+  .tk-stub svg{display:block}
+  .tk-no{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:#6b6a5c}
+
+  .after-first h3{
+    font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.24em;
+    color:#6b6a5c;margin-bottom:6px;
+  }
+  .price-line{
+    display:grid;grid-template-columns:1fr auto;gap:8px 20px;align-items:baseline;
+    border-bottom:1px solid var(--ink-on-paper);padding:18px 0 16px;
+  }
+  .price-line .p-name{font-family:var(--disp);font-weight:600;font-size:clamp(22px,2vw,30px);text-transform:uppercase;letter-spacing:.04em}
+  .price-line .p-cost{font-family:var(--mono);font-size:clamp(17px,1.6vw,21px);white-space:nowrap}
+  .price-line .p-sub{grid-column:1/-1;font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:#6b6a5c}
+  .paper-note{
+    margin-top:26px;font-size:14.5px;color:#3c4038;font-weight:400;max-width:44ch;
+  }
+  .paper-note a{color:var(--clay);font-weight:500;text-decoration:none;border-bottom:1px solid var(--clay)}
+  .paper-note a:hover{color:var(--ink-on-paper);border-color:var(--ink-on-paper)}
+
+  /* ---------- visit ---------- */
+  .band-visit{background:var(--ink-deep)}
+  .visit-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,4.5vw,72px);align-items:stretch}
+  .addr{font-family:var(--disp);font-weight:600;font-size:clamp(26px,2.6vw,38px);line-height:1.1;text-transform:uppercase;letter-spacing:.03em}
+  .addr-kr{font-family:var(--mono);font-size:13px;letter-spacing:.12em;color:var(--bone-dim);margin-top:12px}
+  .steps{list-style:none;margin:34px 0 0;border-top:1px solid var(--line)}
+  .steps li{
+    display:grid;grid-template-columns:44px 1fr;gap:16px;align-items:baseline;
+    padding:15px 0;border-bottom:1px solid var(--line);
+    font-size:15px;color:var(--bone-dim);
+  }
+  .steps li b{color:var(--bone);font-weight:500}
+  .steps .n{font-family:var(--mono);font-size:13px;color:var(--clay)}
+  .hours{margin-top:34px;width:100%;border-collapse:collapse}
+  .hours caption{
+    text-align:left;font-family:var(--mono);font-size:12px;letter-spacing:.24em;color:var(--bone-dim);
+    padding-bottom:12px;
+  }
+  .hours td{
+    font-family:var(--mono);font-size:13.5px;letter-spacing:.06em;padding:11px 0;
+    border-top:1px solid var(--line);color:var(--bone-dim);
+  }
+  .hours td:last-child{text-align:right;color:var(--bone)}
+  .visit-actions{display:flex;gap:14px;margin-top:36px;flex-wrap:wrap}
+
+  .mapbox{border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:420px}
+  .mapbox svg{flex:1;width:100%;height:100%;display:block}
+  .map-cap{
+    display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);
+    padding:14px 18px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--bone-dim);
+    flex-wrap:wrap;
+  }
+  .map-cap a{color:var(--sand);text-decoration:none}
+  .map-cap a:hover{color:var(--clay)}
+  .pulse{animation:pulse 3.6s ease-out infinite;transform-origin:center;transform-box:fill-box}
+  @keyframes pulse{0%{opacity:.9;transform:scale(.4)}70%{opacity:0;transform:scale(1.8)}100%{opacity:0;transform:scale(1.8)}}
+
+  /* ---------- footer / IG ---------- */
+  footer{margin-left:var(--rail-w);background:var(--ink-footer)}
+  .ig-band{
+    padding:clamp(56px,7vw,100px) var(--gutter);
+    display:flex;flex-direction:column;gap:26px;border-bottom:1px solid var(--line);
+  }
+  .ig-kicker{font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--bone-dim);display:flex;align-items:center;gap:14px}
+  .ig-kicker::before{content:"";width:44px;height:1px;background:var(--clay)}
+  .ig-link{
+    font-family:var(--disp);font-weight:700;text-transform:uppercase;text-decoration:none;
+    font-size:clamp(38px,7.4vw,110px);line-height:.9;letter-spacing:.02em;color:var(--bone);
+    display:inline-flex;align-items:center;gap:.22em;flex-wrap:wrap;transition:color .2s;
+    width:fit-content;
+  }
+  .ig-link svg{width:.72em;height:.72em;flex:none}
+  .ig-link svg *{stroke:var(--clay);transition:stroke .2s}
+  .ig-link:hover{color:var(--clay)}
+  .ig-sub{font-family:var(--mono);font-size:13px;color:var(--bone-dim);letter-spacing:.06em;max-width:58ch;line-height:1.9}
+  .foot-small{
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    padding:22px var(--gutter);font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:#5c675e;
+  }
+  .foot-small .fd{width:8px;height:8px;background:var(--clay);border-radius:50%;display:inline-block;margin-right:10px;vertical-align:0;animation:breath 7.5s ease-in-out infinite}
+
+  /* ---------- motion ---------- */
+  @keyframes breath{0%,100%{transform:scale(.88);opacity:.85}50%{transform:scale(1.1);opacity:1}}
+  .wm-o::after{animation-name:breath-o}
+  @keyframes breath-o{0%,100%{transform:translate(-50%,-50%) scale(.88)}50%{transform:translate(-50%,-50%) scale(1.1)}}
+  .rise{animation:rise .8s cubic-bezier(.2,.6,.2,1) backwards}
+  .rise.d1{animation-delay:.08s}.rise.d2{animation-delay:.18s}.rise.d3{animation-delay:.3s}.rise.d4{animation-delay:.42s}
+  @keyframes rise{from{opacity:0;transform:translateY(22px)}}
+  .ticket.rv.in{animation:settle .7s cubic-bezier(.2,.6,.2,1) backwards}
+  @keyframes settle{from{opacity:0;transform:translateY(14px) rotate(.5deg)}}
+
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation:none!important;transition:none!important}
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1080px){
+    .open-grid{grid-template-columns:1fr}
+    .fact-strip{grid-template-columns:repeat(2,1fr)}
+    .fact{padding-left:24px}
+    .fact:nth-child(odd){padding-left:0;border-left:none}
+    .fact:nth-child(2n){border-right:none}
+    .fact:nth-child(-n+2){border-bottom:1px solid var(--line)}
+    .price-grid,.visit-grid{grid-template-columns:1fr}
+    .teacher,.teacher.flip{grid-template-columns:minmax(0,72px) minmax(0,1fr)}
+    .t-fig,.teacher.flip .t-fig{order:0;grid-column:2;max-width:320px}
+    .t-body,.teacher.flip .t-body{order:0;grid-column:2}
+    .t-idx{grid-row:span 2}
+  }
+  @media (max-width:820px){
+    .rail{display:none}
+    .topbar,main,footer{margin-left:0}
+    .skip{left:0}
+    .topnav a{display:none}
+    .topnav a.keep{display:flex}
+  }
+  @media (max-width:560px){
+    .wordmark{border-right:none;padding:0 20px}
+    .wordmark .wm-kr{display:none}
+    .topnav a.keep{display:none}
+    .fact-strip{grid-template-columns:1fr 1fr}
+    .fact .f-val{font-size:22px}
+    .sec-note{text-align:left}
+    .teacher,.teacher.flip{grid-template-columns:1fr}
+    .t-idx{grid-row:auto}
+    .t-fig,.teacher.flip .t-fig,.t-body,.teacher.flip .t-body{grid-column:1}
+    .ticket{grid-template-columns:1fr 84px}
+    .tt-foot .btn{width:100%;justify-content:center}
+    .visit-actions .btn{width:100%;justify-content:center}
+  }
+</style>
+</head>
+<body>
+
+<a class="skip" href="#schedule">Skip to the timetable</a>
+<div class="grain" aria-hidden="true"></div>
+
+<aside class="rail" aria-hidden="true">
+  <span class="r-dot"></span>
+  <span class="r-text">STILLPOINT&nbsp;&nbsp;·&nbsp;&nbsp;성수동, 서울&nbsp;&nbsp;·&nbsp;&nbsp;EIGHT MATS, ONE ROOM</span>
+  <a class="r-ig" href="https://www.instagram.com/stillpoint.seongsu" target="_blank" rel="noopener" tabindex="-1">IG ↗</a>
+</aside>
+
+<header class="topbar">
+  <a class="wordmark" href="#top" aria-label="Stillpoint — home">
+    <span class="wm">STILLP<span class="wm-o">O</span>INT</span>
+    <span class="wm-kr">요가 · 성수</span>
+  </a>
+  <nav class="topnav" aria-label="Sections">
+    <a href="#schedule"><i></i>TIMETABLE</a>
+    <a href="#teachers"><i></i>TEACHERS</a>
+    <a href="#pricing" class="keep"><i></i>FIRST VISIT</a>
+    <a href="#visit"><i></i>FIND US</a>
+    <a class="book-btn" href="https://www.instagram.com/stillpoint.seongsu" target="_blank" rel="noopener">BOOK A MAT</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- ============ 00 · OPENING ============ -->
+  <section class="band band-open" aria-label="Introduction">
+    <div class="open-grid">
+      <div>
+        <p class="open-kicker rise">SEONGSU-DONG, SEOUL — A ONE-ROOM YOGA STUDIO</p>
+        <h1 class="open-h1">
+          <span class="rise d1">THE STILL POINT</span><br>
+          <span class="l2 rise d2">OF A TURNING</span><br>
+          <span class="rise d3">CITY<span class="dot" aria-hidden="true"></span></span>
+        </h1>
+      </div>
+      <div class="open-copy rise d4">
+        <span class="kr">고요 — 몸이 먼저 아는 것</span>
+        <p>Stillpoint is a one-room studio on the second floor of a former shoe factory off Yeonmujang-gil. Eight mats, one teacher, brick walls older than every café on the street. <strong>Classes are capped at eight on purpose</strong> — in a room this size, nobody practices unseen.</p>
+        <p>Morning classes end before your 9:00 standup. Lunch classes return you to your desk by two. Evenings run to 21:45, because we know when you actually leave the office.</p>
+      </div>
+    </div>
+    <div class="fact-strip rise d4">
+      <div class="fact"><div class="f-val"><em>8</em> MATS</div><div class="f-key">NEVER MORE, EVER</div></div>
+      <div class="fact"><div class="f-val">06:45 – 21:45</div><div class="f-key">FIRST &amp; LAST CLASS</div></div>
+      <div class="fact"><div class="f-val">EXIT 3 · 4 MIN</div><div class="f-key">SEONGSU STN, LINE 2</div></div>
+      <div class="fact"><div class="f-val">SHOWERS</div><div class="f-key">LOCKERS · TOWELS · DRYERS</div></div>
+    </div>
+    <div style="height:clamp(44px,5vw,72px)"></div>
+  </section>
+
+  <!-- ============ 01 · TIMETABLE ============ -->
+  <section class="band band-schedule" id="schedule" aria-labelledby="h-schedule">
+    <div class="band-inner">
+      <div class="sec-head">
+        <div class="sec-title">
+          <span class="sec-num" aria-hidden="true">01</span>
+          <h2 class="sec-name" id="h-schedule">Timetable</h2>
+        </div>
+        <p class="sec-note">WEEK OF <b id="week-of">—</b> · ALL TIMES KST · UPDATED MONDAYS</p>
+      </div>
+
+      <div class="tt-wrap" role="region" aria-label="Weekly class schedule, scrolls horizontally on small screens" tabindex="0">
+        <table class="tt">
+          <caption class="sr-only">Weekly class schedule. Rows are time slots, columns are days of the week.</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="t-time">KST</th>
+              <th scope="col">MON</th><th scope="col">TUE</th><th scope="col">WED</th>
+              <th scope="col">THU</th><th scope="col">FRI</th><th scope="col">SAT</th><th scope="col">SUN</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><span class="tm">06:45</span><span class="tm-end">— 07:45</span></th>
+              <td><span class="cls ground"><span class="c-name">First Light Hatha</span><span class="c-meta"><i class="lv">●○○</i><i>HS</i></span></span></td>
+              <td class="off">·</td>
+              <td><span class="cls ground"><span class="c-name">First Light Hatha</span><span class="c-meta"><i class="lv">●○○</i><i>HS</i></span></span></td>
+              <td class="off">·</td>
+              <td><span class="cls ground"><span class="c-name">First Light Hatha</span><span class="c-meta"><i class="lv">●○○</i><i>HS</i></span></span></td>
+              <td class="off">·</td><td class="off">·</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="tm">08:00</span><span class="tm-end">— 09:00</span></th>
+              <td class="off">·</td>
+              <td><span class="cls flow"><span class="c-name">Wake Flow</span><span class="c-meta"><i class="lv">●●○</i><i>MK</i></span></span></td>
+              <td class="off">·</td>
+              <td><span class="cls flow"><span class="c-name">Wake Flow</span><span class="c-meta"><i class="lv">●●○</i><i>MK</i></span></span></td>
+              <td class="off">·</td><td class="off">·</td><td class="off">·</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="tm">10:00</span><span class="tm-end">— 11:30</span></th>
+              <td class="off">·</td><td class="off">·</td><td class="off">·</td><td class="off">·</td><td class="off">·</td>
+              <td><span class="cls flow"><span class="c-name">Weekend Flow 90′</span><span class="c-meta"><i class="lv">●●●</i><i>MK</i></span></span></td>
+              <td><span class="cls restore"><span class="c-name">Slow Sunday 90′</span><span class="c-meta"><i class="lv">●○○</i><i>SP</i></span></span></td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="tm">12:15</span><span class="tm-end">— 13:00</span></th>
+              <td><span class="cls ground"><span class="c-name">Desk Reset 45′</span><span class="c-meta"><i class="lv">●○○</i><i>HS</i></span></span></td>
+              <td><span class="cls ground"><span class="c-name">Desk Reset 45′</span><span class="c-meta"><i class="lv">●○○</i><i>MK</i></span></span></td>
+              <td><span class="cls ground"><span class="c-name">Desk Reset 45′</span><span class="c-meta"><i class="lv">●○○</i><i>HS</i></span></span></td>
+              <td><span class="cls ground"><span class="c-name">Desk Reset 45′</span><span class="c-meta"><i class="lv">●○○</i><i>MK</i></span></span></td>
+              <td><span class="cls ground"><span class="c-name">Desk Reset 45′</span><span class="c-meta"><i class="lv">●○○</i><i>HS</i></span></span></td>
+              <td class="off">·</td><td class="off">·</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="tm">19:00</span><span class="tm-end">— 20:15</span></th>
+              <td><span class="cls flow"><span class="c-name">Evening Vinyasa</span><span class="c-meta"><i class="lv">●●○</i><i>MK</i></span></span></td>
+              <td><span class="cls ground"><span class="c-name">Aligned Basics</span><span class="c-meta"><i class="lv">●○○</i><i>HS</i></span></span></td>
+              <td><span class="cls flow"><span class="c-name">Evening Vinyasa</span><span class="c-meta"><i class="lv">●●○</i><i>MK</i></span></span></td>
+              <td><span class="cls ground"><span class="c-name">Aligned Basics</span><span class="c-meta"><i class="lv">●○○</i><i>HS</i></span></span></td>
+              <td><span class="cls restore"><span class="c-name">Candlelight Slow Flow</span><span class="c-meta"><i class="lv">●○○</i><i>SP</i></span></span></td>
+              <td class="off">·</td><td class="off">·</td>
+            </tr>
+            <tr>
+              <th scope="row"><span class="tm">20:30</span><span class="tm-end">— 21:45</span></th>
+              <td class="off">·</td>
+              <td><span class="cls restore"><span class="c-name">Yin Foundations</span><span class="c-meta"><i class="lv">●○○</i><i>SP</i></span></span></td>
+              <td><span class="cls restore"><span class="c-name">Yin + Sound</span><span class="c-meta"><i class="lv">●○○</i><i>SP</i></span></span></td>
+              <td class="off">·</td>
+              <td><span class="cls restore"><span class="c-name">Yin + Sound</span><span class="c-meta"><i class="lv">●○○</i><i>SP</i></span></span></td>
+              <td class="off">·</td><td class="off">·</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tt-legend" aria-label="Legend">
+        <span class="lg g"><i></i>GROUND — HATHA &amp; ALIGNMENT</span>
+        <span class="lg f"><i></i>FLOW — VINYASA, BREATH-LED</span>
+        <span class="lg r"><i></i>RESTORE — YIN &amp; SOUND</span>
+        <span class="lg who">HS HAEUN · MK MINJAE · SP SOHL &nbsp;·&nbsp; ●○○ EASE → ●●● WORK</span>
+      </div>
+
+      <div class="tt-foot">
+        <p><b>Every class: 8 mats.</b> Reserve up to 7 days ahead; cancel free until 3 hours before. Running late from the office? The door stays open ten minutes — text us, we'll hold your mat.</p>
+        <a class="btn solid" href="https://www.instagram.com/stillpoint.seongsu" target="_blank" rel="noopener">RESERVE A MAT</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 · TEACHERS ============ -->
+  <section class="band band-teachers" id="teachers" aria-labelledby="h-teachers">
+    <div class="band-inner">
+      <div class="sec-head">
+        <div class="sec-title">
+          <span class="sec-num" aria-hidden="true">02</span>
+          <h2 class="sec-name" id="h-teachers">Three Teachers</h2>
+        </div>
+        <p class="sec-note">NO ROTATING SUBSTITUTES — <b>THE PERSON ON THE TIMETABLE TEACHES</b></p>
+      </div>
+
+      <article class="teacher">
+        <span class="t-idx" aria-hidden="true">1/3</span>
+        <div class="t-fig rv" aria-hidden="true">
+          <span class="fig-n">FIG. 01</span>
+          <svg viewBox="0 0 200 220">
+            <circle class="head" cx="100" cy="42" r="13"/>
+            <path class="draw" d="M100 62 L52 158 L148 158 Z"/>
+            <line class="draw d2" x1="30" y1="176" x2="170" y2="176"/>
+          </svg>
+          <span class="pose">TADASANA — STEADY GROUND</span>
+        </div>
+        <div class="t-body">
+          <h3 class="t-name">HAEUN SEO<span class="kr">서하은</span></h3>
+          <p class="t-role g">GROUND · HATHA &amp; ALIGNMENT</p>
+          <p class="t-bio">Haeun spent nine years editing textbooks and one winter deciding not to anymore. Her hatha classes are <strong>precision work</strong> — blocks, straps, long holds — taught by someone who knows exactly what a decade at a desk does to a spine. Nothing is rushed. Everything is checked.</p>
+          <div class="t-tags"><span>RYT-500</span><span>TEACHING 9 YRS</span><span>PROPS, ALWAYS</span><span>KR / EN</span></div>
+        </div>
+      </article>
+
+      <article class="teacher flip">
+        <span class="t-idx" aria-hidden="true">2/3</span>
+        <div class="t-fig rv" aria-hidden="true">
+          <span class="fig-n">FIG. 02</span>
+          <svg viewBox="0 0 200 220">
+            <circle class="head" cx="100" cy="52" r="13"/>
+            <line class="draw" x1="22" y1="92" x2="178" y2="92"/>
+            <path class="draw d2" d="M100 72 L100 128"/>
+            <polyline class="draw d3" points="100 128 58 150 58 182"/>
+            <path class="draw d3" d="M100 128 L152 182"/>
+            <line class="draw d3" x1="40" y1="182" x2="168" y2="182"/>
+          </svg>
+          <span class="pose">VIRABHADRASANA II — HELD MOTION</span>
+        </div>
+        <div class="t-body">
+          <h3 class="t-name">MINJAE KWON<span class="kr">권민재</span></h3>
+          <p class="t-role">FLOW · VINYASA &amp; ASHTANGA</p>
+          <p class="t-bio">Twelve years with a contemporary dance company taught Minjae how bodies actually move — and how they get hurt. His vinyasa is <strong>breath-metered and unhurried on purpose</strong>: clean transitions, honest sweat, zero performance. The 19:00 slot fills first for a reason.</p>
+          <div class="t-tags"><span>E-RYT 200</span><span>EX-DANCER</span><span>MYSORE-TRAINED</span><span>KR / EN</span></div>
+        </div>
+      </article>
+
+      <article class="teacher">
+        <span class="t-idx" aria-hidden="true">3/3</span>
+        <div class="t-fig rv" aria-hidden="true">
+          <span class="fig-n">FIG. 03</span>
+          <svg viewBox="0 0 200 220">
+            <circle class="head" cx="42" cy="150" r="13"/>
+            <path class="draw" d="M60 160 C 96 148 138 152 172 160"/>
+            <line class="draw d2" x1="24" y1="178" x2="180" y2="178"/>
+            <path class="wave draw d2" d="M78 118 C 96 104 128 104 146 118"/>
+            <path class="wave draw d3" d="M68 96 C 94 74 138 74 160 96"/>
+            <path class="wave draw d3" d="M58 74 C 92 44 146 44 174 74"/>
+          </svg>
+          <span class="pose">SAVASANA — SOUND OVERHEAD</span>
+        </div>
+        <div class="t-body">
+          <h3 class="t-name">SOHL PARK<span class="kr">박솔</span></h3>
+          <p class="t-role r">RESTORE · YIN &amp; SOUND</p>
+          <p class="t-bio">Sohl came to yin the usual way: burnout, at a fintech, at thirty-one. She trained in Chiang Mai and has been collecting singing bowls ever since. Her late classes are for <strong>nervous systems that won't power down</strong> — long floor holds under low light, ending in sound you feel in your teeth.</p>
+          <div class="t-tags"><span>YIN 100HR</span><span>SOUND THERAPIST</span><span>GONG &amp; BOWLS</span><span>KR / EN</span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ 03 · FIRST VISIT (paper band) ============ -->
+  <section class="band band-paper" id="pricing" aria-labelledby="h-pricing">
+    <div class="band-inner">
+      <div class="sec-head">
+        <div class="sec-title">
+          <span class="sec-num" aria-hidden="true">03</span>
+          <h2 class="sec-name" id="h-pricing">First Visit</h2>
+        </div>
+        <p class="sec-note">ONE PRICE TO START — <b>NO CONTRACT, NO CONSULTATION DESK</b></p>
+      </div>
+
+      <div class="price-grid">
+        <div class="ticket rv">
+          <div class="tk-main">
+            <div class="tk-row"><span>STILLPOINT · SEONGSU</span><span>1회 수강권</span></div>
+            <h3 class="tk-title">First Mat</h3>
+            <p class="tk-price">₩15,000 <sub>/ ONE CLASS</sub></p>
+            <p class="tk-desc">Any class on the timetable, any level. <b>Mat, towel, filtered shower and locker included</b> — come straight from the office with nothing but yourself.</p>
+            <p class="tk-fine">ONCE PER PERSON, HONESTLY · ARRIVE 15 MIN EARLY, WE DO THE REST<br>BOOK BY INSTAGRAM DM OR PHONE · VALID ANY WEEK</p>
+          </div>
+          <div class="tk-stub" aria-hidden="true">
+            <span class="tk-no">NO. 0008</span>
+            <span class="tk-admit">ADMIT ONE</span>
+            <svg width="46" height="72" viewBox="0 0 46 72" role="img" aria-label="">
+              <g fill="#171d19">
+                <rect x="2" y="0" width="3" height="72"/><rect x="8" y="0" width="1.5" height="72"/>
+                <rect x="12" y="0" width="4" height="72"/><rect x="19" y="0" width="1.5" height="72"/>
+                <rect x="23" y="0" width="2.5" height="72"/><rect x="28" y="0" width="1.5" height="72"/>
+                <rect x="32" y="0" width="5" height="72"/><rect x="40" y="0" width="2" height="72"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="after-first">
+          <h3>AFTER YOUR FIRST MAT</h3>
+          <div class="price-line">
+            <span class="p-name">Starter · 3 Classes</span><span class="p-cost">₩45,000</span>
+            <span class="p-sub">VALID 30 DAYS · FIRST-TIMERS ONLY</span>
+          </div>
+          <div class="price-line">
+            <span class="p-name">Eight / Month</span><span class="p-cost">₩190,000</span>
+            <span class="p-sub">TWO A WEEK · PAUSABLE ONCE PER QUARTER</span>
+          </div>
+          <div class="price-line">
+            <span class="p-name">Drop-in</span><span class="p-cost">₩30,000</span>
+            <span class="p-sub">SINGLE CLASS · SAME INCLUSIONS</span>
+          </div>
+          <p class="paper-note">That's the whole price list. No initiation fee, no "today-only" discount, nobody chasing you to renew. <a href="https://www.instagram.com/stillpoint.seongsu" target="_blank" rel="noopener">DM us a day and a class</a> — we'll confirm within the hour.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 · FIND US ============ -->
+  <section class="band band-visit" id="visit" aria-labelledby="h-visit">
+    <div class="band-inner">
+      <div class="sec-head">
+        <div class="sec-title">
+          <span class="sec-num" aria-hidden="true">04</span>
+          <h2 class="sec-name" id="h-visit">Find Us</h2>
+        </div>
+        <p class="sec-note">LOOK FOR THE BRICK BUILDING WITH <b>ONE ROUND WINDOW</b></p>
+      </div>
+
+      <div class="visit-grid">
+        <div>
+          <p class="addr">2F, 27-1 Yeonmujang-gil<br>Seongdong-gu, Seoul</p>
+          <p class="addr-kr">서울 성동구 연무장길 27-1, 2층 (성수동2가)</p>
+
+          <ol class="steps">
+            <li><span class="n">01</span><span><b>Seongsu Stn (Line 2), Exit 3.</b> Walk straight past the roastery on the corner.</span></li>
+            <li><span class="n">02</span><span>Second left onto <b>Yeonmujang-gil</b> — the street with the handmade-shoe workshops.</span></li>
+            <li><span class="n">03</span><span>Red brick building, <b>round window on the 2nd floor</b>. Stairs beside the loading door. 4 minutes, door to door.</span></li>
+          </ol>
+
+          <table class="hours">
+            <caption>DOORS OPEN</caption>
+            <tr><td>MON — FRI</td><td>06:15 — 22:15</td></tr>
+            <tr><td>SAT — SUN</td><td>09:30 — 13:00</td></tr>
+            <tr><td>PHONE / DM</td><td>0507-1368-0811</td></tr>
+          </table>
+
+          <div class="visit-actions">
+            <a class="btn" href="https://www.instagram.com/stillpoint.seongsu" target="_blank" rel="noopener">ASK FOR DIRECTIONS</a>
+          </div>
+        </div>
+
+        <div class="mapbox">
+          <svg viewBox="0 0 720 500" role="img" aria-label="Schematic map: Stillpoint is a 4-minute walk from Seongsu Station Exit 3, along Yeonmujang-gil.">
+            <rect width="720" height="500" fill="#101613"/>
+            <!-- city blocks -->
+            <g fill="#18211b">
+              <rect x="40" y="40" width="150" height="110"/><rect x="220" y="40" width="200" height="110"/>
+              <rect x="450" y="40" width="230" height="70"/><rect x="450" y="140" width="110" height="120"/>
+              <rect x="40" y="180" width="150" height="140"/><rect x="220" y="180" width="200" height="80"/>
+              <rect x="590" y="140" width="90" height="120"/><rect x="220" y="290" width="120" height="130"/>
+              <rect x="370" y="290" width="190" height="70"/><rect x="40" y="350" width="150" height="110"/>
+              <rect x="370" y="390" width="190" height="70"/><rect x="590" y="290" width="90" height="170"/>
+            </g>
+            <!-- streets -->
+            <g stroke="#2a352e" stroke-width="2">
+              <line x1="0" y1="165" x2="720" y2="165"/>
+              <line x1="205" y1="0" x2="205" y2="500"/>
+              <line x1="435" y1="0" x2="435" y2="500"/>
+              <line x1="0" y1="275" x2="720" y2="275"/>
+              <line x1="0" y1="372" x2="720" y2="372"/>
+              <line x1="575" y1="110" x2="575" y2="500"/>
+            </g>
+            <!-- Line 2 (elevated, green) -->
+            <path d="M0 452 L250 452 L700 88" fill="none" stroke="#3f7d4e" stroke-width="7" opacity=".9"/>
+            <text x="16" y="440" font-family="IBM Plex Mono, monospace" font-size="11" letter-spacing="2" fill="#67a578">LINE 2 — 지상 구간</text>
+            <!-- station -->
+            <g>
+              <circle cx="250" cy="452" r="11" fill="#101613" stroke="#67a578" stroke-width="3.5"/>
+              <text x="270" y="447" font-family="IBM Plex Mono, monospace" font-size="12" letter-spacing="2" fill="#e9e4d6">SEONGSU 성수</text>
+              <text x="270" y="464" font-family="IBM Plex Mono, monospace" font-size="10" letter-spacing="2" fill="#7e9180">EXIT 3</text>
+            </g>
+            <!-- walking route -->
+            <path d="M262 442 L300 400 L300 330 L332 330 L332 240" fill="none" stroke="#c96a41" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>
+            <!-- Yeonmujang-gil label -->
+            <text x="222" y="262" font-family="IBM Plex Mono, monospace" font-size="10" letter-spacing="3" fill="#7e9180">YEONMUJANG-GIL 연무장길</text>
+            <!-- studio point -->
+            <g>
+              <circle class="pulse" cx="332" cy="222" r="20" fill="none" stroke="#c96a41" stroke-width="1.5"/>
+              <circle cx="332" cy="222" r="8" fill="#c96a41"/>
+              <text x="352" y="218" font-family="Big Shoulders Display, sans-serif" font-size="21" letter-spacing="1.5" fill="#e9e4d6">STILLPOINT</text>
+              <text x="352" y="236" font-family="IBM Plex Mono, monospace" font-size="10" letter-spacing="2" fill="#7e9180">2F · ROUND WINDOW</text>
+            </g>
+            <!-- compass + scale -->
+            <g font-family="IBM Plex Mono, monospace" fill="#5c675e" font-size="10">
+              <text x="678" y="30" font-size="13" fill="#7e9180">N ↑</text>
+              <line x1="600" y1="478" x2="680" y2="478" stroke="#5c675e" stroke-width="1.5"/>
+              <text x="600" y="468" letter-spacing="1">≈ 100 M</text>
+            </g>
+          </svg>
+          <div class="map-cap">
+            <span>SCHEMATIC — NOT TO SCALE · 도보 4분</span>
+            <a href="https://map.naver.com" target="_blank" rel="noopener">OPEN IN NAVER MAP ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ 05 · INSTAGRAM / FOOTER ============ -->
+<footer>
+  <div class="ig-band">
+    <p class="ig-kicker">05 — THE REST OF THE WEEK LIVES HERE</p>
+    <a class="ig-link" href="https://www.instagram.com/stillpoint.seongsu" target="_blank" rel="noopener">
+      <svg viewBox="0 0 48 48" aria-hidden="true" fill="none">
+        <rect x="4" y="4" width="40" height="40" stroke-width="3"/>
+        <circle cx="24" cy="24" r="9.5" stroke-width="3"/>
+        <circle cx="35.5" cy="12.5" r="2.6" fill="#c96a41" stroke="none"/>
+      </svg>
+      @STILLPOINT.SEONGSU
+    </a>
+    <p class="ig-sub">Schedule changes, workshop announcements, the occasional visit from the landlord's dog. We post the week's open mats every Monday at 09:00 — stories first, grid later.</p>
+  </div>
+  <div class="foot-small">
+    <span><i class="fd" aria-hidden="true"></i>© 2026 STILLPOINT YOGA · 성수동</span>
+    <span>BIZ REG 212-88-01734 · KWON MINJAE</span>
+    <span>BUILT SLOWLY, IN SEONGSU</span>
+  </div>
+</footer>
+
+<script>
+  // Week-of stamp: most recent Monday
+  (function(){
+    var d=new Date(), day=d.getDay(), diff=(day===0?6:day-1);
+    d.setDate(d.getDate()-diff);
+    var m=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+    var el=document.getElementById("week-of");
+    if(el) el.textContent=m[d.getMonth()]+" "+String(d.getDate()).padStart(2,"0");
+  })();
+
+  // Highlight today's column in the timetable
+  (function(){
+    var day=new Date().getDay();               // 0 Sun .. 6 Sat
+    var col=(day===0)?7:day;                   // table col index: 1 Mon .. 7 Sun
+    var table=document.querySelector("table.tt");
+    if(!table) return;
+    var head=table.tHead.rows[0].cells[col];
+    if(head){
+      head.classList.add("today");
+      var tag=document.createElement("span");
+      tag.className="today-tag"; tag.textContent="TODAY";
+      head.appendChild(tag);
+    }
+    Array.prototype.forEach.call(table.tBodies[0].rows,function(r){
+      if(r.cells[col]) r.cells[col].classList.add("today");
+    });
+  })();
+
+  // Scroll reveals (figures draw in, ticket rises) — sparing by design
+  (function(){
+    var els=document.querySelectorAll(".rv");
+    if(!("IntersectionObserver" in window)){
+      els.forEach(function(e){e.classList.add("in")}); return;
+    }
+    var io=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+      });
+    },{threshold:.35});
+    els.forEach(function(e){io.observe(e)});
+  })();
+</script>
+</body>
+</html>

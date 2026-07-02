@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChronoLens — Market Intelligence for the Wrist</title>
+<meta name="description" content="Photograph any wristwatch. ChronoLens names the reference and quotes the live market — built for collectors and dealers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Besley:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   CHRONOLENS — dealer's terminal / market-bulletin ledger
+   family: print-economic · Besley (Scotch roman) × IBM Plex Mono
+   ============================================================ */
+:root{
+  --ink-0:#0C1113;      /* page */
+  --ink-1:#11181B;      /* panel */
+  --ink-2:#182125;      /* raised */
+  --ink-3:#1F2A2F;      /* hover */
+  --rule:#2A353A;       /* light rule */
+  --rule-strong:#465359;/* strong rule */
+  --paper:#E7E1D2;      /* warm ivory ink */
+  --paper-dim:#97A19B;  /* secondary */
+  --paper-faint:#5E6A66;
+  --lume:#D9A05B;       /* tritium amber */
+  --lume-hi:#EDBA75;
+  --up:#5CA37E;
+  --down:#C2604F;
+  --steel:#AEB6BA;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --serif:'Besley',Georgia,'Times New Roman',serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+::selection{background:var(--lume);color:var(--ink-0)}
+body{
+  background:var(--ink-0);
+  color:var(--paper);
+  font-family:var(--serif);
+  font-size:17px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+/* paper grain */
+body::after{
+  content:"";position:fixed;inset:0;z-index:99;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+}
+a{color:var(--paper)}
+:focus-visible{outline:2px solid var(--lume);outline-offset:2px}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+.mono{font-family:var(--mono)}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.up{color:var(--up)}.down{color:var(--down)}
+
+/* ---------- page frame (ruled sheet) ---------- */
+.sheet{
+  margin:0 clamp(0px,3.4vw,52px);
+  border-left:1px solid var(--rule);
+  border-right:1px solid var(--rule);
+  min-height:100vh;
+  background:var(--ink-0);
+}
+.pad{padding-left:clamp(18px,3.2vw,56px);padding-right:clamp(18px,3.2vw,56px)}
+
+/* ---------- masthead ---------- */
+.masthead{padding-top:clamp(22px,3vw,40px)}
+.folio{
+  display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--paper-dim);
+  text-transform:uppercase;
+  border-bottom:1px solid var(--rule);
+  padding-bottom:10px;
+}
+.folio .live{color:var(--lume)}
+.folio .live::before{
+  content:"";display:inline-block;width:7px;height:7px;background:var(--lume);
+  margin-right:7px;border-radius:50%;
+  animation:blink 2.4s steps(2,jump-none) infinite;
+}
+@keyframes blink{50%{opacity:.25}}
+.wordmark{
+  font-family:var(--serif);font-weight:900;
+  font-size:clamp(33px,9.4vw,108px);
+  letter-spacing:.015em;line-height:1.04;
+  text-transform:uppercase;text-align:center;
+  padding:clamp(10px,1.6vw,20px) 0 clamp(12px,1.8vw,22px);
+  color:var(--paper);
+}
+.wordmark em{font-style:normal;color:var(--lume)}
+.masthead-sub{
+  display:flex;justify-content:space-between;gap:14px;align-items:center;
+  font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--paper-dim);
+  border-top:3px solid var(--paper);
+  border-bottom:1px solid var(--rule);
+  padding:9px 0;
+}
+.masthead-sub b{color:var(--paper);font-weight:500}
+
+/* ---------- ticker ---------- */
+.ticker{
+  border-bottom:1px solid var(--rule);
+  overflow:hidden;white-space:nowrap;position:relative;
+  background:var(--ink-1);
+}
+.ticker-track{
+  display:inline-flex;width:max-content;
+  animation:tick 52s linear infinite;
+  padding:10px 0;
+}
+.ticker:hover .ticker-track{animation-play-state:paused}
+@keyframes tick{to{transform:translateX(-50%)}}
+.tk{
+  font-family:var(--mono);font-size:12px;letter-spacing:.03em;
+  color:var(--paper-dim);padding:0 26px;border-right:1px solid var(--rule);
+}
+.tk b{color:var(--paper);font-weight:500}
+.tk .d{font-weight:600}
+
+/* ---------- nav ---------- */
+.nav{
+  position:sticky;top:0;z-index:60;
+  background:var(--ink-0);
+  border-bottom:1px solid var(--rule);
+  display:flex;align-items:stretch;justify-content:space-between;gap:8px;
+}
+.nav-links{display:flex;overflow-x:auto;scrollbar-width:none;min-width:0}
+.nav-links::-webkit-scrollbar{display:none}
+.nav a.sec-link{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--paper-dim);text-decoration:none;
+  padding:15px 20px;border-right:1px solid var(--rule);
+  display:flex;align-items:center;gap:9px;white-space:nowrap;min-height:48px;
+}
+.nav a.sec-link i{font-style:normal;color:var(--lume)}
+.nav a.sec-link:hover{background:var(--ink-1);color:var(--paper)}
+.nav .brand{
+  font-family:var(--serif);font-weight:800;font-size:15px;letter-spacing:.04em;
+  text-transform:uppercase;text-decoration:none;
+  display:flex;align-items:center;padding:0 20px;border-right:1px solid var(--rule);
+}
+.btn{
+  font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.07em;
+  text-transform:uppercase;text-decoration:none;white-space:nowrap;flex-shrink:0;
+  background:var(--lume);color:var(--ink-0);
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  padding:0 22px;min-height:48px;border:1px solid var(--lume);
+}
+.btn:hover{background:var(--lume-hi);border-color:var(--lume-hi)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--paper);border:1px solid var(--rule-strong)}
+.btn.ghost:hover{border-color:var(--paper);background:var(--ink-1)}
+.nav .btn{border-top:none;border-bottom:none;border-right:none}
+
+/* ---------- section heads (ledger rules) ---------- */
+section{scroll-margin-top:64px}
+.sec-head{
+  border-top:3px solid var(--paper);
+  margin-top:clamp(56px,7vw,104px);
+  padding-top:12px;
+  display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;
+  transform-origin:left;
+}
+.sec-head .no{
+  font-family:var(--mono);font-size:13px;font-weight:600;color:var(--lume);letter-spacing:.06em;
+}
+.sec-head h2{
+  font-family:var(--serif);font-weight:700;
+  font-size:clamp(27px,3vw,42px);line-height:1.12;letter-spacing:-.005em;
+}
+.sec-head .note{
+  margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--paper-dim);
+  letter-spacing:.05em;text-transform:uppercase;padding-top:6px;
+}
+.sec-body{padding-top:clamp(26px,3vw,44px)}
+
+/* ---------- reveal motion (rule-wipe + settle) ---------- */
+.rv{opacity:0;transform:translateY(10px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+.sec-head.rv{transform:none;opacity:1;border-top-color:transparent;position:relative}
+.sec-head.rv::before{
+  content:"";position:absolute;top:-3px;left:0;right:0;height:3px;background:var(--paper);
+  transform:scaleX(0);transform-origin:left;transition:transform .9s cubic-bezier(.7,0,.2,1);
+}
+.sec-head.rv>*{opacity:0;transition:opacity .6s ease .35s}
+.sec-head.rv.in::before{transform:scaleX(1)}
+.sec-head.rv.in>*{opacity:1}
+
+/* ---------- 01 identification / hero ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,4vw,72px);align-items:start}
+.hero h1{
+  font-weight:700;font-size:clamp(33px,3.6vw,56px);line-height:1.13;letter-spacing:-.008em;
+  max-width:15em;
+}
+.hero h1 em{font-style:italic;font-weight:600;color:var(--lume)}
+.hero .lede{
+  margin-top:22px;color:var(--paper-dim);font-size:clamp(16px,1.25vw,18.5px);line-height:1.68;max-width:33em;
+}
+.hero .lede b{color:var(--paper);font-weight:600}
+.cta-row{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap}
+.cta-row .btn{padding:0 26px;min-height:54px}
+.microstats{
+  margin-top:40px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);
+  display:flex;
+}
+.microstats div{
+  flex:1;padding:14px 18px 14px 0;
+}
+.microstats div+div{border-left:1px solid var(--rule);padding-left:18px}
+.microstats .v{display:block;font-family:var(--mono);font-size:19px;font-weight:600;color:var(--paper)}
+.microstats .k{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;color:var(--paper-faint);text-transform:uppercase;margin-top:4px}
+
+/* ---------- phone / scan demo ---------- */
+.demo-col{display:flex;flex-direction:column;align-items:center;gap:16px}
+.phone{
+  width:min(316px,88vw);aspect-ratio:9/19;
+  background:#060909;
+  border:1px solid #39454B;
+  border-radius:44px;
+  padding:12px;
+  box-shadow:0 34px 70px -28px rgba(0,0,0,.75), inset 0 0 0 3px #10171A;
+  position:relative;
+}
+.screen{
+  position:absolute;inset:12px;border-radius:33px;overflow:hidden;
+  background:var(--ink-1);display:flex;flex-direction:column;
+}
+.island{
+  position:absolute;top:22px;left:50%;transform:translateX(-50%);
+  width:84px;height:20px;border-radius:12px;background:#040606;z-index:9;border:1px solid #1c2426;
+}
+.scr-top{
+  padding:52px 18px 10px;display:flex;justify-content:space-between;align-items:baseline;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--paper-dim);text-transform:uppercase;
+  border-bottom:1px solid var(--rule);background:var(--ink-1);z-index:5;
+}
+.scr-top b{color:var(--lume);font-weight:600}
+.viewfinder{
+  position:relative;flex:1;overflow:hidden;
+  background:radial-gradient(140% 100% at 50% 30%, #221910 0%, #140F09 52%, #0B0805 100%);
+}
+.vf-grid{
+  position:absolute;inset:0;opacity:.14;
+  background-image:linear-gradient(var(--paper) 1px,transparent 1px),linear-gradient(90deg,var(--paper) 1px,transparent 1px);
+  background-size:33.33% 25%;
+}
+.watch-wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.watch-wrap svg{width:82%;transform:rotate(5deg);filter:drop-shadow(0 16px 22px rgba(0,0,0,.65))}
+/* corner brackets */
+.brk{position:absolute;width:30px;height:30px;border:2.5px solid var(--paper);opacity:.9;transition:.3s;animation:brkc 11s infinite}
+.brk.tl{top:9%;left:8%;border-right:none;border-bottom:none}
+.brk.tr{top:9%;right:8%;border-left:none;border-bottom:none}
+.brk.bl{bottom:9%;left:8%;border-right:none;border-top:none}
+.brk.br{bottom:9%;right:8%;border-left:none;border-top:none}
+@keyframes brkc{
+  0%,37%{border-color:var(--paper)}
+  40%,92%{border-color:var(--lume)}
+  96%,100%{border-color:var(--paper)}
+}
+.scanline{
+  position:absolute;left:6%;right:6%;height:2px;background:var(--lume);top:8%;
+  box-shadow:0 0 18px 3px rgba(217,160,91,.55);
+  animation:scan 11s linear infinite;
+}
+.scanline::after{
+  content:"";position:absolute;left:0;right:0;top:2px;height:44px;
+  background:linear-gradient(rgba(217,160,91,.16),transparent);
+}
+@keyframes scan{
+  0%{top:8%;opacity:0}
+  2%{opacity:1}
+  17%{top:86%}
+  19%{top:86%}
+  34%{top:8%}
+  36%{opacity:1}
+  38%{opacity:0}
+  100%{top:8%;opacity:0}
+}
+.flash{
+  position:absolute;inset:6% 5%;border:1px solid var(--lume);opacity:0;
+  animation:flash 11s linear infinite;pointer-events:none;
+}
+@keyframes flash{
+  0%,37%{opacity:0;transform:scale(1.02)}
+  39.5%{opacity:.85;transform:scale(1)}
+  46%{opacity:0}
+  100%{opacity:0}
+}
+/* measurement callouts */
+.co{
+  position:absolute;font-family:var(--mono);font-size:8.5px;letter-spacing:.06em;
+  color:var(--paper);text-transform:uppercase;
+  background:rgba(12,17,19,.88);border:1px solid var(--rule-strong);
+  padding:4px 7px;opacity:0;animation:co 11s linear infinite;white-space:nowrap;
+}
+.co::before{content:"";position:absolute;width:26px;border-top:1px dotted var(--lume)}
+.co1{top:16%;left:10%}
+.co1::before{left:38%;top:100%;transform:rotate(56deg);transform-origin:left}
+.co2{top:44%;right:6%}
+.co2::before{right:70%;top:150%;transform:rotate(-38deg);transform-origin:right}
+.co3{bottom:15%;left:12%}
+.co3::before{left:60%;bottom:100%;transform:rotate(-52deg);transform-origin:left}
+.co1{animation-delay:0s}.co2{animation-delay:.9s}.co3{animation-delay:1.7s}
+@keyframes co{
+  0%,7%{opacity:0;transform:translateY(3px)}
+  9%,30%{opacity:1;transform:none}
+  33%,100%{opacity:0}
+}
+/* status line */
+.scan-status{
+  position:relative;height:34px;border-top:1px solid var(--rule);background:var(--ink-1);z-index:5;
+}
+.scan-status span{
+  position:absolute;inset:0;display:flex;align-items:center;padding:0 18px;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--paper-dim);opacity:0;
+}
+.scan-status .s1{animation:st1 11s linear infinite}
+.scan-status .s2{animation:st2 11s linear infinite}
+.scan-status .s3{animation:st3 11s linear infinite;color:var(--lume)}
+@keyframes st1{0%,13%{opacity:1}15%,96%{opacity:0}98%,100%{opacity:1}}
+@keyframes st2{0%,14%{opacity:0}16%,36%{opacity:1}38%,100%{opacity:0}}
+@keyframes st3{0%,38%{opacity:0}40%,91%{opacity:1}93%,100%{opacity:0}}
+/* result sheet */
+.result{
+  position:absolute;left:0;right:0;bottom:0;z-index:6;
+  background:var(--ink-2);border-top:2px solid var(--lume);
+  padding:13px 18px 16px;
+  transform:translateY(105%);
+  animation:sheetup 11s cubic-bezier(.2,.9,.25,1) infinite;
+}
+@keyframes sheetup{
+  0%,39%{transform:translateY(105%)}
+  43%,91%{transform:translateY(0)}
+  95%,100%{transform:translateY(105%)}
+}
+.result .r-tag{font-family:var(--mono);font-size:9px;letter-spacing:.09em;color:var(--lume);text-transform:uppercase}
+.result h3{font-family:var(--serif);font-weight:700;font-size:19px;margin:4px 0 2px;letter-spacing:-.005em}
+.result .r-ref{font-family:var(--mono);font-size:9.5px;color:var(--paper-dim);letter-spacing:.05em}
+.result .r-row{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  border-top:1px solid var(--rule);margin-top:11px;padding-top:10px;
+}
+.result .r-cell .k{font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;color:var(--paper-faint);text-transform:uppercase}
+.result .r-cell .v{font-family:var(--mono);font-size:17px;font-weight:600;margin-top:2px}
+.result .r-actions{display:flex;gap:8px;margin-top:12px}
+.result .r-actions span{
+  flex:1;text-align:center;font-family:var(--mono);font-size:9px;font-weight:600;letter-spacing:.08em;
+  padding:8px 4px;text-transform:uppercase;
+}
+.result .r-actions span:first-child{background:var(--lume);color:var(--ink-0)}
+.result .r-actions span:last-child{border:1px solid var(--rule-strong);color:var(--paper)}
+.demo-caption{
+  font-family:var(--mono);font-size:10px;letter-spacing:.07em;color:var(--paper-faint);
+  text-transform:uppercase;text-align:center;
+}
+.demo-caption b{color:var(--paper-dim);font-weight:500}
+
+/* method ledger rows */
+.method{margin-top:clamp(48px,5vw,84px);border-top:1px solid var(--rule)}
+.m-row{
+  display:grid;grid-template-columns:72px minmax(0,4fr) minmax(0,7fr);gap:clamp(14px,2.4vw,44px);
+  padding:26px 0;border-bottom:1px solid var(--rule);align-items:baseline;
+}
+.m-row .m-no{font-family:var(--mono);font-size:12px;color:var(--lume);font-weight:600}
+.m-row h3{font-family:var(--serif);font-weight:700;font-size:clamp(20px,1.8vw,25px);letter-spacing:-.004em}
+.m-row p{color:var(--paper-dim);font-size:16px;line-height:1.66}
+.m-row p b{color:var(--paper);font-weight:600}
+
+/* ---------- 02 market ---------- */
+.market{display:grid;grid-template-columns:minmax(0,8.4fr) minmax(0,3.6fr);gap:clamp(24px,3vw,52px);align-items:stretch}
+.chart-panel{border:1px solid var(--rule);background:var(--ink-1);display:flex;flex-direction:column}
+.chart-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  border-bottom:1px solid var(--rule);padding:0 16px 0 18px;flex-wrap:wrap;
+}
+.chart-title{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--paper-dim);text-transform:uppercase;padding:13px 0}
+.chart-title b{color:var(--paper);font-weight:600}
+.ranges{display:flex}
+.ranges button{
+  font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.05em;
+  color:var(--paper-dim);padding:0 15px;min-height:46px;border-left:1px solid var(--rule);
+}
+.ranges button:hover{color:var(--paper);background:var(--ink-2)}
+.ranges button[aria-pressed="true"]{color:var(--ink-0);background:var(--lume);font-weight:600}
+.chart-wrap{position:relative;padding:8px 6px 4px;flex:1;display:flex;flex-direction:column;justify-content:center}
+.chart-wrap svg{display:block;width:100%;height:auto}
+#tooltip{
+  position:absolute;pointer-events:none;display:none;z-index:5;
+  background:var(--ink-0);border:1px solid var(--rule-strong);
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--paper);
+  padding:6px 9px;white-space:nowrap;transform:translate(-50%,-130%);
+}
+#tooltip b{color:var(--lume);font-weight:600}
+.chart-foot{
+  border-top:1px solid var(--rule);padding:10px 18px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.05em;color:var(--paper-faint);text-transform:uppercase;
+  display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.stat-ledger{border:1px solid var(--rule);background:var(--ink-1);display:flex;flex-direction:column}
+.stat-ledger .sl-head{
+  font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--paper-dim);
+  padding:14px 18px;border-bottom:1px solid var(--rule);
+}
+.sl-row{
+  display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+  padding:12.5px 18px;border-bottom:1px solid var(--rule);
+}
+.sl-row:last-of-type{border-bottom:none}
+.sl-row .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--paper-faint);text-transform:uppercase}
+.sl-row .v{font-family:var(--mono);font-size:15px;font-weight:600;text-align:right}
+.sl-row .v small{display:block;font-size:9.5px;font-weight:400;color:var(--paper-faint);letter-spacing:.05em}
+.sl-row.big{padding:18px}
+.sl-row.big .v{font-size:26px}
+.sl-note{
+  margin-top:auto;padding:16px 18px;border-top:1px solid var(--rule);
+  font-size:14.5px;line-height:1.6;color:var(--paper-dim);font-style:italic;
+}
+.sl-note b{color:var(--paper);font-style:normal}
+
+/* ---------- 03 coverage ---------- */
+.brands-table{width:100%;border-collapse:collapse;border:1px solid var(--rule)}
+.brands-table th{
+  font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--paper-faint);text-align:left;padding:12px 18px;
+  border-bottom:2px solid var(--rule-strong);background:var(--ink-1);
+}
+.brands-table th.r,.brands-table td.r{text-align:right}
+.brands-table td{
+  padding:13px 18px;border-bottom:1px solid var(--rule);vertical-align:middle;
+}
+.brands-table tbody tr:hover{background:var(--ink-1)}
+.brands-table .b-name{font-family:var(--serif);font-weight:700;font-size:18.5px;letter-spacing:.002em;white-space:nowrap}
+.brands-table .b-name small{
+  display:inline-block;margin-left:10px;font-family:var(--mono);font-weight:400;font-size:9.5px;
+  color:var(--paper-faint);letter-spacing:.07em;text-transform:uppercase;
+}
+.brands-table td.num{font-size:13.5px;color:var(--paper-dim)}
+.brands-table td.delta{font-family:var(--mono);font-size:13.5px;font-weight:600;white-space:nowrap}
+.spark svg{display:block}
+.brands-more{
+  display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+  border:1px solid var(--rule);border-top:none;background:var(--ink-1);
+  padding:16px 18px;
+}
+.brands-more p{color:var(--paper-dim);font-size:15.5px;font-style:italic}
+.brands-more p b{color:var(--paper);font-style:normal}
+.brands-more a{
+  font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--lume);text-decoration:none;border-bottom:1px solid var(--lume);padding:12px 0 3px;
+}
+.brands-more a:hover{color:var(--lume-hi)}
+
+/* ---------- 04 acquire ---------- */
+.acq{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,4vw,72px);align-items:start}
+.acq h2.big{font-size:clamp(30px,3.2vw,48px);font-weight:700;line-height:1.14;letter-spacing:-.006em}
+.acq .lede{margin-top:18px;color:var(--paper-dim);max-width:30em;line-height:1.68}
+.badges{display:flex;gap:14px;margin-top:32px;flex-wrap:wrap}
+.badge{
+  display:block;border:1px solid var(--rule-strong);background:var(--ink-1);
+  min-height:60px;
+}
+.badge:hover{border-color:var(--paper);background:var(--ink-2)}
+.badge svg{display:block;height:60px;width:auto}
+.terms{margin-top:34px;border-top:1px solid var(--rule)}
+.terms li{
+  list-style:none;display:flex;justify-content:space-between;gap:14px;
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--paper-dim);padding:11px 0;border-bottom:1px solid var(--rule);
+}
+.terms li b{color:var(--paper);font-weight:600}
+.qr-panel{
+  border:1px solid var(--rule);background:var(--ink-1);
+  padding:26px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;
+}
+.qr-box{background:var(--paper);padding:12px;line-height:0}
+.qr-panel .qr-cap{font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--paper-faint);max-width:24em}
+.qr-panel .qr-cap b{color:var(--lume);font-weight:600}
+.qr-panel .qr-line{font-family:var(--serif);font-style:italic;font-size:17px;color:var(--paper-dim)}
+
+/* ---------- colophon ---------- */
+.colophon{
+  margin-top:clamp(64px,8vw,120px);
+  border-top:3px solid var(--paper);
+  padding-top:26px;padding-bottom:44px;
+}
+.colo-grid{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,4fr) minmax(0,4fr);gap:clamp(20px,3vw,48px)}
+.colo-grid h4{
+  font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--paper-faint);margin-bottom:10px;
+}
+.colo-grid p{font-size:14.5px;line-height:1.65;color:var(--paper-dim)}
+.colo-grid p b{color:var(--paper);font-weight:600}
+.colo-base{
+  margin-top:30px;border-top:1px solid var(--rule);padding-top:14px;
+  display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--paper-faint);
+}
+.colo-base .wm{font-family:var(--serif);font-weight:800;font-size:13px;color:var(--paper);letter-spacing:.05em}
+
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- responsive ---------- */
+@media (max-width:1060px){
+  .hero{grid-template-columns:1fr}
+  .demo-col{align-items:flex-start}
+  .market{grid-template-columns:1fr}
+  .acq{grid-template-columns:1fr}
+  .m-row{grid-template-columns:52px 1fr}
+  .m-row p{grid-column:2}
+}
+@media (max-width:680px){
+  body{font-size:16px}
+  .folio span.hide-s{display:none}
+  .masthead-sub span.hide-s{display:none}
+  .brands-table th.hide-s,.brands-table td.hide-s{display:none}
+  .brands-table th,.brands-table td{padding:11px 9px}
+  .brands-table .b-name{font-size:15.5px;white-space:normal;line-height:1.25}
+  .brands-table .b-name small{display:none}
+  .brands-table td.num,.brands-table td.delta{font-size:12px}
+  .microstats{flex-direction:column}
+  .microstats div{padding:12px 0}
+  .microstats div+div{border-left:none;border-top:1px solid var(--rule);padding-left:0}
+  .m-row{grid-template-columns:40px 1fr;padding:20px 0}
+  .sec-head .note{margin-left:0}
+  .nav .brand{display:none}
+  .demo-col{align-items:center}
+  .colo-grid{grid-template-columns:1fr}
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rv{opacity:1;transform:none}
+  .sec-head.rv::before{transform:scaleX(1)}
+  .sec-head.rv>*{opacity:1}
+  .result{transform:none}
+  .scanline,.flash{display:none}
+  .co,.scan-status .s3{opacity:1}
+  .scan-status .s1,.scan-status .s2{opacity:0}
+  .brk{border-color:var(--lume)}
+}
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <!-- ================= MASTHEAD ================= -->
+  <header class="masthead pad">
+    <div class="folio">
+      <span>Market intelligence for the wrist</span>
+      <span class="hide-s">38,412 references · 92 marques · EUR composite</span>
+      <span class="live" id="folio-date">Live feed</span>
+    </div>
+    <p class="wordmark">Chrono<em>lens</em></p>
+    <div class="masthead-sub">
+      <span><b>Identify</b> any watch from a photograph</span>
+      <span class="hide-s">Quote refreshed every 20 minutes</span>
+      <span><b>Geneva</b> · London · Tokyo</span>
+    </div>
+  </header>
+
+  <!-- ================= TICKER ================= -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track" id="ticker-track">
+      <span class="tk"><b>SUBMARINER 126610LN</b> €14,650 <span class="d up">▲ 2.1%</span></span>
+      <span class="tk"><b>NAUTILUS 5711/1A</b> €98,400 <span class="d down">▼ 1.8%</span></span>
+      <span class="tk"><b>ROYAL OAK 15500ST</b> €43,900 <span class="d up">▲ 0.6%</span></span>
+      <span class="tk"><b>SPEEDMASTER 310.30.42</b> €6,120 <span class="d up">▲ 0.3%</span></span>
+      <span class="tk"><b>GMT-MASTER II 126710BLRO</b> €18,750 <span class="d up">▲ 1.2%</span></span>
+      <span class="tk"><b>DAYTONA 116500LN</b> €27,300 <span class="d down">▼ 0.4%</span></span>
+      <span class="tk"><b>TANK MUST WSTA0041</b> €3,150 <span class="d up">▲ 0.9%</span></span>
+      <span class="tk"><b>LANGE 1 191.032</b> €34,200 <span class="d up">▲ 0.5%</span></span>
+      <span class="tk"><b>SNOWFLAKE SBGA211</b> €5,480 <span class="d up">▲ 1.4%</span></span>
+      <span class="tk"><b>BLACK BAY 58 M79030N</b> €3,340 <span class="d down">▼ 0.2%</span></span>
+      <span class="tk"><b>REVERSO Q3858520</b> €7,890 <span class="d up">▲ 0.7%</span></span>
+      <span class="tk"><b>OVERSEAS 4500V</b> €24,600 <span class="d down">▼ 1.1%</span></span>
+    </div>
+  </div>
+
+  <!-- ================= NAV ================= -->
+  <nav class="nav" aria-label="Sections">
+    <div class="nav-links">
+      <a class="brand" href="#top">Chronolens</a>
+      <a class="sec-link" href="#identify"><i>01</i> Identification</a>
+      <a class="sec-link" href="#market"><i>02</i> Market</a>
+      <a class="sec-link" href="#coverage"><i>03</i> Coverage</a>
+    </div>
+    <a class="btn" href="#acquire"><i style="font-style:normal">04</i> Get the app</a>
+  </nav>
+
+  <main id="top">
+
+  <!-- ================= 01 IDENTIFICATION ================= -->
+  <section id="identify" class="pad">
+    <div class="sec-head rv">
+      <span class="no">01</span>
+      <h2>Identification</h2>
+      <span class="note">Camera desk — on-device match</span>
+    </div>
+    <div class="sec-body hero">
+      <div>
+        <h1 class="rv">One photograph. The reference, the era, <em>the price.</em></h1>
+        <p class="lede rv" style="transition-delay:.1s">ChronoLens reads a wrist the way a dealer does — bezel, handset, dial furniture, serial era — then quotes a <b>live composite price</b> drawn from 41 auction houses and 12 marketplaces. Point the camera at a watch across the table; know what it trades for before the espresso arrives.</p>
+        <div class="cta-row rv" style="transition-delay:.18s">
+          <a class="btn" href="#acquire">Download — free</a>
+          <a class="btn ghost" href="#market">See the Submariner trace</a>
+        </div>
+        <div class="microstats rv" style="transition-delay:.26s">
+          <div><span class="v">3.1&hairsp;s</span><span class="k">Median capture → quote</span></div>
+          <div><span class="v">38,412</span><span class="k">References catalogued</span></div>
+          <div><span class="v">98.4%</span><span class="k">Match precision, top-500 refs</span></div>
+        </div>
+      </div>
+
+      <div class="demo-col rv" style="transition-delay:.15s">
+        <div class="phone" role="img" aria-label="Simulated phone screen: ChronoLens scans a Rolex Submariner and returns reference 126610LN with a live price of €14,650, up 2.1% over 30 days.">
+          <div class="island"></div>
+          <div class="screen">
+            <div class="scr-top"><span><b>ChronoLens</b> — scan</span><span>f/1.8 · raw</span></div>
+            <div class="viewfinder">
+              <div class="vf-grid"></div>
+              <div class="watch-wrap">
+                <!-- Submariner-style watch, pure SVG -->
+                <svg viewBox="0 0 240 300" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0" stop-color="#D7DCDE"/>
+                      <stop offset=".45" stop-color="#8E979C"/>
+                      <stop offset=".7" stop-color="#B9C0C3"/>
+                      <stop offset="1" stop-color="#6C767B"/>
+                    </linearGradient>
+                    <linearGradient id="link" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#9AA3A8"/>
+                      <stop offset=".5" stop-color="#C9CFD2"/>
+                      <stop offset="1" stop-color="#7E888D"/>
+                    </linearGradient>
+                    <radialGradient id="dial" cx=".38" cy=".32" r="1">
+                      <stop offset="0" stop-color="#15181A"/>
+                      <stop offset=".6" stop-color="#0A0C0D"/>
+                      <stop offset="1" stop-color="#050606"/>
+                    </radialGradient>
+                    <radialGradient id="bezelg" cx=".4" cy=".3" r="1">
+                      <stop offset="0" stop-color="#20262A"/>
+                      <stop offset="1" stop-color="#07090A"/>
+                    </radialGradient>
+                  </defs>
+                  <!-- bracelet -->
+                  <g id="bracelet"></g>
+                  <!-- crown guard + crown -->
+                  <path d="M204 138 l14 -6 v16 l-14 -6 z" fill="url(#steel)"/>
+                  <rect x="216" y="132" width="7" height="12" rx="3" fill="#96A0A5"/>
+                  <!-- case -->
+                  <circle cx="120" cy="140" r="92" fill="url(#steel)"/>
+                  <circle cx="120" cy="140" r="92" fill="none" stroke="#3E484D" stroke-width="1"/>
+                  <!-- bezel -->
+                  <circle cx="120" cy="140" r="82" fill="url(#bezelg)" stroke="#454F54" stroke-width="1.4"/>
+                  <g id="bezticks"></g>
+                  <!-- rehaut + dial -->
+                  <circle cx="120" cy="140" r="64" fill="#1B2124"/>
+                  <circle cx="120" cy="140" r="61" fill="url(#dial)"/>
+                  <g id="dialmarks"></g>
+                  <!-- date at 3 + cyclops -->
+                  <rect x="164" y="133.5" width="15" height="13" fill="#E9E6DC" stroke="#3A4045" stroke-width=".8"/>
+                  <text x="171.5" y="143.6" font-family="IBM Plex Mono,monospace" font-size="9.5" font-weight="600" fill="#111" text-anchor="middle">28</text>
+                  <ellipse cx="171.5" cy="140" rx="12.5" ry="10.5" fill="rgba(255,255,255,.07)" stroke="rgba(255,255,255,.30)" stroke-width=".9"/>
+                  <!-- dial text -->
+                  <g fill="#D8DDD9" text-anchor="middle" font-family="Besley,serif">
+                    <text x="120" y="106" font-size="7.2" letter-spacing="1.6" font-weight="700">ROLEX</text>
+                    <text x="120" y="171" font-size="5.6" letter-spacing="1.1">SUBMARINER</text>
+                    <text x="120" y="179" font-size="4.6" letter-spacing=".6" fill="#9FB8A8">1000 ft = 300 m</text>
+                  </g>
+                  <!-- coronet -->
+                  <g fill="#C8B372">
+                    <circle cx="112" cy="92.5" r="1.15"/><circle cx="116" cy="90.5" r="1.15"/><circle cx="120" cy="89.8" r="1.15"/><circle cx="124" cy="90.5" r="1.15"/><circle cx="128" cy="92.5" r="1.15"/>
+                    <path d="M112 93.5 l3.2 3 4.8 -3.6 4.8 3.6 3.2 -3 -1.3 5.6 h-13.4 z"/>
+                  </g>
+                  <!-- hands: 10:08 -->
+                  <g stroke="#E8EDE9" fill="#E8EDE9">
+                    <!-- hour (mercedes) at -60deg -->
+                    <g transform="rotate(-60 120 140)">
+                      <rect x="117.6" y="112" width="4.8" height="30" rx="2"/>
+                      <circle cx="120" cy="107" r="7.4" fill="#0B0D0E" stroke-width="2.4"/>
+                      <path d="M120 100 v14 M113.6 110.5 l6.4 -3.5 M126.4 110.5 l-6.4 -3.5" stroke-width="1.6" fill="none"/>
+                    </g>
+                    <!-- minute at +48deg -->
+                    <g transform="rotate(48 120 140)">
+                      <path d="M118 145 L118.6 93 L120 88 L121.4 93 L122 145 Z"/>
+                    </g>
+                    <!-- second, sweeping -->
+                    <g id="sec-hand">
+                      <path d="M119.4 152 L119.6 98 h.8 L120.6 152 Z" fill="#D9A05B" stroke="none"/>
+                      <circle cx="120" cy="103" r="3.4" fill="#D9A05B" stroke="none"/>
+                      <circle cx="120" cy="103" r="1.4" fill="#0B0D0E" stroke="none"/>
+                    </g>
+                    <circle cx="120" cy="140" r="3.6" fill="#C9CFD2" stroke="#5A646A" stroke-width="1"/>
+                  </g>
+                  <!-- crystal glare -->
+                  <path d="M62 106 A 66 66 0 0 1 152 78 A 82 82 0 0 0 62 106 Z" fill="rgba(255,255,255,.10)"/>
+                </svg>
+              </div>
+              <span class="brk tl"></span><span class="brk tr"></span><span class="brk bl"></span><span class="brk br"></span>
+              <div class="scanline"></div>
+              <div class="flash"></div>
+              <span class="co co1">Ceramic bezel · 60-click</span>
+              <span class="co co2">Cyclops ×2.5</span>
+              <span class="co co3">Oyster case · 41 mm</span>
+              <!-- result sheet -->
+              <div class="result">
+                <span class="r-tag">Match locked — 98.4%</span>
+                <h3>Rolex Submariner Date</h3>
+                <span class="r-ref">REF 126610LN · CAL. 3235 · 2020–</span>
+                <div class="r-row">
+                  <div class="r-cell"><span class="k">Live composite</span><div class="v">€14,650</div></div>
+                  <div class="r-cell" style="text-align:right"><span class="k">30 days</span><div class="v up">+2.1%</div></div>
+                </div>
+                <div class="r-actions" aria-hidden="true"><span>Save to vault</span><span>Full trace</span></div>
+              </div>
+            </div>
+            <div class="scan-status">
+              <span class="s1">Aligning… hold steady</span>
+              <span class="s2">Matching 38,412 references…</span>
+              <span class="s3">▮ Match locked — Submariner Date</span>
+            </div>
+          </div>
+        </div>
+        <p class="demo-caption">Simulation — <b>capture to quote in 3.1&hairsp;s</b> (median, top-500 refs)</p>
+      </div>
+    </div>
+
+    <!-- method ledger -->
+    <div class="method">
+      <div class="m-row rv">
+        <span class="m-no">01·A</span>
+        <h3>The optics</h3>
+        <p>An on-device model reads case geometry, bezel type, dial furniture and handset against <b>38,412 catalogued references</b> — including dial variants, service parts and transitional models. No photograph leaves your phone unless you choose to share it.</p>
+      </div>
+      <div class="m-row rv">
+        <span class="m-no">01·B</span>
+        <h3>The provenance</h3>
+        <p>Serial-era estimation, box-and-papers checklists, and <b>known redial or franken-part warnings</b> surface before you bid — the questions a good dealer asks, asked automatically.</p>
+      </div>
+      <div class="m-row rv">
+        <span class="m-no">01·C</span>
+        <h3>The quote</h3>
+        <p>A live composite built from <b>41 auction houses and 12 marketplaces</b>, weighted by condition, completeness and venue reliability — refreshed every 20 minutes, quoted in your currency.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 02 MARKET ================= -->
+  <section id="market" class="pad">
+    <div class="sec-head rv">
+      <span class="no">02</span>
+      <h2>The Submariner, traced</h2>
+      <span class="note">Ref 126610LN · EUR composite · monthly</span>
+    </div>
+    <div class="sec-body market">
+      <div class="chart-panel rv">
+        <div class="chart-bar">
+          <span class="chart-title"><b>Rolex Submariner Date</b> — 126610LN · grey-market composite</span>
+          <div class="ranges" role="group" aria-label="Chart range">
+            <button data-range="13" aria-pressed="false">1Y</button>
+            <button data-range="37" aria-pressed="false">3Y</button>
+            <button data-range="61" aria-pressed="true">5Y</button>
+            <button data-range="96" aria-pressed="false">MAX</button>
+          </div>
+        </div>
+        <div class="chart-wrap" id="chart-wrap">
+          <svg id="chart" viewBox="0 0 860 380" role="img" aria-label="Price history of the Rolex Submariner 126610LN. The composite rose from about ten thousand euros in 2021 to a peak of nearly eighteen thousand in March 2022, corrected through 2024, and now trades near fourteen thousand six hundred and fifty euros.">
+            <defs>
+              <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#D9A05B" stop-opacity=".16"/>
+                <stop offset="1" stop-color="#D9A05B" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <g id="plot"></g>
+            <g id="xhair" style="display:none">
+              <line id="xh-line" y1="18" y2="346" stroke="#465359" stroke-width="1" stroke-dasharray="3 3"/>
+              <circle id="xh-dot" r="3.6" fill="#0C1113" stroke="#D9A05B" stroke-width="2"/>
+            </g>
+          </svg>
+          <div id="tooltip"></div>
+        </div>
+        <div class="chart-foot">
+          <span>Composite of 1,284 tracked listings & results</span>
+          <span>Weighted: condition · completeness · venue</span>
+          <span id="chart-updated">Updated —</span>
+        </div>
+      </div>
+
+      <aside class="stat-ledger rv" style="transition-delay:.12s" aria-label="Submariner market statistics">
+        <div class="sl-head">Position — 126610LN</div>
+        <div class="sl-row big"><span class="k">Last quote</span><span class="v" id="st-last">—</span></div>
+        <div class="sl-row"><span class="k">30 days</span><span class="v" id="st-30">—</span></div>
+        <div class="sl-row"><span class="k">One year</span><span class="v" id="st-1y">—</span></div>
+        <div class="sl-row"><span class="k">Five years</span><span class="v" id="st-5y">—</span></div>
+        <div class="sl-row"><span class="k">5-yr high</span><span class="v" id="st-hi">—</span></div>
+        <div class="sl-row"><span class="k">5-yr low</span><span class="v" id="st-lo">—</span></div>
+        <div class="sl-row"><span class="k">Retail list</span><span class="v">€10,400<small>AD, incl. VAT</small></span></div>
+        <div class="sl-row"><span class="k">Bid–ask spread</span><span class="v">3.2%</span></div>
+        <div class="sl-note">Still trading <b>€4,250 over list</b> — the waiting-list premium never quite died. Every reference in ChronoLens carries this ledger.</div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= 03 COVERAGE ================= -->
+  <section id="coverage" class="pad">
+    <div class="sec-head rv">
+      <span class="no">03</span>
+      <h2>Ninety-two marques, one ledger</h2>
+      <span class="note">90-day index · EUR · top 16 by tracked volume</span>
+    </div>
+    <div class="sec-body rv">
+      <table class="brands-table">
+        <thead>
+          <tr>
+            <th>Marque</th>
+            <th class="hide-s">Founded</th>
+            <th class="r">References</th>
+            <th class="r">90-day</th>
+            <th class="r hide-s" style="width:96px">Trend</th>
+          </tr>
+        </thead>
+        <tbody id="brands-body"></tbody>
+      </table>
+      <div class="brands-more">
+        <p>…and <b>76 further marques</b>, from Universal Genève to F.P. Journe. If we don't track it, tell us.</p>
+        <a href="#acquire">Request a marque</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 04 ACQUIRE ================= -->
+  <section id="acquire" class="pad">
+    <div class="sec-head rv">
+      <span class="no">04</span>
+      <h2>Acquire</h2>
+      <span class="note">iOS 17+ · Android 13+ · 14 languages</span>
+    </div>
+    <div class="sec-body acq">
+      <div>
+        <h2 class="big rv">A reference desk in your pocket, wherever the watch is.</h2>
+        <p class="lede rv" style="transition-delay:.08s">Vienna flea market or Geneva salon — identification is free and unlimited. The market desk, with live composites, alerts and your vault, comes with a fortnight on the house.</p>
+        <div class="badges rv" style="transition-delay:.14s">
+          <a class="badge" href="#" aria-label="Download ChronoLens on the App Store">
+            <svg viewBox="0 0 196 60" aria-hidden="true">
+              <path fill="#E7E1D2" d="M36.9 31.2c0-4.4 3.6-6.5 3.8-6.6-2.1-3-5.3-3.4-6.4-3.5-2.7-.3-5.3 1.6-6.7 1.6-1.4 0-3.5-1.6-5.8-1.5-3 0-5.7 1.7-7.2 4.4-3.1 5.4-.8 13.3 2.2 17.7 1.5 2.1 3.2 4.5 5.5 4.4 2.2-.1 3.1-1.4 5.8-1.4 2.7 0 3.4 1.4 5.8 1.4 2.4 0 3.9-2.2 5.4-4.3 1.7-2.4 2.4-4.8 2.4-4.9-.1-.1-4.7-1.8-4.8-7.3zM32.5 18.3c1.2-1.5 2-3.5 1.8-5.6-1.7.1-3.9 1.2-5.1 2.6-1.1 1.3-2.1 3.4-1.8 5.4 1.9.2 3.9-1 5.1-2.4z"/>
+              <text x="56" y="26" font-family="IBM Plex Mono,monospace" font-size="9" letter-spacing="1.2" fill="#97A19B">DOWNLOAD ON THE</text>
+              <text x="56" y="46" font-family="Besley,serif" font-weight="700" font-size="21" fill="#E7E1D2">App Store</text>
+            </svg>
+          </a>
+          <a class="badge" href="#" aria-label="Get ChronoLens on Google Play">
+            <svg viewBox="0 0 208 60" aria-hidden="true">
+              <g>
+                <path fill="#E7E1D2" d="M16 13.5c-.7.5-1.1 1.3-1.1 2.4v28.2c0 1.1.4 1.9 1.1 2.4l.2.1L32 30.9v-1.8L16.2 13.4l-.2.1z"/>
+                <path fill="#B7B1A2" d="M37.3 36.2 32 30.9v-1.8l5.3-5.3 6.4 3.6c1.8 1 1.8 2.7 0 3.8l-6.4 3z"/>
+                <path fill="#97A19B" d="M37.3 36.2 32 30l-15.8 16.5c.6.6 1.6.7 2.7.1l18.4-10.4zM37.3 23.8 18.9 13.4c-1.1-.6-2.1-.5-2.7.1L32 30l5.3-6.2z"/>
+              </g>
+              <text x="56" y="26" font-family="IBM Plex Mono,monospace" font-size="9" letter-spacing="1.2" fill="#97A19B">GET IT ON</text>
+              <text x="56" y="46" font-family="Besley,serif" font-weight="700" font-size="21" fill="#E7E1D2">Google Play</text>
+            </svg>
+          </a>
+        </div>
+        <ul class="terms rv" style="transition-delay:.2s">
+          <li><span>Identification</span><b>Free, unlimited</b></li>
+          <li><span>Market desk</span><b>€9 / month after 14 days</b></li>
+          <li><span>Advertising & data resale</span><b>None, ever</b></li>
+        </ul>
+      </div>
+      <div class="qr-panel rv" style="transition-delay:.12s">
+        <div class="qr-box"><svg id="qr" width="148" height="148" viewBox="0 0 29 29" role="img" aria-label="Demonstration QR code linking to the ChronoLens download page"></svg></div>
+        <p class="qr-cap"><b>Point your camera</b> — fitting, isn't it.</p>
+        <p class="qr-line">You already know how to scan things. Start with this one.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= COLOPHON ================= -->
+  <footer class="colophon pad">
+    <div class="colo-grid">
+      <div>
+        <h4>The data</h4>
+        <p>Composites aggregate <b>41 auction houses</b> and <b>12 marketplaces</b>, refreshed every 20 minutes. Prices are indicative, not offers to deal.</p>
+      </div>
+      <div>
+        <h4>The house</h4>
+        <p><b>ChronoLens SA</b> — Rue du Rhône, Geneva; Clerkenwell, London; Ginza, Tokyo. Built by collectors, audited by dealers.</p>
+      </div>
+      <div>
+        <h4>The small print</h4>
+        <p>ChronoLens is independent and <b>affiliated with no marque</b> listed. Rolex, Submariner and all marks remain property of their owners.</p>
+      </div>
+    </div>
+    <div class="colo-base">
+      <span class="wm">Chronolens</span>
+      <span>Privacy · Terms · Press</span>
+      <span>© 2026 ChronoLens SA — set in Besley & IBM Plex Mono</span>
+    </div>
+  </footer>
+
+  </main>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(s,c){return (c||document).querySelector(s)};
+var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var MONTHS=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+function fmtEur(v){return "€"+Math.round(v).toLocaleString("en-US")}
+function fmtPct(v){return (v>=0?"+":"−")+Math.abs(v*100).toFixed(1)+"%"}
+
+/* ---------- masthead date ---------- */
+(function(){
+  var d=new Date();
+  var s=d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  $("#folio-date").textContent="Live — "+s;
+})();
+
+/* ---------- ticker: duplicate for seamless loop ---------- */
+(function(){
+  var t=$("#ticker-track");
+  t.innerHTML+=t.innerHTML;
+})();
+
+/* ---------- watch svg: bezel ticks, dial indices, bracelet ---------- */
+(function(){
+  var NS="http://www.w3.org/2000/svg";
+  var cx=120,cy=140;
+  function el(name,attrs){var e=document.createElementNS(NS,name);for(var k in attrs)e.setAttribute(k,attrs[k]);return e}
+  var bez=$("#bezticks");
+  if(bez){
+    for(var m=0;m<60;m++){
+      var a=m*6*Math.PI/180, len=(m%5===0)?7:3.4, r1=79.5, r0=r1-len;
+      bez.appendChild(el("line",{x1:cx+r0*Math.sin(a),y1:cy-r0*Math.cos(a),x2:cx+r1*Math.sin(a),y2:cy-r1*Math.cos(a),stroke:m%5===0?"#C9CED0":"#7A8489","stroke-width":m%5===0?2:1}));
+    }
+    for(var h=1;h<6;h++){
+      var ang=h*60*Math.PI/180, rr=71;
+      var t=el("text",{x:cx+rr*Math.sin(ang),y:cy-rr*Math.cos(ang)+3,"text-anchor":"middle","font-family":"IBM Plex Mono,monospace","font-size":"8.4","font-weight":"600",fill:"#C9CED0"});
+      t.textContent=String(h*10);
+      bez.appendChild(t);
+    }
+    /* lume pearl in triangle at 12 */
+    bez.appendChild(el("path",{d:"M114 66 L126 66 L120 76 Z",fill:"#C9CED0"}));
+    bez.appendChild(el("circle",{cx:120,cy:69.5,r:2.4,fill:"#CFE8D6"}));
+  }
+  var dm=$("#dialmarks");
+  if(dm){
+    /* minute track */
+    for(var mm=0;mm<60;mm++){
+      var am=mm*6*Math.PI/180,ro=58,ri=mm%5===0?54.5:56.5;
+      dm.appendChild(el("line",{x1:cx+ri*Math.sin(am),y1:cy-ri*Math.cos(am),x2:cx+ro*Math.sin(am),y2:cy-ro*Math.cos(am),stroke:"#B9C2BD","stroke-width":mm%5===0?1.4:.7,opacity:.85}));
+    }
+    /* hour indices: dots except 3(date), 6/9 bars, 12 triangle */
+    var lume="#E4EFE6", ring="#9BA5AA", rIdx=46;
+    [1,2,4,5,7,8,10,11].forEach(function(h){
+      var a=h*30*Math.PI/180;
+      dm.appendChild(el("circle",{cx:cx+rIdx*Math.sin(a),cy:cy-rIdx*Math.cos(a),r:4.6,fill:lume,stroke:ring,"stroke-width":1.2}));
+    });
+    [[6,0,1],[9,-1,0]].forEach(function(q){
+      var a=q[0]*30*Math.PI/180, x=cx+rIdx*Math.sin(a), y=cy-rIdx*Math.cos(a);
+      dm.appendChild(el("rect",{x:x-(q[0]===9?8:2.6),y:y-(q[0]===9?2.6:8),width:q[0]===9?16:5.2,height:q[0]===9?5.2:16,fill:lume,stroke:ring,"stroke-width":1.2}));
+    });
+    dm.appendChild(el("path",{d:"M112.4 89 L127.6 89 L120 101 Z",fill:lume,stroke:ring,"stroke-width":1.2}));
+  }
+  var br=$("#bracelet");
+  if(br){
+    /* oyster three-link, above and below case */
+    var rows=[[8,44],[300,258]]; /* [startY,endY] up & down */
+    [[10,54],[236,292]].forEach(function(seg,si){
+      var y0=seg[0],y1=seg[1],rowH=13;
+      for(var y=y0;y<y1;y+=rowH){
+        var off=((y-y0)/rowH)%2? 2:0;
+        br.appendChild(el("rect",{x:74,y:y,width:26,height:rowH-2,rx:2.5,fill:"url(#link)",opacity:.96}));
+        br.appendChild(el("rect",{x:102,y:y+off,width:36,height:rowH-2,rx:2.5,fill:"url(#steel)"}));
+        br.appendChild(el("rect",{x:140,y:y,width:26,height:rowH-2,rx:2.5,fill:"url(#link)",opacity:.96}));
+      }
+    });
+  }
+  /* sweeping second hand */
+  var sec=$("#sec-hand");
+  if(sec && !reduced){
+    var start=performance.now();
+    (function sweep(now){
+      var deg=((now-start)/60000*360+140)%360;
+      sec.setAttribute("transform","rotate("+deg.toFixed(2)+" 120 140)");
+      requestAnimationFrame(sweep);
+    })(start);
+  } else if(sec){ sec.setAttribute("transform","rotate(140 120 140)"); }
+})();
+
+/* ---------- price series (deterministic, hand-anchored) ---------- */
+var ANCHORS=[[2018.5,7900],[2019.0,8300],[2019.5,8900],[2020.0,9200],[2020.25,8650],[2020.75,9800],[2021.0,10400],[2021.5,12100],[2021.95,15200],[2022.2,17880],[2022.5,16150],[2022.9,14700],[2023.3,13850],[2023.7,13200],[2024.0,12900],[2024.4,12480],[2024.8,12700],[2025.2,13250],[2025.6,13900],[2026.0,14200],[2026.45,14650]];
+function interp(t){
+  if(t<=ANCHORS[0][0])return ANCHORS[0][1];
+  for(var i=1;i<ANCHORS.length;i++){
+    if(t<=ANCHORS[i][0]){
+      var t0=ANCHORS[i-1][0],p0=ANCHORS[i-1][1],t1=ANCHORS[i][0],p1=ANCHORS[i][1];
+      var u=(t-t0)/(t1-t0); u=u*u*(3-2*u);
+      return p0+(p1-p0)*u;
+    }
+  }
+  return ANCHORS[ANCHORS.length-1][1];
+}
+var N=96, series=[];
+for(var i=0;i<N;i++){
+  var t=2018.5+i*(2026.45-2018.5)/(N-1);
+  var p=interp(t)*(1+0.011*Math.sin(i*2.63)+0.007*Math.sin(i*1.29+1.7));
+  series.push({t:t,p:p});
+}
+series[N-1].p=14650;
+series[N-2].p=14350; /* 30-day move pinned to +2.1%, matching the scan card & ticker */
+function labelOf(pt){
+  var yr=Math.floor(pt.t), mi=Math.min(11,Math.max(0,Math.round((pt.t-yr)*12)));
+  return MONTHS[mi]+" "+yr;
+}
+
+/* ---------- stats ledger (computed from the same series) ---------- */
+(function(){
+  var last=series[N-1].p;
+  var win5=series.slice(-61);
+  var hi=win5[0],lo=win5[0];
+  win5.forEach(function(d){if(d.p>hi.p)hi=d;if(d.p<lo.p)lo=d});
+  function setPct(id,ref){
+    var v=last/ref-1, e=$(id);
+    e.textContent=fmtPct(v);
+    e.classList.add(v>=0?"up":"down");
+  }
+  $("#st-last").textContent=fmtEur(last);
+  setPct("#st-30",series[N-2].p);
+  setPct("#st-1y",series[N-13].p);
+  setPct("#st-5y",series[N-61].p);
+  $("#st-hi").innerHTML=fmtEur(hi.p)+'<small>'+labelOf(hi)+'</small>';
+  $("#st-lo").innerHTML=fmtEur(lo.p)+'<small>'+labelOf(lo)+'</small>';
+  var d=new Date();
+  $("#chart-updated").textContent="Updated "+String(d.getHours()).padStart(2,"0")+":"+String(Math.floor(d.getMinutes()/20)*20).padStart(2,"0")+" CET";
+})();
+
+/* ---------- chart ---------- */
+var chart={W:860,H:380,padL:12,padR:70,padT:20,padB:36,data:null,X:null,Y:null,drawn:false};
+function niceStep(span){
+  var steps=[250,500,1000,2000,2500,5000];
+  for(var i=0;i<steps.length;i++){if(span/steps[i]<=7)return steps[i]}
+  return 5000;
+}
+function renderChart(count,animate){
+  var g=$("#plot");
+  var data=series.slice(-count);
+  var min=Infinity,max=-Infinity,maxI=0,minI=0;
+  data.forEach(function(d,i){if(d.p>max){max=d.p;maxI=i}if(d.p<min){min=d.p;minI=i}});
+  var y0=min-(max-min)*0.12, y1=max+(max-min)*0.14;
+  var X=function(i){return chart.padL+(i/(data.length-1))*(chart.W-chart.padL-chart.padR)};
+  var Y=function(p){return chart.padT+(1-(p-y0)/(y1-y0))*(chart.H-chart.padT-chart.padB)};
+  chart.data=data;chart.X=X;chart.Y=Y;
+  var out=[];
+  /* horizontal grid + right labels */
+  var step=niceStep(y1-y0);
+  for(var gv=Math.ceil(y0/step)*step; gv<=y1; gv+=step){
+    var gy=Y(gv).toFixed(1);
+    out.push('<line x1="'+chart.padL+'" x2="'+(chart.W-chart.padR+6)+'" y1="'+gy+'" y2="'+gy+'" stroke="#222B2F" stroke-width="1"/>');
+    out.push('<text x="'+(chart.W-chart.padR+12)+'" y="'+(+gy+3.5)+'" font-family="IBM Plex Mono,monospace" font-size="10" fill="#5E6A66">'+(gv/1000)+'k</text>');
+  }
+  /* x labels */
+  var ticks=Math.min(6,data.length-1), prevLb=null;
+  for(var xt=0;xt<=ticks;xt++){
+    var idx=Math.round(xt*(data.length-1)/ticks);
+    var lb=count<=13?labelOf(data[idx]):String(Math.floor(data[idx].t));
+    if(lb===prevLb)continue; prevLb=lb;
+    var anchor=xt===0?"start":(xt===ticks?"end":"middle");
+    out.push('<text x="'+X(idx).toFixed(1)+'" y="'+(chart.H-12)+'" text-anchor="'+anchor+'" font-family="IBM Plex Mono,monospace" font-size="10" letter-spacing=".05em" fill="#5E6A66">'+lb+'</text>');
+  }
+  /* area + line */
+  var line="",area="";
+  data.forEach(function(d,i){
+    var px=X(i).toFixed(1),py=Y(d.p).toFixed(1);
+    line+=(i?"L":"M")+px+" "+py+" ";
+  });
+  area=line+"L"+X(data.length-1).toFixed(1)+" "+(chart.H-chart.padB)+" L"+X(0).toFixed(1)+" "+(chart.H-chart.padB)+" Z";
+  out.push('<path d="'+area+'" fill="url(#areaGrad)"/>');
+  /* last-price dotted line */
+  var lastY=Y(data[data.length-1].p).toFixed(1);
+  out.push('<line x1="'+chart.padL+'" x2="'+(chart.W-chart.padR+6)+'" y1="'+lastY+'" y2="'+lastY+'" stroke="#D9A05B" stroke-width="1" stroke-dasharray="2 4" opacity=".8"/>');
+  out.push('<rect x="'+(chart.W-chart.padR+8)+'" y="'+(lastY-9)+'" width="60" height="18" fill="#D9A05B"/>');
+  out.push('<text x="'+(chart.W-chart.padR+38)+'" y="'+(+lastY+3.8)+'" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="10" font-weight="600" fill="#0C1113">'+fmtEur(data[data.length-1].p).replace("€","")+'</text>');
+  /* the line itself */
+  out.push('<path id="priceline" d="'+line+'" fill="none" stroke="#D9A05B" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>');
+  /* high / low annotations */
+  var hx=X(maxI),hy=Y(max);
+  var hAnchor=maxI>data.length*0.72?"end":(maxI<data.length*0.28?"start":"middle");
+  out.push('<circle cx="'+hx.toFixed(1)+'" cy="'+hy.toFixed(1)+'" r="3.2" fill="#0C1113" stroke="#E7E1D2" stroke-width="1.6"/>');
+  out.push('<text x="'+hx.toFixed(1)+'" y="'+(hy-10).toFixed(1)+'" text-anchor="'+hAnchor+'" font-family="IBM Plex Mono,monospace" font-size="10" letter-spacing=".05em" fill="#E7E1D2">HIGH '+fmtEur(max)+' — '+labelOf(data[maxI])+'</text>');
+  var lx=X(minI),ly=Y(min);
+  var lAnchor=minI>data.length*0.72?"end":(minI<data.length*0.28?"start":"middle");
+  out.push('<circle cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="3.2" fill="#0C1113" stroke="#97A19B" stroke-width="1.6"/>');
+  out.push('<text x="'+lx.toFixed(1)+'" y="'+(ly+20).toFixed(1)+'" text-anchor="'+lAnchor+'" font-family="IBM Plex Mono,monospace" font-size="10" letter-spacing=".05em" fill="#97A19B">LOW '+fmtEur(min)+' — '+labelOf(data[minI])+'</text>');
+  g.innerHTML=out.join("");
+  /* draw-on animation */
+  if(animate && !reduced){
+    var path=$("#priceline");
+    var len=path.getTotalLength();
+    path.style.strokeDasharray=len;
+    path.style.strokeDashoffset=len;
+    path.getBoundingClientRect();
+    path.style.transition="stroke-dashoffset 1.3s cubic-bezier(.5,0,.2,1)";
+    path.style.strokeDashoffset="0";
+  }
+}
+renderChart(61,false);
+/* range buttons */
+$$(".ranges button").forEach(function(b){
+  b.addEventListener("click",function(){
+    $$(".ranges button").forEach(function(o){o.setAttribute("aria-pressed","false")});
+    b.setAttribute("aria-pressed","true");
+    renderChart(+b.dataset.range,false);
+  });
+});
+/* crosshair */
+(function(){
+  var wrap=$("#chart-wrap"), svg=$("#chart"), xh=$("#xhair"),
+      xline=$("#xh-line"), xdot=$("#xh-dot"), tip=$("#tooltip");
+  function move(clientX,clientY){
+    var r=svg.getBoundingClientRect();
+    var vx=(clientX-r.left)/r.width*chart.W;
+    var n=chart.data.length;
+    var idx=Math.round((vx-chart.padL)/(chart.W-chart.padL-chart.padR)*(n-1));
+    idx=Math.max(0,Math.min(n-1,idx));
+    var d=chart.data[idx], px=chart.X(idx), py=chart.Y(d.p);
+    xh.style.display="block";
+    xline.setAttribute("x1",px);xline.setAttribute("x2",px);
+    xdot.setAttribute("cx",px);xdot.setAttribute("cy",py);
+    tip.style.display="block";
+    tip.style.left=(px/chart.W*100)+"%";
+    tip.style.top=(py/chart.H*100)+"%";
+    tip.innerHTML=labelOf(d)+" · <b>"+fmtEur(d.p)+"</b>";
+  }
+  wrap.addEventListener("pointermove",function(e){move(e.clientX,e.clientY)});
+  wrap.addEventListener("pointerleave",function(){xh.style.display="none";tip.style.display="none"});
+})();
+
+/* ---------- brands table ---------- */
+var BRANDS=[
+["Rolex","Geneva",1905,6842,2.4, [3,4,4,5,5,6,6,7,7,8,9,10]],
+["Patek Philippe","Geneva",1839,3109,-1.2,[10,9,9,8,8,7,7,7,6,6,6,5]],
+["Audemars Piguet","Le Brassus",1875,1876,0.8,[5,5,6,5,6,6,7,6,7,7,7,8]],
+["Omega","Biel",1848,4455,0.5,[5,6,5,6,6,6,7,6,7,7,7,7]],
+["Cartier","Paris",1847,2231,3.1,[3,3,4,4,5,6,6,7,8,8,9,10]],
+["Vacheron Constantin","Geneva",1755,1540,0.9,[5,5,5,6,6,7,6,7,7,8,8,8]],
+["A. Lange & Söhne","Glashütte",1845,612,1.4,[4,5,5,5,6,6,7,7,7,8,8,9]],
+["Jaeger-LeCoultre","Le Sentier",1833,1988,-0.6,[8,8,7,7,7,6,7,6,6,6,5,6]],
+["Tudor","Geneva",1926,1204,1.1,[4,5,5,6,6,6,7,7,7,8,8,8]],
+["Grand Seiko","Shiojiri",1960,933,2.2,[3,4,4,5,5,6,7,7,8,8,9,9]],
+["IWC","Schaffhausen",1868,1377,-0.3,[7,7,7,6,7,6,6,6,6,6,5,6]],
+["Panerai","Florence",1860,858,-1.8,[9,9,8,8,7,7,6,6,5,5,4,4]],
+["Breitling","Grenchen",1884,1642,0.4,[5,5,6,6,6,6,6,7,6,7,7,7]],
+["Zenith","Le Locle",1865,1105,0.7,[5,6,5,6,6,7,6,7,7,7,8,8]],
+["TAG Heuer","La Chaux-de-Fonds",1860,1730,-0.9,[8,7,7,7,6,7,6,6,6,5,5,5]],
+["Seiko","Tokyo",1881,3466,1.6,[4,4,5,5,6,6,6,7,7,8,8,9]]
+];
+(function(){
+  var tb=$("#brands-body"),rows="";
+  BRANDS.forEach(function(b){
+    var up=b[4]>=0;
+    var pts=b[5].map(function(v,i){
+      return (i/(b[5].length-1)*62+1).toFixed(1)+","+(17-(v-3)/7*14).toFixed(1);
+    }).join(" ");
+    rows+='<tr>'
+      +'<td class="b-name">'+b[0]+'<small>'+b[1]+'</small></td>'
+      +'<td class="num hide-s">'+b[2]+'</td>'
+      +'<td class="num r">'+b[3].toLocaleString("en-US")+'</td>'
+      +'<td class="delta r '+(up?"up":"down")+'">'+(up?"▲ +":"▼ −")+Math.abs(b[4]).toFixed(1)+'%</td>'
+      +'<td class="r spark hide-s '+(up?"up":"down")+'"><svg width="64" height="18" viewBox="0 0 64 18" aria-hidden="true" style="margin-left:auto"><polyline points="'+pts+'" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></td>'
+      +'</tr>';
+  });
+  tb.innerHTML=rows;
+})();
+
+/* ---------- pseudo-QR ---------- */
+(function(){
+  var svg=$("#qr"); if(!svg) return;
+  var S=29, seed=20260702;
+  function rnd(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+  var cells=[];
+  function finder(cx,cy){
+    for(var y=0;y<7;y++)for(var x=0;x<7;x++){
+      var ring=(x===0||x===6||y===0||y===6)||(x>=2&&x<=4&&y>=2&&y<=4);
+      if(ring)cells.push([cx+x,cy+y]);
+    }
+  }
+  finder(0,0);finder(S-7,0);finder(0,S-7);
+  function inFinder(x,y){
+    return (x<8&&y<8)||(x>=S-8&&y<8)||(x<8&&y>=S-8);
+  }
+  for(var y=0;y<S;y++)for(var x=0;x<S;x++){
+    if(inFinder(x,y))continue;
+    if(y===6||x===6){if((x+y)%2===0)cells.push([x,y]);continue}
+    if(rnd()<0.44)cells.push([x,y]);
+  }
+  svg.innerHTML='<rect width="'+S+'" height="'+S+'" fill="#E7E1D2"/>'+cells.map(function(c){
+    return '<rect x="'+c[0]+'" y="'+c[1]+'" width="1" height="1" fill="#0C1113"/>';
+  }).join("");
+})();
+
+/* ---------- reveals + chart draw trigger ---------- */
+(function(){
+  if(reduced){$$(".rv").forEach(function(e){e.classList.add("in")});return}
+  var chartDrawn=false;
+  var io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(!en.isIntersecting)return;
+      en.target.classList.add("in");
+      io.unobserve(en.target);
+      if(!chartDrawn && en.target.closest && en.target.classList.contains("chart-panel")){
+        chartDrawn=true;
+        renderChart(61,true);
+      }
+    });
+  },{threshold:.12,rootMargin:"0px 0px -6% 0px"});
+  $$(".rv").forEach(function(e){io.observe(e)});
+})();
+})();
+</script>
+</body>
+</html>

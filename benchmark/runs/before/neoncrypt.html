@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON CRYPT — a pixel-art roguelike · wishlist on Steam</title>
+<meta name="description" content="NEON CRYPT is a pixel-art action roguelike: procedural floors, honest permadeath, 90+ relics. Coming to Steam. Press kit inside.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Crect width='12' height='12' fill='%23140d26'/%3E%3Crect x='3' y='2' width='6' height='5' fill='%2354ff9f'/%3E%3Crect x='4' y='4' width='1' height='1' fill='%23140d26'/%3E%3Crect x='7' y='4' width='1' height='1' fill='%23140d26'/%3E%3Crect x='4' y='7' width='4' height='2' fill='%2354ff9f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* ================================================================
+   NEON CRYPT — press / landing page
+   Aesthetic: game-UI / CRT pixel-dungeon. The page IS the dungeon:
+   you descend numbered floors (B1..B4) past dithered strata while a
+   HUD tracks your depth. Bitmap fonts, hard pixels, zero radii.
+   ================================================================ */
+:root{
+  --void:#0b0714;
+  --bg:#140d26;
+  --bg2:#1c1233;
+  --bg3:#241539;
+  --panel:#170e2b;
+  --bone:#efe6d0;
+  --dim:#9b86b8;
+  --neon:#54ff9f;
+  --neon-dk:#2fd67b;
+  --mag:#ff4f9a;
+  --gold:#ffd23e;
+  --blue:#5ab9ff;
+  --red:#ff5b4a;
+  --px:'Press Start 2P', monospace;
+  --tty:'VT323', monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;border-radius:0 !important}
+html{scroll-behavior:smooth}
+body{
+  background:var(--void);
+  color:var(--bone);
+  font-family:var(--tty);
+  font-size:20px;
+  line-height:1.45;
+  overflow-x:hidden;
+}
+::selection{background:var(--mag);color:var(--void)}
+::-webkit-scrollbar{width:14px;background:var(--void)}
+::-webkit-scrollbar-thumb{background:var(--neon);border:3px solid #000}
+a{color:var(--neon)}
+a:hover{color:var(--gold)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+img,svg{display:block}
+svg{shape-rendering:crispEdges}
+
+/* ---- CRT overlays: scanlines + vignette (hard-edged, low opacity) ---- */
+body::before{
+  content:"";position:fixed;inset:0;z-index:998;pointer-events:none;
+  background:repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.16) 2px 4px);
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:997;pointer-events:none;
+  background:
+    linear-gradient(to right, rgba(4,2,10,.5), rgba(4,2,10,0) 12%, rgba(4,2,10,0) 88%, rgba(4,2,10,.5)),
+    linear-gradient(to bottom, rgba(4,2,10,.35), rgba(4,2,10,0) 14%, rgba(4,2,10,0) 86%, rgba(4,2,10,.45));
+}
+
+/* ================= HUD (sticky game bar — solid, no blur) ============ */
+.hud{
+  position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;gap:26px;
+  padding:12px 20px;
+  background:var(--bg);
+  border-bottom:3px solid #000;
+  box-shadow:0 3px 0 rgba(84,255,159,.28);
+}
+.hud-logo{
+  font-family:var(--px);font-size:12px;text-decoration:none;color:var(--neon);
+  display:flex;align-items:baseline;gap:8px;white-space:nowrap;
+}
+.hud-logo span{color:var(--bone)}
+.hud-vitals{display:flex;align-items:center;gap:18px}
+.pips{display:flex;gap:5px}
+.pip{
+  width:15px;height:14px;background:var(--mag);
+  clip-path:polygon(50% 100%, 0 45%, 0 18%, 25% 0, 50% 22%, 75% 0, 100% 18%, 100% 45%);
+}
+.pip.empty{background:#3a2a58}
+.hud-gold{display:flex;align-items:center;gap:9px;color:var(--gold);font-size:21px}
+.gem{width:11px;height:11px;background:var(--gold);transform:rotate(45deg);border:2px solid #000}
+.hud-right{margin-left:auto;display:flex;align-items:center;gap:22px}
+.hud-stat{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.hud-stat i{font-family:var(--px);font-style:normal;font-size:8px;color:var(--dim)}
+.hud-stat b{font-family:var(--tty);font-weight:normal;font-size:22px}
+#floorVal{color:var(--neon)}
+#depthVal{color:var(--gold)}
+
+/* ================= buttons ================= */
+.btn{
+  display:inline-block;font-family:var(--px);text-decoration:none;
+  background:var(--neon);color:#07130c;border:4px solid #000;
+  box-shadow:6px 6px 0 #000;
+  padding:19px 26px;font-size:13px;line-height:1;
+  transition:none;
+}
+.btn:hover{background:var(--gold);color:#131002}
+.btn:active{transform:translate(6px,6px);box-shadow:0 0 0 #000}
+.btn-s{font-size:8px;padding:10px 12px;border-width:3px;box-shadow:4px 4px 0 #000}
+.btn-s:active{transform:translate(4px,4px)}
+
+/* ================= floor-elevator rail (fixed left) ================= */
+.rail{position:fixed;left:22px;top:50%;transform:translateY(-50%);z-index:60}
+.rail::before{content:"";position:absolute;top:8px;bottom:8px;left:8px;width:2px;background:var(--bg3)}
+.rail a{
+  position:relative;display:flex;align-items:center;gap:12px;
+  padding:11px 0;text-decoration:none;
+  font-family:var(--px);font-size:8px;color:var(--dim);
+}
+.rail .tick{width:14px;height:14px;background:var(--bg3);border:2px solid #000;flex:none}
+.rail a:hover{color:var(--bone)}
+.rail a.on{color:var(--neon)}
+.rail a.on .tick{background:var(--neon)}
+
+/* ================= floors (sections) ================= */
+.floor{position:relative;padding:92px 0 104px;scroll-margin-top:70px}
+#surface{background:var(--bg);padding:0;min-height:calc(100vh - 60px);display:flex;flex-direction:column}
+#gameplay{background:#120b22}
+#features{background:#100a1e;padding-bottom:120px}
+#wishlist{background:#0d0819}
+#press{background:var(--void)}
+.wrap{width:min(1160px, 100% - 48px);margin-inline:auto}
+
+/* dithered strata between floors */
+.dither{position:relative;height:32px;background:linear-gradient(var(--da) 0 8px, var(--db) 8px 100%)}
+.dither::before,.dither::after{content:"";position:absolute;left:0;right:0;height:8px}
+.dither::before{top:8px;background:repeating-conic-gradient(var(--db) 0% 25%, var(--da) 0% 50%);background-size:8px 8px}
+.dither::after{top:16px;background:repeating-conic-gradient(var(--da) 0% 25%, var(--db) 0% 50%);background-size:8px 8px}
+
+/* floor headers */
+.fhead{display:flex;align-items:center;gap:22px;margin-bottom:14px}
+.fno{
+  flex:none;font-family:var(--px);font-size:8px;color:#07130c;text-align:center;
+  background:var(--neon);border:3px solid #000;box-shadow:4px 4px 0 #000;
+  padding:9px 11px;
+}
+.fno b{display:block;font-size:15px;margin-top:6px}
+.fhead h2{font-family:var(--px);font-size:clamp(16px,2.6vw,27px);line-height:1.35;color:var(--bone)}
+.fline{flex:1;height:6px;min-width:40px;background:repeating-linear-gradient(90deg, var(--bg3) 0 6px, transparent 6px 14px)}
+.fsub{color:var(--dim);font-size:21px;margin-bottom:44px}
+
+/* panels (game dialog boxes) */
+.panel{position:relative;background:var(--bg2);border:3px solid #000;padding:30px}
+.panel::before,.panel::after{content:"";position:absolute;width:9px;height:9px;background:var(--bone)}
+.panel::before{top:-3px;left:-3px}
+.panel::after{bottom:-3px;right:-3px}
+
+/* ================= FLOOR 0 — title screen ================= */
+.arcade{
+  display:flex;justify-content:space-between;gap:14px;
+  font-family:var(--px);font-size:8px;color:var(--dim);
+  padding:16px 20px;
+}
+.arcade .hi{color:var(--gold)}
+.hero-core{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:34px 24px 60px;position:relative}
+.hero-skull{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(430px,86vw);opacity:.055;pointer-events:none}
+.logo{font-family:var(--px);line-height:1;position:relative;z-index:2}
+.logo .l1{
+  display:block;font-size:clamp(38px,7.4vw,92px);color:var(--neon);
+  text-shadow:4px 0 0 rgba(84,255,159,.22), -4px 0 0 rgba(84,255,159,.22), 0 4px 0 rgba(84,255,159,.22), 0 -4px 0 rgba(84,255,159,.22), 8px 8px 0 #0b0714;
+}
+.logo .l2{
+  display:block;margin-top:14px;font-size:clamp(44px,8.8vw,114px);color:var(--bone);
+  text-shadow:-4px 0 0 rgba(255,79,154,.34), 4px 0 0 rgba(90,185,255,.34), 9px 9px 0 #3d2b5c;
+}
+.flick{animation:flick 5.2s steps(1) infinite}
+@keyframes flick{
+  0%,7%,11%,15%,53%,57%,100%{opacity:1}
+  9%,13%{opacity:.2}
+  55%{opacity:.35}
+}
+.tag{font-size:clamp(22px,2.4vw,28px);color:var(--bone);margin-top:34px;z-index:2}
+.metaline{font-family:var(--px);font-size:clamp(7px,1vw,10px);color:var(--dim);margin-top:18px;line-height:2;z-index:2}
+.hero-cta{margin-top:42px;z-index:2}
+.hero-alt{margin-top:22px;font-size:20px;color:var(--dim);z-index:2}
+.press-start{font-family:var(--px);font-size:10px;color:var(--gold);margin-top:54px;z-index:2}
+.blink{animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.descend{margin:18px auto 0;display:inline-block;z-index:2}
+.descend .tri{width:20px;height:16px;background:var(--neon);clip-path:polygon(0 0,100% 0,50% 100%);animation:sink 1.2s steps(2) infinite}
+@keyframes sink{50%{transform:translateY(6px)}}
+.mote{position:absolute;width:6px;height:6px;background:var(--neon);opacity:0;animation:rise 8s steps(26) infinite;pointer-events:none}
+.mote.m{background:var(--mag)}
+.mote.g{background:var(--gold)}
+@keyframes rise{0%{transform:translateY(0);opacity:0}12%{opacity:.55}82%{opacity:.4}100%{transform:translateY(-360px);opacity:0}}
+
+/* ================= FLOOR B1 — gameplay gifs ================= */
+.gifgrid{display:grid;grid-template-columns:3fr 2fr;gap:30px}
+.gif.big{grid-row:1 / span 2}
+.gif{margin:0}
+.frame{
+  position:relative;border:4px solid #000;background:var(--void);
+  box-shadow:0 0 0 3px var(--bg3), 7px 7px 0 rgba(0,0,0,.55);
+}
+.frame svg{width:100%;height:auto}
+.gtag{
+  position:absolute;font-family:var(--tty);font-size:17px;line-height:1;
+  background:var(--void);color:var(--bone);border:2px solid #000;
+  padding:3px 9px;display:flex;align-items:center;gap:7px;
+}
+.gtag.tl{top:9px;left:9px}
+.gtag.tr{top:9px;right:9px}
+.recdot{width:8px;height:8px;background:var(--red);display:inline-block}
+figcaption{margin-top:12px;font-size:19px;color:var(--dim)}
+figcaption b{color:var(--neon);font-weight:normal}
+/* sprite animation vocabulary — steps() only */
+.f1{animation:flame1 .5s steps(1) infinite}
+.f2{animation:flame2 .5s steps(1) infinite}
+@keyframes flame1{50%{opacity:.25}}
+@keyframes flame2{0%,49%{opacity:.25}50%,100%{opacity:1}}
+.bob{animation:bob .9s steps(1) infinite}
+.bob2{animation:bob .9s steps(1) .45s infinite}
+@keyframes bob{50%{transform:translateY(-1px)}}
+
+/* ================= FLOOR B2 — features menu + relic vault ============ */
+.menu{list-style:none;border-top:3px solid #000;margin-top:8px}
+.menu li{border-bottom:3px solid #000;background:#151030}
+.menu li:nth-child(2n){background:#130d29}
+.menu li:hover{background:#251743}
+.row{
+  display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:10px 22px;
+  padding:34px clamp(20px,6vw,120px);
+}
+.cur{font-family:var(--px);font-size:18px;color:var(--gold);opacity:0}
+.menu li:hover .cur{opacity:1}
+.row h3{font-family:var(--px);font-size:clamp(12px,1.5vw,16px);color:var(--neon);margin-bottom:14px}
+.row p{color:var(--dim);max-width:62ch}
+.row p b{color:var(--bone);font-weight:normal}
+.row-stat{text-align:right;font-family:var(--px);white-space:nowrap}
+.row-stat b{display:block;font-size:clamp(18px,2.4vw,27px);color:var(--bone)}
+.row-stat span{display:block;margin-top:10px;font-family:var(--tty);font-size:18px;color:var(--dim)}
+
+.vault{margin:70px auto 0;max-width:900px}
+.vault-head{
+  font-family:var(--px);font-size:10px;color:#07130c;background:var(--gold);
+  display:inline-block;border:3px solid #000;box-shadow:4px 4px 0 #000;
+  padding:10px 13px;margin-bottom:26px;
+}
+.slots{display:grid;grid-template-columns:repeat(8,1fr);gap:12px}
+.slot{
+  position:relative;aspect-ratio:1;background:var(--bg2);
+  border:3px solid #000;box-shadow:inset 0 0 0 2px #241539;
+  padding:0;cursor:help;font-family:inherit;
+}
+.slot svg{width:70%;height:70%;margin:15%}
+.slot:hover,.slot:focus-visible{border-color:var(--rc);background:#221543}
+.slot.empty{cursor:default;display:flex;align-items:center;justify-content:center;color:#3a2a58;font-size:26px}
+.tip{
+  position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);
+  width:200px;background:var(--void);border:3px solid var(--rc);
+  padding:12px 13px;display:none;z-index:8;text-align:left;pointer-events:none;
+}
+.tip b{display:block;font-family:var(--px);font-size:8px;color:var(--rc);line-height:1.6}
+.tip i{display:block;font-style:normal;font-size:16px;color:var(--rc);opacity:.85;margin:3px 0 7px}
+.tip span{display:block;font-size:17px;line-height:1.3;color:var(--bone)}
+.slot:hover .tip,.slot:focus-visible .tip{display:block}
+.slots .slot:first-child .tip{left:0;transform:none}
+.slots .slot:nth-child(8) .tip{left:auto;right:0;transform:none}
+.vault-note{margin-top:22px;color:var(--dim);font-size:20px}
+.vault-note b{color:var(--gold);font-weight:normal}
+
+/* ================= FLOOR B3 — wishlist shrine ================= */
+.shrine{max-width:790px;margin:0 auto;text-align:center;padding:52px 40px 56px}
+.shrine-kicker{font-family:var(--tty);font-size:22px;color:var(--mag);margin-bottom:20px}
+.shrine h2{font-family:var(--px);font-size:clamp(16px,2.6vw,26px);line-height:1.5;color:var(--bone)}
+.shrine p{color:var(--dim);margin:26px auto 0;max-width:54ch}
+.shrine p b{color:var(--bone);font-weight:normal}
+.soulbar{
+  margin:36px auto 10px;max-width:520px;height:30px;
+  border:3px solid #000;box-shadow:0 0 0 3px var(--bg3);
+  background:var(--void);padding:5px;
+}
+.soulbar i{
+  display:block;height:100%;width:75%;
+  background:repeating-linear-gradient(90deg, var(--neon) 0 10px, var(--neon-dk) 10px 13px);
+}
+.soulnum{font-family:var(--tty);font-size:21px;color:var(--neon)}
+.shrine .btn{margin-top:36px}
+.shrine-small{margin-top:26px;font-size:19px;color:var(--dim)}
+
+/* ================= FLOOR B4 — press kit ================= */
+.pressgrid{display:grid;grid-template-columns:1.12fr .88fr;gap:34px;align-items:start}
+.pblock h3{font-family:var(--px);font-size:12px;color:var(--neon);margin-bottom:20px}
+.pblock + .pblock{margin-top:34px}
+.pblock p{color:var(--dim)}
+.pblock p b{color:var(--bone);font-weight:normal}
+.boiler{margin-top:16px;border-left:6px solid var(--bg3);padding-left:16px;font-size:19px}
+.fact{width:100%;border-collapse:collapse;font-size:20px}
+.fact th{
+  font-family:var(--px);font-size:8px;color:var(--dim);text-align:left;
+  padding:12px 18px 12px 0;vertical-align:top;white-space:nowrap;font-weight:normal;
+}
+.fact td{padding:10px 0;color:var(--bone)}
+.fact tr{border-bottom:2px solid var(--bg3)}
+.dl{
+  display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;
+  gap:3px 16px;align-items:center;
+  padding:15px 16px;margin-bottom:14px;text-decoration:none;
+  background:var(--panel);border:3px solid #000;border-left:9px solid var(--rc);
+}
+.dl:hover{background:#221437}
+.dl-ic{grid-column:1;grid-row:1 / span 2;width:30px;height:30px;background:var(--rc);
+  clip-path:polygon(35% 0,65% 0,65% 42%,92% 42%,50% 92%,8% 42%,35% 42%)}
+.dl-name{grid-column:2;grid-row:1;font-family:var(--px);font-size:10px;color:var(--bone);line-height:1.6;overflow-wrap:anywhere}
+.dl-meta{grid-column:2;grid-row:2;font-size:17px;color:var(--dim)}
+.dl-btn{
+  grid-column:3;grid-row:1 / span 2;align-self:center;font-family:var(--px);font-size:8px;color:#07130c;
+  background:var(--rc);border:2px solid #000;padding:9px 10px;
+}
+.dl:hover .dl-btn{background:var(--bone)}
+.dl-note{font-size:18px;color:var(--dim);margin:18px 0 34px}
+.contact-list{list-style:none;font-size:20px}
+.contact-list li{padding:9px 0;border-bottom:2px solid var(--bg3)}
+.contact-list li:last-child{border-bottom:none}
+.contact-list .k{color:var(--dim);margin-right:10px}
+
+/* ================= footer ================= */
+footer{background:var(--void);border-top:3px solid #000;box-shadow:inset 0 3px 0 rgba(84,255,159,.2);
+  text-align:center;padding:46px 24px 58px;font-size:18px;color:var(--dim)}
+footer p{margin:6px 0}
+footer .continue{font-family:var(--px);font-size:9px;color:var(--gold);text-decoration:none;display:inline-block;margin-top:22px}
+footer .continue:hover{color:var(--neon)}
+
+/* ================= responsive ================= */
+@media (max-width:1250px){.rail{display:none}}
+@media (max-width:920px){
+  .gifgrid{grid-template-columns:1fr}
+  .gif.big{grid-row:auto}
+  .pressgrid{grid-template-columns:1fr}
+  .row{grid-template-columns:30px 1fr;padding:28px 22px}
+  .cur{font-size:13px}
+  .row-stat{grid-column:2;text-align:left;margin-top:6px}
+  .row-stat b{display:inline;margin-right:12px}
+  .row-stat span{display:inline;font-size:17px}
+  .slots{grid-template-columns:repeat(4,1fr)}
+  .slots .slot:nth-child(8) .tip{left:50%;right:auto;transform:translateX(-50%)}
+  .slots .slot:nth-child(4n+1) .tip{left:0;transform:none}
+  .slots .slot:nth-child(4n) .tip{left:auto;right:0;transform:none}
+}
+@media (max-width:640px){
+  body{font-size:19px}
+  .hud{gap:10px;padding:10px 12px}
+  .hud-right{gap:10px}
+  .hud-vitals{display:none}
+  .hud-stat.floorstat{display:none}
+  .hud-stat i{display:none}
+  .hud-stat b{font-size:19px}
+  .btn-s{padding:9px 10px}
+  .floor{padding:64px 0 76px}
+  .arcade{font-size:7px;flex-wrap:wrap;justify-content:center}
+  .fhead{flex-wrap:wrap}
+  .fsub{margin-bottom:30px}
+  .tip{width:160px}
+  .btn{padding:16px 18px;font-size:11px}
+  .shrine{padding:38px 20px 44px}
+  .fact th{padding-right:10px}
+  .fact,.fact tbody,.fact tr,.fact th,.fact td{display:block}
+  .fact th{padding-bottom:0}
+  .fact td{padding-top:2px}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ HUD ============ -->
+<header class="hud">
+  <a class="hud-logo" href="#surface">NEON<span>CRYPT</span></a>
+  <div class="hud-vitals" aria-hidden="true">
+    <div class="pips">
+      <span class="pip"></span><span class="pip"></span><span class="pip"></span><span class="pip empty"></span>
+    </div>
+    <span class="hud-gold"><span class="gem"></span>247</span>
+  </div>
+  <div class="hud-right">
+    <span class="hud-stat floorstat"><i>FLOOR</i> <b id="floorVal">B0</b></span>
+    <span class="hud-stat"><i>DEPTH</i> <b id="depthVal">0000m</b></span>
+    <a class="btn btn-s" href="https://store.steampowered.com/" target="_blank" rel="noopener">+WISHLIST</a>
+  </div>
+</header>
+
+<!-- ============ floor elevator rail ============ -->
+<nav class="rail" aria-label="Floor navigation">
+  <a href="#surface"  data-floor="surface"><span class="tick"></span>B0&nbsp;SURFACE</a>
+  <a href="#gameplay" data-floor="gameplay"><span class="tick"></span>B1&nbsp;GAMEPLAY</a>
+  <a href="#features" data-floor="features"><span class="tick"></span>B2&nbsp;FEATURES</a>
+  <a href="#wishlist" data-floor="wishlist"><span class="tick"></span>B3&nbsp;SHRINE</a>
+  <a href="#press"    data-floor="press"><span class="tick"></span>B4&nbsp;PRESS</a>
+</nav>
+
+<main>
+<!-- ============ FLOOR 0 — TITLE SCREEN ============ -->
+<section class="floor" id="surface" aria-label="Title screen">
+  <div class="arcade" aria-hidden="true">
+    <span>1UP&nbsp;&nbsp;3200</span>
+    <span class="hi">HI-SCORE&nbsp;&nbsp;999999</span>
+    <span class="blink">INSERT&nbsp;COIN</span>
+  </div>
+  <div class="hero-core">
+    <svg class="hero-skull" viewBox="0 0 12 12" aria-hidden="true">
+      <rect x="3" y="2" width="6" height="5" fill="#54ff9f"/>
+      <rect x="4" y="4" width="1" height="1" fill="#140d26"/>
+      <rect x="7" y="4" width="1" height="1" fill="#140d26"/>
+      <rect x="4" y="7" width="4" height="2" fill="#54ff9f"/>
+      <rect x="4" y="8" width="1" height="1" fill="#140d26"/>
+      <rect x="6" y="8" width="1" height="1" fill="#140d26"/>
+    </svg>
+    <span class="mote"   style="left:16%;bottom:22%;animation-delay:0s"></span>
+    <span class="mote m" style="left:27%;bottom:12%;animation-delay:2.2s;animation-duration:9s"></span>
+    <span class="mote"   style="left:71%;bottom:18%;animation-delay:1.1s;animation-duration:7s"></span>
+    <span class="mote g" style="left:82%;bottom:28%;animation-delay:3.4s"></span>
+    <span class="mote"   style="left:57%;bottom:8%;animation-delay:4.6s;animation-duration:10s"></span>
+    <span class="mote m" style="left:40%;bottom:30%;animation-delay:5.5s;animation-duration:8.5s"></span>
+
+    <h1 class="logo">
+      <span class="l1">N<span class="flick">E</span>ON</span>
+      <span class="l2">CRYPT</span>
+    </h1>
+    <p class="tag">Rob the tomb of a god who died in debt. Die honestly. Descend deeper.</p>
+    <p class="metaline">A PIXEL-ART ROGUELIKE &nbsp;·&nbsp; STEAM &nbsp;·&nbsp; WIN / LINUX / DECK &nbsp;·&nbsp; Q4 2026</p>
+    <div class="hero-cta">
+      <a class="btn" href="https://store.steampowered.com/" target="_blank" rel="noopener">+ WISHLIST ON STEAM</a>
+    </div>
+    <p class="hero-alt">press? skip the queue — <a href="#press">the press kit is down on floor B4</a></p>
+    <p class="press-start blink">— SCROLL TO DESCEND —</p>
+    <a class="descend" href="#gameplay" aria-label="Descend to floor B1: gameplay"><span class="tri"></span></a>
+  </div>
+</section>
+
+<div class="dither" style="--da:#140d26;--db:#120b22" aria-hidden="true"></div>
+
+<!-- ============ FLOOR B1 — GAMEPLAY ============ -->
+<section class="floor" id="gameplay" aria-labelledby="h-gameplay">
+  <div class="wrap">
+    <header>
+      <div class="fhead">
+        <div class="fno">FLOOR<b>B1</b></div>
+        <h2 id="h-gameplay">GAMEPLAY FOOTAGE</h2>
+        <div class="fline" aria-hidden="true"></div>
+      </div>
+      <p class="fsub">Captured from real runs at 960×540 internal resolution. These loops are placeholders — final GIFs and a 4K trailer ship in the press kit.</p>
+    </header>
+
+    <div class="gifgrid">
+      <!-- GIF 01 — combat corridor -->
+      <figure class="gif big">
+        <div class="frame">
+          <svg viewBox="0 0 64 36" role="img" aria-label="Animated placeholder: the thief duels two skeletons in a torch-lit corridor">
+            <rect width="64" height="36" fill="#170e2b"/>
+            <g fill="#1e1338"><!-- brickwork -->
+              <rect x="4" y="6" width="4" height="1"/><rect x="14" y="9" width="4" height="1"/>
+              <rect x="26" y="5" width="4" height="1"/><rect x="44" y="8" width="4" height="1"/>
+              <rect x="54" y="11" width="4" height="1"/><rect x="10" y="16" width="4" height="1"/>
+              <rect x="33" y="14" width="4" height="1"/><rect x="49" y="18" width="4" height="1"/>
+              <rect x="20" y="19" width="4" height="1"/><rect x="58" y="4" width="4" height="1"/>
+            </g>
+            <!-- doorway to the next floor -->
+            <rect x="52" y="14" width="8" height="14" fill="#0b0714"/>
+            <rect x="53" y="13" width="6" height="1" fill="#0b0714"/>
+            <rect x="51" y="14" width="1" height="14" fill="#2a1840"/>
+            <rect x="60" y="14" width="1" height="14" fill="#2a1840"/>
+            <rect x="54" y="24" width="4" height="1" fill="#181027"/>
+            <rect x="53" y="26" width="6" height="1" fill="#181027"/>
+            <!-- floor -->
+            <rect x="0" y="28" width="64" height="8" fill="#221437"/>
+            <rect x="0" y="28" width="64" height="1" fill="#332054"/>
+            <g fill="#190f2e">
+              <rect x="6" y="31" width="1" height="1"/><rect x="15" y="33" width="1" height="1"/>
+              <rect x="27" y="30" width="1" height="1"/><rect x="38" y="32" width="1" height="1"/>
+              <rect x="49" y="31" width="1" height="1"/><rect x="11" y="29" width="1" height="1"/>
+              <rect x="45" y="29" width="1" height="1"/>
+            </g>
+            <!-- torches (they burn green in the Crypt) -->
+            <rect x="9" y="9" width="7" height="8" fill="#54ff9f" opacity=".07"/>
+            <rect x="12" y="14" width="1" height="3" fill="#5a3b23"/>
+            <rect class="f1" x="12" y="12" width="1" height="2" fill="#ffd23e"/>
+            <rect class="f2" x="12" y="11" width="1" height="1" fill="#54ff9f"/>
+            <rect x="41" y="9" width="7" height="8" fill="#54ff9f" opacity=".07"/>
+            <rect x="44" y="14" width="1" height="3" fill="#5a3b23"/>
+            <rect class="f2" x="44" y="12" width="1" height="2" fill="#ffd23e"/>
+            <rect class="f1" x="44" y="11" width="1" height="1" fill="#54ff9f"/>
+            <!-- gold pile -->
+            <g fill="#ffd23e">
+              <rect x="7" y="27" width="3" height="1"/><rect x="8" y="26" width="1" height="1"/>
+              <rect class="f2" x="10" y="25" width="1" height="1"/>
+            </g>
+            <!-- hero -->
+            <g class="bob">
+              <rect class="f2" x="20" y="19" width="1" height="1" fill="#54ff9f"/>
+              <rect x="20" y="21" width="2" height="2" fill="#efe6d0"/>
+              <rect x="21" y="21" width="1" height="1" fill="#140d26"/>
+              <rect x="20" y="23" width="2" height="3" fill="#54ff9f"/>
+              <rect x="20" y="25" width="2" height="1" fill="#1f7a4c"/>
+              <rect x="22" y="23" width="1" height="1" fill="#efe6d0"/>
+              <rect x="23" y="22" width="4" height="1" fill="#cfe3ff"/>
+              <rect x="23" y="23" width="1" height="1" fill="#5a3b23"/>
+              <rect x="20" y="26" width="1" height="2" fill="#141029"/>
+              <rect x="21" y="26" width="1" height="2" fill="#1c1233"/>
+            </g>
+            <!-- slash sparks -->
+            <g class="f1" fill="#ffd23e">
+              <rect x="28" y="21" width="1" height="1"/><rect x="29" y="23" width="1" height="1"/>
+              <rect x="30" y="25" width="1" height="1"/>
+            </g>
+            <!-- skeletons -->
+            <g class="bob2">
+              <rect x="36" y="21" width="2" height="2" fill="#e6ddc6"/>
+              <rect x="36" y="22" width="1" height="1" fill="#ff4f9a"/>
+              <rect x="36" y="23" width="2" height="1" fill="#cbbfa5"/>
+              <rect x="36" y="24" width="2" height="1" fill="#170e2b"/>
+              <rect x="36" y="25" width="2" height="1" fill="#cbbfa5"/>
+              <rect x="36" y="26" width="2" height="1" fill="#e6ddc6"/>
+              <rect x="36" y="27" width="1" height="1" fill="#cbbfa5"/>
+              <rect x="37" y="27" width="1" height="1" fill="#cbbfa5"/>
+              <rect x="38" y="19" width="2" height="1" fill="#7a5a36"/>
+              <rect x="39" y="20" width="1" height="3" fill="#7a5a36"/>
+            </g>
+            <g class="bob">
+              <rect x="46" y="23" width="1" height="1" fill="#e6ddc6"/>
+              <rect x="46" y="24" width="1" height="3" fill="#9b86b8"/>
+              <rect x="46" y="27" width="1" height="1" fill="#cbbfa5"/>
+            </g>
+            <!-- in-game HUD hearts -->
+            <g fill="#ff4f9a">
+              <rect x="2" y="2" width="2" height="2"/><rect x="5" y="2" width="2" height="2"/>
+              <rect x="8" y="2" width="1" height="2"/>
+            </g>
+          </svg>
+          <span class="gtag tl">GIF_01</span>
+          <span class="gtag tr"><span class="recdot blink"></span>00:07 LOOP</span>
+        </div>
+        <figcaption><b>neon_crypt_combat.gif</b> · 8.4 MB — torch-lit scrap with the Unburied, floor 3. Every swing is committed; every miss is billed.</figcaption>
+      </figure>
+
+      <!-- GIF 02 — the shop -->
+      <figure class="gif">
+        <div class="frame">
+          <svg viewBox="0 0 64 36" role="img" aria-label="Animated placeholder: a hooded shopkeeper watches the thief browse relics">
+            <rect width="64" height="36" fill="#160d29"/>
+            <g fill="#1d1236">
+              <rect x="6" y="7" width="4" height="1"/><rect x="18" y="12" width="4" height="1"/>
+              <rect x="46" y="6" width="4" height="1"/><rect x="55" y="15" width="4" height="1"/>
+              <rect x="8" y="18" width="4" height="1"/>
+            </g>
+            <!-- hanging sign with runes -->
+            <rect x="27" y="3" width="1" height="2" fill="#4a3b63"/>
+            <rect x="36" y="3" width="1" height="2" fill="#4a3b63"/>
+            <rect x="25" y="5" width="14" height="1" fill="#2a1840"/>
+            <rect x="25" y="11" width="14" height="1" fill="#2a1840"/>
+            <rect x="25" y="6" width="1" height="5" fill="#2a1840"/>
+            <rect x="38" y="6" width="1" height="5" fill="#2a1840"/>
+            <rect x="26" y="6" width="12" height="5" fill="#0b0714"/>
+            <g class="f1" fill="#54ff9f">
+              <rect x="27" y="7" width="1" height="1"/><rect x="28" y="8" width="1" height="1"/>
+              <rect x="27" y="9" width="1" height="1"/><rect x="30" y="7" width="1" height="3"/>
+              <rect x="32" y="7" width="2" height="1"/><rect x="32" y="9" width="2" height="1"/>
+              <rect x="36" y="7" width="1" height="3"/><rect x="35" y="8" width="1" height="1"/>
+            </g>
+            <!-- counter -->
+            <rect x="22" y="22" width="20" height="1" fill="#5a3b23"/>
+            <rect x="22" y="23" width="20" height="5" fill="#3a2517"/>
+            <!-- shopkeeper -->
+            <rect x="29" y="14" width="4" height="2" fill="#3d2b5c"/>
+            <rect x="28" y="16" width="6" height="1" fill="#3d2b5c"/>
+            <rect x="29" y="16" width="4" height="1" fill="#0b0714"/>
+            <rect class="f2" x="30" y="16" width="1" height="1" fill="#54ff9f"/>
+            <rect class="f2" x="32" y="16" width="1" height="1" fill="#54ff9f"/>
+            <rect x="28" y="17" width="6" height="5" fill="#2a1840"/>
+            <rect x="27" y="21" width="1" height="1" fill="#3d2b5c"/>
+            <rect x="34" y="21" width="1" height="1" fill="#3d2b5c"/>
+            <!-- wares -->
+            <rect x="24" y="18" width="1" height="1" fill="#5a3b23"/>
+            <rect x="24" y="19" width="2" height="3" fill="#ff4f9a"/>
+            <rect x="24" y="19" width="1" height="1" fill="#ffd9ec"/>
+            <rect x="24" y="24" width="2" height="1" fill="#efe6d0"/>
+            <rect x="38" y="18" width="1" height="3" fill="#cfe3ff"/>
+            <rect x="37" y="21" width="3" height="1" fill="#ffd23e"/>
+            <rect x="38" y="24" width="2" height="1" fill="#efe6d0"/>
+            <!-- candles -->
+            <rect x="22" y="20" width="1" height="2" fill="#efe6d0"/>
+            <rect class="f1" x="22" y="19" width="1" height="1" fill="#ffd23e"/>
+            <rect x="41" y="20" width="1" height="2" fill="#efe6d0"/>
+            <rect class="f2" x="41" y="19" width="1" height="1" fill="#ffd23e"/>
+            <!-- floor -->
+            <rect x="0" y="28" width="64" height="8" fill="#211336"/>
+            <rect x="0" y="28" width="64" height="1" fill="#322052"/>
+            <!-- hero tossing a coin -->
+            <g class="bob">
+              <rect x="12" y="21" width="2" height="2" fill="#efe6d0"/>
+              <rect x="13" y="21" width="1" height="1" fill="#140d26"/>
+              <rect x="12" y="23" width="2" height="3" fill="#54ff9f"/>
+              <rect x="12" y="25" width="2" height="1" fill="#1f7a4c"/>
+              <rect x="14" y="23" width="1" height="1" fill="#efe6d0"/>
+              <rect x="12" y="26" width="1" height="2" fill="#141029"/>
+              <rect x="13" y="26" width="1" height="2" fill="#1c1233"/>
+            </g>
+            <rect class="f2" x="16" y="22" width="1" height="1" fill="#ffd23e"/>
+            <rect class="f1" x="17" y="20" width="1" height="1" fill="#ffd23e"/>
+          </svg>
+          <span class="gtag tl">GIF_02</span>
+          <span class="gtag tr"><span class="recdot blink"></span>00:05 LOOP</span>
+        </div>
+        <figcaption><b>neon_crypt_shop.gif</b> · 5.1 MB — the Broker takes gold, teeth, or years. Prices are negotiable. Once.</figcaption>
+      </figure>
+
+      <!-- GIF 03 — boss -->
+      <figure class="gif">
+        <div class="frame">
+          <svg viewBox="0 0 64 36" role="img" aria-label="Animated placeholder: the thief dodges projectiles from a giant crowned skull boss">
+            <rect width="64" height="36" fill="#130c24"/>
+            <g fill="#191033">
+              <rect x="5" y="9" width="4" height="1"/><rect x="16" y="14" width="4" height="1"/>
+              <rect x="26" y="26" width="4" height="1"/><rect x="7" y="19" width="4" height="1"/>
+            </g>
+            <!-- boss HP bar -->
+            <rect x="3" y="2" width="3" height="3" fill="#e6ddc6"/>
+            <rect x="3" y="3" width="1" height="1" fill="#130c24"/>
+            <rect x="5" y="3" width="1" height="1" fill="#130c24"/>
+            <rect x="7" y="2" width="50" height="1" fill="#efe6d0"/>
+            <rect x="7" y="6" width="50" height="1" fill="#efe6d0"/>
+            <rect x="7" y="3" width="1" height="3" fill="#efe6d0"/>
+            <rect x="56" y="3" width="1" height="3" fill="#efe6d0"/>
+            <rect x="8" y="3" width="48" height="3" fill="#0b0714"/>
+            <rect x="8" y="3" width="31" height="3" fill="#ff4f9a"/>
+            <!-- the Creditor: giant crowned skull -->
+            <g fill="#ffd23e">
+              <rect x="39" y="7" width="8" height="2"/><rect x="39" y="5" width="1" height="2"/>
+              <rect x="43" y="4" width="1" height="3"/><rect x="46" y="5" width="1" height="2"/>
+            </g>
+            <rect x="36" y="9" width="14" height="9" fill="#d9d0b8"/>
+            <rect x="36" y="9" width="14" height="1" fill="#efe6d0"/>
+            <rect x="42" y="10" width="1" height="2" fill="#9b86b8"/>
+            <rect x="38" y="12" width="3" height="3" fill="#0b0714"/>
+            <rect x="45" y="12" width="3" height="3" fill="#0b0714"/>
+            <rect class="f1" x="39" y="13" width="1" height="1" fill="#54ff9f"/>
+            <rect class="f1" x="46" y="13" width="1" height="1" fill="#54ff9f"/>
+            <rect x="42" y="15" width="2" height="2" fill="#0b0714"/>
+            <rect x="37" y="18" width="12" height="1" fill="#d9d0b8"/>
+            <rect x="37" y="19" width="12" height="2" fill="#0b0714"/>
+            <g fill="#d9d0b8">
+              <rect x="37" y="19" width="1" height="2"/><rect x="39" y="19" width="1" height="2"/>
+              <rect x="41" y="19" width="1" height="2"/><rect x="43" y="19" width="1" height="2"/>
+              <rect x="45" y="19" width="1" height="2"/><rect x="47" y="19" width="1" height="2"/>
+            </g>
+            <!-- cable tendrils -->
+            <g fill="#a8336b">
+              <rect x="37" y="21" width="1" height="7"/><rect x="41" y="22" width="1" height="6"/>
+              <rect x="45" y="21" width="1" height="7"/><rect x="48" y="22" width="1" height="6"/>
+            </g>
+            <rect class="f2" x="37" y="23" width="1" height="1" fill="#ff4f9a"/>
+            <rect class="f2" x="45" y="25" width="1" height="1" fill="#ff4f9a"/>
+            <rect class="f1" x="41" y="24" width="1" height="1" fill="#ff4f9a"/>
+            <!-- projectiles -->
+            <g class="f2" fill="#54ff9f">
+              <rect x="28" y="18" width="1" height="1"/><rect x="24" y="21" width="1" height="1"/>
+              <rect x="20" y="24" width="1" height="1"/>
+            </g>
+            <g class="f1" fill="#54ff9f" opacity=".5">
+              <rect x="29" y="17" width="1" height="1"/><rect x="25" y="20" width="1" height="1"/>
+            </g>
+            <!-- floor + debris -->
+            <rect x="0" y="28" width="64" height="8" fill="#1f1233"/>
+            <rect x="0" y="28" width="64" height="1" fill="#2f1c4d"/>
+            <rect x="18" y="27" width="2" height="1" fill="#cbbfa5"/>
+            <rect x="30" y="27" width="2" height="1" fill="#2a1840"/>
+            <!-- hero dodging, dash trail -->
+            <g class="bob">
+              <rect x="12" y="21" width="2" height="2" fill="#efe6d0"/>
+              <rect x="13" y="21" width="1" height="1" fill="#140d26"/>
+              <rect x="12" y="23" width="2" height="3" fill="#54ff9f"/>
+              <rect x="12" y="25" width="2" height="1" fill="#1f7a4c"/>
+              <rect x="14" y="24" width="1" height="1" fill="#efe6d0"/>
+              <rect x="12" y="26" width="1" height="2" fill="#141029"/>
+              <rect x="13" y="26" width="1" height="2" fill="#1c1233"/>
+            </g>
+            <g class="f1" fill="#54ff9f" opacity=".45">
+              <rect x="9" y="24" width="1" height="1"/><rect x="7" y="25" width="1" height="1"/>
+            </g>
+          </svg>
+          <span class="gtag tl">GIF_03</span>
+          <span class="gtag tr"><span class="recdot blink"></span>00:09 LOOP</span>
+        </div>
+        <figcaption><b>neon_crypt_boss_creditor.gif</b> · 9.7 MB — THE CREDITOR, floor 9. It remembers every coin you ever picked up.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<div class="dither" style="--da:#120b22;--db:#100a1e" aria-hidden="true"></div>
+
+<!-- ============ FLOOR B2 — FEATURES ============ -->
+<section class="floor" id="features" aria-labelledby="h-features">
+  <div class="wrap">
+    <header>
+      <div class="fhead">
+        <div class="fno">FLOOR<b>B2</b></div>
+        <h2 id="h-features">WHAT THE CRYPT DOES</h2>
+        <div class="fline" aria-hidden="true"></div>
+      </div>
+      <p class="fsub">Three promises. The genre police may verify all of them.</p>
+    </header>
+  </div>
+
+  <ul class="menu">
+    <li>
+      <div class="row">
+        <span class="cur" aria-hidden="true">&gt;</span>
+        <div class="row-main">
+          <h3>PROCEDURAL FLOORS</h3>
+          <p>The Crypt re-deals itself every run: room graphs, trap budgets, shrine odds, shop stock — even the elevator's lies. <b>Seeded generation</b> means dailies are fair and grudges are shareable. Paste a seed, inherit a nightmare.</p>
+        </div>
+        <div class="row-stat"><b>2^64</b><span>SEEDS. NO REPEATS.</span></div>
+      </div>
+    </li>
+    <li>
+      <div class="row">
+        <span class="cur" aria-hidden="true">&gt;</span>
+        <div class="row-main">
+          <h3>PERMADEATH</h3>
+          <p>One life. No checkpoints, no corpse runs, no meta-currency drip to numb the loss. When you die, the Crypt keeps your relics and your gold. <b>The only thing that climbs back out is what you learned.</b></p>
+        </div>
+        <div class="row-stat"><b>1</b><span>LIFE. NO REFUNDS.</span></div>
+      </div>
+    </li>
+    <li>
+      <div class="row">
+        <span class="cur" aria-hidden="true">&gt;</span>
+        <div class="row-main">
+          <h3>90+ RELICS</h3>
+          <p>Ninety-four at launch. Relics stack, combo, contradict and cascade — greed tuning, hunger clocks, debt magic. <b>Builds are supposed to break the game.</b> The Crypt just raises the interest rate.</p>
+        </div>
+        <div class="row-stat"><b>94</b><span>AT 1.0 · MORE POST-LAUNCH</span></div>
+      </div>
+    </li>
+  </ul>
+
+  <div class="wrap">
+    <div class="vault">
+      <div class="vault-head">RELIC VAULT — HOVER TO IDENTIFY</div>
+      <div class="slots">
+        <button class="slot" type="button" style="--rc:var(--gold)" aria-label="Relic: Grinning Toll, legendary">
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <rect x="3" y="2" width="6" height="5" fill="#efe6d0"/>
+            <rect x="4" y="4" width="1" height="1" fill="#140d26"/>
+            <rect x="7" y="4" width="1" height="1" fill="#140d26"/>
+            <rect x="4" y="7" width="4" height="2" fill="#efe6d0"/>
+            <rect x="5" y="7" width="1" height="1" fill="#140d26"/>
+            <rect x="7" y="7" width="1" height="1" fill="#140d26"/>
+            <rect x="9" y="3" width="1" height="1" fill="#ffd23e"/>
+          </svg>
+          <span class="tip" role="tooltip"><b>GRINNING TOLL</b><i>LEGENDARY</i><span>Enemies drop 2× gold. Shops start marking prices in blood.</span></span>
+        </button>
+        <button class="slot" type="button" style="--rc:var(--blue)" aria-label="Relic: Pickled Saint, rare">
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <rect x="5" y="1" width="2" height="1" fill="#5a3b23"/>
+            <rect x="5" y="2" width="2" height="2" fill="#bfe4ff"/>
+            <rect x="4" y="4" width="4" height="5" fill="#5ab9ff"/>
+            <rect x="4" y="4" width="1" height="2" fill="#bfe4ff"/>
+            <rect x="5" y="6" width="2" height="2" fill="#2b6ea6"/>
+          </svg>
+          <span class="tip" role="tooltip"><b>PICKLED SAINT</b><i>RARE</i><span>Heal 1 heart whenever you descend hungry. He doesn't mind.</span></span>
+        </button>
+        <button class="slot" type="button" style="--rc:var(--mag)" aria-label="Relic: The Auditor's Eye, epic">
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <rect x="4" y="4" width="4" height="1" fill="#efe6d0"/>
+            <rect x="3" y="5" width="6" height="2" fill="#efe6d0"/>
+            <rect x="4" y="7" width="4" height="1" fill="#efe6d0"/>
+            <rect x="5" y="5" width="2" height="2" fill="#ff4f9a"/>
+            <rect x="6" y="6" width="1" height="1" fill="#140d26"/>
+          </svg>
+          <span class="tip" role="tooltip"><b>THE AUDITOR'S EYE</b><i>EPIC</i><span>Reveals cursed relics before you grab them. It judges you either way.</span></span>
+        </button>
+        <button class="slot" type="button" style="--rc:var(--dim)" aria-label="Relic: Skeleton Key, common">
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <rect x="2" y="3" width="3" height="1" fill="#ffd23e"/>
+            <rect x="2" y="5" width="3" height="1" fill="#ffd23e"/>
+            <rect x="2" y="4" width="1" height="1" fill="#ffd23e"/>
+            <rect x="4" y="4" width="1" height="1" fill="#ffd23e"/>
+            <rect x="5" y="4" width="5" height="1" fill="#ffd23e"/>
+            <rect x="8" y="5" width="1" height="1" fill="#ffd23e"/>
+            <rect x="9" y="5" width="1" height="2" fill="#ffd23e"/>
+          </svg>
+          <span class="tip" role="tooltip"><b>SKELETON KEY</b><i>COMMON</i><span>Opens one locked door per floor. The door remembers being opened.</span></span>
+        </button>
+        <button class="slot" type="button" style="--rc:var(--mag)" aria-label="Relic: Pauper's Crown, epic">
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <rect x="3" y="7" width="6" height="2" fill="#ffd23e"/>
+            <rect x="3" y="5" width="1" height="2" fill="#ffd23e"/>
+            <rect x="5" y="4" width="2" height="3" fill="#ffd23e"/>
+            <rect x="8" y="5" width="1" height="2" fill="#ffd23e"/>
+            <rect x="4" y="7" width="1" height="1" fill="#ff4f9a"/>
+            <rect x="7" y="7" width="1" height="1" fill="#5ab9ff"/>
+          </svg>
+          <span class="tip" role="tooltip"><b>PAUPER'S CROWN</b><i>EPIC</i><span>+1 relic choice, −1 max heart. Royalty is a kind of debt.</span></span>
+        </button>
+        <button class="slot" type="button" style="--rc:var(--blue)" aria-label="Relic: Borrowed Time, rare">
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <rect x="3" y="1" width="6" height="1" fill="#9b86b8"/>
+            <rect x="3" y="10" width="6" height="1" fill="#9b86b8"/>
+            <rect x="4" y="2" width="4" height="2" fill="#2a1840"/>
+            <rect x="5" y="4" width="2" height="1" fill="#2a1840"/>
+            <rect x="5" y="7" width="2" height="1" fill="#2a1840"/>
+            <rect x="4" y="8" width="4" height="2" fill="#2a1840"/>
+            <rect x="5" y="3" width="2" height="1" fill="#ffd23e"/>
+            <rect x="5" y="9" width="2" height="1" fill="#ffd23e"/>
+            <rect x="5" y="5" width="2" height="1" fill="#ffd23e" class="f1"/>
+          </svg>
+          <span class="tip" role="tooltip"><b>BORROWED TIME</b><i>RARE</i><span>Your first death each run is rescheduled. The sand keeps score.</span></span>
+        </button>
+        <button class="slot" type="button" style="--rc:var(--dim)" aria-label="Relic: Rusted Shiv, common">
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <rect x="5" y="1" width="2" height="6" fill="#cfe3ff"/>
+            <rect x="5" y="2" width="1" height="4" fill="#8fa3c4"/>
+            <rect x="4" y="7" width="4" height="1" fill="#ffd23e"/>
+            <rect x="5" y="8" width="2" height="2" fill="#5a3b23"/>
+            <rect x="6" y="3" width="1" height="1" fill="#b56a45"/>
+          </svg>
+          <span class="tip" role="tooltip"><b>RUSTED SHIV</b><i>COMMON</i><span>+1 damage. It was free. Nothing is free.</span></span>
+        </button>
+        <button class="slot" type="button" style="--rc:var(--gold)" aria-label="Relic: Neon Cell, legendary">
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <rect x="5" y="1" width="2" height="1" fill="#efe6d0"/>
+            <rect x="4" y="2" width="4" height="8" fill="#123524"/>
+            <rect x="4" y="2" width="4" height="1" fill="#1f7a4c"/>
+            <rect x="5" y="7" width="2" height="2" fill="#54ff9f"/>
+            <rect x="5" y="5" width="2" height="1" fill="#54ff9f" class="f2"/>
+            <rect x="5" y="3" width="2" height="1" fill="#54ff9f" class="f1"/>
+          </svg>
+          <span class="tip" role="tooltip"><b>NEON CELL</b><i>LEGENDARY</i><span>Your relics glow. Glowing relics trigger twice.</span></span>
+        </button>
+        <span class="slot empty" aria-hidden="true">?</span>
+        <span class="slot empty" aria-hidden="true">?</span>
+        <span class="slot empty" aria-hidden="true">?</span>
+        <span class="slot empty" aria-hidden="true">?</span>
+        <span class="slot empty" aria-hidden="true">?</span>
+        <span class="slot empty" aria-hidden="true">?</span>
+        <span class="slot empty" aria-hidden="true">?</span>
+        <span class="slot empty" aria-hidden="true">?</span>
+      </div>
+      <p class="vault-note"><b>8 / 94</b> shown. The other 86 are spoilers, and the Crypt keeps its receipts.</p>
+    </div>
+  </div>
+</section>
+
+<div class="dither" style="--da:#100a1e;--db:#0d0819" aria-hidden="true"></div>
+
+<!-- ============ FLOOR B3 — WISHLIST SHRINE ============ -->
+<section class="floor" id="wishlist" aria-labelledby="h-wishlist">
+  <div class="wrap">
+    <div class="panel shrine">
+      <p class="shrine-kicker">== A SHRINE. IT ACCEPTS WISHLISTS. ==</p>
+      <h2 id="h-wishlist">WISHLIST NEON CRYPT</h2>
+      <p>The Crypt opens <b>Q4 2026</b>. Wishlists are initiative order for indie games — every single one tells Steam this dungeon deserves a floor of its own. Pledging costs <b>0 gold</b> and the shrine notices.</p>
+      <div class="soulbar" role="img" aria-label="Wishlist progress: 37,614 of 50,000 souls pledged"><i></i></div>
+      <p class="soulnum">37,614 / 50,000 SOULS PLEDGED</p>
+      <a class="btn" href="https://store.steampowered.com/" target="_blank" rel="noopener">+ WISHLIST ON STEAM</a>
+      <p class="shrine-small">Free demo at Steam Next Fest, October 2026. No microtransactions, no meta-grind, no mercy. Just the Crypt.</p>
+    </div>
+  </div>
+</section>
+
+<div class="dither" style="--da:#0d0819;--db:#0b0714" aria-hidden="true"></div>
+
+<!-- ============ FLOOR B4 — PRESS KIT ============ -->
+<section class="floor" id="press" aria-labelledby="h-press">
+  <div class="wrap">
+    <header>
+      <div class="fhead">
+        <div class="fno">FLOOR<b>B4</b></div>
+        <h2 id="h-press">PRESS KIT — LEGENDARY DROP</h2>
+        <div class="fline" aria-hidden="true"></div>
+      </div>
+      <p class="fsub">Everything below may be used in coverage without asking. Monetized video is fine. The Crypt loves attention.</p>
+    </header>
+
+    <div class="pressgrid">
+      <div>
+        <div class="panel pblock">
+          <h3>ABOUT</h3>
+          <p><b>NEON CRYPT</b> is a pixel-art action roguelike about burgling the vertical tomb of a god who died owing everyone. Fight down through procedurally re-dealt floors, sign relic contracts you will absolutely regret, and die honestly — permadeath, no meta-grind, no soft landings.</p>
+          <p class="boiler">Boilerplate: Gutterline Games is a two-person studio in Glasgow. NEON CRYPT is their second game, and their first apology.</p>
+        </div>
+        <div class="panel pblock">
+          <h3>FACT SHEET</h3>
+          <table class="fact">
+            <tbody>
+              <tr><th scope="row">DEVELOPER</th><td>Gutterline Games — Glasgow, UK (2 people, 1 cat)</td></tr>
+              <tr><th scope="row">RELEASE</th><td>Q4 2026 · demo at Steam Next Fest, Oct 2026</td></tr>
+              <tr><th scope="row">PLATFORMS</th><td>Steam — Windows / Linux · Steam Deck Verified</td></tr>
+              <tr><th scope="row">PRICE</th><td>$14.99 · €14.99 · £12.79</td></tr>
+              <tr><th scope="row">GENRE</th><td>Pixel-art action roguelike</td></tr>
+              <tr><th scope="row">ENGINE</th><td>Handrolled C + SDL2 · 960×540 internal resolution</td></tr>
+              <tr><th scope="row">INPUT</th><td>Keyboard · Controller · Deck</td></tr>
+              <tr><th scope="row">LANGUAGES</th><td>EN · FR · DE · ES · PT-BR · JA · KO · ZH</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div>
+        <a class="dl" href="press/neoncrypt_presskit.zip" style="--rc:var(--gold)">
+          <span class="dl-ic" aria-hidden="true"></span>
+          <span class="dl-name">neoncrypt_presskit.zip</span>
+          <span class="dl-meta">84 MB · key art, logos, 24 screenshots, fact sheet — LEGENDARY</span>
+          <span class="dl-btn">SAVE</span>
+        </a>
+        <a class="dl" href="press/neoncrypt_gif_reel.zip" style="--rc:var(--mag)">
+          <span class="dl-ic" aria-hidden="true"></span>
+          <span class="dl-name">gif_reel.zip</span>
+          <span class="dl-meta">112 MB · 12 gameplay loops, 540p + 1080p — EPIC</span>
+          <span class="dl-btn">SAVE</span>
+        </a>
+        <a class="dl" href="press/neoncrypt_logo_pack.zip" style="--rc:var(--blue)">
+          <span class="dl-ic" aria-hidden="true"></span>
+          <span class="dl-name">logo_pack.zip</span>
+          <span class="dl-meta">6 MB · wordmark + skull mark, SVG / PNG, light &amp; dark — RARE</span>
+          <span class="dl-btn">SAVE</span>
+        </a>
+        <a class="dl" href="press/neoncrypt_factsheet.pdf" style="--rc:var(--dim)">
+          <span class="dl-ic" aria-hidden="true"></span>
+          <span class="dl-name">factsheet.pdf</span>
+          <span class="dl-meta">0.4 MB · one page, printable — COMMON</span>
+          <span class="dl-btn">SAVE</span>
+        </a>
+        <p class="dl-note">Placeholder archives — live links go up with the store page. Email us and we'll send the kit directly today.</p>
+
+        <div class="panel pblock">
+          <h3>CONTACT</h3>
+          <ul class="contact-list">
+            <li><span class="k">PRESS</span> <a href="mailto:press@gutterline.games">press@gutterline.games</a></li>
+            <li><span class="k">KEYS</span> working press &amp; creators: email us or request via Keymailer. Curator Connect checked weekly.</li>
+            <li><span class="k">DISCORD</span> <a href="#" rel="noopener">discord.gg/neoncrypt</a></li>
+            <li><span class="k">BLUESKY</span> <a href="#" rel="noopener">@gutterline.games</a></li>
+            <li><span class="k">YOUTUBE</span> <a href="#" rel="noopener">youtube.com/@gutterlinegames</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>NEON CRYPT © 2026 GUTTERLINE GAMES. All bones reserved.</p>
+  <p>Steam and the Steam logo are trademarks of Valve Corporation. The Crypt is a trademark of the Crypt.</p>
+  <a class="continue" href="#surface">YOU DIED (OF SCROLLING). CONTINUE? [YES]</a>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  /* ---- depth meter: scroll position → meters underground ---- */
+  var depthEl = document.getElementById('depthVal');
+  var ticking = false;
+  function updateDepth(){
+    var m = Math.max(0, Math.round(window.scrollY / 7));
+    depthEl.textContent = String(Math.min(m, 9999)).padStart(4, '0') + 'm';
+    ticking = false;
+  }
+  window.addEventListener('scroll', function(){
+    if(!ticking){ ticking = true; requestAnimationFrame(updateDepth); }
+  }, {passive:true});
+  updateDepth();
+
+  /* ---- current floor: highlight rail tick + HUD label ---- */
+  var floorEl = document.getElementById('floorVal');
+  var names = {surface:'B0', gameplay:'B1', features:'B2', wishlist:'B3', press:'B4'};
+  var links = {};
+  document.querySelectorAll('.rail a').forEach(function(a){
+    links[a.getAttribute('data-floor')] = a;
+  });
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(e.isIntersecting){
+          var id = e.target.id;
+          floorEl.textContent = names[id] || 'B?';
+          Object.keys(links).forEach(function(k){
+            links[k].classList.toggle('on', k === id);
+          });
+        }
+      });
+    }, {rootMargin:'-45% 0px -45% 0px', threshold:0});
+    ['surface','gameplay','features','wishlist','press'].forEach(function(id){
+      var s = document.getElementById(id);
+      if(s) io.observe(s);
+    });
+  }
+
+  /* ---- for the ones who always check ---- */
+  console.log('%c NEON CRYPT %c seed accepted. see you on B4. press@gutterline.games ',
+    'background:#54ff9f;color:#07130c;font-weight:bold;padding:2px 6px;',
+    'background:#140d26;color:#efe6d0;padding:2px 6px;');
+})();
+</script>
+</body>
+</html>

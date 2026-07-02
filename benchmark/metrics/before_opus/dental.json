@@ -1,0 +1,168 @@
+{
+ "id": "dental",
+ "bg": {
+  "hex": "#e9ece7",
+  "h": 96.0,
+  "s": 0.021,
+  "v": 0.925,
+  "warm_neutral": false,
+  "off_white": false,
+  "dark": false
+ },
+ "headline": {
+  "size": 56,
+  "family": "\"Gowun Batang\", serif",
+  "serif": true,
+  "italic": false,
+  "centered": false,
+  "align": "start",
+  "text": "잇몸뼈부터\n진단하는\n강남역 임플란트."
+ },
+ "body_font": "\"IBM Plex Sans KR\", sans-serif",
+ "fonts": [
+  "Gowun Batang",
+  "IBM Plex Mono",
+  "IBM Plex Sans KR"
+ ],
+ "ai_default_sans_only": false,
+ "accents": [
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(18, 51, 44)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(18, 51, 44)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(18, 51, 44)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(127, 80, 19)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(63, 84, 76)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(63, 84, 76)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(63, 84, 76)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(63, 84, 76)"
+  },
+  {
+   "bg": "rgb(18, 51, 44)",
+   "fg": "rgb(233, 236, 231)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(18, 51, 44)"
+  },
+  {
+   "bg": "rgb(18, 51, 44)",
+   "fg": "rgb(233, 236, 231)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(108, 125, 118)"
+  }
+ ],
+ "tells": {
+  "backdrop_blur": false,
+  "gradient135": false,
+  "purple_gradient": false,
+  "radius16_count": 0,
+  "softshadow": false,
+  "hover_scale": false,
+  "eyebrow_caps": false,
+  "maxw_1280": false,
+  "marquee": false,
+  "trusted_by": false,
+  "five_star": false,
+  "hero_emoji": false
+ },
+ "tell_count": 0,
+ "editorial_signature": false,
+ "pixel": {
+  "border_dom_rgb": [
+   224,
+   224,
+   224
+  ],
+  "hist": [
+   0.0186,
+   0.0,
+   0.0,
+   0.0,
+   0.00025,
+   0.00149,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00863,
+   0.0,
+   0.0,
+   0.0,
+   0.00144,
+   0.00243,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0001,
+   0.02783,
+   0.0,
+   0.0,
+   0.0,
+   0.00496,
+   0.00203,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00109,
+   0.0,
+   0.0,
+   0.0,
+   0.00367,
+   0.92748
+  ],
+  "mean_sat": 0.036
+ }
+}

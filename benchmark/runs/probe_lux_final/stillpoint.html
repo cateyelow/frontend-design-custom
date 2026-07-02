@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STILLPOINT — 성수동 요가 스튜디오 · 정원 8명</title>
+<meta name="description" content="성수동 연무장길의 8명 정원 부티크 요가 스튜디오. 하타·빈야사·인·사운드. 100% 예약제, 첫 방문 ₩19,000.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   STILLPOINT — warehouse-timetable industrial luxury
+   base #21231d · bone #e9e4d3 · brick #c8502c · sage #98a284
+   0px radius · 0 shadow · solid rules · one breathing ring
+   ============================================================ */
+:root{
+  --bg:        #21231d;
+  --bg2:       #262922;
+  --bg3:       #2c2f26;
+  --line:      #3b3f30;
+  --line-soft: #313429;
+  --bone:      #e9e4d3;
+  --bone-dim:  #b5b09e;
+  --mute:      #7e7c6c;
+  --sage:      #98a284;
+  --brick:     #c8502c;
+  --brick-hi:  #de5f38;
+  --brick-bg:  #9c3b20;
+  --brick-ln:  #7c2d15;
+  --brick-dim: #eac9b6;
+  --disp: 'Big Shoulders Display','IBM Plex Sans KR',sans-serif;
+  --sans: 'IBM Plex Sans','IBM Plex Sans KR',sans-serif;
+  --mono: 'IBM Plex Mono','IBM Plex Sans KR',monospace;
+  --rail: 64px;
+  --top:  60px;
+  --pad:  72px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--bone);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+::selection{background:var(--brick);color:var(--bg)}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--brick-hi);outline-offset:2px}
+.brick-panel :focus-visible{outline-color:var(--bone)}
+
+/* grain — one fixed overlay, never blur */
+body::after{
+  content:"";position:fixed;inset:0;z-index:90;pointer-events:none;
+  opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.skip{
+  position:fixed;left:-9999px;top:12px;z-index:200;
+  background:var(--brick);color:var(--bg);padding:10px 18px;
+  font:500 13px var(--mono);
+}
+.skip:focus{left:76px}
+
+/* ---------- spine rail ---------- */
+.rail{
+  position:fixed;top:0;left:0;bottom:0;width:var(--rail);z-index:60;
+  background:var(--bg);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:space-between;padding:16px 0 20px;
+}
+.rail-mark{width:26px;height:26px;flex:none}
+.rail-mark circle{transform-origin:13px 13px;animation:breathe 7.4s ease-in-out infinite}
+.rail-nav{display:flex;flex-direction:column;gap:6px}
+.rail-nav a{
+  width:30px;height:30px;display:grid;place-items:center;
+  font:500 10px/1 var(--mono);color:var(--mute);
+  border:1px solid transparent;transition:color .2s,background .2s,border-color .2s;
+}
+.rail-nav a:hover{color:var(--bone);border-color:var(--line)}
+.rail-nav a.on{background:var(--brick);color:var(--bg);border-color:var(--brick)}
+.rail-tag{
+  writing-mode:vertical-rl;font:500 9.5px var(--mono);
+  letter-spacing:.14em;color:var(--mute);white-space:nowrap;
+}
+
+/* ---------- top bar (solid, ruled — no blur, ever) ---------- */
+.topbar{
+  position:fixed;top:0;left:var(--rail);right:0;height:var(--top);z-index:50;
+  background:var(--bg);border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px 0 26px;gap:16px;
+}
+.brand{display:flex;align-items:baseline;gap:12px;min-width:0}
+.brand b{
+  font:700 21px/1 var(--disp);letter-spacing:.05em;color:var(--bone);
+}
+.brand span{font:400 10.5px var(--mono);color:var(--mute);letter-spacing:.08em;white-space:nowrap}
+.top-nav{display:flex;gap:26px;font:500 13px var(--sans)}
+.top-nav a{color:var(--bone-dim);transition:color .2s}
+.top-nav a:hover{color:var(--brick-hi)}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--brick);color:var(--bg);border:1px solid var(--brick);
+  font:600 13.5px var(--sans);padding:11px 20px;cursor:pointer;
+  transition:background .2s,color .2s;white-space:nowrap;
+}
+.btn:hover{background:var(--brick-hi);border-color:var(--brick-hi)}
+.btn .a{font-family:var(--mono);font-weight:400}
+
+/* ---------- shell ---------- */
+main{margin-left:var(--rail)}
+section{border-top:1px solid var(--line);scroll-margin-top:calc(var(--top) + 8px)}
+.pad{padding:88px var(--pad)}
+
+/* section header plate — boxed index, not floating eyebrow */
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:44px;flex-wrap:wrap}
+.plate{display:inline-flex;align-items:stretch;border:1px solid var(--line);margin-bottom:18px}
+.plate .no{
+  background:var(--bone);color:var(--bg);font:500 11px/1 var(--mono);
+  display:grid;place-items:center;padding:7px 10px;
+}
+.plate .code{
+  font:500 11px/1 var(--mono);color:var(--sage);letter-spacing:.08em;
+  display:grid;place-items:center;padding:7px 12px;border-left:1px solid var(--line);
+}
+.brick-panel .plate{border-color:var(--brick-ln)}
+.brick-panel .plate .no{background:var(--bone);color:var(--brick-bg)}
+.brick-panel .plate .code{color:var(--brick-dim);border-left-color:var(--brick-ln)}
+h2{font:700 clamp(38px,4.4vw,60px)/0.98 var(--disp);letter-spacing:.015em;text-transform:uppercase}
+.sec-sub{font:400 14px/1.7 var(--sans);color:var(--bone-dim);max-width:340px;padding-bottom:6px}
+.sec-sub b{color:var(--bone);font-weight:600}
+
+/* ============================================================
+   00 HERO
+   ============================================================ */
+.hero{
+  border-top:none;margin-top:var(--top);
+  min-height:calc(100vh - var(--top));
+  display:flex;flex-direction:column;
+  background-image:repeating-linear-gradient(90deg,rgba(233,228,211,.028) 0 1px,transparent 1px 128px);
+}
+.hero-grid{
+  flex:1;display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);
+  gap:56px;padding:64px var(--pad) 56px;align-items:center;
+}
+.wordmark{font:800 clamp(78px,12.5vw,196px)/0.88 var(--disp);letter-spacing:.01em;text-transform:uppercase}
+.wordmark .row{display:block;overflow:hidden}
+.wordmark .in{display:inline-block;transform:translateY(112%);animation:rise .9s cubic-bezier(.22,.9,.24,1) forwards}
+.wordmark .row:nth-child(2) .in{animation-delay:.12s}
+.wordmark .hollow{
+  color:transparent;-webkit-text-stroke:2px var(--bone);
+}
+@supports not (-webkit-text-stroke:2px #fff){.wordmark .hollow{color:var(--brick)}}
+@keyframes rise{to{transform:translateY(0)}}
+.hero-copy{margin-top:34px;max-width:520px;opacity:0;animation:appear .8s ease .45s forwards}
+@keyframes appear{to{opacity:1}}
+.hero-copy .lede{font:500 19px/1.55 var(--sans);color:var(--bone)}
+.hero-copy .lede em{font-style:normal;color:var(--brick-hi)}
+.hero-copy p{margin-top:14px;font-size:14.5px;color:var(--bone-dim)}
+.hero-cta{margin-top:30px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.btn-lg{padding:16px 28px;font-size:15px}
+.hero-cta .note{font:400 11.5px var(--mono);color:var(--sage)}
+
+.hero-side{display:flex;flex-direction:column;gap:30px;opacity:0;animation:appear .8s ease .6s forwards}
+.ringbox{display:flex;align-items:center;gap:22px}
+.ring{width:172px;height:172px;flex:none}
+.ring .pulse{transform-origin:100px 100px;animation:breathe 7.4s ease-in-out infinite}
+@keyframes breathe{0%,100%{transform:scale(.84);opacity:.55}50%{transform:scale(1);opacity:1}}
+.ring-cap{font:400 11px/1.8 var(--mono);color:var(--mute);max-width:180px}
+.ring-cap i{font-style:normal;color:var(--sage)}
+.spec{border:1px solid var(--line)}
+.spec-row{
+  display:grid;grid-template-columns:118px 1fr;align-items:center;
+  border-top:1px solid var(--line-soft);
+}
+.spec-row:first-child{border-top:none}
+.spec-row dt{
+  font:500 10.5px var(--mono);color:var(--mute);letter-spacing:.06em;
+  padding:13px 16px;border-right:1px solid var(--line-soft);
+}
+.spec-row dd{font:500 13.5px var(--mono);color:var(--bone);padding:13px 16px}
+.spec-row dd i{font-style:normal;color:var(--brick-hi)}
+
+/* hero bottom strip — discipline board */
+.hero-strip{border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr)}
+.hero-strip div{
+  border-left:1px solid var(--line);padding:15px 20px;
+  display:flex;flex-direction:column;gap:1px;
+}
+.hero-strip div:first-child{border-left:none}
+.hero-strip b{font:600 15px var(--disp);letter-spacing:.1em;color:var(--bone-dim);text-transform:uppercase}
+.hero-strip span{font:400 10.5px var(--mono);color:var(--mute)}
+
+/* ============================================================
+   01 TIMETABLE
+   ============================================================ */
+.tt-wrap{border:1px solid var(--line);overflow-x:auto;background:var(--bg2)}
+table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:940px}
+.tt caption{
+  caption-side:top;text-align:left;
+  font:500 11px var(--mono);color:var(--sage);
+  padding:12px 16px;border-bottom:1px solid var(--line);
+}
+.tt th,.tt td{border-left:1px solid var(--line-soft);vertical-align:top}
+.tt thead th{
+  font:500 11px var(--mono);letter-spacing:.06em;color:var(--bone-dim);
+  text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);
+  background:var(--bg2);
+}
+.tt thead th small{display:block;color:var(--mute);font-size:10px;margin-top:1px}
+.tt thead th.t-time,.tt tbody th{
+  position:sticky;left:0;z-index:2;background:var(--bg3);
+  border-left:none;min-width:82px;
+}
+.tt tbody th{
+  font:500 15px var(--mono);color:var(--bone);text-align:left;
+  padding:16px 14px;border-top:1px solid var(--line-soft);
+}
+.tt tbody th small{display:block;font-size:9.5px;color:var(--mute);font-weight:400;margin-top:2px;letter-spacing:.05em}
+.tt td{padding:13px 14px;border-top:1px solid var(--line-soft);height:78px;min-width:128px}
+.tt td.off{font:400 12px var(--mono);color:#565547;text-align:center;vertical-align:middle}
+.cls b{display:block;font:600 13.5px/1.35 var(--sans);color:var(--bone)}
+.cls .meta{display:block;margin-top:5px;font:400 10.5px var(--mono);color:var(--sage)}
+.cls .meta u{text-decoration:none;color:var(--brick-hi);font-weight:500}
+.tt td:not(.off):hover{background:#2f3327}
+.tt td:not(.off):hover .cls b{color:var(--brick-hi)}
+/* today column */
+.tt .is-today{background:#2a2d21}
+.tt thead th.is-today{color:var(--brick-hi)}
+.tt thead th.is-today .today-chip{
+  display:inline-block;background:var(--brick);color:var(--bg);
+  font-size:9px;padding:2px 5px;margin-left:6px;vertical-align:1px;
+}
+.today-chip{display:none}
+.tt-legend{
+  display:flex;flex-wrap:wrap;gap:10px 34px;margin-top:18px;
+  font:400 11.5px var(--mono);color:var(--bone-dim);
+}
+.tt-legend i{font-style:normal;color:var(--brick-hi);font-weight:500}
+.tt-legend .dots{color:var(--sage)}
+
+/* ============================================================
+   02 TEACHERS — roster rows, not cards
+   ============================================================ */
+.roster{border-top:1px solid var(--line)}
+.t-row{
+  display:grid;grid-template-columns:140px 300px minmax(0,1fr);
+  gap:44px;padding:46px 0;border-bottom:1px solid var(--line);
+}
+.t-plate{
+  width:112px;height:112px;border:1px solid var(--line);position:relative;
+  display:grid;place-items:center;transition:border-color .25s;
+}
+.t-plate b{font:700 44px/1 var(--disp);letter-spacing:.04em;color:var(--bone-dim);transition:color .25s}
+.t-plate span{
+  position:absolute;top:-1px;left:-1px;background:var(--bone);color:var(--bg);
+  font:500 10px/1 var(--mono);padding:4px 7px;
+}
+.t-row:hover .t-plate{border-color:var(--brick)}
+.t-row:hover .t-plate b{color:var(--brick-hi)}
+.t-id .en{font:700 30px/1.05 var(--disp);letter-spacing:.03em;text-transform:uppercase}
+.t-id .ko{display:block;margin-top:7px;font:500 15px var(--sans);color:var(--bone-dim)}
+.t-id .role{display:block;margin-top:14px;font:400 11px/1.7 var(--mono);color:var(--sage)}
+.t-bio p{font:400 15px/1.8 var(--sans);color:var(--bone-dim);max-width:64ch}
+.t-bio p b{color:var(--bone);font-weight:600}
+.t-bio .cert{display:block;margin-top:16px;font:400 11px var(--mono);color:var(--mute)}
+
+/* ============================================================
+   03 FIRST VISIT — brick rate board
+   ============================================================ */
+.brick-panel{background:var(--brick-bg);color:var(--bone)}
+.brick-panel ::selection{background:var(--bone);color:var(--brick-bg)}
+.price-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:64px}
+.price-lead h2{color:var(--bone)}
+.price-lead .big-ko{font:600 20px var(--sans);color:var(--brick-dim);margin-top:6px}
+.price-lead p{margin-top:22px;font:400 15px/1.8 var(--sans);color:var(--brick-dim);max-width:46ch}
+.price-lead p b{color:var(--bone);font-weight:600}
+.btn-ghostless{
+  margin-top:32px;background:var(--bone);color:var(--brick-bg);border:1px solid var(--bone);
+}
+.btn-ghostless:hover{background:#fff;border-color:#fff;color:var(--brick-bg)}
+.offers{border:1px solid var(--brick-ln)}
+.offer{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;
+  padding:26px 28px;border-top:1px solid var(--brick-ln);align-items:center;
+}
+.offer:first-child{border-top:none}
+.offer .o-name{font:700 22px/1 var(--disp);letter-spacing:.05em;text-transform:uppercase}
+.offer .o-ko{display:block;margin-top:5px;font:500 13px var(--sans);color:var(--brick-dim)}
+.offer .o-det{grid-column:1;margin-top:8px;font:400 11px/1.9 var(--mono);color:var(--brick-dim)}
+.offer .o-price{grid-row:1 / span 2;align-self:center;font:700 46px/1 var(--disp);letter-spacing:.02em}
+.offer .o-price small{display:block;font:400 10px var(--mono);letter-spacing:.06em;color:var(--brick-dim);margin-top:6px;text-align:right}
+.rates{margin-top:26px;border-top:1px solid var(--brick-ln)}
+.rates-cap{font:500 11px var(--mono);letter-spacing:.06em;color:var(--brick-dim);padding:14px 0 4px}
+.rate{
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:24px;
+  padding:11px 0;border-bottom:1px solid var(--brick-ln);
+  font:400 13px var(--sans);color:var(--bone);
+}
+.rate span:nth-child(2){font:400 11px var(--mono);color:var(--brick-dim);align-self:center}
+.rate span:nth-child(3){font:500 14px var(--mono)}
+.fineprint{margin-top:18px;font:400 11px/1.9 var(--mono);color:var(--brick-dim)}
+
+/* ============================================================
+   04 LOCATION
+   ============================================================ */
+.loc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:56px;align-items:start}
+.addr{font:600 22px/1.5 var(--sans);color:var(--bone)}
+.addr small{display:block;font:400 12px var(--mono);color:var(--sage);margin-top:6px;font-weight:400}
+.loc-rows{margin-top:30px;border-top:1px solid var(--line)}
+.loc-row{
+  display:grid;grid-template-columns:96px 1fr;gap:20px;
+  padding:14px 0;border-bottom:1px solid var(--line-soft);
+}
+.loc-row dt{font:500 10.5px var(--mono);letter-spacing:.06em;color:var(--mute);padding-top:3px}
+.loc-row dd{font:400 14px/1.7 var(--sans);color:var(--bone-dim)}
+.loc-row dd b{color:var(--bone);font-weight:600}
+.door-note{margin-top:24px;font:400 12px/1.9 var(--mono);color:var(--sage)}
+.map-panel{border:1px solid var(--line);background:var(--bg2);position:relative}
+.map-panel svg{display:block;width:100%;height:auto}
+.map-tag{
+  position:absolute;top:-1px;right:-1px;background:var(--bone);color:var(--bg);
+  font:500 10px/1 var(--mono);padding:6px 9px;letter-spacing:.06em;
+}
+.map-cap{
+  border-top:1px solid var(--line);padding:12px 16px;
+  font:400 11px var(--mono);color:var(--mute);
+  display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.map-cap i{font-style:normal;color:var(--brick-hi)}
+.pin-pulse{transform-origin:436px 236px;animation:breathe 7.4s ease-in-out infinite}
+
+/* ============================================================
+   05 INSTAGRAM band + footer
+   ============================================================ */
+.ig{
+  display:block;padding:64px var(--pad) 68px;
+  background:var(--bg2);transition:background .25s;
+}
+.ig .k{font:500 11px var(--mono);letter-spacing:.08em;color:var(--sage);transition:color .25s}
+.ig .handle{
+  display:block;margin-top:14px;
+  font:800 clamp(34px,6.6vw,96px)/1 var(--disp);letter-spacing:.02em;
+  color:var(--bone);transition:color .25s;word-break:break-all;
+}
+.ig .handle .arr{color:var(--brick-hi);transition:color .25s;font-weight:700}
+.ig .sub{display:block;margin-top:16px;font:400 13px var(--sans);color:var(--bone-dim);transition:color .25s}
+.ig:hover{background:var(--brick)}
+.ig:hover .k,.ig:hover .sub{color:#f3d9c9}
+.ig:hover .handle{color:var(--bg)}
+.ig:hover .handle .arr{color:var(--bone)}
+
+footer{
+  border-top:1px solid var(--line);margin-left:var(--rail);
+  display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding:22px var(--pad);font:400 11px/1.8 var(--mono);color:var(--mute);
+}
+footer a:hover{color:var(--brick-hi)}
+
+/* ============================================================
+   responsive
+   ============================================================ */
+@media (max-width:1180px){
+  :root{--pad:44px}
+  .hero-grid{grid-template-columns:1fr;gap:44px}
+  .hero-side{flex-direction:row;flex-wrap:wrap;align-items:flex-start}
+  .ringbox{flex:1 1 300px}
+  .spec{flex:1 1 340px}
+  .t-row{grid-template-columns:120px minmax(0,1fr);gap:28px 36px}
+  .t-bio{grid-column:2}
+  .price-grid,.loc-grid{grid-template-columns:1fr;gap:44px}
+}
+@media (max-width:900px){
+  :root{--pad:24px;--rail:0px}
+  .rail{display:none}
+  main,footer{margin-left:0}
+  .topbar{left:0;padding:0 18px}
+  .top-nav{display:none}
+  .pad{padding:64px var(--pad)}
+  .hero-strip{grid-template-columns:repeat(2,1fr)}
+  .hero-strip div{border-top:1px solid var(--line-soft)}
+  .hero-strip div:nth-child(odd){border-left:none}
+  .hero-strip div:nth-child(even){border-left:1px solid var(--line-soft)}
+  .sec-head{margin-bottom:32px}
+}
+@media (max-width:520px){
+  .brand span{display:none}
+  .hero-grid{padding-top:44px;padding-bottom:40px}
+  .wordmark{font-size:clamp(64px,23vw,96px)}
+  .hero-cta .btn-lg{width:100%;justify-content:center}
+  .ringbox{gap:16px}
+  .ring{width:120px;height:120px}
+  .spec-row{grid-template-columns:96px 1fr}
+  .t-row{grid-template-columns:1fr;gap:20px}
+  .t-bio{grid-column:1}
+  .offer{padding:20px 18px;grid-template-columns:1fr}
+  .offer .o-price{grid-row:auto;justify-self:start;margin-top:6px}
+  .offer .o-price small{text-align:left}
+  .rate{grid-template-columns:1fr auto;gap:8px 16px}
+  .rate span:nth-child(2){grid-column:1 / -1;grid-row:2}
+  footer{flex-direction:column;gap:4px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  .wordmark .in{transform:none;animation:none}
+  .hero-copy,.hero-side{opacity:1;animation:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문 바로가기</a>
+
+<!-- ── spine rail ─────────────────────────────────────────── -->
+<nav class="rail" aria-label="섹션 이동">
+  <svg class="rail-mark" viewBox="0 0 26 26" aria-hidden="true">
+    <circle cx="13" cy="13" r="11.5" fill="none" stroke="#3b3f30" stroke-width="1"/>
+    <circle class="pulse" cx="13" cy="13" r="7" fill="none" stroke="#c8502c" stroke-width="1.5" style="transform-origin:13px 13px"/>
+    <circle cx="13" cy="13" r="1.6" fill="#e9e4d3"/>
+  </svg>
+  <div class="rail-nav">
+    <a href="#top" aria-label="처음으로">00</a>
+    <a href="#schedule" aria-label="시간표">01</a>
+    <a href="#teachers" aria-label="지도자">02</a>
+    <a href="#pricing" aria-label="첫 방문 요금">03</a>
+    <a href="#location" aria-label="오시는 길">04</a>
+  </div>
+  <span class="rail-tag">STILLPOINT — SEONGSU-DONG, SEOUL — MAX 8</span>
+</nav>
+
+<!-- ── top bar ────────────────────────────────────────────── -->
+<header class="topbar">
+  <div class="brand">
+    <b>STILLPOINT</b>
+    <span>성수 · YOGA · 정원 8명</span>
+  </div>
+  <nav class="top-nav" aria-label="주요 메뉴">
+    <a href="#schedule">시간표</a>
+    <a href="#teachers">지도자</a>
+    <a href="#pricing">첫 방문</a>
+    <a href="#location">오시는 길</a>
+  </nav>
+  <a class="btn" href="#pricing">첫 수업 예약 <span class="a">→</span></a>
+</header>
+
+<main id="main">
+
+<!-- ══ 00 HERO ═════════════════════════════════════════════ -->
+<section class="hero" id="top" aria-label="스틸포인트 소개">
+  <div class="hero-grid">
+    <div>
+      <h1 class="wordmark">
+        <span class="row"><span class="in">STILL</span></span>
+        <span class="row"><span class="in hollow">POINT</span></span>
+      </h1>
+      <div class="hero-copy">
+        <p class="lede">여덟 개의 매트, 하나의 호흡.<br>성수동 인쇄소 3층, <em>정원 8명</em>의 요가 스튜디오.</p>
+        <p>모든 수업은 예약제로, 여덟 명을 넘지 않습니다. 지도자가 이름을 부르고,
+        지난주의 어깨 상태를 기억하는 수업 — 모니터 앞에서 굳은 하루를
+        60분 동안 정확하게 풀어냅니다.</p>
+        <div class="hero-cta">
+          <a class="btn btn-lg" href="#pricing">첫 수업 예약하기 <span class="a">→</span></a>
+          <span class="note">첫 방문 ₩19,000 · 매트/수건 포함</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-side">
+      <div class="ringbox">
+        <svg class="ring" viewBox="0 0 200 200" role="img" aria-label="숨 쉬듯 커졌다 작아지는 원 — 스틸포인트의 상징">
+          <circle cx="100" cy="100" r="96" fill="none" stroke="#3b3f30" stroke-width="1"/>
+          <circle cx="100" cy="100" r="78" fill="none" stroke="#e9e4d3" stroke-width="1" opacity=".28"/>
+          <g class="pulse">
+            <circle cx="100" cy="100" r="56" fill="none" stroke="#c8502c" stroke-width="1.5"/>
+          </g>
+          <circle cx="100" cy="100" r="2.5" fill="#e9e4d3"/>
+        </svg>
+        <p class="ring-cap">“at the still point<br>of the turning world”<br><i>— T.S. ELIOT, BURNT NORTON</i><br><br>회전하는 세계의<br>고요한 중심.</p>
+      </div>
+      <dl class="spec">
+        <div class="spec-row"><dt>정원 CAP.</dt><dd><i>8</i> MATS — 그 이상은 받지 않습니다</dd></div>
+        <div class="spec-row"><dt>위치 ADDR.</dt><dd>연무장길 47, 3F 성수동2가</dd></div>
+        <div class="spec-row"><dt>좌표 GRID</dt><dd>37.5446°N — 127.0560°E</dd></div>
+        <div class="spec-row"><dt>운영 HOURS</dt><dd>월–토 06:30–21:30 · 일 휴무</dd></div>
+      </dl>
+    </div>
+  </div>
+  <div class="hero-strip" aria-label="수련 종목">
+    <div><b>Hatha</b><span>하타 — 정렬</span></div>
+    <div><b>Vinyasa</b><span>빈야사 — 흐름</span></div>
+    <div><b>Yin</b><span>인 — 머무름</span></div>
+    <div><b>Sound</b><span>사운드 — 싱잉볼</span></div>
+    <div><b>Restore</b><span>리스토어 — 회복</span></div>
+  </div>
+</section>
+
+<!-- ══ 01 TIMETABLE ════════════════════════════════════════ -->
+<section class="pad" id="schedule" aria-labelledby="h-schedule">
+  <div class="sec-head">
+    <div>
+      <div class="plate"><span class="no">01</span><span class="code">TIMETABLE</span></div>
+      <h2 id="h-schedule">주간 시간표</h2>
+    </div>
+    <p class="sec-sub">모든 수업 <b>정원 8명</b> · 100% 사전 예약제.
+    출근 전 06:30, 점심 45분, 퇴근 후 18:40 — 사무실의 하루에 맞춰 짰습니다.</p>
+  </div>
+
+  <div class="tt-wrap" tabindex="0" role="region" aria-label="주간 시간표 — 좌우로 스크롤할 수 있습니다">
+    <table class="tt">
+      <caption>WEEKLY — 월–토 · 일요일 휴무 · 잔여석은 예약 페이지에서 실시간 확인</caption>
+      <thead>
+        <tr>
+          <th class="t-time" scope="col">TIME</th>
+          <th scope="col" data-day="1">MON<small>월</small><span class="today-chip">오늘</span></th>
+          <th scope="col" data-day="2">TUE<small>화</small><span class="today-chip">오늘</span></th>
+          <th scope="col" data-day="3">WED<small>수</small><span class="today-chip">오늘</span></th>
+          <th scope="col" data-day="4">THU<small>목</small><span class="today-chip">오늘</span></th>
+          <th scope="col" data-day="5">FRI<small>금</small><span class="today-chip">오늘</span></th>
+          <th scope="col" data-day="6">SAT<small>토</small><span class="today-chip">오늘</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">07:00<small>출근 전</small></th>
+          <td data-day="1"><div class="cls"><b>모닝 브레스</b><span class="meta"><u>SJ</u> · 50′ · ●○○</span></div></td>
+          <td data-day="2" class="off">—</td>
+          <td data-day="3"><div class="cls"><b>모닝 브레스</b><span class="meta"><u>SJ</u> · 50′ · ●○○</span></div></td>
+          <td data-day="4" class="off">—</td>
+          <td data-day="5"><div class="cls"><b>모닝 플로우</b><span class="meta"><u>JA</u> · 50′ · ●●○</span></div></td>
+          <td data-day="6" class="off">—</td>
+        </tr>
+        <tr>
+          <th scope="row">10:00<small>주말</small></th>
+          <td data-day="1" class="off">—</td>
+          <td data-day="2" class="off">—</td>
+          <td data-day="3" class="off">—</td>
+          <td data-day="4" class="off">—</td>
+          <td data-day="5" class="off">—</td>
+          <td data-day="6"><div class="cls"><b>위켄드 플로우</b><span class="meta"><u>JA</u> · 75′ · ●●○</span></div></td>
+        </tr>
+        <tr>
+          <th scope="row">12:15<small>점심</small></th>
+          <td data-day="1" class="off">—</td>
+          <td data-day="2"><div class="cls"><b>런치 익스프레스</b><span class="meta"><u>KH</u> · 45′ · ●●○</span></div></td>
+          <td data-day="3" class="off">—</td>
+          <td data-day="4"><div class="cls"><b>런치 익스프레스</b><span class="meta"><u>KH</u> · 45′ · ●●○</span></div></td>
+          <td data-day="5" class="off">—</td>
+          <td data-day="6"><div class="cls"><b>슬로우 하타</b><span class="meta"><u>SJ</u> · 60′ · ●○○</span></div></td>
+        </tr>
+        <tr>
+          <th scope="row">18:40<small>퇴근 후</small></th>
+          <td data-day="1"><div class="cls"><b>하타 그라운드</b><span class="meta"><u>SJ</u> · 60′ · ●●○</span></div></td>
+          <td data-day="2"><div class="cls"><b>빈야사 플로우</b><span class="meta"><u>JA</u> · 60′ · ●●●</span></div></td>
+          <td data-day="3"><div class="cls"><b>하타 그라운드</b><span class="meta"><u>KH</u> · 60′ · ●●○</span></div></td>
+          <td data-day="4"><div class="cls"><b>빈야사 플로우</b><span class="meta"><u>JA</u> · 60′ · ●●●</span></div></td>
+          <td data-day="5"><div class="cls"><b>인 &amp; 사운드</b><span class="meta"><u>KH</u> · 75′ · ●○○</span></div></td>
+          <td data-day="6" class="off">—</td>
+        </tr>
+        <tr>
+          <th scope="row">20:00<small>야간</small></th>
+          <td data-day="1"><div class="cls"><b>딥 스트레치</b><span class="meta"><u>KH</u> · 60′ · ●○○</span></div></td>
+          <td data-day="2"><div class="cls"><b>캔들 리스토어</b><span class="meta"><u>SJ</u> · 60′ · ●○○</span></div></td>
+          <td data-day="3"><div class="cls"><b>빈야사 플로우</b><span class="meta"><u>JA</u> · 60′ · ●●●</span></div></td>
+          <td data-day="4"><div class="cls"><b>인 &amp; 사운드</b><span class="meta"><u>KH</u> · 75′ · ●○○</span></div></td>
+          <td data-day="5"><div class="cls"><b>캔들 리스토어</b><span class="meta"><u>SJ</u> · 60′ · ●○○</span></div></td>
+          <td data-day="6" class="off">—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tt-legend">
+    <span><i>SJ</i> 윤서진 &nbsp;·&nbsp; <i>JA</i> 한지아 &nbsp;·&nbsp; <i>KH</i> 문경호</span>
+    <span class="dots">●○○ 부드러움 &nbsp; ●●○ 중간 &nbsp; ●●● 단단함</span>
+    <span>수업 시작 10분 전 입장 마감</span>
+  </div>
+</section>
+
+<!-- ══ 02 TEACHERS ═════════════════════════════════════════ -->
+<section class="pad" id="teachers" aria-labelledby="h-teachers">
+  <div class="sec-head">
+    <div>
+      <div class="plate"><span class="no">02</span><span class="code">TEACHERS</span></div>
+      <h2 id="h-teachers">지도자</h2>
+    </div>
+    <p class="sec-sub">세 명이 전부입니다. 대신 세 명 모두가
+    당신의 <b>이름과 몸 상태</b>를 압니다.</p>
+  </div>
+
+  <div class="roster">
+    <article class="t-row">
+      <div class="t-plate" aria-hidden="true"><span>T.01</span><b>SJ</b></div>
+      <header class="t-id">
+        <h3 class="en">Yoon Seo-jin</h3>
+        <span class="ko">윤서진 — 디렉터</span>
+        <span class="role">HATHA / RESTORATIVE<br>10YRS · RYT-500</span>
+      </header>
+      <div class="t-bio">
+        <p>인도 마이소르와 리시케시에서 수련한 10년 차 지도자. 책상 앞에서 굳은 어깨와
+        고관절을 풀어내는 <b>정렬 중심의 하타</b>를 가르칩니다. 더 어려운 자세가 아니라
+        더 정확한 호흡이 수련의 기준이라고 믿습니다. 스틸포인트의 모든 시퀀스는
+        그가 사무직 회원들의 몸을 3년간 기록하며 다듬은 것입니다.</p>
+        <span class="cert">RYT-500 · E-RYT 하타 · 리스토라티브 지도자 과정 수료 · 해부학 기반 시퀀싱</span>
+      </div>
+    </article>
+
+    <article class="t-row">
+      <div class="t-plate" aria-hidden="true"><span>T.02</span><b>JA</b></div>
+      <header class="t-id">
+        <h3 class="en">Han Ji-a</h3>
+        <span class="ko">한지아</span>
+        <span class="role">VINYASA / MOVEMENT<br>EX-DANCER · RYT-200</span>
+      </header>
+      <div class="t-bio">
+        <p>현대무용수로 8년을 무대에 섰습니다. 음악의 프레이즈를 따라 흐르는
+        <b>빈야사 시퀀스</b>로 몸이 스스로 리듬을 되찾게 합니다. 땀은 나지만
+        숨은 막히지 않는 수업 — 화요일 저녁 그의 플로우는 대기 명단이
+        가장 긴 수업입니다.</p>
+        <span class="cert">RYT-200 · 무용학 전공 · 빈야사 TT 수료 · 핸드스탠드 프렙 지도</span>
+      </div>
+    </article>
+
+    <article class="t-row">
+      <div class="t-plate" aria-hidden="true"><span>T.03</span><b>KH</b></div>
+      <header class="t-id">
+        <h3 class="en">Moon Kyung-ho</h3>
+        <span class="ko">문경호</span>
+        <span class="role">YIN / SOUND · MEDITATION<br>SINGING BOWL</span>
+      </header>
+      <div class="t-bio">
+        <p>위파사나 명상과 티베탄 싱잉볼을 공부했습니다. 조도를 낮춘 방에서
+        한 자세에 3분씩 머무는 <b>인 요가</b> — 하루 종일 켜져 있던 신경계를
+        끄는 법을 안내합니다. 금요일 밤 인 &amp; 사운드는 한 주의 마침표로
+        설계된 75분입니다.</p>
+        <span class="cert">인 요가 TT · 사운드 힐링 프랙티셔너 · 명상 지도자 과정 수료</span>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ══ 03 FIRST VISIT — brick rate board ═══════════════════ -->
+<section class="pad brick-panel" id="pricing" aria-labelledby="h-pricing">
+  <div class="price-grid">
+    <div class="price-lead">
+      <div class="plate"><span class="no">03</span><span class="code">FIRST VISIT</span></div>
+      <h2 id="h-pricing">First<br>Visit</h2>
+      <p class="big-ko">처음 오시는 분의 요금</p>
+      <p>처음이라면 두 가지로 시작할 수 있습니다. <b>매트·수건·탈의실</b>이
+      준비되어 있으니 몸만 오세요. 첫 수업 전 15분, 몸 상태와 목표를 묻는
+      짧은 상담이 포함됩니다. 정원이 8명이라 <b>예약 없이는 입장이 어렵습니다.</b></p>
+      <a class="btn btn-lg btn-ghostless" href="https://instagram.com/stillpoint.seongsu" target="_blank" rel="noopener">DM으로 첫 수업 예약 <span class="a">→</span></a>
+    </div>
+    <div>
+      <div class="offers">
+        <div class="offer">
+          <div>
+            <h3 class="o-name">One Class<span class="o-ko">첫 수업 1회</span></h3>
+            <p class="o-det">원하는 수업 아무거나 1회 / 매트·수건 포함 / 수업 전 15분 컨디션 상담</p>
+          </div>
+          <p class="o-price">₩19,000<small>정가 ₩30,000</small></p>
+        </div>
+        <div class="offer">
+          <div>
+            <h3 class="o-name">Starter 2W<span class="o-ko">스타터 — 14일 4회</span></h3>
+            <p class="o-det">첫 방문자 한정 · 1인 1회 / 14일 동안 4개 수업 / 요가가 처음이어도 좋습니다</p>
+          </div>
+          <p class="o-price">₩49,000<small>회당 ₩12,250</small></p>
+        </div>
+      </div>
+      <div class="rates">
+        <p class="rates-cap">REGULAR — 정규 멤버십은 첫 수업 후 등록 가능</p>
+        <div class="rate"><span>월 8회</span><span>주 2회 페이스</span><span>₩240,000</span></div>
+        <div class="rate"><span>월 무제한</span><span>모든 수업 · 우선 예약</span><span>₩330,000</span></div>
+        <div class="rate"><span>10회권</span><span>유효기간 3개월</span><span>₩290,000</span></div>
+      </div>
+      <p class="fineprint">모든 수업 100% 예약제 · 시작 24시간 전까지 취소 무료 · 노쇼 시 1회 차감 ·
+      스타터 수강 후 등록 시 가입비 ₩30,000 면제</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 04 LOCATION ═════════════════════════════════════════ -->
+<section class="pad" id="location" aria-labelledby="h-location">
+  <div class="sec-head">
+    <div>
+      <div class="plate"><span class="no">04</span><span class="code">LOCATION</span></div>
+      <h2 id="h-location">오시는 길</h2>
+    </div>
+    <p class="sec-sub">성수역과 서울숲 사이, 연무장길의 오래된 인쇄소 건물.
+    <b>초록 철문의 3층</b>입니다.</p>
+  </div>
+
+  <div class="loc-grid">
+    <div>
+      <p class="addr">서울 성동구 연무장길 47, 3층<small>SEONGSU-DONG 2-GA · 37.5446°N 127.0560°E</small></p>
+      <dl class="loc-rows">
+        <div class="loc-row"><dt>SUBWAY</dt><dd><b>2호선 성수역</b> 3번 출구 도보 4분 · 수인분당선 서울숲역 도보 12분</dd></div>
+        <div class="loc-row"><dt>BUS</dt><dd>성수사거리 정류장 하차, 도보 3분</dd></div>
+        <div class="loc-row"><dt>PARKING</dt><dd>건물 주차 불가 — <b>성수공영주차장</b>(도보 2분) 이용을 권합니다</dd></div>
+        <div class="loc-row"><dt>HOURS</dt><dd>월–금 06:30–21:30 · 토 09:00–14:00 · <b>일요일 휴무</b></dd></div>
+      </dl>
+      <p class="door-note">1층 간판은 작습니다. 초록 철문을 열고 계단을 오르면
+      —향이 먼저 맞이합니다. 수업 10분 전까지 도착해 주세요.</p>
+    </div>
+
+    <figure class="map-panel">
+      <span class="map-tag">약도 MAP</span>
+      <svg viewBox="0 0 640 440" role="img" aria-label="약도: 성수역 3번 출구에서 연무장길을 따라 도보 4분, 스틸포인트 위치 표시">
+        <rect width="640" height="440" fill="#262922"/>
+        <!-- city blocks -->
+        <g fill="#2b2e25">
+          <rect x="40" y="52" width="120" height="88"/>
+          <rect x="190" y="40" width="150" height="100"/>
+          <rect x="60" y="180" width="100" height="110"/>
+          <rect x="196" y="176" width="144" height="96"/>
+          <rect x="370" y="120" width="130" height="86"/>
+          <rect x="372" y="268" width="128" height="92"/>
+          <rect x="196" y="304" width="144" height="88"/>
+          <rect x="530" y="176" width="80" height="120"/>
+        </g>
+        <!-- Seoul Forest -->
+        <path d="M0 300 L120 322 L138 440 L0 440 Z" fill="#2e3627"/>
+        <text x="34" y="392" font-family="IBM Plex Mono, monospace" font-size="11" fill="#98a284">서울숲</text>
+        <!-- roads -->
+        <g stroke="#3b3f30" fill="none">
+          <line x1="176" y1="0" x2="176" y2="440" stroke-width="12"/>
+          <line x1="0" y1="158" x2="640" y2="158" stroke-width="9"/>
+          <line x1="356" y1="0" x2="356" y2="440" stroke-width="7"/>
+          <line x1="0" y1="288" x2="640" y2="288" stroke-width="5"/>
+          <line x1="516" y1="80" x2="516" y2="440" stroke-width="4"/>
+        </g>
+        <!-- Yeonmujang-gil (highlighted lane) -->
+        <line x1="176" y1="236" x2="640" y2="236" stroke="#4a4f3a" stroke-width="7"/>
+        <text x="216" y="226" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#b5b09e">연무장길</text>
+        <text x="86" y="150" font-family="IBM Plex Mono, monospace" font-size="10" fill="#7e7c6c">왕십리로</text>
+        <text x="472" y="150" font-family="IBM Plex Mono, monospace" font-size="10" fill="#7e7c6c">성수이로</text>
+        <!-- subway line 2 -->
+        <line x1="60" y1="30" x2="640" y2="88" stroke="#98a284" stroke-width="3.5" stroke-dasharray="10 7"/>
+        <g>
+          <circle cx="180" cy="42" r="7" fill="#262922" stroke="#98a284" stroke-width="2.5"/>
+          <text x="196" y="38" font-family="IBM Plex Mono, monospace" font-size="11" fill="#e9e4d3">뚝섬역</text>
+          <circle cx="560" cy="80" r="7" fill="#262922" stroke="#98a284" stroke-width="2.5"/>
+          <text x="500" y="66" font-family="IBM Plex Mono, monospace" font-size="11" fill="#e9e4d3">성수역</text>
+          <text x="452" y="104" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#98a284">3번 출구</text>
+        </g>
+        <!-- walking path station → studio -->
+        <path d="M556 92 L540 158 L520 200 L462 226 L440 232" fill="none" stroke="#c8502c" stroke-width="2" stroke-dasharray="3 6" stroke-linecap="round"/>
+        <text x="548" y="188" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#de5f38">도보 4분</text>
+        <!-- studio marker -->
+        <circle class="pin-pulse" cx="436" cy="236" r="17" fill="none" stroke="#c8502c" stroke-width="1.5"/>
+        <rect x="429" y="229" width="14" height="14" fill="#c8502c" transform="rotate(45 436 236)"/>
+        <g>
+          <rect x="330" y="252" width="112" height="22" fill="#e9e4d3"/>
+          <text x="338" y="267" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="500" fill="#21231d">STILLPOINT 3F</text>
+        </g>
+        <!-- compass + scale -->
+        <text x="600" y="416" font-family="IBM Plex Mono, monospace" font-size="12" fill="#b5b09e">N↑</text>
+        <line x1="470" y1="412" x2="560" y2="412" stroke="#7e7c6c" stroke-width="1.5"/>
+        <line x1="470" y1="407" x2="470" y2="417" stroke="#7e7c6c" stroke-width="1.5"/>
+        <line x1="560" y1="407" x2="560" y2="417" stroke="#7e7c6c" stroke-width="1.5"/>
+        <text x="492" y="404" font-family="IBM Plex Mono, monospace" font-size="9" fill="#7e7c6c">약 100M</text>
+      </svg>
+      <figcaption class="map-cap">
+        <span>지도 영역 — 실제 축척과 다른 <i>약도</i>입니다</span>
+        <span>성수역 3번 출구 → 연무장길 방면 직진 → 초록 철문</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ══ 05 INSTAGRAM ════════════════════════════════════════ -->
+<a class="ig" href="https://instagram.com/stillpoint.seongsu" target="_blank" rel="noopener" aria-label="인스타그램 @stillpoint.seongsu 열기">
+  <span class="k">05 — INSTAGRAM · 수업 공지 / 대기석 오픈 알림</span>
+  <span class="handle">@STILLPOINT.SEONGSU<span class="arr">&nbsp;↗</span></span>
+  <span class="sub">취소로 생긴 대기석은 인스타그램 스토리에 가장 먼저 올라옵니다. 팔로우가 곧 예약 팁입니다.</span>
+</a>
+
+</main>
+
+<footer>
+  <span>© <span id="yy">2026</span> STILLPOINT — 서울 성동구 연무장길 47, 3F · 정원 8명의 요가 스튜디오</span>
+  <span>월–토 06:30–21:30 · 일 휴무 · 100% 예약제</span>
+  <a href="#top">처음으로 ↑</a>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  /* footer year */
+  var yy=document.getElementById('yy');
+  if(yy) yy.textContent=new Date().getFullYear();
+
+  /* today column highlight (Mon=1 … Sat=6; Sunday closed → no highlight) */
+  try{
+    var d=new Date().getDay();
+    if(d>=1&&d<=6){
+      document.querySelectorAll('[data-day="'+d+'"]').forEach(function(el){
+        el.classList.add('is-today');
+      });
+    }
+  }catch(e){}
+
+  /* rail scroll-spy */
+  try{
+    var links=Array.prototype.slice.call(document.querySelectorAll('.rail-nav a'));
+    var map={};
+    links.forEach(function(a){ map[a.getAttribute('href').slice(1)]=a; });
+    var obs=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          links.forEach(function(a){a.classList.remove('on');});
+          var a=map[en.target.id];
+          if(a) a.classList.add('on');
+        }
+      });
+    },{rootMargin:'-38% 0px -52% 0px'});
+    ['top','schedule','teachers','pricing','location'].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el) obs.observe(el);
+    });
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

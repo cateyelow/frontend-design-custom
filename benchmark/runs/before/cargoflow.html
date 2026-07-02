@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CargoFlow — Freight-Forwarding Management System</title>
+<meta name="description" content="CargoFlow FMS: one board for every container, every carrier, every document. Shipment tracking, B/L · C/O · invoice automation, and instant quoting for mid-size exporters.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Stencil+One&family=Archivo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   CARGOFLOW — shipping-manifest / container-yard ops document
+   Hard rules, zero radius, zero shadows, color as data.
+   ============================================================ */
+:root{
+  --ink:#0E2130;
+  --ink-2:#143044;
+  --ink-3:#1B3E57;
+  --steel:#E7EAE3;
+  --steel-2:#DBDFD4;
+  --paper:#F7F4EA;
+  --paper-2:#EFEBDD;
+  --line:#0E2130;
+  --orange:#FF4D00;
+  --orange-dk:#CC3D00;
+  --green:#1D8A5F;
+  --amber:#C88700;
+  --red:#D93025;
+  --blue:#2E6FB2;
+  --txt:#132430;
+  --mut:#54646E;
+  --txt-inv:#EDF2EE;
+  --mut-inv:#8FA6B5;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --body:'Archivo',Helvetica,sans-serif;
+  --stencil:'Saira Stencil One',var(--body);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;border-radius:0!important;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--body);
+  font-size:15.5px;
+  line-height:1.5;
+  color:var(--txt);
+  background:var(--steel);
+  -webkit-font-smoothing:antialiased;
+}
+img,svg{display:block;max-width:100%;}
+a{color:inherit;}
+button{font:inherit;cursor:pointer;background:none;border:none;color:inherit;}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px;}
+::selection{background:var(--orange);color:#fff;}
+
+/* ---------- type utilities ---------- */
+.mono{font-family:var(--mono);}
+.stencil{font-family:var(--stencil);font-weight:400;text-transform:uppercase;}
+.num{font-variant-numeric:tabular-nums;}
+
+/* ============ TOP RIBBON ============ */
+.ribbon{
+  background:var(--orange);
+  color:var(--ink);
+  border-bottom:2px solid var(--line);
+  font-family:var(--mono);
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.04em;
+  display:flex;
+  justify-content:space-between;
+  gap:16px;
+  padding:6px 20px;
+  text-transform:uppercase;
+}
+.ribbon .r-right{display:flex;gap:22px;white-space:nowrap;}
+@media(max-width:760px){.ribbon .hide-m{display:none;}}
+
+/* ============ HEADER ============ */
+header.site{
+  background:var(--ink);
+  color:var(--txt-inv);
+  border-bottom:3px solid var(--line);
+  display:flex;
+  align-items:stretch;
+}
+.logo-plate{
+  background:var(--orange);
+  color:var(--ink);
+  font-family:var(--stencil);
+  font-size:26px;
+  line-height:1;
+  padding:16px 22px 13px;
+  border-right:3px solid var(--line);
+  display:flex;
+  align-items:center;
+  gap:12px;
+  text-decoration:none;
+  flex-shrink:0;
+}
+.logo-plate .box-ico{width:26px;height:26px;flex-shrink:0;}
+nav.main{
+  display:flex;
+  align-items:stretch;
+  flex:1;
+}
+nav.main a{
+  font-family:var(--mono);
+  font-size:12px;
+  font-weight:600;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  text-decoration:none;
+  display:flex;
+  align-items:center;
+  padding:0 22px;
+  border-right:1px solid var(--ink-3);
+  color:var(--mut-inv);
+}
+nav.main a:hover{background:var(--ink-2);color:var(--txt-inv);}
+nav.main a .n{color:var(--orange);margin-right:8px;}
+.hdr-cta{
+  margin-left:auto;
+  background:var(--txt-inv);
+  color:var(--ink);
+  font-family:var(--mono);
+  font-weight:700;
+  font-size:12px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  text-decoration:none;
+  display:flex;
+  align-items:center;
+  padding:0 26px;
+  border-left:3px solid var(--line);
+}
+.hdr-cta:hover{background:var(--orange);}
+.nav-toggle{display:none;}
+label.nav-btn{display:none;}
+@media(max-width:960px){
+  header.site{flex-wrap:wrap;position:relative;}
+  label.nav-btn{
+    display:flex;align-items:center;margin-left:auto;
+    font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:.08em;
+    padding:0 20px;border-left:1px solid var(--ink-3);cursor:pointer;text-transform:uppercase;
+  }
+  nav.main{
+    display:none;
+    flex-direction:column;
+    width:100%;
+    border-top:2px solid var(--line);
+  }
+  nav.main a{padding:14px 20px;border-right:none;border-bottom:1px solid var(--ink-3);}
+  .nav-toggle:checked ~ nav.main{display:flex;}
+  .hdr-cta{display:none;}
+}
+
+/* ============ HERO ============ */
+.hero{
+  background:var(--ink);
+  color:var(--txt-inv);
+  border-bottom:3px solid var(--line);
+  display:grid;
+  grid-template-columns:minmax(0,7fr) minmax(0,5fr);
+}
+.hero-copy{
+  padding:56px 48px 48px 20px;
+  border-right:3px solid var(--ink-3);
+  display:flex;
+  flex-direction:column;
+  gap:34px;
+}
+.hero-copy-inner{padding-left:min(4vw,56px);}
+.doc-id{
+  font-family:var(--mono);
+  font-size:11px;
+  color:var(--mut-inv);
+  display:inline-flex;
+  gap:0;
+  flex-wrap:wrap;
+  border:1px solid var(--ink-3);
+  max-width:100%;
+}
+.doc-id span{padding:5px 12px;border-right:1px solid var(--ink-3);white-space:nowrap;}
+.doc-id span:last-child{border-right:none;}
+.doc-id b{color:var(--orange);font-weight:600;}
+h1.hero-h{
+  font-family:var(--stencil);
+  font-size:clamp(40px,5.2vw,76px);
+  line-height:.98;
+  letter-spacing:.005em;
+  text-transform:uppercase;
+  margin-top:26px;
+}
+h1.hero-h .accent{color:var(--orange);}
+.hero-sub{
+  max-width:52ch;
+  color:#C4D2CB;
+  font-size:17px;
+  margin-top:22px;
+}
+.hero-sub strong{color:var(--txt-inv);font-weight:700;}
+.spec-table{
+  margin-top:34px;
+  width:100%;
+  border:2px solid var(--ink-3);
+  border-collapse:collapse;
+  font-size:13px;
+}
+.spec-table th,.spec-table td{
+  border:1px solid var(--ink-3);
+  padding:9px 14px;
+  text-align:left;
+  vertical-align:top;
+}
+.spec-table th{
+  font-family:var(--mono);
+  font-size:10.5px;
+  font-weight:600;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  color:var(--mut-inv);
+  width:170px;
+  white-space:nowrap;
+}
+.spec-table td{color:#D8E2DB;}
+.hero-actions{margin-top:34px;display:flex;flex-wrap:wrap;gap:0;align-items:stretch;}
+.btn{
+  font-family:var(--mono);
+  font-weight:700;
+  font-size:13px;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  padding:18px 28px;
+  border:2px solid var(--line);
+  background:var(--orange);
+  color:var(--ink);
+  transition:background .12s,color .12s;
+}
+.btn:hover{background:var(--ink);color:var(--orange);border-color:var(--orange);}
+.btn:active{transform:translate(2px,2px);}
+.btn .arr{font-family:var(--body);font-weight:800;}
+.btn-note{
+  display:inline-flex;align-items:center;
+  border:2px solid var(--ink-3);border-left:none;
+  padding:0 20px;font-family:var(--mono);font-size:11px;color:var(--mut-inv);
+}
+/* route diagram panel */
+.hero-map{
+  background:var(--ink-2);
+  padding:28px 24px 20px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  min-width:0;
+}
+.map-head{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut-inv);
+}
+.livedot{display:inline-block;width:9px;height:9px;background:var(--green);margin-right:8px;animation:pulse 1.6s infinite;vertical-align:middle;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.25;}}
+.routemap{border:2px solid var(--ink-3);background:var(--ink);width:100%;height:auto;}
+.map-legend{
+  display:flex;flex-wrap:wrap;gap:14px;
+  font-family:var(--mono);font-size:10.5px;color:var(--mut-inv);text-transform:uppercase;letter-spacing:.04em;
+}
+.map-legend i{display:inline-block;width:18px;height:0;border-top:3px dashed currentColor;margin-right:6px;vertical-align:middle;}
+.lg-a{color:var(--orange);}.lg-b{color:#6FA8DC;}.lg-c{color:#57B98A;}
+@keyframes dashflow{to{stroke-dashoffset:-48;}}
+.flow{stroke-dasharray:7 7;animation:dashflow 2.6s linear infinite;}
+/* hero ledger strip */
+.ledger-strip{
+  grid-column:1/-1;
+  border-top:3px solid var(--ink-3);
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+}
+.ledger-cell{
+  padding:20px 26px;
+  border-right:1px solid var(--ink-3);
+}
+.ledger-cell:last-child{border-right:none;}
+.ledger-cell .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut-inv);}
+.ledger-cell .v{font-family:var(--stencil);font-size:clamp(24px,2.4vw,34px);line-height:1.1;margin-top:6px;color:var(--txt-inv);}
+.ledger-cell .v em{font-style:normal;color:var(--orange);}
+@media(max-width:1100px){
+  .hero{grid-template-columns:1fr;}
+  .hero-copy{border-right:none;border-bottom:3px solid var(--ink-3);padding:44px 24px 40px;}
+  .hero-copy-inner{padding-left:0;}
+}
+@media(max-width:760px){
+  .ledger-strip{grid-template-columns:1fr 1fr;}
+  .ledger-cell{border-bottom:1px solid var(--ink-3);}
+  .hero-actions .btn-note{border-left:2px solid var(--ink-3);margin-top:0;padding:12px 16px;}
+  .spec-table th{width:auto;white-space:normal;}
+  .spec-table tr{display:block;border-bottom:1px solid var(--ink-3);}
+  .spec-table th,.spec-table td{display:block;width:100%;border:none;}
+  .spec-table th{padding-bottom:2px;}
+  .spec-table td{padding-top:2px;}
+}
+@media(max-width:480px){
+  h1.hero-h{font-size:clamp(27px,8.4vw,40px);}
+}
+
+/* ============ SECTION SHELL (waybill boxes) ============ */
+section.box{border-bottom:3px solid var(--line);}
+.box-head{
+  display:flex;
+  align-items:stretch;
+  border-bottom:2px solid var(--line);
+  background:inherit;
+  min-height:64px;
+}
+.box-tag{
+  font-family:var(--stencil);
+  font-size:20px;
+  display:flex;
+  align-items:center;
+  padding:14px 22px;
+  background:var(--ink);
+  color:var(--orange);
+  border-right:2px solid var(--line);
+  white-space:nowrap;
+  flex-shrink:0;
+}
+.box-title{
+  display:flex;
+  align-items:center;
+  padding:10px 24px;
+  font-weight:800;
+  font-size:clamp(19px,2vw,26px);
+  letter-spacing:-.01em;
+  text-transform:uppercase;
+  flex:1;
+  min-width:0;
+}
+.box-meta{
+  display:flex;
+  align-items:center;
+  padding:10px 22px;
+  font-family:var(--mono);
+  font-size:11px;
+  color:var(--mut);
+  border-left:1px solid var(--line);
+  white-space:nowrap;
+}
+@media(max-width:760px){
+  .box-meta{display:none;}
+  .box-tag{font-size:16px;padding:12px 14px;}
+  .box-title{padding:10px 14px;font-size:17px;}
+}
+
+/* ============ BOX 01 — TRACKING BOARD ============ */
+#tracking{background:var(--steel);}
+.board-wrap{padding:0;}
+.board-toolbar{
+  display:flex;flex-wrap:wrap;align-items:stretch;
+  border-bottom:2px solid var(--line);
+  background:var(--steel-2);
+}
+.f-tab{
+  font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
+  padding:13px 20px;border-right:1px solid var(--line);color:var(--mut);
+  background:transparent;
+}
+.f-tab[aria-pressed="true"]{background:var(--ink);color:var(--orange);}
+.f-tab:hover:not([aria-pressed="true"]){background:#CFD4C6;color:var(--txt);}
+.board-toolbar .sync{
+  margin-left:auto;display:flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:11px;color:var(--mut);padding:0 20px;
+}
+.tbl-scroll{overflow-x:auto;}
+table.board{
+  width:100%;
+  min-width:1080px;
+  border-collapse:collapse;
+  font-family:var(--mono);
+  font-size:12.5px;
+}
+table.board th{
+  font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  text-align:left;color:var(--steel);background:var(--ink);
+  padding:10px 14px;border-right:1px solid var(--ink-3);
+  white-space:nowrap;
+}
+table.board td{
+  padding:12px 14px;
+  border-bottom:1px solid #B9BFB0;
+  border-right:1px solid #C9CEC0;
+  white-space:nowrap;
+  vertical-align:middle;
+}
+table.board tbody tr{cursor:pointer;background:var(--steel);}
+table.board tbody tr:nth-child(even){background:#DFE3D9;}
+table.board tbody tr:hover{background:#F4E9DB;}
+table.board tbody tr[aria-selected="true"]{background:var(--ink);color:var(--txt-inv);}
+table.board tbody tr[aria-selected="true"] td{border-color:var(--ink-3);}
+table.board tbody tr[aria-selected="true"] .ref{color:var(--orange);}
+.ref{font-weight:700;}
+.route-arrow{color:var(--orange);font-weight:700;padding:0 4px;}
+tr[aria-selected="true"] .route-arrow{color:var(--orange);}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:10.5px;font-weight:600;letter-spacing:.04em;
+  padding:3px 9px;border:1.5px solid currentColor;
+  text-transform:uppercase;white-space:nowrap;
+}
+.chip::before{content:"";width:8px;height:8px;background:currentColor;}
+.st-ok{color:var(--green);}
+.st-risk{color:var(--amber);}
+.st-late{color:var(--red);}
+.st-hold{color:var(--blue);}
+.st-done{color:#4A5A54;}
+.st-load{color:var(--ink);}
+tr[aria-selected="true"] .st-load{color:var(--steel);}
+.eta-flash{animation:etaflash 1.4s steps(2,end) 2;}
+@keyframes etaflash{50%{background:var(--orange);color:var(--ink);}}
+.risk-hi{color:var(--red);font-weight:700;}
+.risk-md{color:var(--amber);font-weight:700;}
+.risk-lo{color:var(--green);}
+/* detail strip */
+.detail{
+  border-top:2px solid var(--line);
+  background:var(--ink);
+  color:var(--txt-inv);
+  padding:22px 26px 26px;
+}
+.detail-top{
+  display:flex;flex-wrap:wrap;gap:10px 28px;align-items:baseline;
+  font-family:var(--mono);font-size:12px;color:var(--mut-inv);
+  margin-bottom:18px;
+}
+.detail-top .dref{font-family:var(--stencil);font-size:24px;color:var(--orange);}
+.detail-top b{color:var(--txt-inv);font-weight:600;}
+.milestones{
+  display:grid;
+  grid-template-columns:repeat(8,1fr);
+  border:2px solid var(--ink-3);
+}
+.ms{
+  padding:12px 10px 10px;
+  border-right:1px solid var(--ink-3);
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  color:var(--mut-inv);
+  position:relative;
+}
+.ms:last-child{border-right:none;}
+.ms .bar{height:8px;background:var(--ink-3);margin-bottom:8px;}
+.ms.done{color:#BFD6C8;}
+.ms.done .bar{background:var(--green);}
+.ms.now{color:var(--orange);font-weight:700;}
+.ms.now .bar{background:var(--orange);animation:pulse 1.6s infinite;}
+.detail-foot{
+  margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 32px;
+  font-family:var(--mono);font-size:11.5px;color:var(--mut-inv);
+}
+.detail-foot b{color:var(--orange);font-weight:600;}
+@media(max-width:760px){
+  .milestones{grid-template-columns:repeat(4,1fr);}
+  .ms{border-bottom:1px solid var(--ink-3);}
+}
+/* board caption row */
+.board-caption{
+  padding:14px 26px;
+  font-size:14px;
+  color:var(--mut);
+  border-top:2px solid var(--line);
+  display:flex;flex-wrap:wrap;gap:6px 30px;
+  background:var(--steel-2);
+}
+.board-caption b{color:var(--txt);}
+
+/* ============ BOX 02 — DOCUMENTS ============ */
+#documents{background:var(--paper);}
+.docs-grid{
+  display:grid;
+  grid-template-columns:minmax(0,7fr) minmax(0,5fr);
+}
+.docs-left{padding:36px 32px 44px;border-right:2px solid var(--line);min-width:0;}
+.docs-right{display:flex;flex-direction:column;min-width:0;}
+.docs-intro{max-width:64ch;font-size:16.5px;margin-bottom:8px;}
+.docs-intro strong{font-weight:800;}
+.doc-note{
+  font-family:var(--mono);font-size:11.5px;color:var(--mut);
+  margin-bottom:26px;
+}
+.doc-note .af-key{
+  display:inline-block;background:rgba(255,77,0,.14);border-left:3px solid var(--orange);
+  padding:1px 7px;margin-right:6px;
+}
+/* facsimile documents */
+.facs{
+  background:#FDFCF6;
+  border:2px solid var(--line);
+  font-family:var(--mono);
+  color:var(--ink);
+  position:relative;
+}
+.facs + .facs{margin-top:22px;}
+.facs-head{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  border-bottom:2px solid var(--line);
+  padding:10px 14px;
+  font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+}
+.facs-head .fh-r{font-weight:400;color:var(--mut);font-size:10px;}
+.f-grid{display:grid;grid-template-columns:1fr 1fr;}
+.f-cell{
+  border-bottom:1px solid #B8B29C;
+  border-right:1px solid #B8B29C;
+  padding:7px 10px 8px;
+  min-height:52px;
+  position:relative;
+}
+.f-grid .f-cell:nth-child(2n){border-right:none;}
+.f-cell.wide{grid-column:1/-1;border-right:none;}
+.f-cell .fl{
+  display:block;font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;color:#8A8468;
+  margin-bottom:3px;
+}
+.f-cell .fv{font-size:11.5px;font-weight:600;line-height:1.35;}
+.f-cell.af{background:rgba(255,77,0,.10);box-shadow:inset 3px 0 0 var(--orange);}
+.f-cell.af::after{
+  content:"AUTO";
+  position:absolute;top:5px;right:6px;
+  font-size:7.5px;font-weight:700;letter-spacing:.08em;
+  color:var(--orange);border:1px solid var(--orange);
+  padding:0 4px;
+}
+.f-items{width:100%;border-collapse:collapse;font-size:10.5px;}
+.f-items th{
+  font-size:8.5px;letter-spacing:.06em;text-transform:uppercase;color:#8A8468;font-weight:600;
+  text-align:left;padding:5px 10px;border-bottom:1px solid #B8B29C;border-right:1px solid #DDD8C2;
+}
+.f-items td{padding:6px 10px;border-bottom:1px solid #DDD8C2;border-right:1px solid #DDD8C2;}
+.f-items .r{text-align:right;}
+.f-items tr.total td{font-weight:700;border-top:2px solid var(--line);border-bottom:none;}
+.facs-foot{
+  display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
+  padding:12px 14px;font-size:9.5px;color:var(--mut);
+}
+.sig-line{border-top:1px solid var(--ink);width:150px;padding-top:4px;}
+/* rubber stamp */
+.stamp{
+  position:absolute;
+  right:16px;bottom:44px;
+  width:112px;height:112px;
+  border:3px double var(--green);
+  color:var(--green);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:8.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;text-align:center;
+  transform:rotate(-9deg);
+  opacity:.85;
+  pointer-events:none;
+  border-radius:50%!important;
+}
+.stamp b{font-size:11px;}
+.stamp-o{border-color:var(--orange);color:var(--orange);right:20px;bottom:52px;}
+/* small doc pair */
+.docs-pair{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px;}
+.docs-pair .facs{margin-top:0;}
+@media(max-width:560px){
+  .docs-pair{grid-template-columns:1fr;}
+}
+/* automation ledger */
+.auto-ledger{
+  border-top:2px solid var(--line);
+  background:var(--paper-2);
+  padding:26px 28px 34px;
+  flex:1;
+}
+.auto-ledger h3{
+  font-family:var(--stencil);font-size:19px;letter-spacing:.02em;margin-bottom:14px;
+}
+.al-tbl{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px;border:2px solid var(--line);}
+.al-tbl th{
+  background:var(--ink);color:var(--steel);text-align:left;
+  font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  padding:8px 12px;border-right:1px solid var(--ink-3);
+}
+.al-tbl td{padding:9px 12px;border-bottom:1px solid #C6BFA6;border-right:1px solid #D8D2BA;vertical-align:top;}
+.al-tbl td.src{color:var(--mut);}
+.al-tbl td.md{color:var(--green);font-weight:700;white-space:nowrap;}
+.al-sum{
+  margin-top:18px;
+  border:2px solid var(--line);
+  background:var(--ink);
+  color:var(--txt-inv);
+  padding:18px 20px;
+  font-size:15px;
+  line-height:1.55;
+}
+.al-sum b{color:var(--orange);font-weight:700;}
+.al-sum .mono{font-size:11px;color:var(--mut-inv);display:block;margin-top:10px;}
+@media(max-width:1100px){
+  .docs-grid{grid-template-columns:1fr;}
+  .docs-left{border-right:none;border-bottom:2px solid var(--line);}
+}
+@media(max-width:760px){
+  .docs-left{padding:26px 16px 32px;}
+  .auto-ledger{padding:22px 16px 28px;}
+  .f-grid{grid-template-columns:1fr;}
+  .f-grid .f-cell{border-right:none;}
+  .stamp{right:8px;bottom:56px;width:96px;height:96px;}
+}
+
+/* ============ BOX 03 — QUOTE FORM ============ */
+#quote{background:var(--orange);}
+#quote .box-head{background:var(--orange);}
+#quote .box-title{color:var(--ink);}
+.quote-grid{
+  display:grid;
+  grid-template-columns:minmax(0,8fr) minmax(0,4fr);
+}
+.quote-form-wrap{
+  padding:34px 32px 46px;
+  border-right:2px solid var(--line);
+  min-width:0;
+}
+form.cf104{
+  background:var(--paper);
+  border:2px solid var(--line);
+}
+.cf104-head{
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  background:var(--ink);color:var(--txt-inv);
+  padding:12px 18px;
+  font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+}
+.cf104-head b{color:var(--orange);}
+.fm-grid{display:grid;grid-template-columns:1fr 1fr;}
+.fm-box{
+  border-bottom:1px solid #B8B29C;
+  border-right:1px solid #B8B29C;
+  padding:12px 16px 14px;
+  min-width:0;
+}
+.fm-grid .fm-box:nth-child(2n){border-right:none;}
+.fm-box.wide{grid-column:1/-1;border-right:none;}
+.fm-box label,.fm-box .grp-label{
+  display:block;
+  font-family:var(--mono);
+  font-size:10px;
+  font-weight:600;
+  letter-spacing:.07em;
+  text-transform:uppercase;
+  color:var(--mut);
+  margin-bottom:8px;
+}
+.fm-box label .req{color:var(--red);}
+.fm-box input[type=text],.fm-box input[type=email],.fm-box input[type=number],
+.fm-box input[type=date],.fm-box select,.fm-box textarea{
+  width:100%;
+  height:60px;
+  border:2px solid var(--line);
+  background:#FDFCF6;
+  font-family:var(--mono);
+  font-size:15px;
+  padding:0 16px;
+  color:var(--ink);
+}
+.fm-box textarea{height:96px;padding:14px 16px;resize:vertical;}
+.fm-box select{appearance:none;background-image:linear-gradient(45deg,transparent 46%,var(--ink) 46%,var(--ink) 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,var(--ink) 46%,var(--ink) 54%,transparent 54%);background-position:calc(100% - 24px) 55%,calc(100% - 16px) 55%;background-size:8px 8px;background-repeat:no-repeat;}
+.fm-box input:focus,.fm-box select:focus,.fm-box textarea:focus{
+  outline:3px solid var(--orange);outline-offset:-3px;background:#fff;
+}
+.fm-box input::placeholder,.fm-box textarea::placeholder{color:#A19A7E;}
+.checks{display:flex;flex-wrap:wrap;gap:10px;}
+.checks label{
+  display:inline-flex;align-items:center;gap:10px;margin:0;
+  border:2px solid var(--line);background:#FDFCF6;
+  padding:12px 16px;cursor:pointer;
+  font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink);
+}
+.checks input{position:absolute;opacity:0;pointer-events:none;}
+.checks label .bx{
+  width:16px;height:16px;border:2px solid var(--line);background:#fff;flex-shrink:0;position:relative;
+}
+.checks input:checked + .bx{background:var(--ink);}
+.checks input:checked + .bx::after{content:"✕";color:var(--orange);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;}
+.checks input:focus-visible + .bx{outline:3px solid var(--orange);outline-offset:2px;}
+.checks label:has(input:checked){background:var(--ink);color:var(--txt-inv);}
+.fm-submit{
+  display:flex;flex-wrap:wrap;align-items:center;gap:18px;
+  padding:20px 16px;
+}
+.fm-submit .btn{font-size:14px;padding:20px 34px;}
+.fm-submit .fine{font-family:var(--mono);font-size:11px;color:var(--mut);max-width:38ch;}
+.form-ok{
+  display:none;
+  border-bottom:2px solid var(--line);
+  background:var(--green);
+  color:#fff;
+  padding:18px 20px;
+  font-family:var(--mono);
+  font-size:13px;
+  line-height:1.6;
+}
+.form-ok.show{display:block;}
+.form-ok b{background:var(--ink);padding:2px 8px;color:var(--orange);}
+.field-err{outline:3px solid var(--red)!important;outline-offset:-3px!important;}
+/* quote side panel */
+.quote-side{
+  background:var(--ink);
+  color:var(--txt-inv);
+  padding:34px 28px 40px;
+  display:flex;flex-direction:column;gap:0;
+  min-width:0;
+}
+.quote-side h3{font-family:var(--stencil);font-size:22px;color:var(--orange);margin-bottom:20px;}
+.sla{border:2px solid var(--ink-3);border-collapse:collapse;width:100%;font-family:var(--mono);font-size:12px;}
+.sla td{border:1px solid var(--ink-3);padding:11px 14px;vertical-align:top;color:#CBD8D0;}
+.sla td:first-child{width:56px;font-family:var(--stencil);font-size:18px;color:var(--orange);text-align:center;}
+.sla b{color:var(--txt-inv);}
+.quote-side .aside-note{
+  margin-top:auto;padding-top:26px;
+  font-family:var(--mono);font-size:11px;color:var(--mut-inv);line-height:1.7;
+}
+@media(max-width:1100px){
+  .quote-grid{grid-template-columns:1fr;}
+  .quote-form-wrap{border-right:none;border-bottom:2px solid var(--line);}
+}
+@media(max-width:760px){
+  .quote-form-wrap{padding:22px 12px 30px;}
+  .fm-grid{grid-template-columns:1fr;}
+  .fm-grid .fm-box{border-right:none;}
+  .quote-side{padding:26px 16px 32px;}
+}
+
+/* ============ BOX 04 — SECURITY ============ */
+#security{background:var(--ink);color:var(--txt-inv);}
+#security .box-head{border-bottom-color:var(--ink-3);}
+#security .box-title{color:var(--txt-inv);}
+#security .box-tag{border-right-color:var(--ink-3);background:var(--orange);color:var(--ink);}
+#security .box-meta{border-left-color:var(--ink-3);color:var(--mut-inv);}
+.sec-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);}
+.plates{
+  padding:34px 30px 40px;
+  border-right:2px solid var(--ink-3);
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+  align-content:start;
+}
+.plate{
+  border:2px solid #51728A;
+  background:var(--ink-2);
+  padding:20px 18px 16px;
+  position:relative;
+}
+.plate::before,.plate::after,
+.plate .rivet-b::before,.plate .rivet-b::after{
+  content:"";position:absolute;width:7px;height:7px;background:var(--ink);border:1.5px solid #51728A;
+  border-radius:50%!important;
+}
+.plate::before{top:5px;left:5px;}
+.plate::after{top:5px;right:5px;}
+.plate .rivet-b::before{bottom:5px;left:5px;}
+.plate .rivet-b::after{bottom:5px;right:5px;}
+.plate h4{font-family:var(--stencil);font-size:17px;letter-spacing:.02em;color:var(--txt-inv);}
+.plate .pl-sub{font-family:var(--mono);font-size:10.5px;color:var(--mut-inv);margin-top:6px;line-height:1.55;}
+.plate .pl-no{
+  margin-top:12px;display:inline-block;
+  font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;color:var(--orange);
+  border-top:1px solid var(--ink-3);padding-top:8px;
+}
+.sec-spec{padding:34px 32px 44px;min-width:0;}
+.sec-spec .lead{max-width:60ch;font-size:16.5px;color:#C4D2CB;margin-bottom:24px;}
+.sec-spec .lead strong{color:var(--txt-inv);}
+.spec2{width:100%;border-collapse:collapse;border:2px solid var(--ink-3);font-size:13.5px;}
+.spec2 th{
+  font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--mut-inv);text-align:left;padding:11px 16px;border:1px solid var(--ink-3);
+  width:220px;white-space:nowrap;vertical-align:top;
+}
+.spec2 td{border:1px solid var(--ink-3);padding:11px 16px;color:#D8E2DB;vertical-align:top;}
+.spec2 td .mono{font-size:11px;color:var(--orange);}
+@media(max-width:1100px){
+  .sec-grid{grid-template-columns:1fr;}
+  .plates{border-right:none;border-bottom:2px solid var(--ink-3);}
+}
+@media(max-width:760px){
+  .plates{grid-template-columns:1fr;padding:24px 16px 28px;}
+  .sec-spec{padding:24px 16px 32px;}
+  .spec2 th{width:auto;white-space:normal;}
+  .spec2 tr{display:block;border-bottom:1px solid var(--ink-3);}
+  .spec2 th,.spec2 td{display:block;width:100%;border:none;}
+  .spec2 th{padding-bottom:2px;}
+  .spec2 td{padding-top:2px;}
+}
+
+/* ============ FOOTER ============ */
+footer.site{
+  background:var(--ink);
+  color:var(--mut-inv);
+  border-top:3px solid var(--orange);
+}
+.foot-grid{
+  display:grid;grid-template-columns:2fr 1fr 1fr 1fr;
+}
+.foot-cell{padding:30px 26px;border-right:1px solid var(--ink-3);min-width:0;}
+.foot-cell:last-child{border-right:none;}
+.foot-cell h5{
+  font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;
+  color:var(--txt-inv);margin-bottom:14px;
+}
+.foot-cell ul{list-style:none;}
+.foot-cell li{margin-bottom:9px;font-family:var(--mono);font-size:12px;}
+.foot-cell a{text-decoration:none;color:var(--mut-inv);}
+.foot-cell a:hover{color:var(--orange);}
+.foot-logo{font-family:var(--stencil);font-size:30px;color:var(--txt-inv);line-height:1;}
+.foot-logo span{color:var(--orange);}
+.foot-cell p{font-family:var(--mono);font-size:11.5px;line-height:1.7;margin-top:12px;max-width:34ch;}
+.foot-end{
+  border-top:2px solid var(--ink-3);
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;
+  padding:14px 26px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
+}
+.foot-end b{color:var(--orange);font-weight:600;}
+@media(max-width:960px){
+  .foot-grid{grid-template-columns:1fr 1fr;}
+  .foot-cell{border-bottom:1px solid var(--ink-3);}
+}
+@media(max-width:560px){
+  .foot-grid{grid-template-columns:1fr;}
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;}
+  html{scroll-behavior:auto;}
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== TOP RIBBON ==================== -->
+<div class="ribbon" role="banner">
+  <div>Master Platform Document · CF-FMS · Rev 14</div>
+  <div class="r-right">
+    <span class="hide-m">Carrier EDI: <b style="font-weight:700">38 feeds live</b></span>
+    <span class="hide-m">Ports covered: 142</span>
+    <span>UTC <span id="utcClock" class="num">--:--:--</span></span>
+  </div>
+</div>
+
+<!-- ==================== HEADER ==================== -->
+<header class="site">
+  <a class="logo-plate" href="#top" aria-label="CargoFlow home">
+    <svg class="box-ico" viewBox="0 0 26 26" aria-hidden="true">
+      <rect x="1.5" y="5.5" width="23" height="15" fill="none" stroke="#0E2130" stroke-width="2.5"/>
+      <line x1="6.5" y1="5.5" x2="6.5" y2="20.5" stroke="#0E2130" stroke-width="2"/>
+      <line x1="11.5" y1="5.5" x2="11.5" y2="20.5" stroke="#0E2130" stroke-width="2"/>
+      <line x1="16.5" y1="5.5" x2="16.5" y2="20.5" stroke="#0E2130" stroke-width="2"/>
+      <line x1="21.5" y1="5.5" x2="21.5" y2="20.5" stroke="#0E2130" stroke-width="2"/>
+    </svg>
+    CargoFlow
+  </a>
+  <input type="checkbox" id="navtoggle" class="nav-toggle" aria-label="Toggle navigation">
+  <label class="nav-btn" for="navtoggle">Menu ▤</label>
+  <nav class="main" aria-label="Primary">
+    <a href="#tracking"><span class="n">01</span>Tracking board</a>
+    <a href="#documents"><span class="n">02</span>Doc automation</a>
+    <a href="#quote"><span class="n">03</span>Quote request</a>
+    <a href="#security"><span class="n">04</span>Security</a>
+  </nav>
+  <a class="hdr-cta" href="#quote">Request quote ▸</a>
+</header>
+
+<!-- ==================== HERO ==================== -->
+<div class="hero" id="top">
+  <div class="hero-copy">
+    <div class="hero-copy-inner">
+      <div class="doc-id mono" aria-label="Document identification strip">
+        <span>DOC <b>CF-FMS-2026</b></span>
+        <span>CLASS <b>FREIGHT MGMT</b></span>
+        <span>MODE <b>OCEAN · AIR · ROAD</b></span>
+        <span>SHEET <b>1 / 1</b></span>
+      </div>
+      <h1 class="hero-h">Every container.<br>Every document.<br><span class="accent">One board.</span></h1>
+      <p class="hero-sub">CargoFlow is freight-forwarding management software for <strong>operations teams at mid-size exporters</strong>. It pulls carrier EDI, terminal events and customs statuses onto a single live board — then drafts the B/L, C/O and commercial invoice straight from the same shipment record. No rekeying. No spreadsheet reconciliation at 7 p.m.</p>
+      <table class="spec-table">
+        <tbody>
+          <tr><th scope="row">Built for</th><td>Export ops managers running 50–800 TEU / month across multiple carriers and brokers</td></tr>
+          <tr><th scope="row">Replaces</th><td>Carrier portals × 12, tracking spreadsheets, Word B/L templates, e-mail status chasing</td></tr>
+          <tr><th scope="row">Connects</th><td>38 carrier EDI feeds · 142 ports & terminals · customs single-windows (KR uni-pass, EU ICS2, US ACE)</td></tr>
+          <tr><th scope="row">Deploys</th><td>Cloud, per-desk licence · live in ~3 weeks incl. carrier mapping and document templates</td></tr>
+        </tbody>
+      </table>
+      <div class="hero-actions">
+        <a class="btn" href="#quote">Open quote form — Box 03 <span class="arr">▸</span></a>
+        <span class="btn-note">Answered by a route desk operator, not a bot</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-map" aria-label="Live route diagram">
+    <div class="map-head">
+      <span><span class="livedot" aria-hidden="true"></span>Live route diagram — snapshot</span>
+      <span class="num" id="mapCount">2,417 boxes in motion</span>
+    </div>
+    <svg class="routemap" viewBox="0 0 660 460" role="img" aria-label="Schematic diagram of active trade-lane routes between ports">
+      <!-- graticule -->
+      <g stroke="#1B3E57" stroke-width="1">
+        <line x1="0" y1="115" x2="660" y2="115"/><line x1="0" y1="230" x2="660" y2="230"/><line x1="0" y1="345" x2="660" y2="345"/>
+        <line x1="132" y1="0" x2="132" y2="460"/><line x1="264" y1="0" x2="264" y2="460"/><line x1="396" y1="0" x2="396" y2="460"/><line x1="528" y1="0" x2="528" y2="460"/>
+      </g>
+      <!-- routes -->
+      <g fill="none" stroke-width="3" stroke-linejoin="round">
+        <!-- Asia–Europe (orange) -->
+        <path class="flow" stroke="#FF4D00" d="M562 96 L516 158 L452 262 L338 300 L252 194 L128 128 L172 76"/>
+        <!-- Transpacific (blue) -->
+        <path class="flow" stroke="#6FA8DC" d="M516 158 L562 96 L618 312" style="animation-duration:3.4s"/>
+        <!-- Atlantic (green) -->
+        <path class="flow" stroke="#57B98A" d="M206 392 L112 226 L128 128" style="animation-duration:4.1s"/>
+      </g>
+      <!-- ports -->
+      <g font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">
+        <g><rect x="556" y="90" width="12" height="12" fill="#FF4D00" stroke="#0E2130" stroke-width="2"/><text x="574" y="94" fill="#EDF2EE">KRPUS</text><text x="574" y="107" fill="#8FA6B5" font-size="9">BUSAN · 412</text></g>
+        <g><rect x="510" y="152" width="12" height="12" fill="#EDF2EE" stroke="#0E2130" stroke-width="2"/><text x="528" y="156" fill="#EDF2EE">CNSHA</text><text x="528" y="169" fill="#8FA6B5" font-size="9">SHANGHAI · 638</text></g>
+        <g><rect x="446" y="256" width="12" height="12" fill="#EDF2EE" stroke="#0E2130" stroke-width="2"/><text x="464" y="260" fill="#EDF2EE">SGSIN</text><text x="464" y="273" fill="#8FA6B5" font-size="9">SINGAPORE · 351</text></g>
+        <g><rect x="332" y="294" width="12" height="12" fill="#EDF2EE" stroke="#0E2130" stroke-width="2"/><text x="350" y="298" fill="#EDF2EE">INNSA</text><text x="350" y="311" fill="#8FA6B5" font-size="9">NHAVA SHEVA · 187</text></g>
+        <g><rect x="246" y="188" width="12" height="12" fill="#8FA6B5" stroke="#0E2130" stroke-width="2"/><text x="264" y="192" fill="#EDF2EE">SUEZ</text><text x="264" y="205" fill="#8FA6B5" font-size="9">TRANSIT</text></g>
+        <g><rect x="122" y="122" width="12" height="12" fill="#FF4D00" stroke="#0E2130" stroke-width="2"/><text x="140" y="126" fill="#EDF2EE">NLRTM</text><text x="140" y="139" fill="#8FA6B5" font-size="9">ROTTERDAM · 296</text></g>
+        <g><rect x="166" y="70" width="12" height="12" fill="#EDF2EE" stroke="#0E2130" stroke-width="2"/><text x="184" y="74" fill="#EDF2EE">DEHAM</text><text x="184" y="87" fill="#8FA6B5" font-size="9">HAMBURG · 204</text></g>
+        <g><rect x="612" y="306" width="12" height="12" fill="#6FA8DC" stroke="#0E2130" stroke-width="2"/><text x="608" y="336" fill="#EDF2EE" text-anchor="end">USLAX</text><text x="608" y="349" fill="#8FA6B5" font-size="9" text-anchor="end">LOS ANGELES · 233</text></g>
+        <g><rect x="200" y="386" width="12" height="12" fill="#57B98A" stroke="#0E2130" stroke-width="2"/><text x="218" y="390" fill="#EDF2EE">BRSSZ</text><text x="218" y="403" fill="#8FA6B5" font-size="9">SANTOS · 96</text></g>
+      </g>
+      <text x="14" y="446" font-family="IBM Plex Mono, monospace" font-size="9" fill="#51728A" letter-spacing="1">SCHEMATIC — NOT TO SCALE · EDGE COUNTS = ACTIVE CONTAINERS ON LANE</text>
+    </svg>
+    <div class="map-legend">
+      <span class="lg-a"><i aria-hidden="true"></i>Asia–Europe</span>
+      <span class="lg-b"><i aria-hidden="true"></i>Transpacific</span>
+      <span class="lg-c"><i aria-hidden="true"></i>Atlantic</span>
+    </div>
+  </div>
+
+  <div class="ledger-strip" aria-label="Operating figures">
+    <div class="ledger-cell"><div class="k">Active containers on board</div><div class="v num">2,417</div></div>
+    <div class="ledger-cell"><div class="k">Avg. B/L draft time</div><div class="v"><em>11 min</em></div></div>
+    <div class="ledger-cell"><div class="k">Demurrage incidents, y/y</div><div class="v"><em>−72%</em></div></div>
+    <div class="ledger-cell"><div class="k">Status e-mails made unnecessary</div><div class="v num">340 / wk</div></div>
+  </div>
+</div>
+
+<!-- ==================== BOX 01 — TRACKING BOARD ==================== -->
+<section class="box" id="tracking" aria-labelledby="h-tracking">
+  <div class="box-head">
+    <div class="box-tag">Box 01</div>
+    <h2 class="box-title" id="h-tracking">Shipment tracking board</h2>
+    <div class="box-meta">SHEET 01 / 04 · SOURCE: CARRIER EDI + AIS + TERMINAL</div>
+  </div>
+
+  <div class="board-wrap">
+    <div class="board-toolbar" role="group" aria-label="Board filters">
+      <button class="f-tab" data-filter="all" aria-pressed="true">All lanes</button>
+      <button class="f-tab" data-filter="fcl" aria-pressed="false">Ocean FCL</button>
+      <button class="f-tab" data-filter="lcl" aria-pressed="false">Ocean LCL</button>
+      <button class="f-tab" data-filter="air" aria-pressed="false">Air</button>
+      <button class="f-tab" data-filter="exc" aria-pressed="false">⚠ Exceptions</button>
+      <div class="sync"><span class="livedot" aria-hidden="true"></span>LAST EDI SYNC <span id="lastSync" class="num">--:--:--</span> UTC</div>
+    </div>
+
+    <div class="tbl-scroll">
+      <table class="board" id="boardTbl">
+        <caption class="sr-only" style="position:absolute;left:-9999px;">Live shipment tracking board. Select a row to view milestones.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Ref</th>
+            <th scope="col">Equipment</th>
+            <th scope="col">Route</th>
+            <th scope="col">Vessel / Flight</th>
+            <th scope="col">Mode</th>
+            <th scope="col">ETD</th>
+            <th scope="col">ETA</th>
+            <th scope="col">Status</th>
+            <th scope="col">D&amp;D risk</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr tabindex="0" data-mode="fcl" data-exc="0" data-ms="4" data-ref="CF-88412" data-next="T/S discharge confirmed SGSIN — awaiting connecting vessel MSC ANNA 428W" data-free="Free time at POD: 7 days combined — starts on discharge">
+            <td class="ref">CF-88412</td><td>MSKU 481207-3 · 40HC</td>
+            <td>KRPUS <span class="route-arrow">▸</span> NLRTM</td><td>MSC ANNA / 428W</td><td>FCL</td>
+            <td class="num">JUN 18</td><td class="num eta">JUL 21</td>
+            <td><span class="chip st-ok">In transit</span></td><td class="risk-lo">LOW</td>
+          </tr>
+          <tr tabindex="0" data-mode="fcl" data-exc="1" data-ms="3" data-ref="CF-88395" data-next="Vessel omitted DEHAM call — re-routed via NLRTM + rail. New ETA confirmed by carrier EDI." data-free="Free time at POD: 4 days — detention exposure if rail slot slips">
+            <td class="ref">CF-88395</td><td>TCLU 902114-8 · 20GP</td>
+            <td>CNSHA <span class="route-arrow">▸</span> DEHAM</td><td>EVER ACE / 112E</td><td>FCL</td>
+            <td class="num">JUN 21</td><td class="num eta">JUL 28 <b style="color:var(--red)">+3d</b></td>
+            <td><span class="chip st-late">Delayed</span></td><td class="risk-hi">HIGH</td>
+          </tr>
+          <tr tabindex="0" data-mode="air" data-exc="1" data-ms="6" data-ref="CF-88401" data-next="US CBP document review — commercial invoice value query. Response drafted, awaiting broker sign-off." data-free="Airline storage free until FRI 18:00 local">
+            <td class="ref">CF-88401</td><td>AWB 180-4471 9902</td>
+            <td>ICN <span class="route-arrow">▸</span> ORD</td><td>KE037</td><td>AIR</td>
+            <td class="num">JUN 29</td><td class="num eta">JUN 30</td>
+            <td><span class="chip st-hold">Customs hold</span></td><td class="risk-md">MED</td>
+          </tr>
+          <tr tabindex="0" data-mode="fcl" data-exc="0" data-ms="3" data-ref="CF-88377" data-next="Reefer telemetry nominal at −18.2°C. Next event: T/S at SGSIN, dwell forecast 1.8 days." data-free="Free time at POD: 10 days (reefer plug incl.)">
+            <td class="ref">CF-88377</td><td>HLXU 771093-1 · 40RF</td>
+            <td>VNSGN <span class="route-arrow">▸</span> USLGB</td><td>ONE APUS / 077E</td><td>FCL</td>
+            <td class="num">JUN 25</td><td class="num eta">JUL 14</td>
+            <td><span class="chip st-ok">In transit</span></td><td class="risk-lo">LOW</td>
+          </tr>
+          <tr tabindex="0" data-mode="lcl" data-exc="1" data-ms="4" data-ref="CF-88369" data-next="Consol box dwelling at T/S hub COLOMBO 4.1 days (fcst 2.0). Co-loader chased, escalation logged." data-free="CFS free time at destination: 5 days">
+            <td class="ref">CF-88369</td><td>LCL consol · 8.4 cbm</td>
+            <td>INNSA <span class="route-arrow">▸</span> GBFXT</td><td>HMM OSLO / 009W</td><td>LCL</td>
+            <td class="num">JUN 15</td><td class="num eta">JUL 24</td>
+            <td><span class="chip st-risk">At risk</span></td><td class="risk-md">MED</td>
+          </tr>
+          <tr tabindex="0" data-mode="fcl" data-exc="0" data-ms="7" data-ref="CF-88354" data-next="POD received and archived. Container returned clean — no D&D charges incurred." data-free="Closed · e-POD on file">
+            <td class="ref">CF-88354</td><td>CMAU 445210-0 · 40HC</td>
+            <td>BRSSZ <span class="route-arrow">▸</span> BEANR</td><td>CMA CGM LYRA / 233N</td><td>FCL</td>
+            <td class="num">MAY 30</td><td class="num eta">JUN 24</td>
+            <td><span class="chip st-done">Delivered</span></td><td class="risk-lo">—</td>
+          </tr>
+          <tr tabindex="0" data-mode="fcl" data-exc="0" data-ms="2" data-ref="CF-88422" data-next="Gate-in confirmed PNC terminal. Loading window THU 04:00–12:00 local. VGM filed." data-free="Origin free time: 3 days remaining">
+            <td class="ref">CF-88422</td><td>MSKU 118904-7 · 40HC</td>
+            <td>KRPUS <span class="route-arrow">▸</span> USLAX</td><td>MAERSK EDMONTON / 419E</td><td>FCL</td>
+            <td class="num">JUL 04</td><td class="num eta">JUL 17</td>
+            <td><span class="chip st-load">Loading</span></td><td class="risk-lo">LOW</td>
+          </tr>
+          <tr tabindex="0" data-mode="air" data-exc="0" data-ms="4" data-ref="CF-88408" data-next="Uplifted on LH778. Arrival SIN 17:40 local — consignee pre-alerted, delivery order issued." data-free="No storage exposure — direct delivery booked">
+            <td class="ref">CF-88408</td><td>AWB 020-8812 3345</td>
+            <td>FRA <span class="route-arrow">▸</span> SIN</td><td>LH778</td><td>AIR</td>
+            <td class="num">JUL 01</td><td class="num eta">JUL 02</td>
+            <td><span class="chip st-ok">In transit</span></td><td class="risk-lo">LOW</td>
+          </tr>
+          <tr tabindex="0" data-mode="fcl" data-exc="0" data-ms="3" data-ref="CF-88390" data-next="Departed CNTAO on schedule. Suez transit slot confirmed JUL 09." data-free="Free time at POD: 7 days combined">
+            <td class="ref">CF-88390</td><td>SEGU 300127-5 · 20GP</td>
+            <td>CNTAO <span class="route-arrow">▸</span> ESVLC</td><td>COSCO PISCES / 064W</td><td>FCL</td>
+            <td class="num">JUN 27</td><td class="num eta">JUL 23</td>
+            <td><span class="chip st-ok">In transit</span></td><td class="risk-lo">LOW</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="detail" id="detailPanel" aria-live="polite">
+      <div class="detail-top">
+        <span class="dref" id="dRef">CF-88412</span>
+        <span>MILESTONE CHAIN — <b>8 EVENTS, CARRIER-CONFIRMED</b></span>
+      </div>
+      <div class="milestones" id="msRow" role="img" aria-label="Shipment milestone progress">
+        <!-- populated by JS -->
+      </div>
+      <div class="detail-foot">
+        <span><b>NEXT ACTION ▸</b> <span id="dNext">—</span></span>
+        <span><b>D&amp;D ▸</b> <span id="dFree">—</span></span>
+      </div>
+    </div>
+
+    <div class="board-caption">
+      <span><b>This is the whole product philosophy:</b> one board your team opens at 08:00 instead of twelve carrier portals.</span>
+      <span>Exceptions surface themselves — <b>you manage the 6%</b>, the board watches the rest.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== BOX 02 — DOCUMENT AUTOMATION ==================== -->
+<section class="box" id="documents" aria-labelledby="h-docs">
+  <div class="box-head">
+    <div class="box-tag">Box 02</div>
+    <h2 class="box-title" id="h-docs">Document automation — B/L · C/O · Invoice</h2>
+    <div class="box-meta">SHEET 02 / 04 · SOURCE: SHIPMENT RECORD → TEMPLATES</div>
+  </div>
+
+  <div class="docs-grid">
+    <div class="docs-left">
+      <p class="docs-intro">Every field below is drafted <strong>from the shipment record you already track in Box 01</strong> — the same container number, the same parties, the same cargo line. Your operator reviews, e-signs, releases. Nothing is typed twice.</p>
+      <p class="doc-note mono"><span class="af-key">FIELD</span>= auto-filled from record · plain fields = operator input or n/a</p>
+
+      <!-- BILL OF LADING facsimile -->
+      <article class="facs" aria-label="Bill of lading draft preview">
+        <div class="facs-head">
+          <span>Bill of Lading — Draft № 3 (Original)</span>
+          <span class="fh-r">B/L NO. CFHQ88412 · GENERATED 07:42 UTC</span>
+        </div>
+        <div class="f-grid">
+          <div class="f-cell af"><span class="fl">2 · Shipper / Exporter</span><span class="fv">HANJIN PRECISION CO., LTD — 88 EXPORT-RO, CHANGWON, KR</span></div>
+          <div class="f-cell af"><span class="fl">3 · Consignee</span><span class="fv">RHEINWERK MASCHINEN GMBH — DUISBURG, DE</span></div>
+          <div class="f-cell af"><span class="fl">4 · Notify party</span><span class="fv">SAME AS CONSIGNEE · +49 203 555 010</span></div>
+          <div class="f-cell af"><span class="fl">5 · Vessel &amp; voyage</span><span class="fv">MSC ANNA / 428W</span></div>
+          <div class="f-cell af"><span class="fl">6 · Port of loading</span><span class="fv">BUSAN, KOREA (KRPUS)</span></div>
+          <div class="f-cell af"><span class="fl">7 · Port of discharge</span><span class="fv">ROTTERDAM, NL (NLRTM)</span></div>
+          <div class="f-cell af"><span class="fl">8 · Container &amp; seal no.</span><span class="fv">MSKU 481207-3 / SEL KR449021 · 1×40HC</span></div>
+          <div class="f-cell"><span class="fl">9 · Freight &amp; charges</span><span class="fv">FREIGHT PREPAID — AS PER QUOTE Q-260614-2291</span></div>
+          <div class="f-cell wide af"><span class="fl">10 · Description of goods</span><span class="fv">418 CTNS — CNC SPINDLE UNITS, HS 8466.93 · G.W. 11,240 KG · 54.2 CBM · "SAID TO CONTAIN" CLAUSE APPLIED</span></div>
+        </div>
+        <div class="facs-foot">
+          <span>CLEAN ON BOARD · 3/3 ORIGINALS · CARRIER TARIFF GOVERNS</span>
+          <span class="sig-line">SIGNATURE — AS AGENT FOR CARRIER</span>
+        </div>
+        <div class="stamp stamp-o" aria-hidden="true"><span>◈ DRAFT ◈</span><b>REVIEW &amp;<br>RELEASE</b><span>CARGOFLOW FMS</span></div>
+      </article>
+
+      <div class="docs-pair">
+        <!-- CERTIFICATE OF ORIGIN facsimile -->
+        <article class="facs" style="margin-top:0" aria-label="Certificate of origin preview">
+          <div class="facs-head"><span>Certificate of Origin</span><span class="fh-r">KCCI E-CERT</span></div>
+          <div class="f-grid" style="grid-template-columns:1fr;">
+            <div class="f-cell af"><span class="fl">1 · Exporter</span><span class="fv">HANJIN PRECISION CO., LTD (KR)</span></div>
+            <div class="f-cell af"><span class="fl">3 · Country of origin</span><span class="fv">REPUBLIC OF KOREA</span></div>
+            <div class="f-cell af"><span class="fl">6 · Marks · HS code</span><span class="fv">HS 8466.93 · 418 CTNS · INV CF-INV-88412</span></div>
+            <div class="f-cell" style="min-height:96px;"><span class="fl">8 · Certification</span><span class="fv" style="color:var(--mut)">CHAMBER E-STAMP APPLIED ON RELEASE</span></div>
+          </div>
+          <div class="stamp" aria-hidden="true"><span>KOREA CCI</span><b>E-STAMPED</b><span>VIA API · 4 SEC</span></div>
+          <div class="facs-foot"><span>FORM K · EN/KR BILINGUAL</span></div>
+        </article>
+
+        <!-- COMMERCIAL INVOICE facsimile -->
+        <article class="facs" style="margin-top:0" aria-label="Commercial invoice preview">
+          <div class="facs-head"><span>Commercial Invoice</span><span class="fh-r">CF-INV-88412</span></div>
+          <table class="f-items">
+            <thead><tr><th>Item / HS</th><th class="r">Qty</th><th class="r">Unit USD</th><th class="r">Amount</th></tr></thead>
+            <tbody>
+              <tr><td>SPINDLE UNIT SP-40 · 8466.93</td><td class="r num">240</td><td class="r num">312.00</td><td class="r num">74,880.00</td></tr>
+              <tr><td>SPINDLE UNIT SP-60 · 8466.93</td><td class="r num">178</td><td class="r num">401.50</td><td class="r num">71,467.00</td></tr>
+              <tr class="total"><td colspan="3">TOTAL — CIF ROTTERDAM · USD</td><td class="r num">146,347.00</td></tr>
+            </tbody>
+          </table>
+          <div class="f-grid" style="grid-template-columns:1fr;">
+            <div class="f-cell af"><span class="fl">Incoterm · payment</span><span class="fv">CIF NLRTM · L/C AT SIGHT — KEB HANA</span></div>
+          </div>
+          <div class="facs-foot"><span>LINE ITEMS ← ERP EXPORT ORDER #EX-5518</span></div>
+        </article>
+      </div>
+    </div>
+
+    <div class="docs-right">
+      <div class="auto-ledger">
+        <h3>Automation ledger — what gets filled, from where</h3>
+        <table class="al-tbl">
+          <thead><tr><th scope="col">Document field</th><th scope="col">Source of truth</th><th scope="col">Mode</th></tr></thead>
+          <tbody>
+            <tr><td>Container &amp; seal numbers</td><td class="src">Carrier EDI (COPRAR/BAPLIE)</td><td class="md">AUTO</td></tr>
+            <tr><td>Parties — shipper / consignee / notify</td><td class="src">Company master + CRM sync</td><td class="md">AUTO</td></tr>
+            <tr><td>Vessel, voyage, POL/POD</td><td class="src">Booking confirmation parse</td><td class="md">AUTO</td></tr>
+            <tr><td>Cargo lines, HS codes, weights</td><td class="src">ERP export order (API/CSV)</td><td class="md">AUTO</td></tr>
+            <tr><td>Freight &amp; charges</td><td class="src">Accepted quote (Box 03)</td><td class="md">AUTO</td></tr>
+            <tr><td>C/O chamber stamp</td><td class="src">KCCI / DCCI e-cert API</td><td class="md">AUTO</td></tr>
+            <tr><td>L/C clauses &amp; special wording</td><td class="src">Operator review</td><td class="md" style="color:var(--amber)">HUMAN</td></tr>
+            <tr><td>Final release &amp; e-signature</td><td class="src">Ops manager — four-eyes rule</td><td class="md" style="color:var(--amber)">HUMAN</td></tr>
+          </tbody>
+        </table>
+        <div class="al-sum">
+          One shipment record becomes the <b>B/L, C/O, commercial invoice and packing list in ~11 minutes</b> — versus 2–4 hours of copy-paste across templates. Amend the record once and every open draft re-versions itself, with a full diff trail.
+          <span class="mono">DRAFT → REVIEW → E-SIGN → RELEASE · EVERY VERSION ARCHIVED 10 YRS · UCP600-AWARE TEMPLATES</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== BOX 03 — QUOTE REQUEST ==================== -->
+<section class="box" id="quote" aria-labelledby="h-quote">
+  <div class="box-head">
+    <div class="box-tag">Box 03</div>
+    <h2 class="box-title" id="h-quote">Quote request — Form CF-104</h2>
+    <div class="box-meta">SHEET 03 / 04 · ROUTED TO: HUMAN RATE DESK</div>
+  </div>
+
+  <div class="quote-grid">
+    <div class="quote-form-wrap">
+      <form class="cf104" id="quoteForm" novalidate>
+        <div class="cf104-head">
+          <span>Booking quote request <b>· CF-104</b></span>
+          <span>FIELDS MARKED <b>*</b> REQUIRED</span>
+        </div>
+        <div class="form-ok" id="formOk" role="status"></div>
+        <div class="fm-grid">
+          <div class="fm-box">
+            <label for="q-co">01 · Company <span class="req" aria-hidden="true">*</span></label>
+            <input type="text" id="q-co" name="company" required autocomplete="organization" placeholder="HANJIN PRECISION CO., LTD">
+          </div>
+          <div class="fm-box">
+            <label for="q-em">02 · Work e-mail <span class="req" aria-hidden="true">*</span></label>
+            <input type="email" id="q-em" name="email" required autocomplete="email" placeholder="ops@yourcompany.com">
+          </div>
+          <div class="fm-box">
+            <label for="q-org">03 · Origin — port / city <span class="req" aria-hidden="true">*</span></label>
+            <input type="text" id="q-org" name="origin" required placeholder="BUSAN (KRPUS)">
+          </div>
+          <div class="fm-box">
+            <label for="q-dst">04 · Destination — port / city <span class="req" aria-hidden="true">*</span></label>
+            <input type="text" id="q-dst" name="destination" required placeholder="ROTTERDAM (NLRTM)">
+          </div>
+          <div class="fm-box">
+            <label for="q-mode">05 · Mode</label>
+            <select id="q-mode" name="mode">
+              <option>OCEAN — FCL</option>
+              <option>OCEAN — LCL</option>
+              <option>AIR</option>
+              <option>ROAD / RAIL</option>
+              <option>MULTIMODAL — ADVISE BEST</option>
+            </select>
+          </div>
+          <div class="fm-box">
+            <label for="q-inc">06 · Incoterm</label>
+            <select id="q-inc" name="incoterm">
+              <option>FOB</option><option>EXW</option><option>CIF</option><option>CFR</option>
+              <option>FCA</option><option>DAP</option><option>DDP</option>
+            </select>
+          </div>
+          <div class="fm-box wide">
+            <label for="q-cargo">07 · Cargo description <span class="req" aria-hidden="true">*</span></label>
+            <input type="text" id="q-cargo" name="cargo" required placeholder="CNC SPINDLE UNITS, PALLETIZED — HS 8466.93 IF KNOWN">
+          </div>
+          <div class="fm-box">
+            <label for="q-wt">08 · Gross weight, kg <span class="req" aria-hidden="true">*</span></label>
+            <input type="number" id="q-wt" name="weight" min="1" required placeholder="11240">
+          </div>
+          <div class="fm-box">
+            <label for="q-vol">09 · Volume, cbm</label>
+            <input type="number" id="q-vol" name="volume" min="0" step="0.1" placeholder="54.2">
+          </div>
+          <div class="fm-box">
+            <label for="q-date">10 · Cargo ready date</label>
+            <input type="date" id="q-date" name="ready">
+          </div>
+          <div class="fm-box">
+            <label for="q-freq">11 · Frequency</label>
+            <select id="q-freq" name="frequency">
+              <option>ONE-OFF SHIPMENT</option>
+              <option>MONTHLY — CONTRACT RATE</option>
+              <option>WEEKLY — CONTRACT RATE</option>
+            </select>
+          </div>
+          <div class="fm-box wide">
+            <span class="grp-label" id="q-req-label">12 · Special requirements</span>
+            <div class="checks" role="group" aria-labelledby="q-req-label">
+              <label><input type="checkbox" name="req" value="reefer"><span class="bx" aria-hidden="true"></span>Reefer</label>
+              <label><input type="checkbox" name="req" value="dg"><span class="bx" aria-hidden="true"></span>DG / Hazmat</label>
+              <label><input type="checkbox" name="req" value="oog"><span class="bx" aria-hidden="true"></span>Oversize / OOG</label>
+              <label><input type="checkbox" name="req" value="customs"><span class="bx" aria-hidden="true"></span>Customs brokerage</label>
+              <label><input type="checkbox" name="req" value="ins"><span class="bx" aria-hidden="true"></span>Cargo insurance</label>
+            </div>
+          </div>
+        </div>
+        <div class="fm-submit">
+          <button type="submit" class="btn">Submit form CF-104 <span class="arr">▸</span></button>
+          <p class="fine">Reviewed by the rate desk — a routed quote with carrier options lands in your inbox within 4 working hours.</p>
+        </div>
+      </form>
+    </div>
+
+    <aside class="quote-side" aria-label="What happens after you submit">
+      <h3>What happens to this form</h3>
+      <table class="sla">
+        <tbody>
+          <tr><td>T+0</td><td><b>Logged &amp; referenced.</b> Your request gets a Q-number and appears in your CargoFlow workspace immediately.</td></tr>
+          <tr><td>T+1h</td><td><b>Lane check.</b> The rate desk validates routing, equipment availability and sailing windows on your lane.</td></tr>
+          <tr><td>T+4h</td><td><b>Quote returned.</b> 2–3 carrier options with transit time, free time and all surcharges itemised — no "subject to" padding.</td></tr>
+          <tr><td>ACCEPT</td><td><b>Straight to Box 01 &amp; 02.</b> Accepted quotes become bookings; charges flow into the B/L and invoice automatically.</td></tr>
+        </tbody>
+      </table>
+      <p class="aside-note">NO ACCOUNT REQUIRED FOR A QUOTE.<br>RATES QUOTED IN USD / EUR / KRW.<br>DG CARGO: IMDG DECLARATION REQUESTED AT BOOKING, NOT AT QUOTE.</p>
+    </aside>
+  </div>
+</section>
+
+<!-- ==================== BOX 04 — SECURITY ==================== -->
+<section class="box" id="security" aria-labelledby="h-sec">
+  <div class="box-head">
+    <div class="box-tag">Box 04</div>
+    <h2 class="box-title" id="h-sec">Security &amp; certifications</h2>
+    <div class="box-meta">SHEET 04 / 04 · AUDITED ANNUALLY</div>
+  </div>
+
+  <div class="sec-grid">
+    <div class="plates">
+      <div class="plate"><span class="rivet-b" aria-hidden="true"></span>
+        <h4>ISO/IEC 27001:2022</h4>
+        <p class="pl-sub">Certified ISMS covering platform, EDI gateways and document vault.</p>
+        <span class="pl-no">CERT № KR-27001-44821</span>
+      </div>
+      <div class="plate"><span class="rivet-b" aria-hidden="true"></span>
+        <h4>SOC 2 Type II</h4>
+        <p class="pl-sub">Annual third-party audit — security, availability, confidentiality. Report under NDA.</p>
+        <span class="pl-no">PERIOD 2025-04 → 2026-03</span>
+      </div>
+      <div class="plate"><span class="rivet-b" aria-hidden="true"></span>
+        <h4>C-TPAT partner</h4>
+        <p class="pl-sub">US CBP supply-chain security program — validated partner status.</p>
+        <span class="pl-no">SVI № CTPAT-7731020</span>
+      </div>
+      <div class="plate"><span class="rivet-b" aria-hidden="true"></span>
+        <h4>AEO-F (EU)</h4>
+        <p class="pl-sub">Authorised Economic Operator — customs simplification &amp; security.</p>
+        <span class="pl-no">№ DE AEOF 118842</span>
+      </div>
+      <div class="plate"><span class="rivet-b" aria-hidden="true"></span>
+        <h4>GDPR · K-PIPA</h4>
+        <p class="pl-sub">EU and Korean data-protection compliance; DPA available for all customers.</p>
+        <span class="pl-no">DPO ON RECORD · EU REP APPOINTED</span>
+      </div>
+      <div class="plate"><span class="rivet-b" aria-hidden="true"></span>
+        <h4>ISPS-aware ops</h4>
+        <p class="pl-sub">Terminal data handling aligned with ISPS port-facility security codes.</p>
+        <span class="pl-no">REVIEWED WITH 142 FACILITIES</span>
+      </div>
+    </div>
+
+    <div class="sec-spec">
+      <p class="lead">Your B/Ls carry <strong>bank-negotiable value</strong> and your rate sheets are commercially sensitive. CargoFlow is built and audited to handle both — the controls below are contractual, not aspirational.</p>
+      <table class="spec2">
+        <tbody>
+          <tr><th scope="row">Encryption</th><td>AES-256 at rest, TLS 1.3 in transit — including all carrier EDI channels. <span class="mono">HSM-BACKED KEY ROTATION / 90 DAYS</span></td></tr>
+          <tr><th scope="row">Access control</th><td>SSO (SAML 2.0, OIDC) + SCIM provisioning. Role-based access down to document field level; four-eyes approval enforced on B/L release.</td></tr>
+          <tr><th scope="row">Audit trail</th><td>Immutable, append-only log of every view, edit and release. <span class="mono">RETAINED 10 YEARS — MATCHES B/L ARCHIVE DUTY</span></td></tr>
+          <tr><th scope="row">Data residency</th><td>Choose your region at contract: EU (Frankfurt), US (Oregon) or KR (Seoul). Documents never leave the selected region.</td></tr>
+          <tr><th scope="row">Continuity</th><td>RPO 15 min / RTO 4 h, cross-zone replication. Read-only board mode stays up during maintenance windows.</td></tr>
+          <tr><th scope="row">Testing</th><td>Independent penetration test twice yearly; findings and remediation summary available to customers on request.</td></tr>
+          <tr><th scope="row">Subprocessors</th><td>Published list, 30-day advance change notice, DPA flow-down on every subprocessor.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== FOOTER ==================== -->
+<footer class="site">
+  <div class="foot-grid">
+    <div class="foot-cell">
+      <div class="foot-logo">Cargo<span>Flow</span></div>
+      <p>FREIGHT-FORWARDING MANAGEMENT SYSTEM.<br>SEOUL · ROTTERDAM · SINGAPORE.<br>OPS@CARGOFLOW.IO · +82 2 555 0140</p>
+    </div>
+    <div class="foot-cell">
+      <h5>Document index</h5>
+      <ul>
+        <li><a href="#tracking">Box 01 — Tracking board</a></li>
+        <li><a href="#documents">Box 02 — Doc automation</a></li>
+        <li><a href="#quote">Box 03 — Quote request</a></li>
+        <li><a href="#security">Box 04 — Security</a></li>
+      </ul>
+    </div>
+    <div class="foot-cell">
+      <h5>For operators</h5>
+      <ul>
+        <li><a href="#quote">Rate desk</a></li>
+        <li><a href="#security">DPA &amp; SOC 2 report</a></li>
+        <li><a href="#documents">Template library</a></li>
+        <li><a href="#top">Carrier EDI list</a></li>
+      </ul>
+    </div>
+    <div class="foot-cell">
+      <h5>Registry</h5>
+      <ul>
+        <li>CARGOFLOW CO., LTD</li>
+        <li>BRN 220-88-01455</li>
+        <li>KIFFA / FIATA MEMBER</li>
+        <li>© 2026 — ALL RIGHTS RESERVED</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-end">
+    <span><b>END OF DOCUMENT</b> · CF-FMS-2026 · SHEET 1 OF 1</span>
+    <span>CHECKED BY ▸ OPS · APPROVED BY ▸ ROUTE DESK</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- UTC clock + sync stamp ---------- */
+  var clockEl = document.getElementById("utcClock");
+  var syncEl = document.getElementById("lastSync");
+  function two(n){ return (n<10?"0":"")+n; }
+  function utcStr(d){ return two(d.getUTCHours())+":"+two(d.getUTCMinutes())+":"+two(d.getUTCSeconds()); }
+  function tickClock(){ clockEl.textContent = utcStr(new Date()); }
+  tickClock();
+  setInterval(tickClock, 1000);
+  function stampSync(){ syncEl.textContent = utcStr(new Date()); }
+  stampSync();
+
+  /* ---------- board: filter tabs ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".f-tab"));
+  var rows = Array.prototype.slice.call(document.querySelectorAll("#boardTbl tbody tr"));
+  tabs.forEach(function(tab){
+    tab.addEventListener("click", function(){
+      tabs.forEach(function(t){ t.setAttribute("aria-pressed", t===tab ? "true" : "false"); });
+      var f = tab.getAttribute("data-filter");
+      rows.forEach(function(r){
+        var show =
+          f === "all" ||
+          (f === "exc" && r.getAttribute("data-exc") === "1") ||
+          r.getAttribute("data-mode") === f;
+        r.style.display = show ? "" : "none";
+      });
+    });
+  });
+
+  /* ---------- board: row select → milestone detail ---------- */
+  var MS = ["BOOKED","GATE-IN","LOADED","DEPARTED","T/S","ARRIVED","CUSTOMS","DELIVERED"];
+  var msRow = document.getElementById("msRow");
+  var dRef = document.getElementById("dRef");
+  var dNext = document.getElementById("dNext");
+  var dFree = document.getElementById("dFree");
+  function selectRow(row){
+    rows.forEach(function(r){ r.setAttribute("aria-selected", r===row ? "true" : "false"); });
+    var prog = parseInt(row.getAttribute("data-ms"), 10);
+    dRef.textContent = row.getAttribute("data-ref");
+    dNext.textContent = row.getAttribute("data-next");
+    dFree.textContent = row.getAttribute("data-free");
+    msRow.innerHTML = "";
+    MS.forEach(function(label, i){
+      var cell = document.createElement("div");
+      cell.className = "ms" + (i < prog ? " done" : (i === prog ? " now" : ""));
+      var bar = document.createElement("div");
+      bar.className = "bar";
+      cell.appendChild(bar);
+      cell.appendChild(document.createTextNode(label));
+      msRow.appendChild(cell);
+    });
+    msRow.setAttribute("aria-label",
+      row.getAttribute("data-ref") + " progress: " + MS[Math.min(prog,7)] +
+      (prog >= 7 ? " complete" : " in progress") + ".");
+  }
+  rows.forEach(function(r){
+    r.addEventListener("click", function(){ selectRow(r); });
+    r.addEventListener("keydown", function(e){
+      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); selectRow(r); }
+    });
+  });
+  selectRow(rows[0]);
+
+  /* ---------- board: simulated EDI feed ---------- */
+  setInterval(function(){
+    stampSync();
+    if(reduceMotion) return;
+    var visible = rows.filter(function(r){ return r.style.display !== "none"; });
+    if(!visible.length) return;
+    var cell = visible[Math.floor(Math.random()*visible.length)].querySelector(".eta");
+    if(!cell) return;
+    cell.classList.remove("eta-flash");
+    void cell.offsetWidth; /* restart animation */
+    cell.classList.add("eta-flash");
+  }, 7000);
+
+  /* ---------- quote form ---------- */
+  var form = document.getElementById("quoteForm");
+  var okBox = document.getElementById("formOk");
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var bad = [];
+    Array.prototype.slice.call(form.querySelectorAll("[required]")).forEach(function(f){
+      f.classList.remove("field-err");
+      if(!f.value.trim() || (f.type === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.value))){
+        f.classList.add("field-err");
+        bad.push(f);
+      }
+    });
+    if(bad.length){
+      okBox.classList.remove("show");
+      bad[0].focus();
+      return;
+    }
+    var d = new Date();
+    var ref = "Q-" + String(d.getUTCFullYear()).slice(2) + two(d.getUTCMonth()+1) + two(d.getUTCDate()) +
+              "-" + Math.floor(1000 + Math.random()*9000);
+    okBox.innerHTML = "REQUEST LOGGED · REF <b>" + ref + "</b> · " +
+      "Route desk notified at " + utcStr(d) + " UTC — expect carrier options within 4 working hours. " +
+      "A copy of this form has been sent to your e-mail.";
+    okBox.classList.add("show");
+    form.reset();
+    okBox.scrollIntoView({behavior: reduceMotion ? "auto" : "smooth", block: "center"});
+  });
+})();
+</script>
+</body>
+</html>

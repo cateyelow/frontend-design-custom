@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>데이터광장 — 미리내광역시 공공데이터 포털</title>
+<meta name="description" content="미리내광역시 공공데이터 포털 데이터광장. 4,812건의 시정 데이터 색인, 인기 데이터 순위, 이달의 데이터 스토리, 즉시 발급 API 키.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;600;700;800&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   데이터광장 — 시정 데이터 관보 (print-economic broadsheet)
+   paper #F9EBDC · ink #292018 · color-as-data 범주 6색
+   모서리 0 · 그림자 0 · 괘선과 숫자 밀도가 구조
+   ============================================================ */
+:root{
+  --paper:#F9EBDC;
+  --paper-hi:#FFF7EA;      /* 입력면·박스 내부 */
+  --wheat:#F0DCC0;         /* 행 하이라이트·보조면 */
+  --ink:#292018;
+  --ink-soft:rgba(41,32,24,.66);
+  --ink-faint:rgba(41,32,24,.42);
+  --rule:rgba(41,32,24,.26);
+  --rule-soft:rgba(41,32,24,.14);
+  --claret:#990F3D;        /* 인구·복지 + 리드 강조 */
+  --oxford:#0F5499;        /* 교통 + 링크 */
+  --teal:#0D7680;          /* 환경 */
+  --mustard:#A66300;       /* 경제·상권 */
+  --persim:#BE3B14;        /* 안전 */
+  --violet:#6A4C93;        /* 문화·관광 */
+  --moss:#5A7327;          /* 도시·주택 */
+  --mono:'IBM Plex Mono','IBM Plex Sans KR',monospace;
+  --sans:'IBM Plex Sans KR',sans-serif;
+  --serif:'Hahmlet',serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.62;
+  word-break:keep-all;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--claret);color:var(--paper)}
+a{color:var(--oxford)}
+a:hover{color:var(--claret)}
+:focus-visible{outline:2px solid var(--oxford);outline-offset:2px}
+button,input,select,textarea{font:inherit;color:inherit}
+
+/* 종이 결 (paper grain) */
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:60;
+  opacity:.05;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:var(--paper);padding:12px 18px;z-index:100;font-family:var(--mono);font-size:13px}
+.skip:focus{left:0}
+
+/* 지면(sheet) — 인쇄 지면처럼 좌우 재단선 */
+.sheet{max-width:1360px;margin:0 auto;padding:0 32px;position:relative}
+@media(min-width:1424px){
+  .sheet::before,.sheet::after{content:"";position:absolute;top:0;bottom:0;width:1px;background:var(--rule-soft)}
+  .sheet::before{left:0}.sheet::after{right:0}
+}
+
+/* ── A0. 데이터 티커 ─────────────────────────── */
+.ticker{background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:12px;letter-spacing:.02em}
+.ticker-in{max-width:1360px;margin:0 auto;padding:9px 32px;display:flex;gap:0;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.ticker-in::-webkit-scrollbar{display:none}
+.tick{display:inline-flex;align-items:center;gap:7px;padding:0 16px;border-right:1px solid rgba(249,235,220,.28)}
+.tick:first-child{padding-left:0}
+.tick:last-child{border-right:0}
+.tick b{font-weight:600;color:#F4C95D}
+.tick .up{color:#7FC08B}
+.live-dot{width:7px;height:7px;background:#E4573D;display:inline-block;animation:pulse 2.2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.live-dot{animation:none}}
+
+/* ── A1. 마스트헤드 ─────────────────────────── */
+.mast{padding:26px 0 0}
+.mast-grid{display:grid;grid-template-columns:minmax(190px,1fr) minmax(auto,620px) minmax(190px,1fr);gap:22px;align-items:stretch}
+.ear{border:1px solid var(--rule);padding:12px 14px;font-family:var(--mono);font-size:11.5px;line-height:1.7;color:var(--ink-soft);align-self:center}
+.ear dt{color:var(--ink-faint);float:left;margin-right:8px}
+.ear dd{overflow:hidden}
+.ear .num{color:var(--ink);font-weight:600}
+.ear .good{color:var(--teal);font-weight:600}
+.ear .warn{color:var(--persim);font-weight:600}
+.nameplate{text-align:center;padding:2px 0 6px}
+.np-top{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--ink-faint);margin-bottom:8px}
+.nameplate h1{
+  font-family:var(--serif);font-weight:800;
+  font-size:clamp(2.6rem,5.4vw,4.35rem);
+  line-height:1.04;letter-spacing:-.015em;
+}
+.nameplate h1 .plaza-dot{color:var(--claret)}
+.np-sub{margin-top:10px;padding:7px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:12px;color:var(--ink-soft);display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.np-sub b{font-weight:600;color:var(--ink)}
+.mast-rule{height:3px;background:var(--ink);margin-top:16px;transform-origin:left}
+.mast-rule + .mast-rule-thin{height:1px;background:var(--ink);margin-top:2px;transform-origin:left}
+.rule-anim{animation:ruleIn .9s cubic-bezier(.19,.8,.22,1) .15s both}
+@keyframes ruleIn{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.rule-anim{animation:none}}
+
+/* ── A2. 지면 목차 내비 ─────────────────────── */
+.nav{border-bottom:1px solid var(--ink)}
+.nav ul{list-style:none;display:flex;flex-wrap:wrap}
+.nav li{border-right:1px solid var(--rule-soft)}
+.nav li:first-child{border-left:1px solid var(--rule-soft)}
+.nav a{
+  display:flex;align-items:center;gap:9px;min-height:46px;padding:4px 20px;
+  text-decoration:none;color:var(--ink);font-weight:600;font-size:13.5px;
+}
+.nav a .folio{font-family:var(--mono);font-size:10.5px;font-weight:500;color:var(--paper);background:var(--ink);padding:1px 5px}
+.nav a:hover{background:var(--ink);color:var(--paper)}
+.nav a:hover .folio{background:var(--paper);color:var(--ink)}
+.nav .nav-meta{margin-left:auto;display:flex;align-items:center;font-family:var(--mono);font-size:11.5px;color:var(--ink-faint);padding:0 4px}
+
+/* ── 공통 섹션 헤더 ─────────────────────────── */
+section{padding:34px 0 44px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-top:3px solid var(--ink);padding-top:12px;margin-bottom:6px;flex-wrap:wrap}
+.sec-head::before{content:"";display:none}
+.kicker{
+  font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.08em;
+  background:var(--ink);color:var(--paper);padding:3px 8px;transform:translateY(-2px);
+}
+.kicker.k-claret{background:var(--claret)}
+.kicker.k-oxford{background:var(--oxford)}
+.kicker.k-teal{background:var(--teal)}
+.sec-head h2{font-family:var(--serif);font-weight:700;font-size:clamp(1.5rem,2.6vw,2.05rem);line-height:1.15;letter-spacing:-.01em}
+.sec-meta{margin-left:auto;font-family:var(--mono);font-size:11.5px;color:var(--ink-faint)}
+.sec-lede{color:var(--ink-soft);font-size:14px;max-width:70ch;margin-bottom:20px}
+
+/* ── B1. 데이터 색인 (검색대) ────────────────── */
+.search-desk{border:2px solid var(--ink);background:var(--paper-hi);padding:18px;margin:14px 0 18px}
+.search-row{display:flex;gap:12px;flex-wrap:wrap}
+.search-field{flex:1 1 380px;position:relative}
+.search-field label{
+  position:absolute;top:-9px;left:12px;background:var(--paper-hi);padding:0 7px;
+  font-family:var(--mono);font-size:11px;color:var(--ink-soft);
+}
+.search-field input{
+  width:100%;height:64px;border:1.5px solid var(--ink);background:transparent;
+  padding:0 18px;font-size:17px;font-family:var(--sans);border-radius:0;
+}
+.search-field input::placeholder{color:var(--ink-faint);font-family:var(--mono);font-size:14px}
+.search-field input:focus{outline:2px solid var(--oxford);outline-offset:-1px}
+.sort-field{position:relative;flex:0 0 auto}
+.sort-field label{position:absolute;top:-9px;left:12px;background:var(--paper-hi);padding:0 7px;font-family:var(--mono);font-size:11px;color:var(--ink-soft)}
+.sort-field select{
+  height:64px;min-width:168px;border:1.5px solid var(--ink);background:transparent;
+  padding:0 40px 0 16px;font-size:14.5px;appearance:none;border-radius:0;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23292018' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 15px center;
+}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{
+  display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 15px;
+  border:1.5px solid var(--ink);background:transparent;cursor:pointer;
+  font-family:var(--mono);font-size:12.5px;font-weight:500;border-radius:0;color:var(--ink);
+}
+.chip .sw{width:10px;height:10px;background:var(--sw,var(--ink));display:inline-block;flex:none}
+.chip .cnt{color:var(--ink-faint);font-size:11px}
+.chip:hover{background:var(--wheat)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.chip[aria-pressed="true"] .cnt{color:rgba(249,235,220,.6)}
+.chip[aria-pressed="true"] .sw{outline:1.5px solid var(--paper);outline-offset:1px}
+
+.idx-status{
+  display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;
+  font-family:var(--mono);font-size:12px;color:var(--ink-soft);
+  border-bottom:3px double var(--ink);padding:6px 2px 8px;
+}
+.idx-status strong{font-size:15px;color:var(--claret)}
+.idx-status .reset-btn{
+  margin-left:auto;border:1px solid var(--rule);background:transparent;cursor:pointer;
+  font-family:var(--mono);font-size:11.5px;padding:8px 12px;min-height:36px;border-radius:0;color:var(--ink-soft);
+}
+.idx-status .reset-btn:hover{background:var(--ink);color:var(--paper)}
+
+table.idx{width:100%;border-collapse:collapse}
+table.idx th{
+  text-align:left;font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.05em;
+  color:var(--ink-soft);padding:10px 10px 8px 2px;border-bottom:1px solid var(--ink);
+}
+table.idx th.t-num{text-align:right;padding-right:2px}
+table.idx td{padding:13px 10px 13px 2px;border-bottom:1px solid var(--rule-soft);vertical-align:top}
+table.idx tbody tr:hover{background:var(--wheat);box-shadow:inset 3px 0 0 var(--row-c,var(--ink))}
+.ds-title{font-weight:600;font-size:15px;line-height:1.4}
+.ds-desc{font-size:12.5px;color:var(--ink-soft);margin-top:2px;line-height:1.55}
+.cat-tag{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:12px;white-space:nowrap;color:var(--ink)}
+.cat-tag i{width:10px;height:10px;background:var(--sw);flex:none}
+.fmt{display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:500;border:1px solid var(--rule);padding:1px 6px;margin:1px 3px 1px 0;color:var(--ink-soft);white-space:nowrap}
+td.c-upd{font-family:var(--mono);font-size:12.5px;color:var(--ink-soft);white-space:nowrap}
+td.c-upd .rt{color:var(--teal);font-weight:600}
+td.c-dl{font-family:var(--mono);font-size:13.5px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:500}
+.idx-empty{padding:44px 10px;text-align:center;color:var(--ink-soft);font-size:14px}
+.idx-empty .glyph{font-family:var(--serif);font-size:28px;display:block;margin-bottom:8px;color:var(--ink-faint)}
+.idx-foot{font-family:var(--mono);font-size:11px;color:var(--ink-faint);padding-top:10px;border-top:1px solid var(--ink);margin-top:-1px}
+
+/* ── B2/B3. 스프레드: 스토리 + 랭킹 ──────────── */
+.spread{display:grid;grid-template-columns:1.85fr 1fr;gap:0}
+.spread > .col-l{padding-right:34px}
+.spread > .col-r{border-left:1px solid var(--rule);padding-left:34px}
+
+/* 스토리 (B3) */
+.story-kicker{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.story-kicker .vol{font-family:var(--mono);font-size:11.5px;color:var(--ink-faint)}
+.story h3{
+  font-family:var(--serif);font-weight:800;letter-spacing:-.02em;
+  font-size:clamp(1.7rem,3.1vw,2.6rem);line-height:1.22;margin-bottom:12px;
+}
+.story .dek{font-size:16px;line-height:1.72;color:var(--ink-soft);border-left:3px solid var(--claret);padding-left:14px;margin-bottom:14px}
+.byline{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:8px 2px;margin-bottom:20px}
+.byline b{font-weight:600;color:var(--ink)}
+
+.figure{border:1px solid var(--ink);background:var(--paper-hi);padding:16px 16px 12px;margin-bottom:18px}
+.figure h4{font-family:var(--sans);font-weight:700;font-size:14px;margin-bottom:2px}
+.figure .fig-sub{font-family:var(--mono);font-size:11px;color:var(--ink-faint);margin-bottom:10px}
+.figure svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px;margin:8px 0 2px;color:var(--ink-soft)}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.legend .l-wknd i{border-color:var(--claret)}
+.legend .l-wkdy i{border-top-style:dashed;border-color:var(--oxford)}
+.fig-src{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);border-top:1px solid var(--rule-soft);padding-top:8px;margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.fig-src a{color:var(--oxford)}
+.chart-line{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.7s cubic-bezier(.4,0,.2,1) .5s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.chart-fade{opacity:0;animation:chartFade .8s ease 1.5s forwards}
+@keyframes chartFade{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .chart-line{animation:none;stroke-dashoffset:0}
+  .chart-fade{animation:none;opacity:1}
+}
+
+.stat-row{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--ink);margin-bottom:20px}
+.stat-cell{padding:12px 14px;border-right:1px solid var(--rule-soft)}
+.stat-cell:last-child{border-right:0}
+.stat-cell .v{font-family:var(--mono);font-weight:600;font-size:clamp(1.05rem,1.6vw,1.4rem);font-variant-numeric:tabular-nums;line-height:1.2}
+.stat-cell .v.up{color:var(--claret)}
+.stat-cell .k{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);margin-top:3px;line-height:1.5}
+
+.story-body{column-count:2;column-gap:32px;column-rule:1px solid var(--rule-soft);text-align:justify;font-size:14.5px;line-height:1.78}
+.story-body p{margin-bottom:14px;break-inside:avoid-column}
+.story-body .lead-in{font-weight:700;font-family:var(--mono);font-size:13px;color:var(--claret)}
+.inline-figure{break-inside:avoid-column;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);padding:12px 0 10px;margin:4px 0 16px}
+.inline-figure h5{font-size:12.5px;font-weight:700;margin-bottom:8px;font-family:var(--sans)}
+.bar-row{display:grid;grid-template-columns:44px 1fr 62px;align-items:center;gap:10px;margin-bottom:7px;font-family:var(--mono);font-size:11.5px}
+.bar-row .bl{color:var(--ink-soft)}
+.bar-row .bar{height:12px;background:var(--oxford)}
+.bar-row.hl .bar{background:var(--claret)}
+.bar-row .bv{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-soft)}
+.bar-row.hl .bv,.bar-row.hl .bl{color:var(--claret);font-weight:600}
+
+.story-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;border-top:3px double var(--ink);padding-top:16px;align-items:center}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:48px;padding:10px 22px;border:2px solid var(--ink);background:var(--ink);
+  color:var(--paper);font-weight:600;font-size:14px;cursor:pointer;text-decoration:none;border-radius:0;
+}
+.btn:hover{background:var(--claret);border-color:var(--claret);color:var(--paper)}
+.btn:active{transform:translate(1px,1px)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--paper)}
+.btn .m{font-family:var(--mono);font-size:11px;font-weight:500;opacity:.75}
+.archive{margin-top:22px}
+.archive h4{font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:var(--ink-faint);border-bottom:1px solid var(--ink);padding-bottom:6px;margin-bottom:4px;font-weight:600}
+.archive ol{list-style:none}
+.archive li{border-bottom:1px solid var(--rule-soft)}
+.archive a{display:flex;gap:12px;align-items:baseline;padding:11px 2px;text-decoration:none;color:var(--ink);min-height:44px}
+.archive a:hover{background:var(--wheat)}
+.archive .no{font-family:var(--mono);font-size:11px;color:var(--ink-faint);flex:none;width:44px}
+.archive .t{font-weight:600;font-size:13.5px;font-family:var(--serif)}
+.archive .cat-mini{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);white-space:nowrap}
+
+/* 랭킹 (B2) */
+.rank-head{display:flex;align-items:baseline;gap:10px;border-top:3px solid var(--claret);padding-top:10px;margin-bottom:4px}
+.rank-head h3{font-family:var(--serif);font-weight:700;font-size:1.35rem}
+.rank-head .m{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--ink-faint)}
+.rank{list-style:none;counter-reset:rk}
+.rank li{border-bottom:1px solid var(--rule-soft)}
+.rank .row{display:grid;grid-template-columns:40px 1fr auto;gap:6px 12px;padding:12px 2px;align-items:center}
+.rank .no{
+  font-family:var(--mono);font-weight:600;font-size:22px;line-height:1;
+  color:var(--ink-faint);font-variant-numeric:tabular-nums;
+}
+.rank li:nth-child(-n+3) .no{color:var(--claret)}
+.rank .name{font-weight:600;font-size:13.5px;line-height:1.4}
+.rank .sub{grid-column:2;display:flex;gap:10px;align-items:center;font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);flex-wrap:wrap}
+.rank .dlc{font-family:var(--mono);font-size:13px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rank .delta{grid-column:3;text-align:right;font-family:var(--mono);font-size:10.5px;white-space:nowrap}
+.delta.up{color:var(--teal)}
+.delta.dn{color:var(--persim)}
+.delta.same{color:var(--ink-faint)}
+.rank .spark{grid-column:2/4;margin-top:2px}
+.rank .spark svg{display:block;width:100%;max-width:220px;height:24px}
+.rank .story-flag{font-family:var(--mono);font-size:9.5px;background:var(--claret);color:var(--paper);padding:1px 5px;font-weight:600}
+.rank-foot{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);padding:10px 2px;border-top:1px solid var(--ink)}
+
+.today-box{border:2px solid var(--ink);margin-top:26px}
+.today-box h4{background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.06em;padding:7px 12px}
+.today-box table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:12px}
+.today-box td{padding:9px 12px;border-bottom:1px solid var(--rule-soft)}
+.today-box tr:last-child td{border-bottom:0}
+.today-box td.v{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;font-size:13px}
+.today-box td.v .u{font-weight:400;color:var(--ink-faint);font-size:10.5px}
+
+/* ── B4. API 발급 ────────────────────────────── */
+.api-grid{display:grid;grid-template-columns:1fr 440px;gap:36px;align-items:start}
+.api-grid > *{min-width:0}
+.steps{list-style:none;counter-reset:st;border-top:1px solid var(--ink)}
+.steps li{counter-increment:st;display:flex;gap:16px;padding:14px 2px;border-bottom:1px solid var(--rule-soft);align-items:baseline}
+.steps li::before{
+  content:counter(st,decimal-leading-zero);font-family:var(--mono);font-weight:600;
+  font-size:15px;color:var(--claret);flex:none;
+}
+.steps b{font-weight:700}
+.steps .d{color:var(--ink-soft);font-size:13.5px}
+.code{
+  background:var(--ink);color:#EFE3D0;font-family:var(--mono);font-size:12.5px;line-height:1.75;
+  padding:16px 18px;overflow-x:auto;margin:18px 0;
+}
+.code .cm{color:rgba(239,227,208,.45)}
+.code .st{color:#8FCDBB}
+.code .fl{color:#F4C95D}
+.code .kw{color:#E8927C}
+.quota{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+.quota th{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.05em;color:var(--ink-soft);text-align:left;padding:8px 10px 6px 2px;border-bottom:1px solid var(--ink)}
+.quota td{padding:9px 10px 9px 2px;border-bottom:1px solid var(--rule-soft)}
+.quota td.n{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:600}
+.quota .note{font-family:var(--mono);font-size:10.5px;color:var(--ink-faint)}
+
+/* 쿠폰형 신청서 */
+.coupon{border:2px dashed var(--ink);padding:6px;position:relative}
+.coupon::before{content:"✂";position:absolute;top:-13px;left:22px;background:var(--paper);padding:0 6px;font-size:15px;color:var(--ink-soft)}
+.coupon-in{border:1px solid var(--rule);padding:22px 22px 24px;background:var(--paper-hi)}
+.coupon-in h3{font-family:var(--serif);font-weight:700;font-size:1.3rem;margin-bottom:2px}
+.coupon-in .coupon-sub{font-family:var(--mono);font-size:11px;color:var(--ink-faint);margin-bottom:18px}
+.f-row{margin-bottom:16px}
+.f-row label{display:block;font-family:var(--mono);font-size:11.5px;font-weight:600;letter-spacing:.04em;margin-bottom:6px}
+.f-row label .req{color:var(--claret)}
+.f-row input[type=text],.f-row input[type=email],.f-row select,.f-row textarea{
+  width:100%;border:1.5px solid var(--ink);background:var(--paper);padding:12px 14px;
+  font-size:14.5px;border-radius:0;min-height:50px;
+}
+.f-row textarea{min-height:92px;resize:vertical;line-height:1.6}
+.f-row select{
+  appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23292018' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;
+}
+.f-row input:focus,.f-row select:focus,.f-row textarea:focus{outline:2px solid var(--oxford);outline-offset:-1px}
+.f-err{display:none;font-family:var(--mono);font-size:11px;color:var(--claret);margin-top:5px}
+.f-row.invalid .f-err{display:block}
+.f-row.invalid input,.f-row.invalid textarea,.f-row.invalid select{border-color:var(--claret)}
+.agree{display:flex;gap:10px;align-items:flex-start;margin:4px 0 18px;padding:12px;border:1px solid var(--rule);background:var(--paper)}
+.agree input{width:20px;height:20px;accent-color:var(--claret);flex:none;margin-top:2px;cursor:pointer}
+.agree label{font-size:12.5px;color:var(--ink-soft);line-height:1.6;cursor:pointer}
+.agree.invalid{border-color:var(--claret)}
+.coupon .btn{width:100%;min-height:56px;font-size:15.5px}
+.key-out{display:none;margin-top:18px;border:2px solid var(--teal);background:var(--paper)}
+.key-out.show{display:block}
+.key-out h4{background:var(--teal);color:var(--paper);font-family:var(--mono);font-size:11.5px;font-weight:600;padding:6px 12px;letter-spacing:.05em}
+.key-out .key-body{padding:14px}
+.key-line{display:flex;gap:8px;align-items:stretch}
+.key-line code{
+  flex:1;font-family:var(--mono);font-size:14px;font-weight:600;letter-spacing:.03em;
+  border:1.5px solid var(--ink);padding:11px 12px;background:var(--paper-hi);
+  overflow-x:auto;white-space:nowrap;
+}
+.copy-btn{border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);font-family:var(--mono);font-size:12px;font-weight:600;padding:0 16px;cursor:pointer;min-width:64px;border-radius:0}
+.copy-btn:hover{background:var(--teal);border-color:var(--teal)}
+.key-note{font-size:12px;color:var(--ink-soft);margin-top:10px;line-height:1.65}
+.key-note b{color:var(--teal)}
+
+/* ── 안내 광고 스트립 ────────────────────────── */
+.classified{border-top:3px double var(--ink);border-bottom:3px double var(--ink);padding:16px 0;margin-bottom:0}
+.classified-in{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.classified .tag{font-family:var(--mono);font-size:10.5px;font-weight:600;border:1px solid var(--ink);padding:3px 8px;flex:none;letter-spacing:.08em}
+.classified p{font-size:13.5px;color:var(--ink-soft)}
+.classified p b{color:var(--ink)}
+.classified a{margin-left:auto;font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--oxford);text-decoration:none;border-bottom:1.5px solid var(--oxford);padding:10px 0;white-space:nowrap}
+.classified a:hover{color:var(--claret);border-color:var(--claret)}
+
+/* ── B5. 콜로폰 ──────────────────────────────── */
+.colophon{padding:30px 0 40px;font-size:12.5px;color:var(--ink-soft)}
+.colo-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:30px;padding-bottom:22px}
+.colo-grid h4{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--ink);border-bottom:1px solid var(--ink);padding-bottom:6px;margin-bottom:10px}
+.colo-grid ul{list-style:none;line-height:2.05}
+.colo-grid a{color:var(--ink-soft);text-decoration:none;border-bottom:1px solid var(--rule)}
+.colo-grid a:hover{color:var(--claret);border-color:var(--claret)}
+.colo-name{font-family:var(--serif);font-weight:800;font-size:1.5rem;color:var(--ink);line-height:1.2;margin-bottom:8px}
+.colo-name .plaza-dot{color:var(--claret)}
+.license{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--rule);padding:7px 10px;font-family:var(--mono);font-size:10.5px;margin-top:10px}
+.license i{width:9px;height:9px;background:var(--teal);flex:none}
+.colo-end{
+  border-top:1px solid var(--ink);padding-top:12px;display:flex;gap:16px;flex-wrap:wrap;
+  font-family:var(--mono);font-size:10.5px;color:var(--ink-faint);
+}
+.colo-end .fin{margin-left:auto}
+
+/* ── 반응형 ─────────────────────────────────── */
+@media(max-width:1100px){
+  .mast-grid{grid-template-columns:1fr;gap:14px}
+  .nameplate{order:-1}
+  .ear{display:flex;gap:24px;flex-wrap:wrap}
+  .ear dl{display:flex;gap:6px}
+  .spread{grid-template-columns:1fr}
+  .spread > .col-l{padding-right:0}
+  .spread > .col-r{border-left:0;padding-left:0;margin-top:38px;border-top:3px solid var(--claret);padding-top:18px}
+  .rank-head{border-top:0;padding-top:0}
+  .api-grid{grid-template-columns:1fr}
+  .colo-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:760px){
+  body{font-size:14.5px}
+  .sheet{padding:0 18px}
+  .ticker-in{padding:9px 18px}
+  section{padding:28px 0 36px}
+  .story-body{column-count:1}
+  .stat-row{grid-template-columns:1fr 1fr}
+  .stat-cell:nth-child(2){border-right:0}
+  .stat-cell:nth-child(-n+2){border-bottom:1px solid var(--rule-soft)}
+  .nav a{padding:4px 13px;font-size:12.5px}
+  .nav .nav-meta{display:none}
+  /* 색인 테이블 → 적층 카드 */
+  table.idx thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  table.idx,table.idx tbody,table.idx tr,table.idx td{display:block}
+  table.idx tr{
+    display:grid;grid-template-columns:1fr auto;grid-template-areas:"title title" "cat dl" "fmt upd";
+    gap:4px 12px;padding:14px 2px;border-bottom:1px solid var(--rule-soft);
+  }
+  table.idx td{border-bottom:0;padding:0}
+  td.c-title{grid-area:title}
+  td.c-cat{grid-area:cat;align-self:center}
+  td.c-fmt{grid-area:fmt}
+  td.c-upd{grid-area:upd;text-align:right}
+  td.c-upd::before{content:"갱신 ";color:var(--ink-faint)}
+  td.c-dl{grid-area:dl;align-self:center}
+  td.c-dl::after{content:" ↓";color:var(--ink-faint)}
+  .colo-grid{grid-template-columns:1fr;gap:22px}
+  .classified a{margin-left:0}
+}
+@media(max-width:480px){
+  .search-field input{height:58px;font-size:16px}
+  .sort-field{flex:1 1 100%}
+  .sort-field select{width:100%}
+  .coupon-in{padding:16px 14px 18px}
+  .np-sub{font-size:10.5px;gap:8px}
+  .stat-row{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#index">본문(데이터 색인)으로 건너뛰기</a>
+
+<!-- A0. 데이터 티커 -->
+<div class="ticker" role="region" aria-label="실시간 포털 현황 티커">
+  <div class="ticker-in">
+    <span class="tick"><span class="live-dot" aria-hidden="true"></span> LIVE 07.02 09:40 조판</span>
+    <span class="tick">오늘 API 호출 <b>1,284,930</b></span>
+    <span class="tick">등록 데이터셋 <b>4,812</b> <span class="up">▲21/주</span></span>
+    <span class="tick">발급 API 키 누적 <b>18,940</b></span>
+    <span class="tick">09:40 대기질 측정 갱신</span>
+    <span class="tick">09:12 버스 위치 갱신</span>
+    <span class="tick">08:55 주차면 현황 갱신</span>
+    <span class="tick">07:00 인구·세대 월간 확정치 반영</span>
+  </div>
+</div>
+
+<div class="sheet">
+
+  <!-- A1. 마스트헤드 -->
+  <header class="mast">
+    <div class="mast-grid">
+      <dl class="ear" aria-label="발행 정보">
+        <div><dt>지령</dt><dd class="num">제147호</dd></div>
+        <div><dt>발행일</dt><dd>2026년 7월 2일 수요일</dd></div>
+        <div><dt>발행처</dt><dd>미리내광역시 데이터담당관</dd></div>
+        <div><dt>구독료</dt><dd class="good">무료 · 전 시민 공개</dd></div>
+      </dl>
+      <div class="nameplate">
+        <p class="np-top">DATA PLAZA — MIRINAE METROPOLITAN CITY OPEN DATA</p>
+        <h1>데이터광장<span class="plaza-dot">.</span></h1>
+        <p class="np-sub">
+          <span>미리내광역시 공공데이터 포털</span>
+          <span aria-hidden="true">◆</span>
+          <span><b>data.mirinae.go.kr</b></span>
+          <span aria-hidden="true">◆</span>
+          <span>시민 · 언론 · 시빅 개발자의 공용 자료실</span>
+        </p>
+      </div>
+      <dl class="ear" aria-label="오늘의 도시 지표">
+        <div><dt>초미세먼지</dt><dd><span class="num">11㎍/㎥</span> <span class="good">좋음</span></dd></div>
+        <div><dt>한낮 기온</dt><dd><span class="num">31.2℃</span> <span class="warn">폭염주의</span></dd></div>
+        <div><dt>공공자전거</dt><dd>가동 <span class="num">92.4%</span></dd></div>
+        <div><dt>대중교통</dt><dd>정시율 <span class="num">96.1%</span></dd></div>
+      </dl>
+    </div>
+    <div class="mast-rule rule-anim" aria-hidden="true"></div>
+    <div class="mast-rule-thin rule-anim" aria-hidden="true"></div>
+  </header>
+
+  <!-- A2. 지면 목차 -->
+  <nav class="nav" aria-label="지면 목차">
+    <ul>
+      <li><a href="#index"><span class="folio">B1</span>데이터 색인</a></li>
+      <li><a href="#top10"><span class="folio">B2</span>인기 데이터</a></li>
+      <li><a href="#story"><span class="folio">B3</span>이달의 데이터 스토리</a></li>
+      <li><a href="#api"><span class="folio">B4</span>API 발급</a></li>
+      <li><a href="#colophon"><span class="folio">B5</span>이용 안내</a></li>
+      <li class="nav-meta" aria-hidden="true">매일 05:00 전량 재색인 · 공공누리 제1유형</li>
+    </ul>
+  </nav>
+
+  <main id="main">
+
+    <!-- B1. 데이터 색인 -->
+    <section id="index" aria-labelledby="index-h">
+      <header class="sec-head">
+        <span class="kicker">B1 · 색인</span>
+        <h2 id="index-h">데이터 색인</h2>
+        <span class="sec-meta">등록 4,812건 · 아래는 이번 호 공개 색인 18건</span>
+      </header>
+      <p class="sec-lede">제목·설명·분류로 찾아보십시오. 분류 활자색은 지면 전체에서 동일한 의미로 쓰입니다 — 색이 곧 범례입니다.</p>
+
+      <div class="search-desk">
+        <div class="search-row">
+          <div class="search-field">
+            <label for="q">검색어</label>
+            <input type="search" id="q" placeholder="예: 버스, 미세먼지, 상권, 인구 …" autocomplete="off">
+          </div>
+          <div class="sort-field">
+            <label for="sort">정렬</label>
+            <select id="sort">
+              <option value="dl">다운로드순</option>
+              <option value="new">최신 갱신순</option>
+              <option value="ga">가나다순</option>
+            </select>
+          </div>
+        </div>
+        <div class="chips" id="chips" role="group" aria-label="분류 필터"></div>
+      </div>
+
+      <div class="idx-status">
+        <span id="count" aria-live="polite"><strong>18</strong>건 표시</span>
+        <span id="cond">분류: 전체</span>
+        <button type="button" class="reset-btn" id="reset">조건 지우기 ⌫</button>
+      </div>
+
+      <table class="idx">
+        <thead>
+          <tr>
+            <th scope="col">데이터셋</th>
+            <th scope="col">분류</th>
+            <th scope="col">형식</th>
+            <th scope="col">갱신</th>
+            <th scope="col" class="t-num">다운로드</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <noscript><p class="idx-empty">색인 검색에는 자바스크립트가 필요합니다. 전체 목록은 데이터담당관(대표전화 120)에서 인쇄본으로 받아볼 수 있습니다.</p></noscript>
+      <p class="idx-foot">다운로드 수는 최근 30일 집계 · ‘실시간’ 표기는 API 원천 데이터 · 전체 4,812건 색인은 <a href="#api">API</a>로 열람 가능</p>
+    </section>
+
+    <!-- B2 + B3. 스프레드 -->
+    <section aria-label="이달의 데이터 스토리와 인기 데이터" style="padding-top:0">
+      <div class="spread">
+
+        <!-- B3. 이달의 데이터 스토리 -->
+        <article class="col-l story" id="story" aria-labelledby="story-h">
+          <div class="story-kicker">
+            <span class="kicker k-claret">B3 · 이달의 데이터 스토리</span>
+            <span class="vol">2026년 7월호 — 매월 첫 수요일 게재</span>
+          </div>
+          <h3 id="story-h">밤 11시, 미리내는 아직 퇴근하지 못했다</h3>
+          <p class="dek">심야버스 6개 노선의 6월 승하차 기록 180,720건을 정류장 단위로 다시 셌다. 도시의 밤은 유흥이 아니라 노동의 시간표를 따라 움직이고 있었다.</p>
+          <p class="byline">
+            <span>글 · 데이터분석팀 <b>한서린</b> 주무관</span>
+            <span>그래픽 · <b>데이터광장 편집실</b></span>
+            <span>검증 · 원자료 대조 완료</span>
+          </p>
+
+          <figure class="figure">
+            <h4>시간대별 심야버스 승차 인원 — 2026년 6월</h4>
+            <p class="fig-sub">단위: 승차 건 · 밤 22시 → 새벽 5시 · 평일(월–목) 대 주말(금–토) 하루 평균</p>
+            <svg viewBox="0 0 660 300" role="img" aria-label="꺾은선 그래프. 주말 승차는 밤 11시에 13,800건으로 최고점을 찍고 새벽까지 완만히 감소한다. 평일 승차는 밤 11시 12,400건 이후 빠르게 줄었다가 새벽 5시에 첫차 수요로 다시 상승한다.">
+              <g stroke="rgba(41,32,24,.18)" stroke-width="1">
+                <line x1="60" y1="30" x2="620" y2="30"/>
+                <line x1="60" y1="110" x2="620" y2="110"/>
+                <line x1="60" y1="190" x2="620" y2="190"/>
+              </g>
+              <line x1="60" y1="270" x2="620" y2="270" stroke="#292018" stroke-width="1.5"/>
+              <g font-family="IBM Plex Mono, monospace" font-size="10" fill="rgba(41,32,24,.5)">
+                <text x="52" y="34" text-anchor="end">1.5만</text>
+                <text x="52" y="114" text-anchor="end">1만</text>
+                <text x="52" y="194" text-anchor="end">5천</text>
+                <text x="52" y="274" text-anchor="end">0</text>
+                <text x="60" y="290" text-anchor="middle">22시</text>
+                <text x="140" y="290" text-anchor="middle">23시</text>
+                <text x="220" y="290" text-anchor="middle">0시</text>
+                <text x="300" y="290" text-anchor="middle">1시</text>
+                <text x="380" y="290" text-anchor="middle">2시</text>
+                <text x="460" y="290" text-anchor="middle">3시</text>
+                <text x="540" y="290" text-anchor="middle">4시</text>
+                <text x="620" y="290" text-anchor="middle">5시</text>
+              </g>
+              <polyline class="chart-fade" points="60,113.2 140,71.6 220,140.4 300,196.4 380,207.6 460,226.8 540,215.6 620,170.8"
+                fill="none" stroke="#0F5499" stroke-width="2" stroke-dasharray="6 5" stroke-linejoin="round"/>
+              <polyline class="chart-line" pathLength="1" points="60,127.6 140,49.2 220,79.6 300,130.8 380,167.6 460,220.4 540,225.2 620,206"
+                fill="none" stroke="#990F3D" stroke-width="2.5" stroke-linejoin="round"/>
+              <g fill="#990F3D">
+                <circle cx="60" cy="127.6" r="3"/><circle cx="140" cy="49.2" r="4"/><circle cx="220" cy="79.6" r="3"/>
+                <circle cx="300" cy="130.8" r="3"/><circle cx="380" cy="167.6" r="3"/><circle cx="460" cy="220.4" r="3"/>
+                <circle cx="540" cy="225.2" r="3"/><circle cx="620" cy="206" r="3"/>
+              </g>
+              <g font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#990F3D" font-weight="600">
+                <line x1="140" y1="44" x2="140" y2="24" stroke="#990F3D" stroke-width="1"/>
+                <text x="148" y="22">최고점 — 주말 23시 13,800건</text>
+              </g>
+            </svg>
+            <div class="legend" aria-hidden="true">
+              <span class="l-wknd"><i></i>주말(금·토)</span>
+              <span class="l-wkdy"><i></i>평일(월–목)</span>
+            </div>
+            <p class="fig-src">자료: 미리내광역시 버스운송사업조합 「심야버스(올빼미) 정류장별 승하차」 2026.06 · CSV 4.2MB · <a href="#index">이 데이터 색인에서 보기</a></p>
+          </figure>
+
+          <div class="stat-row" role="list" aria-label="핵심 수치">
+            <div class="stat-cell" role="listitem"><p class="v">180,720<span style="font-size:.6em">건</span></p><p class="k">6월 심야버스 총 승차</p></div>
+            <div class="stat-cell" role="listitem"><p class="v up">+23.4%</p><p class="k">전년 동월 대비 증가</p></div>
+            <div class="stat-cell" role="listitem"><p class="v">23시</p><p class="k">승차 최다 시간대</p></div>
+            <div class="stat-cell" role="listitem"><p class="v">12,404<span style="font-size:.6em">건</span></p><p class="k">최다 승차 — 달빛로터리 정류장</p></div>
+          </div>
+
+          <div class="story-body">
+            <p><span class="lead-in">[분석]</span> 통념은 이렇다 — 심야버스는 술자리가 파한 사람들을 실어 나른다. 데이터는 절반만 동의한다. 주말 승차가 23시에 정점(13,800건)을 찍는 것은 사실이지만, 평일 곡선의 모양이 더 많은 것을 말한다. 평일 밤 11시의 승차 12,400건 가운데 41%는 병원·물류센터·방송가가 밀집한 세 개 권역의 정류장에서 발생했다. 교대 근무의 퇴근길이다.</p>
+            <p>새벽 5시 구간도 눈여겨볼 만하다. 평일 곡선은 새벽 3시(2,700건)를 바닥으로 5시에 6,200건까지 되올라간다. 첫차보다 이른 출근 — 청소·경비·조리 노동이 도시를 깨우는 시간이 심야버스 좌석에 그대로 찍혀 있다.</p>
+            <div class="inline-figure">
+              <h5>노선별 6월 승차 (건)</h5>
+              <div class="bar-row hl"><span class="bl">N1</span><div class="bar" style="width:100%"></div><span class="bv">42,310</span></div>
+              <div class="bar-row"><span class="bl">N2</span><div class="bar" style="width:84.8%"></div><span class="bv">35,870</span></div>
+              <div class="bar-row"><span class="bl">N3</span><div class="bar" style="width:73.8%"></div><span class="bv">31,240</span></div>
+              <div class="bar-row"><span class="bl">N4</span><div class="bar" style="width:67.4%"></div><span class="bv">28,530</span></div>
+              <div class="bar-row"><span class="bl">N5</span><div class="bar" style="width:57%"></div><span class="bv">24,110</span></div>
+              <div class="bar-row"><span class="bl">N6</span><div class="bar" style="width:44.1%"></div><span class="bv">18,660</span></div>
+            </div>
+            <p>노선별로는 달빛로터리–은하대교를 잇는 N1이 42,310건으로 압도적이다. 흥미로운 것은 꼴찌 N6(18,660건)다. 절대량은 적지만 전년 대비 증가율은 61%로 여섯 노선 중 가장 가파르다. N6이 지나는 남부 산업단지의 야간 조업 확대와 시기가 겹친다.</p>
+            <p>시 교통정책과는 이 데이터를 근거로 9월부터 N1 증차와 N6 막차 연장을 검토하고 있다. 검증하고 싶다면 원자료가 열려 있다 — 아래 색인에서 CSV를 내려받거나, API 키를 발급받아 직접 다시 세어 보시라. 이 기사의 계산 코드도 함께 공개되어 있다.</p>
+          </div>
+
+          <div class="story-cta">
+            <a class="btn" href="#api">이 데이터로 직접 분석하기 <span class="m">API 즉시 발급 →</span></a>
+            <a class="btn ghost" href="#index">원자료 CSV 색인 보기</a>
+          </div>
+
+          <div class="archive">
+            <h4>지난 호 데이터 스토리</h4>
+            <ol>
+              <li><a href="#story"><span class="no">6월호</span><span class="t">폭염 지도 — 무더위쉼터 508곳은 충분한가</span><span class="cat-mini">안전 · 환경</span></a></li>
+              <li><a href="#story"><span class="no">5월호</span><span class="t">어린이보호구역 312곳, 사고는 정말 줄었나</span><span class="cat-mini">안전 · 교통</span></a></li>
+              <li><a href="#story"><span class="no">4월호</span><span class="t">카드매출로 본 골목상권 — 회복은 균등하지 않았다</span><span class="cat-mini">경제·상권</span></a></li>
+            </ol>
+          </div>
+        </article>
+
+        <!-- B2. 인기 데이터 -->
+        <aside class="col-r" id="top10" aria-labelledby="top10-h">
+          <div class="rank-head">
+            <span class="kicker k-claret" style="transform:none">B2</span>
+            <h3 id="top10-h">인기 데이터 TOP 10</h3>
+            <span class="m">최근 30일 다운로드</span>
+          </div>
+          <ol class="rank">
+            <li>
+              <div class="row">
+                <span class="no">1</span>
+                <span class="name"><span class="cat-tag" style="--sw:#0F5499"><i></i></span>시내버스 실시간 위치 정보</span>
+                <span class="dlc">48,214</span>
+                <span class="sub">교통 · API/JSON</span>
+                <span class="delta up">▲2 지난달 3위</span>
+                <span class="spark" aria-hidden="true"><svg viewBox="0 0 90 24" preserveAspectRatio="none"><polyline points="2,22 14.3,17.6 26.6,18.7 38.9,13.1 51.1,9.8 63.4,10.9 75.7,6.4 88,2" fill="none" stroke="#0F5499" stroke-width="1.5"/></svg></span>
+              </div>
+            </li>
+            <li>
+              <div class="row">
+                <span class="no">2</span>
+                <span class="name"><span class="cat-tag" style="--sw:#0D7680"><i></i></span>대기질 측정소별 실시간 농도</span>
+                <span class="dlc">41,807</span>
+                <span class="sub">환경 · API/JSON</span>
+                <span class="delta same">— 변동 없음</span>
+                <span class="spark" aria-hidden="true"><svg viewBox="0 0 90 24" preserveAspectRatio="none"><polyline points="2,14 14.3,11 26.6,12.5 38.9,9.5 51.1,11 63.4,12 75.7,10.5 88,11.5" fill="none" stroke="#0D7680" stroke-width="1.5"/></svg></span>
+              </div>
+            </li>
+            <li>
+              <div class="row">
+                <span class="no">3</span>
+                <span class="name"><span class="cat-tag" style="--sw:#990F3D"><i></i></span>주민등록 인구·세대 통계(행정동별)</span>
+                <span class="dlc">33,592</span>
+                <span class="sub">인구·복지 · CSV/XLSX</span>
+                <span class="delta up">▲1 지난달 4위</span>
+                <span class="spark" aria-hidden="true"><svg viewBox="0 0 90 24" preserveAspectRatio="none"><polyline points="2,18 14.3,17 26.6,15.5 38.9,15.8 51.1,13 63.4,12 75.7,10 88,8" fill="none" stroke="#990F3D" stroke-width="1.5"/></svg></span>
+              </div>
+            </li>
+            <li>
+              <div class="row">
+                <span class="no">4</span>
+                <span class="name"><span class="cat-tag" style="--sw:#0F5499"><i></i></span>공영주차장 실시간 주차면 현황</span>
+                <span class="dlc">29,441</span>
+                <span class="sub">교통 · API/JSON</span>
+                <span class="delta dn">▼2 지난달 2위</span>
+              </div>
+            </li>
+            <li>
+              <div class="row">
+                <span class="no">5</span>
+                <span class="name"><span class="cat-tag" style="--sw:#A66300"><i></i></span>소상공인 상권 매출 추정(블록별)</span>
+                <span class="dlc">24,166</span>
+                <span class="sub">경제·상권 · CSV</span>
+                <span class="delta up">▲3 지난달 8위</span>
+              </div>
+            </li>
+            <li>
+              <div class="row">
+                <span class="no">6</span>
+                <span class="name"><span class="cat-tag" style="--sw:#0F5499"><i></i></span>심야버스(올빼미) 정류장별 승하차 <span class="story-flag">이달의 스토리</span></span>
+                <span class="dlc">21,038</span>
+                <span class="sub">교통 · CSV</span>
+                <span class="delta up">▲5 지난달 11위</span>
+              </div>
+            </li>
+            <li>
+              <div class="row">
+                <span class="no">7</span>
+                <span class="name"><span class="cat-tag" style="--sw:#0D7680"><i></i></span>전기차 충전소 위치·상태</span>
+                <span class="dlc">18,772</span>
+                <span class="sub">환경 · API/CSV</span>
+                <span class="delta dn">▼1 지난달 6위</span>
+              </div>
+            </li>
+            <li>
+              <div class="row">
+                <span class="no">8</span>
+                <span class="name"><span class="cat-tag" style="--sw:#BE3B14"><i></i></span>방범용 CCTV 설치 위치</span>
+                <span class="dlc">15,203</span>
+                <span class="sub">안전 · CSV</span>
+                <span class="delta dn">▼1 지난달 7위</span>
+              </div>
+            </li>
+            <li>
+              <div class="row">
+                <span class="no">9</span>
+                <span class="name"><span class="cat-tag" style="--sw:#5A7327"><i></i></span>도시공원·녹지 현황</span>
+                <span class="dlc">12,911</span>
+                <span class="sub">도시·주택 · CSV/SHP</span>
+                <span class="delta up">▲2 지난달 11위</span>
+              </div>
+            </li>
+            <li>
+              <div class="row">
+                <span class="no">10</span>
+                <span class="name"><span class="cat-tag" style="--sw:#6A4C93"><i></i></span>축제·행사 정보</span>
+                <span class="dlc">11,486</span>
+                <span class="sub">문화·관광 · API/JSON</span>
+                <span class="delta dn">▼2 지난달 8위</span>
+              </div>
+            </li>
+          </ol>
+          <p class="rank-foot">집계: 2026.06.02 – 07.01 · 순위 변동은 전월 대비</p>
+
+          <div class="today-box" aria-labelledby="today-h">
+            <h4 id="today-h">오늘의 수치 — 07.02 09:40 기준</h4>
+            <table>
+              <tr><td>등록 데이터셋</td><td class="v">4,812 <span class="u">건</span></td></tr>
+              <tr><td>이번 주 신규 공개</td><td class="v">21 <span class="u">건</span></td></tr>
+              <tr><td>오늘 API 호출</td><td class="v">1,284,930 <span class="u">회</span></td></tr>
+              <tr><td>발급된 API 키 누적</td><td class="v">18,940 <span class="u">개</span></td></tr>
+              <tr><td>시민 데이터 개방 요청 처리 중</td><td class="v">37 <span class="u">건</span></td></tr>
+            </table>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- B4. API 발급 -->
+    <section id="api" aria-labelledby="api-h">
+      <header class="sec-head">
+        <span class="kicker k-teal">B4 · 개발자 창구</span>
+        <h2 id="api-h">API 키, 이 자리에서 바로 발급됩니다</h2>
+        <span class="sec-meta">심사 없음 · 무료 · 4,812건 전 데이터셋 공통 키</span>
+      </header>
+      <p class="sec-lede">회원가입도, 공문도, 기다림도 없습니다. 신청서 한 장을 쓰면 키가 즉시 인쇄됩니다. 기자와 연구자는 소속 유형만 고르면 호출 한도가 자동 상향됩니다.</p>
+
+      <div class="api-grid">
+        <div>
+          <ol class="steps">
+            <li><div><b>신청서 작성</b> — <span class="d">이름·이메일·활용 목적. 1분이면 충분합니다.</span></div></li>
+            <li><div><b>즉시 발급</b> — <span class="d">심사 절차가 없습니다. 키는 화면과 이메일로 동시에 전달됩니다.</span></div></li>
+            <li><div><b>호출</b> — <span class="d">요청 헤더에 키를 넣으면 끝. 응답은 JSON, 인코딩은 UTF-8.</span></div></li>
+          </ol>
+
+          <pre class="code" tabindex="0" aria-label="API 호출 예시 코드"><code><span class="cm"># 예시 — 심야버스 N1 노선 실시간 위치</span>
+curl <span class="st">"https://data.mirinae.go.kr/api/v2/bus/positions?route=N1"</span> \
+  <span class="fl">-H</span> <span class="st">"X-Data-Plaza-Key: MRN-XXXX-XXXX-XXXX"</span>
+
+<span class="cm"># 응답 (200 OK)</span>
+{ <span class="kw">"route"</span>: <span class="st">"N1"</span>, <span class="kw">"vehicles"</span>: 14, <span class="kw">"updated"</span>: <span class="st">"2026-07-02T09:40:12+09:00"</span> }</code></pre>
+
+          <table class="quota">
+            <thead>
+              <tr><th scope="col">이용 구분</th><th scope="col">호출 한도</th><th scope="col">비고</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>일반 (시민·개발자·기업)</td><td class="n">10,000회 / 일</td><td class="note">즉시 발급</td></tr>
+              <tr><td>언론·미디어</td><td class="n">100,000회 / 일</td><td class="note">소속 유형 선택 시 자동 상향</td></tr>
+              <tr><td>학생·연구</td><td class="n">100,000회 / 일</td><td class="note">소속 유형 선택 시 자동 상향</td></tr>
+              <tr><td>공공기관</td><td class="n">무제한</td><td class="note">기관 간 협약 병행</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <form class="coupon" id="api-form" novalidate>
+          <div class="coupon-in">
+            <h3>API 키 발급 신청서</h3>
+            <p class="coupon-sub">양식 제147-B4호 · 오려 쓰는 대신 그 자리에서 발급됩니다</p>
+
+            <div class="f-row" id="fr-name">
+              <label for="f-name">성명 또는 단체명 <span class="req">*</span></label>
+              <input type="text" id="f-name" name="name" autocomplete="name" required>
+              <p class="f-err" id="err-name">성명 또는 단체명을 적어 주십시오.</p>
+            </div>
+
+            <div class="f-row" id="fr-email">
+              <label for="f-email">이메일 <span class="req">*</span></label>
+              <input type="email" id="f-email" name="email" autocomplete="email" placeholder="키 사본이 이 주소로 발송됩니다" required>
+              <p class="f-err" id="err-email">올바른 이메일 주소가 필요합니다.</p>
+            </div>
+
+            <div class="f-row" id="fr-type">
+              <label for="f-type">소속 유형</label>
+              <select id="f-type" name="type">
+                <option value="citizen">시민</option>
+                <option value="press">언론·미디어</option>
+                <option value="dev">개발자·기업</option>
+                <option value="research">학생·연구</option>
+                <option value="gov">공공기관</option>
+              </select>
+            </div>
+
+            <div class="f-row" id="fr-purpose">
+              <label for="f-purpose">활용 목적 <span class="req">*</span></label>
+              <textarea id="f-purpose" name="purpose" placeholder="예: 우리 동네 버스 도착 알림 앱, 상권 데이터 기사 작성 …" required></textarea>
+              <p class="f-err" id="err-purpose">활용 목적을 한 줄이라도 남겨 주십시오 — 개방 정책 통계에만 쓰입니다.</p>
+            </div>
+
+            <div class="agree" id="fr-agree">
+              <input type="checkbox" id="f-agree">
+              <label for="f-agree">공공누리 제1유형(출처 표시) 조건과 <a href="#colophon">운영정책</a>을 확인했습니다. 키를 타인에게 양도하지 않습니다. <span class="req">*</span></label>
+            </div>
+            <p class="f-err" id="err-agree" style="margin:-10px 0 14px">이용 조건 확인에 동의해야 발급됩니다.</p>
+
+            <button type="submit" class="btn">API 키 발급받기 <span class="m">즉시 발급</span></button>
+
+            <div class="key-out" id="key-out" role="status" aria-live="polite">
+              <h4>발급 완료 — 제147호 지면에서 발급된 키</h4>
+              <div class="key-body">
+                <div class="key-line">
+                  <code id="key-code">MRN-…</code>
+                  <button type="button" class="copy-btn" id="copy-key">복사</button>
+                </div>
+                <p class="key-note" id="key-note"></p>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 안내 광고 스트립 -->
+    <div class="classified sheet-inner">
+      <div class="classified-in">
+        <span class="tag">알림</span>
+        <p><b>찾는 데이터가 없습니까?</b> 데이터 개방 요청은 접수 후 평균 14일 안에 회신됩니다. 지난달 시민 요청으로 <b>주택 침수 이력(동별)</b> 등 6건이 새로 개방되었습니다.</p>
+        <a href="#colophon">개방 요청 접수처 안내 →</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- B5. 콜로폰 -->
+  <footer class="colophon" id="colophon" aria-label="발행 정보와 이용 안내">
+    <div class="colo-grid">
+      <div>
+        <p class="colo-name">데이터광장<span class="plaza-dot">.</span></p>
+        <ul>
+          <li>발행처 — 미리내광역시 데이터담당관</li>
+          <li>주소 — 미리내광역시 은하구 광장로 1 시청 7층</li>
+          <li>데이터 문의 — data@mirinae.go.kr · 대표전화 120</li>
+        </ul>
+        <p class="license"><i aria-hidden="true"></i>공공누리 제1유형 — 출처 표시 후 자유 이용 (상업적 이용 포함)</p>
+      </div>
+      <div>
+        <h4>이용 안내</h4>
+        <ul>
+          <li><a href="#api">API 이용약관 · 호출 한도</a></li>
+          <li><a href="#colophon">개인정보처리방침</a></li>
+          <li><a href="#colophon">데이터 개방 요청 접수처</a></li>
+          <li><a href="#colophon">오류 신고 · 품질 개선 제안</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>지면 다시 보기</h4>
+        <ul>
+          <li><a href="#index">B1 — 데이터 색인</a></li>
+          <li><a href="#top10">B2 — 인기 데이터 TOP 10</a></li>
+          <li><a href="#story">B3 — 이달의 데이터 스토리</a></li>
+          <li><a href="#api">B4 — API 발급 창구</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="colo-end">
+      <span>ⓒ 2026 미리내광역시 — 본 지면의 모든 수치는 원자료와 함께 공개됩니다</span>
+      <span>마지막 조판 2026.07.02 09:40</span>
+      <span class="fin">데이터광장 제147호 — 끝. B5</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ── 분류 체계 (color-as-data) ── */
+  var CATS = {
+    all:     {label:"전체",      color:"#292018"},
+    transit: {label:"교통",      color:"#0F5499"},
+    env:     {label:"환경",      color:"#0D7680"},
+    pop:     {label:"인구·복지", color:"#990F3D"},
+    econ:    {label:"경제·상권", color:"#A66300"},
+    safe:    {label:"안전",      color:"#BE3B14"},
+    culture: {label:"문화·관광", color:"#6A4C93"},
+    city:    {label:"도시·주택", color:"#5A7327"}
+  };
+
+  /* ── 공개 색인 18건 ── */
+  var DATA = [
+    {t:"시내버스 실시간 위치 정보", c:"transit", f:["API","JSON"], u:"실시간", d:48214, s:"전 노선 차량 GPS 좌표·차내 혼잡도. 30초 주기 갱신."},
+    {t:"대기질 측정소별 실시간 농도", c:"env", f:["API","JSON"], u:"실시간", d:41807, s:"시내 26개 측정소의 PM2.5·PM10·오존. 1시간 확정치 별도 제공."},
+    {t:"주민등록 인구·세대 통계(행정동별)", c:"pop", f:["CSV","XLSX"], u:"2026-07-01", d:33592, s:"동별 연령·성별 인구와 세대 구성. 2010년부터 월 단위 시계열."},
+    {t:"공영주차장 실시간 주차면 현황", c:"transit", f:["API","JSON"], u:"실시간", d:29441, s:"공영주차장 214곳의 총면수·잔여면수·요금 정보."},
+    {t:"소상공인 상권 매출 추정(블록별)", c:"econ", f:["CSV"], u:"2026-06-28", d:24166, s:"카드매출 기반 블록 단위 추정 매출. 업종 대분류 12종."},
+    {t:"심야버스(올빼미) 정류장별 승하차", c:"transit", f:["CSV"], u:"2026-07-01", d:21038, s:"N1–N6 노선 정류장·시간대별 승하차 집계. 이달의 데이터 스토리 원자료."},
+    {t:"전기차 충전소 위치·상태", c:"env", f:["API","CSV"], u:"실시간", d:18772, s:"급속·완속 구분, 사용 가능 여부, 운영 주체 포함."},
+    {t:"방범용 CCTV 설치 위치", c:"safe", f:["CSV"], u:"2026-06-20", d:15203, s:"설치 좌표·촬영 방향·관리 부서. 개인정보 비식별 처리."},
+    {t:"도시공원·녹지 현황", c:"city", f:["CSV","SHP"], u:"2026-06-15", d:12911, s:"공원 경계 도형과 면적·시설물 목록. GIS 활용 가능."},
+    {t:"축제·행사 정보", c:"culture", f:["API","JSON"], u:"2026-07-02", d:11486, s:"시·구 주최 행사 일정과 장소, 유·무료 구분."},
+    {t:"무더위쉼터 위치·운영 정보", c:"safe", f:["CSV","JSON"], u:"2026-07-01", d:9874, s:"쉼터 508곳의 냉방 여부·수용 인원·야간 개방 여부."},
+    {t:"공공자전거 '미리미리' 대여 이력", c:"transit", f:["CSV"], u:"2026-06-30", d:9312, s:"대여소 간 이동 기록 월 단위 전량. 비식별 처리."},
+    {t:"어린이보호구역 지정 현황", c:"safe", f:["CSV"], u:"2026-06-11", d:7645, s:"보호구역 312곳의 지정 사유·단속 장비·통학로 정보."},
+    {t:"공공도서관 장서·대출 통계", c:"culture", f:["CSV","XLSX"], u:"2026-06-25", d:6420, s:"도서관별 장서 수·대출 순위·이용자 연령 분포."},
+    {t:"생활 소음 민원 발생 현황", c:"env", f:["CSV"], u:"2026-06-27", d:5118, s:"소음 민원 접수 위치·유형·처리 결과. 공사장·층간 구분."},
+    {t:"건축 인허가 현황", c:"city", f:["CSV"], u:"2026-06-30", d:4977, s:"허가·착공·사용승인 단계별 건수와 용도 지역."},
+    {t:"국공립 어린이집 현황", c:"pop", f:["CSV"], u:"2026-06-18", d:4213, s:"정원·현원·대기 인원, 평가 등급 포함."},
+    {t:"전통시장·상점가 현황", c:"econ", f:["CSV","JSON"], u:"2026-05-30", d:3864, s:"시장 43곳의 점포 수·주력 품목·주차 정보."}
+  ];
+
+  var state = {q:"", cat:"all", sort:"dl"};
+  var $q = document.getElementById("q");
+  var $sort = document.getElementById("sort");
+  var $rows = document.getElementById("rows");
+  var $count = document.getElementById("count");
+  var $cond = document.getElementById("cond");
+  var $chips = document.getElementById("chips");
+
+  function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  function fmtN(n){return n.toLocaleString("ko-KR");}
+
+  /* 분류 칩 생성 */
+  Object.keys(CATS).forEach(function(key){
+    var n = key==="all" ? DATA.length : DATA.filter(function(x){return x.c===key}).length;
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "chip";
+    b.setAttribute("data-cat", key);
+    b.setAttribute("aria-pressed", key==="all" ? "true" : "false");
+    b.style.setProperty("--sw", CATS[key].color);
+    b.innerHTML = (key==="all" ? "" : '<span class="sw" aria-hidden="true"></span>') +
+      esc(CATS[key].label) + ' <span class="cnt">' + n + '</span>';
+    b.addEventListener("click", function(){
+      state.cat = key;
+      $chips.querySelectorAll(".chip").forEach(function(c){
+        c.setAttribute("aria-pressed", c.getAttribute("data-cat")===key ? "true":"false");
+      });
+      render();
+    });
+    $chips.appendChild(b);
+  });
+
+  function filtered(){
+    var q = state.q.trim().toLowerCase();
+    var list = DATA.filter(function(x){
+      if(state.cat!=="all" && x.c!==state.cat) return false;
+      if(!q) return true;
+      var hay = (x.t+" "+x.s+" "+CATS[x.c].label).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+    if(state.sort==="dl") list.sort(function(a,b){return b.d-a.d});
+    else if(state.sort==="ga") list.sort(function(a,b){return a.t.localeCompare(b.t,"ko")});
+    else list.sort(function(a,b){
+      var av = a.u==="실시간" ? "9999-99-99" : a.u;
+      var bv = b.u==="실시간" ? "9999-99-99" : b.u;
+      return bv.localeCompare(av);
+    });
+    return list;
+  }
+
+  function render(){
+    var list = filtered();
+    $rows.innerHTML = "";
+    if(!list.length){
+      var tr = document.createElement("tr");
+      tr.innerHTML = '<td colspan="5"><div class="idx-empty"><span class="glyph">∅</span>조건에 맞는 데이터가 없습니다.<br>다른 분류를 고르거나 검색어를 줄여 보십시오.</div></td>';
+      $rows.appendChild(tr);
+    } else {
+      list.forEach(function(x){
+        var cat = CATS[x.c];
+        var tr = document.createElement("tr");
+        tr.style.setProperty("--row-c", cat.color);
+        tr.innerHTML =
+          '<td class="c-title"><p class="ds-title">'+esc(x.t)+'</p><p class="ds-desc">'+esc(x.s)+'</p></td>'+
+          '<td class="c-cat"><span class="cat-tag" style="--sw:'+cat.color+'"><i aria-hidden="true"></i>'+esc(cat.label)+'</span></td>'+
+          '<td class="c-fmt">'+x.f.map(function(f){return '<span class="fmt">'+esc(f)+'</span>'}).join("")+'</td>'+
+          '<td class="c-upd">'+(x.u==="실시간" ? '<span class="rt">실시간</span>' : esc(x.u))+'</td>'+
+          '<td class="c-dl">'+fmtN(x.d)+'</td>';
+        $rows.appendChild(tr);
+      });
+    }
+    $count.innerHTML = "<strong>"+list.length+"</strong>건 표시";
+    var conds = ["분류: "+CATS[state.cat].label];
+    if(state.q.trim()) conds.push("검색: “"+state.q.trim()+"”");
+    conds.push({dl:"다운로드순",new:"최신 갱신순",ga:"가나다순"}[state.sort]);
+    $cond.textContent = conds.join(" · ");
+  }
+
+  $q.addEventListener("input", function(){ state.q = this.value; render(); });
+  $sort.addEventListener("change", function(){ state.sort = this.value; render(); });
+  document.getElementById("reset").addEventListener("click", function(){
+    state.q = ""; state.cat = "all"; state.sort = "dl";
+    $q.value = ""; $sort.value = "dl";
+    $chips.querySelectorAll(".chip").forEach(function(c){
+      c.setAttribute("aria-pressed", c.getAttribute("data-cat")==="all" ? "true":"false");
+    });
+    render();
+    $q.focus();
+  });
+  render();
+
+  /* ── B4. API 키 발급 ── */
+  var form = document.getElementById("api-form");
+  var keyOut = document.getElementById("key-out");
+  var keyCode = document.getElementById("key-code");
+  var keyNote = document.getElementById("key-note");
+  var errAgree = document.getElementById("err-agree");
+
+  function genKey(){
+    var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    function grp(){
+      var s = "";
+      var buf = new Uint8Array(4);
+      if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(buf);
+      else for(var i=0;i<4;i++) buf[i] = Math.floor(Math.random()*256);
+      for(var j=0;j<4;j++) s += chars[buf[j] % chars.length];
+      return s;
+    }
+    return "MRN-"+grp()+"-"+grp()+"-"+grp();
+  }
+
+  function setInvalid(rowId, bad){
+    var row = document.getElementById(rowId);
+    if(row) row.classList.toggle("invalid", bad);
+  }
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = document.getElementById("f-name");
+    var email = document.getElementById("f-email");
+    var purpose = document.getElementById("f-purpose");
+    var agree = document.getElementById("f-agree");
+    var type = document.getElementById("f-type").value;
+
+    var badName = !name.value.trim();
+    var badEmail = !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());
+    var badPurpose = !purpose.value.trim();
+    var badAgree = !agree.checked;
+
+    setInvalid("fr-name", badName);
+    setInvalid("fr-email", badEmail);
+    setInvalid("fr-purpose", badPurpose);
+    document.getElementById("fr-agree").classList.toggle("invalid", badAgree);
+    errAgree.style.display = badAgree ? "block" : "none";
+    name.setAttribute("aria-invalid", badName);
+    email.setAttribute("aria-invalid", badEmail);
+    purpose.setAttribute("aria-invalid", badPurpose);
+
+    if(badName || badEmail || badPurpose || badAgree){
+      keyOut.classList.remove("show");
+      var first = badName ? name : badEmail ? email : badPurpose ? purpose : agree;
+      first.focus();
+      return;
+    }
+
+    var key = genKey();
+    keyCode.textContent = key;
+    var quota = (type==="press"||type==="research") ? "100,000회" : type==="gov" ? "무제한" : "10,000회";
+    keyNote.innerHTML = "일 호출 한도 <b>"+quota+"</b> · 사본이 <b>"+esc(email.value.trim())+
+      "</b> 으로 발송됩니다. 분실 시 같은 이메일로 재발급하십시오. 키는 출처 표시(공공누리 제1유형) 조건으로 모든 데이터셋에 통용됩니다.";
+    keyOut.classList.add("show");
+    keyOut.scrollIntoView({behavior:"smooth", block:"nearest"});
+  });
+
+  document.getElementById("copy-key").addEventListener("click", function(){
+    var btn = this;
+    var text = keyCode.textContent;
+    function done(){
+      btn.textContent = "복사됨 ✓";
+      setTimeout(function(){ btn.textContent = "복사"; }, 1800);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      var r = document.createRange();
+      r.selectNodeContents(keyCode);
+      var sel = window.getSelection();
+      sel.removeAllRanges(); sel.addRange(r);
+      try{ document.execCommand("copy"); done(); }catch(err){}
+      sel.removeAllRanges();
+    }
+  });
+})();
+</script>
+</body>
+</html>

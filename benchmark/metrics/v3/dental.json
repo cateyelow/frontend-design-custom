@@ -1,0 +1,169 @@
+{
+ "id": "dental",
+ "bg": {
+  "hex": "#e9efe7",
+  "h": 105.0,
+  "s": 0.033,
+  "v": 0.937,
+  "warm_neutral": false,
+  "off_white": true,
+  "dark": false
+ },
+ "headline": {
+  "size": 58,
+  "family": "Hahmlet, \"Nanum Myeongjo\", serif",
+  "serif": true,
+  "italic": false,
+  "centered": true,
+  "align": "left",
+  "text": "임플란트, 강남역 한 자리에서\n스물세 해를 심어 왔습니다."
+ },
+ "body_font": "\"Gothic A1\", \"Malgun Gothic\", sans-serif",
+ "fonts": [
+  "Gothic A1",
+  "Hahmlet",
+  "IBM Plex Mono",
+  "Nanum Pen Script"
+ ],
+ "ai_default_sans_only": false,
+ "accents": [
+  {
+   "bg": "rgb(28, 43, 38)",
+   "fg": "rgb(255, 255, 255)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(28, 43, 38)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(28, 43, 38)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(28, 43, 38)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(28, 43, 38)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(28, 43, 38)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(23, 92, 75)"
+  },
+  {
+   "bg": "rgb(15, 68, 56)",
+   "fg": "rgb(242, 247, 240)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(28, 43, 38)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(28, 43, 38)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(23, 92, 75)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(232, 240, 230)"
+  }
+ ],
+ "tells": {
+  "backdrop_blur": false,
+  "gradient135": false,
+  "purple_gradient": false,
+  "radius16_count": 0,
+  "softshadow": false,
+  "hover_scale": false,
+  "eyebrow_caps": false,
+  "maxw_1280": false,
+  "marquee": false,
+  "trusted_by": false,
+  "five_star": false,
+  "hero_emoji": false
+ },
+ "tell_count": 0,
+ "editorial_signature": true,
+ "pixel": {
+  "border_dom_rgb": [
+   224,
+   224,
+   224
+  ],
+  "hist": [
+   0.05888,
+   0.0,
+   0.0,
+   0.0,
+   0.00243,
+   0.00303,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00079,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.01572,
+   0.0,
+   0.0,
+   0.0,
+   0.00184,
+   0.00124,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00764,
+   0.0,
+   0.0,
+   0.0,
+   0.00089,
+   0.00352,
+   0.0,
+   0.0,
+   0.0,
+   0.00064,
+   0.03001,
+   0.0004,
+   0.0,
+   0.0,
+   0.00427,
+   0.00139,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00114,
+   0.0,
+   0.0,
+   0.0,
+   0.0002,
+   0.0066,
+   0.0,
+   0.0,
+   0.0,
+   0.00069,
+   0.85868
+  ],
+  "mean_sat": 0.055
+ }
+}

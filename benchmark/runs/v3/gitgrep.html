@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gitgrep(1) — grep your git history by meaning</title>
+<meta name="description" content="gitgrep is an open-source CLI that searches git history semantically. Ask your repo a question; get the commits that answer it. Local index, no telemetry.">
+<meta name="theme-color" content="#F4F6EA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F4F6EA'/%3E%3Ctext x='16' y='24' font-family='monospace' font-size='24' font-weight='bold' fill='%23C22B1E' text-anchor='middle'%3E%23%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* ================================================================
+   GITGREP(1) — greenbar line-printer printout
+   family: print-utilitarian / true monospace UI
+   ink: black ribbon + red ribbon + one ballpoint pen
+   ================================================================ */
+:root{
+  --paper:  #F4F6EA;             /* fanfold stock                */
+  --bar:    rgba(97,142,80,.15); /* the green in greenbar        */
+  --ink:    #232B23;             /* ribbon black                 */
+  --dim:    #6E7A6A;             /* faded pass                   */
+  --red:    #C22B1E;             /* red ribbon                   */
+  --blue:   #1D45B8;             /* ballpoint (links)            */
+  --hole:   #45443A;             /* platen behind sprocket holes */
+  --rule:   rgba(35,43,35,.45);
+  --feedw:  52px;
+  --row:    40px;                /* half a greenbar band         */
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth; color-scheme:light}
+body{
+  margin:0;
+  position:relative;
+  padding-inline:var(--feedw);
+  font-family:'IBM Plex Mono',ui-monospace,'Courier New',monospace;
+  font-size:15px; line-height:1.75;
+  color:var(--ink);
+  background-color:#F4F6EA;
+  background-image:repeating-linear-gradient(
+    to bottom,
+    transparent 0 var(--row),
+    var(--bar) var(--row) calc(var(--row) * 2)
+  );
+  -webkit-font-smoothing:antialiased;
+}
+/* paper grain */
+body::after{
+  content:""; position:fixed; inset:0; z-index:60; pointer-events:none; opacity:.6;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+}
+::selection{background:var(--red); color:var(--paper)}
+
+/* ---- tractor-feed margins ------------------------------------ */
+.feed{position:absolute; top:0; bottom:0; width:var(--feedw); z-index:2}
+.feed-l{left:0;  border-right:1px dashed var(--rule)}
+.feed-r{right:0; border-left:1px dashed var(--rule)}
+.feed::before{
+  content:""; position:absolute; inset:0;
+  background-image:radial-gradient(circle at 50% 50%,
+    var(--hole) 0 4.5px,
+    rgba(69,68,58,.45) 5.5px,
+    rgba(255,255,255,.7) 6.5px,
+    transparent 8px);
+  background-size:100% 58px;
+  background-position:50% 14px;
+}
+
+/* ---- layout ---------------------------------------------------- */
+.wrap{max-width:1040px; margin-inline:auto; padding-inline:clamp(18px,4vw,64px)}
+section{scroll-margin-top:24px}
+.sec{margin-block:clamp(44px,6vw,72px)}
+.ind{padding-left:3ch}
+p{margin:0 0 1em}
+
+/* ---- type ------------------------------------------------------ */
+h2{
+  font-size:16px; font-weight:700; letter-spacing:.02em; margin:0 0 .9em;
+  text-shadow:.5px 0 0 currentColor; /* double-strike */
+}
+h2 .secno{color:var(--red); margin-right:1ch}
+b,strong{font-weight:600}
+code,kbd{font-family:inherit}
+a{color:var(--blue); text-decoration:underline; text-decoration-thickness:1.5px; text-underline-offset:3px; border-radius:0}
+a:hover{text-decoration-style:wavy}
+a:focus-visible,button:focus-visible{outline:2px solid var(--red); outline-offset:3px}
+.fine{font-size:12.5px; line-height:1.7; color:var(--dim)}
+.red{color:var(--red)}
+.dim{color:var(--dim)}
+
+/* ---- job header / banner --------------------------------------- */
+.job{padding-top:26px}
+.jobline{font-size:12px; letter-spacing:.04em; color:var(--dim); margin:0 0 10px}
+.manrule{
+  display:flex; justify-content:space-between; gap:2ch; flex-wrap:wrap;
+  font-weight:600; font-size:14px; margin:0 0 8px;
+}
+.bannerwrap{position:relative; margin:34px 0 10px}
+.banner{
+  font-family:inherit; font-weight:700; margin:0;
+  font-size:clamp(10px,2.4vw,26px); line-height:1.06; letter-spacing:0;
+  white-space:pre; text-shadow:.75px 0 0 currentColor, 0 .5px 0 currentColor;
+  color:var(--ink);
+}
+.banner div{min-height:1.06em}
+.tag{margin:18px 0 0; font-size:14px}
+.tag .sep{color:var(--dim)}
+
+/* rubber stamp */
+.stamp{
+  position:absolute; right:clamp(4px,1.5vw,20px); top:12px;
+  transform:rotate(-8deg);
+  border:3px double var(--red); border-radius:5px;
+  padding:8px 18px 10px; text-align:center;
+  color:var(--red); mix-blend-mode:multiply; opacity:.88;
+  box-shadow:inset 0 0 16px rgba(194,43,30,.14);
+  pointer-events:none;
+}
+.stamp b{display:block; font-size:17px; font-weight:700; letter-spacing:.14em; text-transform:uppercase}
+.stamp span{display:block; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; margin-top:2px}
+
+/* print-in stagger */
+.printrow{opacity:0; animation:printin 1ms steps(1,end) forwards; animation-delay:var(--pd,0ms)}
+@keyframes printin{to{opacity:1}}
+
+/* ---- NAME ------------------------------------------------------- */
+.namestat{
+  font-size:clamp(19px,2.3vw,27px); font-weight:600; line-height:1.5;
+  margin:0 0 .8em; max-width:34em; text-wrap:balance;
+}
+.pen-underline{
+  font-style:normal; padding-bottom:9px;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C 20 3, 45 10, 62 6 S 100 4, 118 7' fill='none' stroke='%23C22B1E' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E") bottom/100% 9px no-repeat;
+}
+.synop{margin:0 0 1.2em}
+.synop code{font-weight:600}
+.desc{max-width:72ch}
+.index{
+  margin-top:1.6em; font-size:14px; letter-spacing:.01em;
+  display:flex; flex-wrap:wrap; align-items:baseline; column-gap:.5ch;
+}
+.index .lbl{font-weight:700; margin-right:1.5ch}
+.index a{
+  display:inline-block; padding:10px 8px; margin:-10px -2px; /* 44px touch */
+  white-space:nowrap;
+}
+.index .dot{color:var(--dim)}
+
+/* ---- page breaks ------------------------------------------------- */
+.pagebreak{
+  position:relative; height:36px; margin-block:clamp(30px,4vw,48px);
+  background:
+    repeating-linear-gradient(to right, var(--rule) 0 9px, transparent 9px 20px) 0 50% / 100% 1px no-repeat,
+    linear-gradient(to bottom, transparent 0%, rgba(50,60,45,.06) 46%, rgba(255,255,255,.55) 54%, transparent 100%);
+}
+.pagebreak span{
+  position:absolute; right:clamp(8px,3vw,40px); top:50%; transform:translateY(-50%);
+  background:var(--paper); padding:2px 10px;
+  font-size:11px; letter-spacing:.14em; color:var(--dim);
+}
+
+/* ---- install ------------------------------------------------------ */
+.cmdrow{
+  display:flex; align-items:center; gap:2ch; margin:0 0 14px; flex-wrap:wrap;
+}
+.cmdrow code{font-size:15.5px; font-weight:600; white-space:nowrap}
+.cmdrow code .dollar{color:var(--dim); font-weight:400}
+.leader{flex:1 1 3ch; min-width:3ch; border-bottom:2px dotted rgba(35,43,35,.35); transform:translateY(-4px)}
+.btn{
+  font:inherit; font-size:13px; font-weight:600; letter-spacing:.02em;
+  color:var(--ink); background:transparent;
+  border:1px solid var(--rule); border-radius:0;
+  padding:9px 14px; min-height:44px; min-width:44px; cursor:pointer;
+}
+.btn:hover{background:var(--ink); color:var(--paper)}
+.btn.ok, .btn.ok:hover{background:transparent; color:var(--red); border-color:var(--red)}
+.btn:disabled{cursor:default; color:var(--dim); border-color:rgba(35,43,35,.25); background:transparent}
+
+/* ---- terminal captures -------------------------------------------- */
+figure{margin:0}
+.capture{
+  border:1.5px solid var(--ink); position:relative;
+  background:rgba(255,255,255,.35);
+  padding:20px 22px 22px; overflow-x:auto;
+}
+.capture .corner{
+  position:absolute; top:0; right:0; font-size:10.5px; letter-spacing:.14em;
+  color:var(--paper); background:var(--ink); padding:3px 10px;
+}
+pre.tt{
+  margin:0; font-family:inherit; font-size:13.5px; line-height:1.6; white-space:pre;
+}
+pre.tt .tl{min-height:1.6em}
+.tt .b{font-weight:700}
+.tt .r{color:var(--red)}
+.tt .del{color:var(--red)}
+.tt .add{font-weight:700}
+.cur{
+  display:inline-block; color:var(--ink);
+  animation:blink 1.06s steps(1,end) infinite;
+}
+@keyframes blink{50%{opacity:0}}
+#term{min-height:31.5em}
+.demobar{display:flex; align-items:center; justify-content:space-between; gap:2ch; margin-top:14px; flex-wrap:wrap}
+figcaption{max-width:72ch}
+
+/* ---- options table -------------------------------------------------- */
+.tablewrap{overflow-x:auto; margin:0 0 12px}
+table{
+  border-collapse:collapse; width:100%; min-width:680px;
+  font-size:13.5px; line-height:1.55;
+}
+caption{
+  text-align:left; font-size:11px; letter-spacing:.14em; color:var(--dim);
+  padding:0 0 10px;
+}
+th{
+  text-align:left; font-size:12px; letter-spacing:.1em; font-weight:700;
+  border-top:1.5px solid var(--ink); border-bottom:3px double var(--ink);
+  padding:10px 18px 10px 0;
+}
+td{
+  vertical-align:top; padding:9px 18px 9px 0;
+  border-bottom:1px dotted rgba(35,43,35,.35);
+}
+tr:last-child td{border-bottom:1.5px solid var(--ink)}
+tbody tr:hover td{background:rgba(194,43,30,.05)}
+td.flag{font-weight:700; white-space:nowrap}
+td.arg,td.def{white-space:nowrap; color:var(--dim)}
+td.def b{color:var(--ink)}
+.vs td:nth-child(3){font-weight:600}
+.vs td:first-child{color:var(--dim)}
+.vs th:nth-child(3){color:var(--red)}
+
+/* ---- versus exhibits ------------------------------------------------- */
+.exhibits{display:grid; grid-template-columns:1fr 1fr; gap:clamp(20px,3vw,40px); margin:0 0 8px}
+.exh{position:relative; min-width:0}
+.exh h3{font-size:12px; letter-spacing:.12em; font-weight:700; margin:0 0 10px}
+.exh h3 .x{color:var(--red)}
+.exh .capture{padding:16px 18px}
+.exh pre.tt{font-size:12.5px}
+.pen{
+  font-family:'Caveat',cursive; color:var(--red); font-weight:600;
+  font-size:clamp(20px,1.9vw,24px); line-height:1.15;
+  mix-blend-mode:multiply;
+}
+.pen.note-a{display:block; transform:rotate(-2.5deg); margin:10px 0 0 2ch}
+.pen.note-b{display:block; transform:rotate(-1.5deg); margin:10px 0 0 2ch; text-align:right}
+.circleply{
+  position:absolute; left:6px; width:min(390px,94%); height:46px;
+  pointer-events:none; mix-blend-mode:multiply;
+}
+.circleply path{
+  fill:none; stroke:var(--red); stroke-width:2.6; stroke-linecap:round;
+  stroke-dasharray:1; stroke-dashoffset:1;
+}
+.drawn .circleply path{
+  transition:stroke-dashoffset 1s cubic-bezier(.6,.05,.4,1) .25s;
+  stroke-dashoffset:0;
+}
+.verdict{margin-top:clamp(24px,3vw,40px)}
+
+/* ---- coupon / see also ------------------------------------------------ */
+.coupon{
+  position:relative; border:2px dashed var(--ink); padding:26px 28px 22px;
+  margin:26px 0 18px;
+}
+.coupon::before{
+  content:"✄ ─ ─ 8< ─ ─ cut here ─ ─"; position:absolute; top:-11px; left:22px;
+  background:var(--paper); padding:0 10px; font-size:12px; letter-spacing:.1em; color:var(--dim);
+}
+.coupon .big{
+  font-size:clamp(15px,1.8vw,19px); font-weight:700; margin:0 0 12px; word-break:break-word;
+}
+.coupon .cmdrow{margin-bottom:6px}
+.seealso a{white-space:nowrap}
+.kv{margin:0 0 4px}
+.kv b{display:inline-block; min-width:9ch}
+
+/* ---- man footer -------------------------------------------------------- */
+.manfoot{padding:10px 0 40px}
+.manfoot .manrule{border-top:1.5px solid var(--ink); padding-top:14px}
+.eoj{margin-top:34px; font-size:12px; letter-spacing:.1em; color:var(--dim)}
+.eoj b{color:var(--red); font-weight:600}
+
+/* ---- responsive --------------------------------------------------------- */
+@media (max-width:860px){
+  .exhibits{grid-template-columns:1fr}
+  #term{min-height:0}
+}
+@media (max-width:640px){
+  :root{--feedw:22px; --row:34px}
+  body{font-size:14px}
+  .feed::before{
+    background-image:radial-gradient(circle at 50% 50%,
+      var(--hole) 0 2.8px, rgba(69,68,58,.45) 3.6px,
+      rgba(255,255,255,.7) 4.4px, transparent 5.4px);
+    background-size:100% 44px; background-position:50% 10px;
+  }
+  .ind{padding-left:0}
+  .stamp{position:static; display:inline-block; transform:rotate(-3deg); margin-top:18px}
+  .manrule{font-size:12.5px}
+  .jobline{font-size:10.5px}
+  .cmdrow code{font-size:13.5px; white-space:normal; word-break:break-all}
+  .leader{display:none}
+  .cmdrow{justify-content:space-between}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .printrow{animation:none; opacity:1}
+  .cur{animation:none}
+  .circleply path{transition:none}
+}
+</style>
+</head>
+<body>
+
+<div class="feed feed-l" aria-hidden="true"></div>
+<div class="feed feed-r" aria-hidden="true"></div>
+
+<div class="paper">
+
+  <!-- ============================ JOB HEADER ============================ -->
+  <header class="job wrap">
+    <p class="jobline printrow" style="--pd:60ms">LP0 ONLINE&nbsp;&nbsp;·&nbsp;&nbsp;JOB 04127 "GITGREP-DOCS"&nbsp;&nbsp;·&nbsp;&nbsp;66 LPI&nbsp;&nbsp;·&nbsp;&nbsp;GREENBAR STOCK&nbsp;&nbsp;·&nbsp;&nbsp;PART 01/01</p>
+    <div class="manrule printrow" style="--pd:140ms" aria-hidden="true">
+      <span>GITGREP(1)</span><span>User Commands</span><span>GITGREP(1)</span>
+    </div>
+
+    <div class="bannerwrap">
+      <pre class="banner" role="img" aria-label="gitgrep"><div class="printrow" style="--pd:260ms"> ####  # #####  ####  #####  ###### #####  </div><div class="printrow" style="--pd:340ms">#    # #   #   #    # #    # #      #    # </div><div class="printrow" style="--pd:420ms">#      #   #   #      #    # #####  #    # </div><div class="printrow" style="--pd:500ms">#  ### #   #   #  ### #####  #      #####  </div><div class="printrow" style="--pd:580ms">#    # #   #   #    # #   #  #      #      </div><div class="printrow" style="--pd:660ms"> ####  #   #    ####  #    # ###### #      </div></pre>
+      <div class="stamp printrow" style="--pd:1000ms" aria-label="Stamp: one hundred percent local, no telemetry, no API key">
+        <b>100% local</b>
+        <span>no telemetry · no api key</span>
+      </div>
+    </div>
+
+    <p class="tag printrow" style="--pd:800ms">
+      v2.4.1 <span class="sep">·</span> single static binary <span class="sep">·</span>
+      MIT <span class="sep">·</span>
+      <a href="https://github.com/gitgrep/gitgrep">github.com/gitgrep/gitgrep</a>
+    </p>
+  </header>
+
+  <!-- ============================ NAME ================================== -->
+  <section class="sec wrap" id="name" aria-label="Name and description">
+    <h2>NAME</h2>
+    <div class="ind">
+      <p class="namestat">gitgrep — grep your repo's history <em class="pen-underline">by meaning</em>, not by string.</p>
+      <p class="synop"><span class="dim">SYNOPSIS&nbsp;&nbsp;</span><code>gitgrep [&lt;options&gt;] "&lt;question&gt;"</code></p>
+      <p class="desc">You remember <em>what happened</em> — a retry storm, a cache that fell over, someone
+      adding jitter — but not the identifier, the author, or the year. <b>gitgrep</b> embeds every
+      diff hunk and commit message with a local ONNX model and answers natural-language questions
+      with the commits that actually explain them.</p>
+      <p class="desc fine">The index is a memory-mapped file under <code>.git/gitgrep/</code> — built once
+      (~40&nbsp;s per 100k hunks on an M2), updated incrementally on every search, and never sent
+      anywhere. Works offline. Works on the plane.</p>
+
+      <nav class="index" aria-label="Section index">
+        <span class="lbl">INDEX</span>
+        <a href="#install">[1]&nbsp;INSTALL</a><span class="dot">·</span>
+        <a href="#demo">[2]&nbsp;DEMO</a><span class="dot">·</span>
+        <a href="#options">[3]&nbsp;OPTIONS</a><span class="dot">·</span>
+        <a href="#versus">[4]&nbsp;VS&nbsp;GIT&#8209;LOG&nbsp;&#8209;S</a><span class="dot">·</span>
+        <a href="#source">[5]&nbsp;SOURCE</a>
+      </nav>
+    </div>
+  </section>
+
+  <div class="pagebreak" aria-hidden="true"><span>PG&nbsp;02&nbsp;·&nbsp;GITGREP(1)&nbsp;·&nbsp;CONT'D</span></div>
+
+  <!-- ============================ INSTALL =============================== -->
+  <section class="sec wrap" id="install">
+    <h2><span class="secno">§1</span>INSTALL</h2>
+    <div class="ind">
+      <div class="cmdrow">
+        <code><span class="dollar">$&nbsp;</span>brew install gitgrep</code>
+        <span class="leader" aria-hidden="true"></span>
+        <button class="btn" type="button" data-copy="brew install gitgrep">[ copy ]</button>
+      </div>
+      <div class="cmdrow">
+        <code><span class="dollar">$&nbsp;</span>cargo install gitgrep --locked</code>
+        <span class="leader" aria-hidden="true"></span>
+        <button class="btn" type="button" data-copy="cargo install gitgrep --locked">[ copy ]</button>
+      </div>
+      <div class="cmdrow">
+        <code><span class="dollar">$&nbsp;</span>curl -fsSL https://gitgrep.sh/install | sh</code>
+        <span class="leader" aria-hidden="true"></span>
+        <button class="btn" type="button" data-copy="curl -fsSL https://gitgrep.sh/install | sh">[ copy ]</button>
+      </div>
+      <p class="fine">One ~9&nbsp;MB binary, no runtime deps: linux&nbsp;·&nbsp;macOS&nbsp;·&nbsp;windows.
+      Prebuilt releases at <a href="https://github.com/gitgrep/gitgrep/releases">github.com/gitgrep/gitgrep/releases</a>.
+      The first run inside a repo prints <code>building index…</code> once; every run after is warm.</p>
+    </div>
+  </section>
+
+  <div class="pagebreak" aria-hidden="true"><span>PG&nbsp;03&nbsp;·&nbsp;GITGREP(1)&nbsp;·&nbsp;CONT'D</span></div>
+
+  <!-- ============================ DEMO ================================== -->
+  <section class="sec wrap" id="demo">
+    <h2><span class="secno">§2</span>DEMO</h2>
+    <div class="ind">
+      <figure>
+        <div class="capture">
+          <span class="corner" aria-hidden="true">FIG.&nbsp;1</span>
+          <pre class="tt" id="term" aria-label="Recorded gitgrep terminal session"></pre>
+        </div>
+        <div class="demobar">
+          <figcaption class="fine">FIG.&nbsp;1 — one question, three commits, postmortem included.
+          Scores are cosine similarity; nothing left the machine.</figcaption>
+          <button class="btn" type="button" id="replay">[ run again ]</button>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <div class="pagebreak" aria-hidden="true"><span>PG&nbsp;04&nbsp;·&nbsp;GITGREP(1)&nbsp;·&nbsp;CONT'D</span></div>
+
+  <!-- ============================ OPTIONS =============================== -->
+  <section class="sec wrap" id="options">
+    <h2><span class="secno">§3</span>OPTIONS</h2>
+    <div class="ind">
+      <div class="tablewrap" tabindex="0" role="region" aria-label="Flag reference table (scrolls horizontally)">
+        <table>
+          <caption>TABLE 1 — FLAG REFERENCE, GITGREP 2.4.1</caption>
+          <thead>
+            <tr><th scope="col">FLAG</th><th scope="col">ARG</th><th scope="col">DEFAULT</th><th scope="col">EFFECT</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="flag">-k, --top</td><td class="arg">&lt;n&gt;</td><td class="def"><b>10</b></td>
+              <td>Return the n best matches, relevance-ranked.</td></tr>
+            <tr><td class="flag">--hunks</td><td class="arg">—</td><td class="def">commits</td>
+              <td>Rank individual diff hunks instead of whole commits.</td></tr>
+            <tr><td class="flag">--since, --until</td><td class="arg">&lt;rev|date&gt;</td><td class="def">full history</td>
+              <td>Bound the walk: <code>--since v2.0</code>, <code>--until "2 years ago"</code>.</td></tr>
+            <tr><td class="flag">--scope</td><td class="arg">&lt;pathspec&gt;</td><td class="def">repo root</td>
+              <td>Restrict to a pathspec: <code>--scope 'src/net/**'</code>.</td></tr>
+            <tr><td class="flag">--author</td><td class="arg">&lt;pattern&gt;</td><td class="def">—</td>
+              <td>Filter by author; same matching rules as git-log(1).</td></tr>
+            <tr><td class="flag">--model</td><td class="arg">&lt;name&gt;</td><td class="def"><b>minilm-l6</b></td>
+              <td>Local embedding model. List installed ones with <code>gitgrep models</code>.</td></tr>
+            <tr><td class="flag">--rerank</td><td class="arg">—</td><td class="def">off</td>
+              <td>Cross-encoder second pass over the top 100. Slower, sharper.</td></tr>
+            <tr><td class="flag">--threshold</td><td class="arg">&lt;0..1&gt;</td><td class="def"><b>0.35</b></td>
+              <td>Drop matches below this similarity; raise it to silence weak hits.</td></tr>
+            <tr><td class="flag">--explain</td><td class="arg">—</td><td class="def">off</td>
+              <td>Show which tokens carried each match, per result.</td></tr>
+            <tr><td class="flag">--json</td><td class="arg">—</td><td class="def">—</td>
+              <td>NDJSON on stdout, one match per line — pipe into jq(1) or fzf(1).</td></tr>
+            <tr><td class="flag">--index</td><td class="arg">[--rebuild]</td><td class="def">—</td>
+              <td>Build (or force-rebuild) the index without searching.</td></tr>
+            <tr><td class="flag">--no-color</td><td class="arg">—</td><td class="def">—</td>
+              <td>Plain output. Implied when stdout is not a tty.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fine">Exit status: <b>0</b> results above threshold · <b>1</b> none · <b>2</b> bad usage or no index.
+      Composable by design: <code>gitgrep --json "flaky auth test" | jq -r .hash | xargs git show</code>.</p>
+    </div>
+  </section>
+
+  <div class="pagebreak" aria-hidden="true"><span>PG&nbsp;05&nbsp;·&nbsp;GITGREP(1)&nbsp;·&nbsp;CONT'D</span></div>
+
+  <!-- ============================ VERSUS ================================ -->
+  <section class="sec wrap" id="versus">
+    <h2><span class="secno">§4</span>GITGREP VS. GIT&#8209;LOG&nbsp;&#8209;S</h2>
+    <div class="ind">
+      <p class="desc">The pickaxe is a fine tool — <em>if you already know the string</em>.
+      Same repository, same question, both tools:</p>
+
+      <div class="exhibits">
+        <div class="exh">
+          <h3><span class="x">EXHIBIT A</span> — THE PICKAXE</h3>
+          <div class="capture">
+            <pre class="tt"><span class="dim">$ </span>git log -S 'backoff' --oneline
+<span class="b">e01fa22</span> chore(deps): bump tokio to 1.38
+<span class="b">5a2f0c3</span> revert "tune backoff caps for slow links"
+<span class="b">a3f92c1</span> fix(net): use full jitter on retry backoff
+<span class="b">77bd04e</span> refactor(client): extract RetryPolicy
+<span class="b">b4519d0</span> tests: quiet flaky backoff assertions
+<span class="b">90ce112</span> feat(cli): expose --retry-backoff flag
+<span class="dim">  ⋮ 41 more</span>
+<span class="dim">$ </span>git log -S 'backoff' --oneline <span class="b">| wc -l</span>
+      <span class="b">47</span></pre>
+          </div>
+          <span class="pen note-a" aria-hidden="true">47 hits, sorted by date. read them all?<br>— and only if you guessed the word "backoff"</span>
+        </div>
+
+        <div class="exh" id="exhB">
+          <h3><span class="x">EXHIBIT B</span> — GITGREP</h3>
+          <div class="capture">
+            <pre class="tt"><span class="dim">$ </span>gitgrep "why do retries randomize their delay"
+
+<span class="r b">#1  0.94</span>  <span class="b">a3f92c1</span>  2024-11-08  jkim
+    <span class="b">fix(net): use full jitter on retry backoff</span>
+<span class="r b">#2  0.87</span>  <span class="b">77bd04e</span>  2024-06-17  o.patel
+    refactor(client): extract RetryPolicy
+<span class="r b">#3  0.81</span>  <span class="b">c9d21aa</span>  2023-12-02  jkim
+    docs: postmortem PM-114 "thundering herd"
+
+<span class="dim">3 results · 0.28 s</span></pre>
+            <svg class="circleply" style="top:54px" viewBox="0 0 460 46" preserveAspectRatio="none" aria-hidden="true">
+              <path pathLength="1" d="M 14 23 C 8 9, 118 2, 236 4 C 356 6, 454 9, 451 24 C 448 39, 332 44, 198 42 C 88 40, 19 37, 14 23 C 11 13, 60 6, 120 5"/>
+            </svg>
+          </div>
+          <span class="pen note-b" aria-hidden="true">no "backoff" anywhere in the query.<br>still first, in 0.28&nbsp;s.</span>
+        </div>
+      </div>
+
+      <div class="verdict">
+        <div class="tablewrap" tabindex="0" role="region" aria-label="Comparison table (scrolls horizontally)">
+          <table class="vs">
+            <caption>TABLE 2 — WHEN EACH TOOL WINS</caption>
+            <thead>
+              <tr><th scope="col"></th><th scope="col">git log -S (pickaxe)</th><th scope="col">gitgrep</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>you must know</td><td>the exact token</td><td>roughly what happened</td></tr>
+              <tr><td>matches on</td><td>occurrence count of a literal string</td><td>meaning of hunks + messages</td></tr>
+              <tr><td>query survives refactors</td><td>no — string must appear verbatim</td><td>yes — intent outlives identifiers</td></tr>
+              <tr><td>result order</td><td>commit date</td><td>relevance score</td></tr>
+              <tr><td>looks at</td><td>patch text</td><td>patch text + messages + tags</td></tr>
+              <tr><td>setup</td><td>none — ships with git</td><td>one-time local index</td></tr>
+              <tr><td>cold / warm cost</td><td>instant / instant</td><td>~40 s per 100k hunks / ~0.3 s</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fine">Honest note: if you know the exact string, use the pickaxe — it ships with git and
+        needs no index. gitgrep earns its keep the moment you stop remembering identifiers and start
+        remembering intent.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="pagebreak" aria-hidden="true"><span>PG&nbsp;06&nbsp;·&nbsp;GITGREP(1)&nbsp;·&nbsp;CONT'D</span></div>
+
+  <!-- ============================ SOURCE / SEE ALSO ===================== -->
+  <section class="sec wrap" id="source">
+    <h2><span class="secno">§5</span>SOURCE &amp; SEE ALSO</h2>
+    <div class="ind">
+      <div class="coupon">
+        <p class="big"><a href="https://github.com/gitgrep/gitgrep">github.com/gitgrep/gitgrep</a></p>
+        <div class="cmdrow">
+          <code><span class="dollar">$&nbsp;</span>git clone https://github.com/gitgrep/gitgrep</code>
+          <span class="leader" aria-hidden="true"></span>
+          <button class="btn" type="button" data-copy="git clone https://github.com/gitgrep/gitgrep">[ copy ]</button>
+        </div>
+        <p class="fine" style="margin:0">MIT license · Rust, one crate · issues, releases and
+        <a href="https://github.com/gitgrep/gitgrep/blob/main/CONTRIBUTING.md">CONTRIBUTING.md</a> live there.
+        Patches on paper not accepted.</p>
+      </div>
+
+      <p class="kv seealso"><b>SEE&nbsp;ALSO</b> git-log(1), git-grep(1), grep(1) — and, at last, your own commit messages.</p>
+      <p class="kv"><b>BUGS</b> gitgrep can surface the commit that explains a change; it cannot make a
+      message that just says <code>fix</code> explain anything. The model is small, local, and occasionally
+      literal-minded — file the weird ones at
+      <a href="https://github.com/gitgrep/gitgrep/issues">github.com/gitgrep/gitgrep/issues</a>.</p>
+      <p class="kv"><b>AUTHORS</b> The gitgrep contributors. No company, no telemetry, no roadmap webinar.</p>
+    </div>
+  </section>
+
+  <!-- ============================ FOOTER ================================ -->
+  <footer class="manfoot wrap">
+    <div class="manrule">
+      <span>gitgrep&nbsp;2.4.1</span><span>2026-07-02</span><span>GITGREP(1)</span>
+    </div>
+    <p class="eoj"><b>*** END OF JOB 04127 ***</b> &nbsp;06 PAGES&nbsp; · &nbsp;0 ERRORS&nbsp; · &nbsp;LP0 IDLE</p>
+  </footer>
+
+</div><!-- /paper -->
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------------- copy buttons ---------------- */
+  function fallbackCopy(txt, done){
+    var ta = document.createElement("textarea");
+    ta.value = txt;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand("copy"); }catch(e){}
+    ta.remove();
+    done();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("button[data-copy]"), function(btn){
+    btn.addEventListener("click", function(){
+      var txt = btn.getAttribute("data-copy");
+      var done = function(){
+        btn.classList.add("ok");
+        btn.textContent = "[ copied ]";
+        clearTimeout(btn._t);
+        btn._t = setTimeout(function(){
+          btn.classList.remove("ok");
+          btn.textContent = "[ copy ]";
+        }, 1600);
+      };
+      if (navigator.clipboard && window.isSecureContext){
+        navigator.clipboard.writeText(txt).then(done, function(){ fallbackCopy(txt, done); });
+      } else {
+        fallbackCopy(txt, done);
+      }
+    });
+  });
+
+  /* ---------------- animated demo ---------------- */
+  var term   = document.getElementById("term");
+  var replay = document.getElementById("replay");
+
+  var SCRIPT = [
+    { t:"cmd", s:'gitgrep "why did we switch retry backoff to full jitter"' },
+    { t:"gap", ms:520 },
+    { t:"ln",  h:"" },
+    { t:"ln",  h:'<span class="dim">· index .git/gitgrep/idx-a41f · 142,331 hunks · warm (updated 6 min ago)</span>', ms:180 },
+    { t:"gap", ms:460 },
+    { t:"ln",  h:"" },
+    { t:"ln",  h:'<span class="r b">#1  0.94</span>  <span class="b">a3f92c1</span>  2024-11-08  jkim', ms:120 },
+    { t:"ln",  h:'    <span class="b">fix(net): use full jitter on retry backoff</span>' },
+    { t:"ln",  h:'    <span class="dim">│</span> retry storms after the us-east cache deploy synchronized every' },
+    { t:"ln",  h:'    <span class="dim">│</span> client; cap the exponential and add full jitter per the AWS note.' },
+    { t:"ln",  h:'    <span class="del">-   delay = base * 2 ** attempt</span>' },
+    { t:"ln",  h:'    <span class="add">+   delay = random.uniform(0, min(cap, base * 2 ** attempt))</span>' },
+    { t:"gap", ms:340 },
+    { t:"ln",  h:"" },
+    { t:"ln",  h:'<span class="r b">#2  0.87</span>  <span class="b">77bd04e</span>  2024-06-17  o.patel', ms:110 },
+    { t:"ln",  h:'    <span class="b">refactor(client): extract RetryPolicy from HttpPool</span>' },
+    { t:"ln",  h:'    <span class="dim">│</span> moves backoff math behind one interface — no behavior change' },
+    { t:"gap", ms:300 },
+    { t:"ln",  h:"" },
+    { t:"ln",  h:'<span class="r b">#3  0.81</span>  <span class="b">c9d21aa</span>  2023-12-02  jkim', ms:110 },
+    { t:"ln",  h:'    <span class="b">docs: add postmortem PM-114 "thundering herd on reconnect"</span>' },
+    { t:"gap", ms:420 },
+    { t:"ln",  h:"" },
+    { t:"ln",  h:'<span class="dim">3 of 142,331 hunks · 0.31 s · model minilm-l6 (local) · $? = 0</span>', ms:100 }
+  ];
+
+  function escapeHtml(s){
+    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  }
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+  function renderStatic(){
+    var out = "";
+    SCRIPT.forEach(function(step){
+      if (step.t === "cmd"){
+        out += '<div class="tl"><span class="dim">$ </span>' + escapeHtml(step.s) + "</div>";
+      } else if (step.t === "ln"){
+        out += '<div class="tl">' + (step.h || "&nbsp;") + "</div>";
+      }
+    });
+    term.innerHTML = out;
+  }
+
+  var runId = 0;
+  function runDemo(){
+    var my = ++runId;
+    replay.disabled = true;
+    replay.textContent = "[ printing… ]";
+
+    if (reduced){
+      renderStatic();
+      replay.disabled = false;
+      replay.textContent = "[ run again ]";
+      return;
+    }
+
+    term.innerHTML = "";
+    var cur = document.createElement("span");
+    cur.className = "cur";
+    cur.textContent = "█";
+
+    (async function(){
+      for (var i = 0; i < SCRIPT.length; i++){
+        if (my !== runId) return;
+        var step = SCRIPT[i];
+        if (step.t === "cmd"){
+          var line = document.createElement("div");
+          line.className = "tl";
+          line.innerHTML = '<span class="dim">$ </span><span class="typed"></span>';
+          term.appendChild(line);
+          line.appendChild(cur);
+          var typed = line.querySelector(".typed");
+          await sleep(650);
+          for (var c = 0; c < step.s.length; c++){
+            if (my !== runId) return;
+            typed.textContent += step.s[c];
+            await sleep(step.s[c] === " " ? 56 : 24 + Math.random() * 42);
+          }
+          await sleep(500);
+        } else if (step.t === "gap"){
+          await sleep(step.ms);
+        } else {
+          var ln = document.createElement("div");
+          ln.className = "tl";
+          ln.innerHTML = step.h || "&nbsp;";
+          term.appendChild(ln);
+          ln.appendChild(cur);
+          await sleep(step.ms != null ? step.ms : 64);
+        }
+      }
+      if (my !== runId) return;
+      await sleep(1400);
+      if (my === runId) cur.remove();
+      replay.disabled = false;
+      replay.textContent = "[ run again ]";
+    })();
+  }
+
+  replay.addEventListener("click", runDemo);
+
+  if ("IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting){ io.disconnect(); runDemo(); }
+      });
+    }, { threshold: 0.35 });
+    io.observe(term);
+  } else {
+    renderStatic();
+  }
+
+  /* ---------------- pen circle draws on scroll ---------------- */
+  var exhB = document.getElementById("exhB");
+  if (exhB){
+    if (reduced || !("IntersectionObserver" in window)){
+      exhB.classList.add("drawn");
+    } else {
+      var io2 = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){
+          if (e.isIntersecting){ io2.disconnect(); exhB.classList.add("drawn"); }
+        });
+      }, { threshold: 0.5 });
+      io2.observe(exhB);
+    }
+  }
+})();
+</script>
+</body>
+</html>

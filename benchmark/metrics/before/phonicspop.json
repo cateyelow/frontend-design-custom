@@ -1,0 +1,168 @@
+{
+ "id": "phonicspop",
+ "bg": {
+  "hex": "#eaf6ff",
+  "h": 205.7,
+  "s": 0.082,
+  "v": 1.0,
+  "warm_neutral": false,
+  "off_white": false,
+  "dark": false
+ },
+ "headline": {
+  "size": 60,
+  "family": "Jua, sans-serif",
+  "serif": false,
+  "italic": false,
+  "centered": false,
+  "align": "start",
+  "text": "하루 10분,\n알파벳이 소리로 팡!\n터지는 영어 놀이"
+ },
+ "body_font": "\"Gowun Dodum\", sans-serif",
+ "fonts": [
+  "Baloo 2",
+  "Gowun Dodum",
+  "Jua"
+ ],
+ "ai_default_sans_only": false,
+ "accents": [
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(48, 58, 102)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(48, 58, 102)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(48, 58, 102)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(48, 58, 102)"
+  },
+  {
+   "bg": "rgb(255, 110, 160)",
+   "fg": "rgb(255, 255, 255)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(48, 58, 102)"
+  },
+  {
+   "bg": "rgb(255, 110, 160)",
+   "fg": "rgb(255, 255, 255)"
+  },
+  {
+   "bg": "rgb(255, 197, 49)",
+   "fg": "rgb(48, 58, 102)"
+  },
+  {
+   "bg": "rgb(63, 199, 154)",
+   "fg": "rgb(255, 255, 255)"
+  },
+  {
+   "bg": "rgb(90, 169, 255)",
+   "fg": "rgb(255, 255, 255)"
+  },
+  {
+   "bg": "rgb(255, 197, 49)",
+   "fg": "rgb(48, 58, 102)"
+  },
+  {
+   "bg": "rgb(234, 246, 255)",
+   "fg": "rgb(48, 58, 102)"
+  }
+ ],
+ "tells": {
+  "backdrop_blur": false,
+  "gradient135": false,
+  "purple_gradient": false,
+  "radius16_count": 4,
+  "softshadow": false,
+  "hover_scale": true,
+  "eyebrow_caps": false,
+  "maxw_1280": false,
+  "marquee": false,
+  "trusted_by": false,
+  "five_star": false,
+  "hero_emoji": false
+ },
+ "tell_count": 2,
+ "editorial_signature": false,
+ "pixel": {
+  "border_dom_rgb": [
+   224,
+   240,
+   240
+  ],
+  "hist": [
+   0.0,
+   0.00213,
+   0.0,
+   0.0,
+   0.0,
+   0.00184,
+   0.0,
+   0.0,
+   0.0,
+   5e-05,
+   0.00045,
+   0.0,
+   0.0,
+   0.0,
+   0.00114,
+   0.0,
+   0.0,
+   0.00193,
+   0.0,
+   0.0,
+   0.0,
+   0.00625,
+   0.01329,
+   0.0,
+   0.0,
+   0.0,
+   0.00446,
+   0.00218,
+   0.0,
+   0.0,
+   0.0004,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00139,
+   0.00313,
+   0.0,
+   0.0001,
+   0.00258,
+   0.01434,
+   0.02624,
+   0.0,
+   0.0,
+   0.0,
+   0.00779,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.05258,
+   0.0,
+   0.00248,
+   0.00015,
+   0.00685,
+   0.00496,
+   0.00387,
+   0.0,
+   0.0,
+   0.83943
+  ],
+  "mean_sat": 0.126
+ }
+}

@@ -1,0 +1,167 @@
+{
+ "id": "somnia",
+ "bg": {
+  "hex": "#0f1f17",
+  "h": 150.0,
+  "s": 0.516,
+  "v": 0.122,
+  "warm_neutral": false,
+  "off_white": false,
+  "dark": true
+ },
+ "headline": {
+  "size": 63.36,
+  "family": "Epilogue, sans-serif",
+  "serif": false,
+  "italic": false,
+  "centered": false,
+  "align": "start",
+  "text": "Your dreams repeat themselves. That’s the message."
+ },
+ "body_font": "Karla, sans-serif",
+ "fonts": [
+  "Epilogue",
+  "Karla"
+ ],
+ "ai_default_sans_only": false,
+ "accents": [
+  {
+   "bg": "rgb(208, 138, 94)",
+   "fg": "rgb(27, 15, 6)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(234, 242, 228)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(169, 194, 171)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(169, 194, 171)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(169, 194, 171)"
+  },
+  {
+   "bg": "rgb(208, 138, 94)",
+   "fg": "rgb(27, 15, 6)"
+  },
+  {
+   "bg": "rgb(208, 138, 94)",
+   "fg": "rgb(27, 15, 6)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(169, 194, 171)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(169, 194, 171)"
+  },
+  {
+   "bg": "rgb(208, 138, 94)",
+   "fg": "rgb(27, 15, 6)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(169, 194, 171)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(208, 138, 94)"
+  }
+ ],
+ "tells": {
+  "backdrop_blur": false,
+  "gradient135": true,
+  "purple_gradient": false,
+  "radius16_count": 0,
+  "softshadow": false,
+  "hover_scale": false,
+  "eyebrow_caps": false,
+  "maxw_1280": false,
+  "marquee": false,
+  "trusted_by": false,
+  "five_star": false,
+  "hero_emoji": false
+ },
+ "tell_count": 1,
+ "editorial_signature": false,
+ "pixel": {
+  "border_dom_rgb": [
+   16,
+   32,
+   16
+  ],
+  "hist": [
+   0.85486,
+   0.02168,
+   0.0,
+   0.0,
+   0.01374,
+   0.0128,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00074,
+   0.0,
+   0.0,
+   0.0,
+   0.00188,
+   0.02763,
+   0.00268,
+   0.0,
+   0.0,
+   0.00253,
+   0.0004,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0004,
+   0.00347,
+   0.00114,
+   0.0,
+   0.0,
+   0.00179,
+   0.01483,
+   0.00278,
+   0.0,
+   0.0,
+   0.00198,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   5e-05,
+   0.0,
+   0.0,
+   0.0,
+   0.00749,
+   0.0,
+   0.00208,
+   0.0,
+   0.0,
+   0.0004,
+   0.02465
+  ],
+  "mean_sat": 0.396
+ }
+}

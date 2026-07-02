@@ -1,0 +1,167 @@
+{
+ "id": "dental",
+ "bg": {
+  "hex": "#ffffff",
+  "h": 0.0,
+  "s": 0.0,
+  "v": 1.0,
+  "warm_neutral": false,
+  "off_white": true,
+  "dark": false
+ },
+ "headline": {
+  "size": 78,
+  "family": "\"IBM Plex Sans KR\", Archivo, sans-serif",
+  "serif": false,
+  "italic": false,
+  "centered": false,
+  "align": "start",
+  "text": "임플란트는\n화려한 말이 아니라\n기록으로 증명합니다."
+ },
+ "body_font": "\"IBM Plex Sans KR\", Archivo, sans-serif",
+ "fonts": [
+  "Archivo",
+  "IBM Plex Sans KR"
+ ],
+ "ai_default_sans_only": false,
+ "accents": [
+  {
+   "bg": "rgb(20, 20, 20)",
+   "fg": "rgb(255, 255, 255)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(20, 20, 20)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(20, 20, 20)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(20, 20, 20)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(20, 20, 20)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(20, 20, 20)"
+  },
+  {
+   "bg": "rgb(11, 78, 162)",
+   "fg": "rgb(255, 255, 255)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(20, 20, 20)"
+  },
+  {
+   "bg": "rgb(11, 78, 162)",
+   "fg": "rgb(255, 255, 255)"
+  },
+  {
+   "bg": "rgb(255, 255, 255)",
+   "fg": "rgb(20, 20, 20)"
+  },
+  {
+   "bg": "rgb(11, 78, 162)",
+   "fg": "rgb(255, 255, 255)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(20, 20, 20)"
+  }
+ ],
+ "tells": {
+  "backdrop_blur": false,
+  "gradient135": false,
+  "purple_gradient": false,
+  "radius16_count": 0,
+  "softshadow": false,
+  "hover_scale": false,
+  "eyebrow_caps": false,
+  "maxw_1280": false,
+  "marquee": false,
+  "trusted_by": false,
+  "five_star": false,
+  "hero_emoji": false
+ },
+ "tell_count": 0,
+ "editorial_signature": false,
+ "pixel": {
+  "border_dom_rgb": [
+   240,
+   240,
+   240
+  ],
+  "hist": [
+   0.01587,
+   0.0,
+   5e-05,
+   0.0,
+   0.0,
+   0.0,
+   0.0437,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   5e-05,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.01791,
+   0.00179,
+   0.0,
+   0.0,
+   0.0,
+   0.00198,
+   0.00427,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00015,
+   0.0,
+   0.0,
+   0.0,
+   0.0002,
+   0.0377,
+   0.00327,
+   0.0,
+   0.0,
+   0.0,
+   0.00362,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00025,
+   0.0,
+   0.0,
+   0.0,
+   0.00074,
+   0.86845
+  ],
+  "mean_sat": 0.05
+ }
+}

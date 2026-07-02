@@ -1,0 +1,168 @@
+{
+ "id": "dental",
+ "bg": {
+  "hex": "#0c1e1c",
+  "h": 173.3,
+  "s": 0.6,
+  "v": 0.118,
+  "warm_neutral": false,
+  "off_white": false,
+  "dark": true
+ },
+ "headline": {
+  "size": 48.96,
+  "family": "Hahmlet, \"IBM Plex Sans KR\", serif",
+  "serif": true,
+  "italic": false,
+  "centered": false,
+  "align": "start",
+  "text": "임플란트는 시술이 아니라\n0.1 mm의 설계입니다"
+ },
+ "body_font": "\"IBM Plex Sans KR\", sans-serif",
+ "fonts": [
+  "Hahmlet",
+  "IBM Plex Mono",
+  "IBM Plex Sans KR"
+ ],
+ "ai_default_sans_only": false,
+ "accents": [
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(237, 231, 219)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(226, 197, 140)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(100, 121, 111)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(100, 121, 111)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(100, 121, 111)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(100, 121, 111)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(154, 175, 167)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(154, 175, 167)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(154, 175, 167)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(154, 175, 167)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(237, 231, 219)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(226, 197, 140)"
+  }
+ ],
+ "tells": {
+  "backdrop_blur": false,
+  "gradient135": false,
+  "purple_gradient": false,
+  "radius16_count": 0,
+  "softshadow": false,
+  "hover_scale": false,
+  "eyebrow_caps": false,
+  "maxw_1280": false,
+  "marquee": false,
+  "trusted_by": false,
+  "five_star": false,
+  "hero_emoji": false
+ },
+ "tell_count": 0,
+ "editorial_signature": false,
+ "pixel": {
+  "border_dom_rgb": [
+   0,
+   16,
+   16
+  ],
+  "hist": [
+   0.91488,
+   0.0,
+   0.0,
+   0.0,
+   0.00734,
+   0.01022,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00461,
+   0.01771,
+   0.0,
+   0.0,
+   0.0,
+   0.00134,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00303,
+   0.0,
+   0.0,
+   0.0,
+   0.00823,
+   0.00789,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.01503,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   5e-05,
+   0.00967
+  ],
+  "mean_sat": 0.53
+ }
+}

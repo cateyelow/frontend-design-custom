@@ -1,0 +1,167 @@
+{
+ "id": "chronolens",
+ "bg": {
+  "hex": "#0b1a14",
+  "h": 156.0,
+  "s": 0.577,
+  "v": 0.102,
+  "warm_neutral": false,
+  "off_white": false,
+  "dark": true
+ },
+ "headline": {
+  "size": 47.52,
+  "family": "Cinzel, serif",
+  "serif": true,
+  "italic": false,
+  "centered": false,
+  "align": "right",
+  "text": "Know\nthe watch."
+ },
+ "body_font": "\"Josefin Sans\", sans-serif",
+ "fonts": [
+  "Cinzel",
+  "Josefin Sans"
+ ],
+ "ai_default_sans_only": false,
+ "accents": [
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(143, 166, 151)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(143, 166, 151)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(236, 227, 205)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(143, 166, 151)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(143, 166, 151)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(236, 227, 205)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(236, 227, 205)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(0, 0, 0)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(0, 0, 0)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(143, 166, 151)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(143, 166, 151)"
+  },
+  {
+   "bg": "rgb(200, 165, 94)",
+   "fg": "rgb(11, 26, 20)"
+  }
+ ],
+ "tells": {
+  "backdrop_blur": false,
+  "gradient135": false,
+  "purple_gradient": false,
+  "radius16_count": 0,
+  "softshadow": false,
+  "hover_scale": false,
+  "eyebrow_caps": true,
+  "maxw_1280": true,
+  "marquee": false,
+  "trusted_by": false,
+  "five_star": false,
+  "hero_emoji": false
+ },
+ "tell_count": 2,
+ "editorial_signature": false,
+ "pixel": {
+  "border_dom_rgb": [
+   0,
+   16,
+   16
+  ],
+  "hist": [
+   0.94757,
+   0.0,
+   0.0,
+   0.0,
+   0.00446,
+   0.0006,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00025,
+   0.0,
+   0.0,
+   0.0,
+   0.00769,
+   0.01101,
+   0.0,
+   0.0,
+   0.0,
+   0.00064,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00045,
+   0.0,
+   0.0,
+   0.0,
+   0.00387,
+   0.00521,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00476,
+   0.0001,
+   0.0,
+   0.0,
+   0.0001,
+   0.00387,
+   0.00942
+  ],
+  "mean_sat": 0.509
+ }
+}

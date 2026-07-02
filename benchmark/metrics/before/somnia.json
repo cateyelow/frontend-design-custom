@@ -1,0 +1,168 @@
+{
+ "id": "somnia",
+ "bg": {
+  "hex": "#111b33",
+  "h": 222.4,
+  "s": 0.667,
+  "v": 0.2,
+  "warm_neutral": false,
+  "off_white": false,
+  "dark": true
+ },
+ "headline": {
+  "size": 77.76,
+  "family": "\"Fredericka the Great\", cursive",
+  "serif": false,
+  "italic": false,
+  "centered": false,
+  "align": "start",
+  "text": "Write down\nthe night."
+ },
+ "body_font": "Alegreya, georgia, serif",
+ "fonts": [
+  "Alegreya",
+  "Caveat",
+  "Fredericka the Great"
+ ],
+ "ai_default_sans_only": false,
+ "accents": [
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(233, 226, 207)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgba(233, 226, 207, 0.72)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgba(233, 226, 207, 0.72)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgba(233, 226, 207, 0.72)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(240, 185, 90)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(233, 226, 207)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(17, 27, 51)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgba(233, 226, 207, 0.38)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(233, 226, 207)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(233, 226, 207)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgba(233, 226, 207, 0.38)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgba(233, 226, 207, 0.38)"
+  }
+ ],
+ "tells": {
+  "backdrop_blur": false,
+  "gradient135": false,
+  "purple_gradient": false,
+  "radius16_count": 0,
+  "softshadow": false,
+  "hover_scale": false,
+  "eyebrow_caps": false,
+  "maxw_1280": false,
+  "marquee": false,
+  "trusted_by": false,
+  "five_star": false,
+  "hero_emoji": false
+ },
+ "tell_count": 0,
+ "editorial_signature": false,
+ "pixel": {
+  "border_dom_rgb": [
+   16,
+   16,
+   48
+  ],
+  "hist": [
+   0.91369,
+   0.02674,
+   0.0,
+   0.0,
+   0.0,
+   0.00764,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0006,
+   0.0,
+   0.0,
+   0.0,
+   0.00184,
+   0.02202,
+   0.00035,
+   0.0,
+   0.0,
+   0.0,
+   0.00015,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00228,
+   0.0,
+   0.0,
+   0.0,
+   0.00193,
+   0.00387,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00908,
+   0.0,
+   0.0,
+   0.0,
+   0.00015,
+   0.0,
+   0.00967
+  ],
+  "mean_sat": 0.621
+ }
+}
