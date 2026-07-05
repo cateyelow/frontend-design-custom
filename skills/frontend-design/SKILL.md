@@ -8,6 +8,16 @@ This skill guides creation of distinctive, production-grade frontend interfaces 
 
 The user provides frontend requirements: a component, page, application, or interface to build. They may include context about the purpose, audience, or technical constraints.
 
+## Reference Research — before committing to a direction
+
+If a web search tool is available in this session, research BEFORE the commitment ritual. If it is not, skip this section and write `offline — none` in the ritual's Research anchors slot; never fabricate sources.
+
+1. Run 2–4 targeted searches keyed to the brief's domain and your candidate direction — not generic "web design inspiration":
+   - **Masters & masterworks** of the candidate family: named designers, studios, movements, canonical works (e.g. "Müller-Brockmann grid system poster", "Bloomberg Terminal information density", "Teenage Engineering OP-1 interface design").
+   - **Professional motion technique** for one signature moment: easing curves, choreography, duration/stagger ratios (e.g. "Disney 12 principles applied to UI motion", "material motion duration easing ratios").
+2. Extract 3–5 implementable techniques with concrete values — a named grid ratio, a specific `cubic-bezier(...)`, a color rule, a spacing scale. Adjectives and vibes ("bold", "clean") are not extractions.
+3. Carry them into the ritual's **Research anchors** slot, then actually implement them. An anchor that appears in the ritual but not in the shipped CSS is a fail.
+
 ## Design Thinking
 
 Before coding, understand the context and commit to a BOLD aesthetic direction:
@@ -27,6 +37,7 @@ Before coding, understand the context and commit to a BOLD aesthetic direction:
   > **Color spine:** base `<hex>` + accent `<hex>` (NOT purple→indigo gradient; NOT pure-black + white + single neon accent; NOT beige/cream + black + warm accent; NOT glassmorphism `backdrop-filter: blur()` over translucent panels)
   > **Layout primitive:** `<one phrase>` (NOT hero-headline → 3-col features grid → testimonials → CTA-strip; NOT bento grid; NOT centered `max-w-7xl` container with sticky-blur header)
   > **Why this fits:** `<one sentence anchored to purpose/audience>`
+  > **Research anchors:** `<2–4 techniques with source/master names and concrete values, or "offline — none">`
 
   If you can't honestly fill in non-default choices for all five, the brief is too generic — go back to brainstorming and ask the user a sharper question instead of inventing defaults.
 - **Constraints**: Technical requirements (framework, performance, accessibility).
@@ -44,7 +55,8 @@ Then implement working code (HTML/CSS/JS, React, Vue, etc.) that is:
 
 Focus on:
 - **Typography**: Choose fonts that are beautiful, unique, and interesting. Avoid generic fonts like Arial and Inter; opt instead for distinctive choices that elevate the frontend's aesthetics; unexpected, characterful font choices. Pair a distinctive display font with a refined body font.
-- **Color & Theme**: Commit to a cohesive aesthetic. Use CSS variables for consistency. Dominant colors with sharp accents outperform timid, evenly-distributed palettes.
+- **Korean line-breaking (any page with Korean copy)**: Korean wraps mid-어절 by default and it reads as broken. Set `word-break: keep-all; overflow-wrap: break-word;` on `body`, plus `text-wrap: pretty` on body text and `text-wrap: balance` on headings. Never hard-code `<br>` inside a Korean sentence to force a break — reshape the container or the copy instead (a `<br>` is only acceptable as deliberate display typography, e.g. a lockup). Japanese/Chinese copy does NOT get `keep-all` (no inter-word spaces — it would overflow).
+- **Color & Theme**: Commit to a cohesive aesthetic. Use CSS variables for consistency. Dominant colors with sharp accents outperform timid, evenly-distributed palettes. Build the palette in HSL: one base hue family + ONE accent hue; derive every other shade by shifting lightness/saturation of those hues instead of introducing new hues ad hoc. An accent only works when scarce (von Restorff) — keep it under roughly 10% of the painted surface; when everything is highlighted, nothing is. Avoid pure `#000`/`#fff`: tint blacks and whites a few degrees toward the palette's hue temperature.
 - **Motion**: Use animations for effects and micro-interactions. Prioritize CSS-only solutions for HTML. Use Motion library for React when available. Focus on high-impact moments: one well-orchestrated page load with staggered reveals (animation-delay) creates more delight than scattered micro-interactions. Use scroll-triggering and hover states that surprise.
 - **Spatial Composition**: Unexpected layouts. Asymmetry. Overlap. Diagonal flow. Grid-breaking elements. Generous negative space OR controlled density.
 - **Backgrounds & Visual Details**: Create atmosphere and depth rather than defaulting to solid colors. Add contextual effects and textures that match the overall aesthetic. Apply creative forms like gradient meshes, noise textures, geometric patterns, layered transparencies, dramatic shadows, decorative borders, custom cursors, and grain overlays.
@@ -119,6 +131,22 @@ To diverge mechanically, pick signatures from a different family. Examples:
 
 Pick ONE family and execute its signatures consistently. Don't blend.
 
+## Craft Details — the last 5% that reads as designed
+
+Apply whichever fit the chosen family; the values are proven defaults, deviate deliberately:
+
+- **Concentric radii**: nested rounded elements use outer radius = inner radius + padding gap. Equal radii on a card and the card inside it look subtly wrong.
+- **Optical over geometric alignment**: nudge play icons, arrows, and asymmetric glyphs to their visual center, not their bounding-box center.
+- **Elevation**: 2–3 layered low-alpha shadows (e.g. `0 1px 2px rgba(0,0,0,.05), 0 4px 6px rgba(0,0,0,.1)`) instead of one soft blob or a hard 1px border — unless the family is flat-by-design, then zero elevation everywhere.
+- **Interruptible motion**: interactive state changes use `transition` (reversible mid-flight); one-shot sequences use keyframes. Never `transition: all` — name the properties.
+- **Entrances/exits**: split entrances into meaningful chunks staggered ~100ms; exits are subtler and faster than entrances (small fixed `translateY`, shorter duration). Skip entrance animation on first paint of already-visible UI (`AnimatePresence initial={false}` in React).
+- **Icon swaps**: crossfade with opacity + `scale(0.25→1)` + `blur(4px→0)`, not visibility toggles.
+- **Dynamic numbers** (counters, timers, prices): `font-variant-numeric: tabular-nums` so widths don't jitter.
+- **Text wrapping**: `text-wrap: balance` on headings, `text-wrap: pretty` on body — no orphan words.
+- **Press feedback**: `:active { scale: 0.96 }` — never below 0.95, it reads as cartoonish.
+- **Image outlines**: 1px `outline` in pure-black/white alpha (`rgba(0,0,0,.1)` light, `rgba(255,255,255,.1)` dark); tinted grays absorb surface color and look dirty.
+- **Hygiene**: `-webkit-font-smoothing: antialiased` at root; `will-change` only on compositable properties and only after observing jank; interactive targets get a ≥40×40px hit area (expand with an `inset` pseudo-element when visually smaller).
+
 ## Post-implementation Self-Audit
 
 After implementing, before reporting the task complete, scan your output against the AI Tell Catalogue above, then verify three hard checks (measured to catch real slippage — declared-but-not-applied commitments):
@@ -126,10 +154,11 @@ After implementing, before reporting the task complete, scan your output against
 1. The COMPUTED body background equals the committed base hex from the ritual — not #fff/#fafafa/cream drift unless the chosen family makes it structural. A dark ritual with an ivory body is a fail, not a nuance.
 2. The committed display font is actually loaded and applied — check the computed font-family on the largest heading, not just the `<link>` tag.
 3. The page structure follows the committed layout primitive — not hero → 3-card grid → testimonials → CTA wearing new colors.
+4. If the page contains Korean text: computed `word-break` on `body` is `keep-all` (with `overflow-wrap: break-word`), and headings use `text-wrap: balance`. A Korean heading wrapped mid-어절 is a fail. (`n/a` when there is no Korean copy.)
 
 Emit:
 
-> **AI-tell audit:** `<PASS | FAIL>` — tells matched: `<list, or "none">`; bg `<hex>` ok; display `<font>` ok; primitive `<phrase>` ok
+> **AI-tell audit:** `<PASS | FAIL>` — tells matched: `<list, or "none">`; bg `<hex>` ok; display `<font>` ok; primitive `<phrase>` ok; kr-wrap `<ok | n/a>`; anchors implemented `<list | offline>`
 
 If 2+ tells from the catalogue match, or any hard check fails, the design reads as AI or broke its own commitment. Restart from the Commitment ritual with a different aesthetic family. Don't just rename variables — change the mechanical signatures (font family, layout primitive, motion vocabulary).
 
