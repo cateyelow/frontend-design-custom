@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChronoLens — Point at a watch. Read its market.</title>
+<meta name="description" content="ChronoLens identifies any wristwatch from a photo and quotes it against live market prices from 14 venues. Built for collectors and resellers.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Crect width='30' height='30' fill='%230d1a15'/%3E%3Ccircle cx='15' cy='15' r='10' fill='none' stroke='%23c9a24f' stroke-width='2'/%3E%3Ccircle cx='15' cy='15' r='2.5' fill='%23c9a24f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============ CHRONOLENS — horological instrument / market terminal ============
+   base #0d1a15 dial green · gilt brass #c9a24f (chrome) / #b18a3a (data mark)
+   semantic #33a26b up / #dd5a45 down — reserved for price direction only
+   zero radius · zero elevation · hard rules · minute-track chapter rings
+================================================================================ */
+:root{
+  --base:#0d1a15;
+  --base-2:#10201a;        /* raised band */
+  --base-3:#132520;        /* panel */
+  --line:#24382e;          /* structural rule */
+  --line-soft:#1a2c24;     /* recessive grid */
+  --tick:#3d5748;          /* ruler graduation */
+  --ink:#dbe5dd;           /* primary text */
+  --ink-2:#93a89a;         /* secondary text */
+  --ink-3:#5f7568;         /* muted text */
+  --brass:#c9a24f;         /* gilt accent — scarce */
+  --brass-deep:#b18a3a;    /* data mark (validated vs base) */
+  --brass-dim:#7a6530;
+  --up:#33a26b;            /* market up — mark */
+  --up-txt:#4cbd83;        /* market up — small text */
+  --dn:#dd5a45;            /* market down — mark */
+  --dn-txt:#e4705d;        /* market down — small text */
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --sans:"IBM Plex Sans",sans-serif;
+  --disp:"Michroma",sans-serif;
+  --ease-expo:cubic-bezier(0.19,1,0.22,1);
+  --pad:clamp(20px,4vw,56px);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:#0d1a15; /* committed base — verbatim */
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:15px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+::selection{background:var(--brass);color:var(--base)}
+a{color:inherit}
+h1,h2,h3{text-wrap:balance}
+p{text-wrap:pretty}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+
+/* film grain over everything */
+body::after{
+  content:"";position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- top quote strip ---------- */
+.quotes{
+  display:flex;border-bottom:1px solid var(--line);background:var(--base-2);
+  overflow-x:auto;scrollbar-width:none;
+}
+.quotes::-webkit-scrollbar{display:none}
+.q{
+  flex:1 0 auto;display:flex;gap:8px;align-items:baseline;white-space:nowrap;
+  padding:7px 14px;border-right:1px solid var(--line-soft);
+  font-family:var(--mono);font-size:11px;letter-spacing:.02em;
+}
+.q .sym{color:var(--ink-3)}
+.q .px{color:var(--ink);font-variant-numeric:tabular-nums;transition:color .5s linear}
+.q .d{font-variant-numeric:tabular-nums}
+.q .d.up{color:var(--up-txt)}
+.q .d.dn{color:var(--dn-txt)}
+.q.flash .px{color:var(--brass);transition:none}
+
+/* ---------- masthead ---------- */
+.mast{
+  display:flex;align-items:center;gap:22px;flex-wrap:wrap;
+  padding:16px var(--pad);border-bottom:1px solid var(--line);
+}
+.mark{display:flex;align-items:center;gap:12px;text-decoration:none}
+.mark svg{display:block}
+.mark .wd{font-family:var(--disp);font-size:17px;letter-spacing:.06em;color:var(--ink)}
+.mark .wd b{font-weight:400;color:var(--brass)}
+.mastnav{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
+.mastnav a{
+  position:relative;text-decoration:none;font-family:var(--mono);font-size:11px;
+  color:var(--ink-2);padding:9px 12px;border:1px solid transparent;
+  transition:color .18s linear,border-color .18s linear,background-color .18s linear;
+}
+.mastnav a b{font-weight:500;color:var(--brass-dim)}
+.mastnav a:hover{color:var(--ink);border-color:var(--line);background:var(--base-3)}
+.mastnav a:hover b{color:var(--brass)}
+.utc{font-family:var(--mono);font-size:11px;color:var(--ink-3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.utc .dot{display:inline-block;width:6px;height:6px;background:var(--up);margin-right:7px;animation:blink 2.4s steps(2,jump-none) infinite}
+@keyframes blink{50%{opacity:.25}}
+
+/* ---------- minute-track ruler dividers (chapter rings) ---------- */
+.ruler{
+  position:relative;height:58px;border-block:1px solid var(--line);background:
+    repeating-linear-gradient(90deg,var(--tick) 0 1px,transparent 1px 10px) bottom left/100% 11px no-repeat,
+    repeating-linear-gradient(90deg,var(--tick) 0 1px,transparent 1px 50px) bottom left/100% 20px no-repeat,
+    var(--base);
+}
+.rulerTag{
+  position:absolute;left:var(--pad);top:50%;transform:translateY(-58%);
+  display:flex;align-items:baseline;gap:12px;background:var(--base);padding-right:18px;
+}
+.rulerTag .no{font-family:var(--disp);font-size:20px;color:var(--brass)}
+.rulerTag .tt{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--ink-3)}
+.rulerTag .ln{width:34px;height:1px;background:var(--brass-dim);align-self:center}
+
+/* ---------- bands ---------- */
+.band{padding:clamp(44px,6vw,84px) var(--pad)}
+.band-h{max-width:56ch}
+h2{
+  font-family:var(--disp);font-weight:400;font-size:clamp(19px,2.5vw,29px);
+  line-height:1.35;letter-spacing:.015em;margin-bottom:14px;
+}
+.band-h p{color:var(--ink-2);font-size:15px;max-width:52ch}
+
+/* ---------- BAND 01 · scan hero ---------- */
+.hero{
+  display:grid;grid-template-columns:minmax(340px,5fr) minmax(380px,6fr);
+  gap:clamp(28px,4vw,72px);align-items:center;
+  padding:clamp(48px,6.5vw,96px) var(--pad) clamp(48px,6vw,88px);
+}
+.hero>*,.histGrid>*,.dl>*,.brandsWrap>*,.plates>*{min-width:0}
+.hero h1{
+  font-family:var(--disp);font-weight:400;
+  font-size:clamp(27px,3.6vw,52px);line-height:1.22;letter-spacing:.01em;
+  margin:18px 0 22px;
+}
+.hero h1 .gilt{color:var(--brass)}
+.refline{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:11px;color:var(--ink-3);letter-spacing:.06em}
+.refline::before{content:"";width:44px;height:1px;background:var(--brass-dim)}
+.hero .lede{color:var(--ink-2);max-width:46ch;margin-bottom:30px}
+.hero .lede b{color:var(--ink);font-weight:500}
+.heroCta{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:14px;text-decoration:none;
+  font-family:var(--mono);font-size:12.5px;letter-spacing:.05em;color:var(--base);
+  background:var(--brass);border:1px solid var(--brass);padding:15px 24px;
+  transition:background-color .18s linear,color .18s linear;
+}
+.btn .ar{font-size:14px}
+.btn:hover{background:transparent;color:var(--brass)}
+.btn:active{transform:scale(.97)}
+.heroCta .aside{font-family:var(--mono);font-size:11px;color:var(--ink-3);line-height:1.7}
+.spec{
+  margin-top:38px;border-top:1px solid var(--line);display:grid;
+  grid-template-columns:repeat(3,auto);justify-content:start;gap:0 clamp(20px,3vw,52px);
+}
+.spec div{padding-top:12px}
+.spec .k{font-family:var(--mono);font-size:10px;color:var(--ink-3);letter-spacing:.06em}
+.spec .v{font-size:17px;font-weight:600;color:var(--ink);margin-top:2px}
+.spec .v small{font-size:11px;font-weight:400;color:var(--ink-2)}
+
+/* --- scan instrument --- */
+.instrument{
+  position:relative;border:1px solid var(--line);background:
+    radial-gradient(circle at 50% 46%,transparent 0 118px,rgba(61,87,72,.10) 118px 119px,transparent 119px 100%),
+    repeating-radial-gradient(circle at 50% 46%,transparent 0 9px,rgba(61,87,72,.07) 9px 10px),
+    var(--base-3);
+  padding:clamp(14px,2vw,22px);
+}
+.instrument .corner{position:absolute;width:18px;height:18px;border:0 solid var(--brass-dim)}
+.corner.c1{top:-1px;left:-1px;border-top-width:2px;border-left-width:2px}
+.corner.c2{top:-1px;right:-1px;border-top-width:2px;border-right-width:2px}
+.corner.c3{bottom:-1px;left:-1px;border-bottom-width:2px;border-left-width:2px}
+.corner.c4{bottom:-1px;right:-1px;border-bottom-width:2px;border-right-width:2px}
+.instHead{display:flex;justify-content:space-between;gap:12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;color:var(--ink-3);padding:2px 2px 10px}
+.instHead .st{position:relative;color:var(--ink-2)}
+.instHead .st .s1,.instHead .st .s2{animation:9s linear infinite}
+.instHead .st .s1{animation-name:stScan}
+.instHead .st .s2{position:absolute;right:0;top:0;color:var(--brass);animation-name:stLock}
+@keyframes stScan{0%,4%{opacity:1}46%,88%{opacity:0}92%,100%{opacity:1}}
+@keyframes stLock{0%,46%{opacity:0}50%,88%{opacity:1}92%,100%{opacity:0}}
+.scanSvg{display:block;width:100%;height:auto}
+
+/* scan-ring graduation */
+.bz{stroke:var(--tick);stroke-width:1}
+.bzM{stroke:var(--brass-dim);stroke-width:1.5}
+.bzN{fill:var(--ink-3);font-family:var(--mono);font-size:11px;text-anchor:middle;dominant-baseline:central}
+.bzTri{fill:var(--brass)}
+
+/* blueprint watch */
+.wLine{stroke:var(--ink-2);stroke-width:1.4;fill:none;stroke-linejoin:round}
+.wSoft{stroke:var(--ink-3);stroke-width:1;fill:none}
+.wFill{fill:rgba(19,37,32,.9)}
+.dialDot{fill:none;stroke:var(--ink-2);stroke-width:1.4}
+.dialTri{fill:none;stroke:var(--ink-2);stroke-width:1.4}
+.dialBat,.dateWin{fill:none;stroke:var(--ink-2);stroke-width:1.4}
+.dialTxt{fill:var(--ink-3);font-family:var(--mono);font-size:7.5px;text-anchor:middle;letter-spacing:.14em}
+.hands{stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;fill:none}
+.secG{animation:rot 12s linear infinite;transform-origin:0 0}
+.secHand{stroke:var(--brass-deep);stroke-width:1.2}
+.secLolli{fill:var(--brass-deep)}
+@keyframes rot{to{transform:rotate(360deg)}}
+
+/* sweep */
+.sweepG{animation:rot 9s linear infinite;transform-origin:0 0}
+.sweepLine{stroke:var(--brass);stroke-width:1.4}
+.sweepWedge{fill:url(#wedge);opacity:.5}
+.ping{fill:none;stroke:var(--brass);stroke-width:1;opacity:0;animation:ping 9s var(--ease-expo) infinite}
+@keyframes ping{0%{opacity:0;transform:scale(.2)}2%{opacity:.7}18%{opacity:0;transform:scale(1)}100%{opacity:0;transform:scale(1)}}
+
+/* detection crosshairs — synchronized 9s cycle, windows in keyframes */
+.det{opacity:0}
+.det line{stroke:var(--brass);stroke-width:1.2}
+.det rect{fill:none;stroke:var(--brass);stroke-width:1}
+.det text{fill:var(--brass);font-family:var(--mono);font-size:9px;letter-spacing:.1em}
+.det1{animation:det1 9s var(--ease-expo) infinite}
+.det2{animation:det2 9s var(--ease-expo) infinite}
+.det3{animation:det3 9s var(--ease-expo) infinite}
+@keyframes det1{0%,17%{opacity:0;transform:scale(1.6);transform-origin:-88px -88px}20%,88%{opacity:1;transform:scale(1)}92%,100%{opacity:0}}
+@keyframes det2{0%,26%{opacity:0;transform:scale(1.6);transform-origin:136px 0px}29%,88%{opacity:1;transform:scale(1)}92%,100%{opacity:0}}
+@keyframes det3{0%,35%{opacity:0;transform:scale(1.6);transform-origin:36px 62px}38%,88%{opacity:1;transform:scale(1)}92%,100%{opacity:0}}
+
+/* readout — prints like a tape, synchronized to the same 9s cycle */
+.readout{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
+.ro{
+  display:flex;gap:10px;align-items:baseline;white-space:nowrap;overflow:hidden;
+  font-family:var(--mono);font-size:12px;line-height:2.05;color:var(--ink-2);
+  clip-path:inset(0 100% 0 0);
+}
+.ro .n{color:var(--brass-dim);flex:0 0 auto}
+.ro b{font-weight:500;color:var(--ink)}
+.ro .up{color:var(--up-txt)}
+.ro1{animation:ro1 9s linear infinite}
+.ro2{animation:ro2 9s linear infinite}
+.ro3{animation:ro3 9s linear infinite}
+.ro4{animation:ro4 9s linear infinite}
+@keyframes ro1{0%,46%{clip-path:inset(0 100% 0 0)}52%,90%{clip-path:inset(0 0 0 0)}94%,100%{clip-path:inset(0 100% 0 0)}}
+@keyframes ro2{0%,52%{clip-path:inset(0 100% 0 0)}58%,90%{clip-path:inset(0 0 0 0)}94%,100%{clip-path:inset(0 100% 0 0)}}
+@keyframes ro3{0%,58%{clip-path:inset(0 100% 0 0)}64%,90%{clip-path:inset(0 0 0 0)}94%,100%{clip-path:inset(0 100% 0 0)}}
+@keyframes ro4{0%,64%{clip-path:inset(0 100% 0 0)}70%,90%{clip-path:inset(0 0 0 0)}94%,100%{clip-path:inset(0 100% 0 0)}}
+
+/* ---------- BAND 02 · price history ---------- */
+.tiles{
+  display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);
+  background:var(--base-2);margin:30px 0 26px;
+}
+.tile{padding:16px 18px 14px;border-right:1px solid var(--line)}
+.tile:last-child{border-right:0}
+.tile .k{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--ink-3)}
+.tile .v{font-size:clamp(19px,1.9vw,25px);font-weight:600;color:var(--ink);margin-top:4px;line-height:1.2}
+.tile .v .up{color:var(--up-txt)} .tile .v .dn{color:var(--dn-txt)}
+.tile .s{font-family:var(--mono);font-size:10.5px;color:var(--ink-3);margin-top:3px;font-variant-numeric:tabular-nums}
+
+.histGrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(300px,3fr);gap:clamp(18px,2.5vw,34px);align-items:stretch}
+.chartCard{border:1px solid var(--line);background:var(--base-3);padding:18px 18px 10px;position:relative}
+.chartTitle{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;letter-spacing:.05em;color:var(--ink-2);padding-bottom:12px}
+.chartTitle .lt b{color:var(--ink);font-weight:500}
+.chartTitle .rt{color:var(--ink-3)}
+.chartWrap{position:relative}
+.chartWrap:focus-visible{outline:1px solid var(--brass);outline-offset:6px}
+.chart{display:block;width:100%;height:auto}
+.gline{stroke:var(--line-soft);stroke-width:1}
+.glab,.xlab{fill:var(--ink-3);font-family:var(--mono);font-size:10.5px;font-variant-numeric:tabular-nums}
+.xlab{text-anchor:middle}
+.axis{stroke:var(--line);stroke-width:1}
+.seriesA{fill:var(--brass-deep);opacity:0;transition:opacity .9s linear .9s}
+.seriesL{stroke:var(--brass-deep);stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.chartWrap .seriesL{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.7s var(--ease-expo) .15s}
+.chartWrap.drawn .seriesL{stroke-dashoffset:0}
+.chartWrap.drawn .seriesA{opacity:.09}
+.endDot{fill:var(--brass-deep);stroke:var(--base-3);stroke-width:2}
+.endLab{fill:var(--ink);font-family:var(--mono);font-size:12px;font-weight:500;font-variant-numeric:tabular-nums}
+.endLab tspan{fill:var(--ink-3);font-size:9.5px;font-weight:400}
+.pkLab{fill:var(--ink-2);font-family:var(--mono);font-size:10.5px;font-variant-numeric:tabular-nums}
+.pkTick{stroke:var(--ink-3);stroke-width:1}
+.endG,.pkG{opacity:0;transition:opacity .6s linear 1.5s}
+.chartWrap.drawn .endG,.chartWrap.drawn .pkG{opacity:1}
+.xhair{stroke:var(--tick);stroke-width:1;opacity:0}
+.xdot{fill:var(--brass-deep);stroke:var(--base-3);stroke-width:2;opacity:0}
+.chartWrap.hov .xhair,.chartWrap.hov .xdot{opacity:1}
+.tip{
+  position:absolute;pointer-events:none;opacity:0;z-index:5;
+  background:var(--base-2);border:1px solid var(--line);padding:8px 11px;
+  font-family:var(--mono);white-space:nowrap;transform:translate(-50%,0);
+  transition:opacity .12s linear;
+}
+.chartWrap.hov .tip{opacity:1}
+.tip .tv{font-size:13px;font-weight:500;color:var(--ink);font-variant-numeric:tabular-nums}
+.tip .tk{display:inline-block;width:12px;height:2px;background:var(--brass-deep);vertical-align:middle;margin-right:7px}
+.tip .tl{display:block;font-size:10px;color:var(--ink-3);margin-top:2px}
+.chartFoot{font-family:var(--mono);font-size:10px;color:var(--ink-3);padding:8px 2px 6px;border-top:1px solid var(--line-soft);margin-top:6px}
+
+.ledger{border:1px solid var(--line);background:var(--base-2);display:flex;flex-direction:column}
+.ledger h3{font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.07em;color:var(--ink-2);padding:14px 16px;border-bottom:1px solid var(--line)}
+table{border-collapse:collapse;width:100%}
+.ledger table{flex:1}
+th{
+  text-align:right;font-family:var(--mono);font-weight:400;font-size:10px;
+  letter-spacing:.06em;color:var(--ink-3);padding:9px 16px;border-bottom:1px solid var(--line);
+}
+th:first-child{text-align:left}
+td{
+  text-align:right;font-family:var(--mono);font-size:12.5px;color:var(--ink-2);
+  font-variant-numeric:tabular-nums;padding:9px 16px;border-bottom:1px solid var(--line-soft);
+}
+td:first-child{text-align:left;color:var(--ink)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background-color .15s linear}
+tbody tr:hover{background:var(--base-3)}
+td .up{color:var(--up-txt)} td .dn{color:var(--dn-txt)}
+.ledger .note{font-family:var(--mono);font-size:10px;color:var(--ink-3);padding:11px 16px;border-top:1px solid var(--line);line-height:1.7}
+
+/* ---------- BAND 03 · brands ---------- */
+.brandsWrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,2.5vw,34px);margin-top:30px}
+.bTable{border:1px solid var(--line);background:var(--base-2);overflow-x:auto}
+.bTable td:first-child{font-family:var(--disp);font-size:11.5px;letter-spacing:.04em;color:var(--ink);white-space:nowrap}
+.bTable td,.bTable th{padding:10px 14px}
+.covFoot{
+  display:flex;gap:14px;align-items:baseline;flex-wrap:wrap;margin-top:18px;
+  font-family:var(--mono);font-size:11px;color:var(--ink-3);
+}
+.covFoot b{color:var(--brass);font-weight:500;font-variant-numeric:tabular-nums}
+
+/* ---------- BAND 04 · download ---------- */
+.dl{display:grid;grid-template-columns:minmax(320px,5fr) minmax(340px,5fr);gap:clamp(28px,4vw,72px);align-items:center}
+.plates{display:grid;gap:14px}
+.plate{
+  display:flex;align-items:center;gap:18px;text-decoration:none;
+  border:1px solid var(--line);background:var(--base-3);padding:20px 22px;
+  transition:border-color .18s linear,background-color .18s linear;
+}
+.plate:hover{border-color:var(--brass);background:var(--base-2)}
+.plate:active{transform:scale(.98)}
+.plate svg{flex:0 0 auto;color:var(--ink-2);transition:color .18s linear}
+.plate:hover svg{color:var(--brass)}
+.plate .pk{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ink-3)}
+.plate .pv{font-family:var(--disp);font-size:15px;color:var(--ink);margin-top:3px;letter-spacing:.03em}
+.plate .pm{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--ink-3);text-align:right;line-height:1.8;font-variant-numeric:tabular-nums}
+.dlList{margin-top:26px;border-top:1px solid var(--line);counter-reset:dl}
+.dlList li{
+  list-style:none;display:flex;gap:14px;align-items:baseline;
+  padding:11px 0;border-bottom:1px solid var(--line-soft);
+  color:var(--ink-2);font-size:14px;
+}
+.dlList li::before{counter-increment:dl;content:counter(dl,decimal-leading-zero);font-family:var(--mono);font-size:10.5px;color:var(--brass-dim)}
+.dlList li b{color:var(--ink);font-weight:500}
+
+/* ---------- footer ---------- */
+footer{border-top:1px solid var(--line);background:var(--base-2)}
+.footIn{
+  padding:26px var(--pad) 34px;display:flex;gap:26px;flex-wrap:wrap;align-items:baseline;
+  font-family:var(--mono);font-size:10.5px;color:var(--ink-3);line-height:2;
+}
+.footIn .fmark{font-family:var(--disp);font-size:12px;color:var(--ink-2);letter-spacing:.06em}
+.footIn .fmark b{font-weight:400;color:var(--brass)}
+.footIn nav{display:flex;gap:16px;flex-wrap:wrap}
+.footIn a{color:var(--ink-3);text-decoration:none;border-bottom:1px solid var(--line);transition:color .15s linear,border-color .15s linear}
+.footIn a:hover{color:var(--ink);border-color:var(--brass-dim)}
+.footIn .legal{flex-basis:100%;max-width:96ch}
+
+/* ---------- responsive ---------- */
+@media (max-width:1060px){
+  .hero,.dl{grid-template-columns:1fr}
+  .histGrid{grid-template-columns:1fr}
+  .tiles{grid-template-columns:1fr 1fr}
+  .tile:nth-child(2){border-right:0}
+  .tile:nth-child(-n+2){border-bottom:1px solid var(--line)}
+}
+@media (max-width:760px){
+  .brandsWrap{grid-template-columns:1fr}
+  .spec{grid-template-columns:1fr 1fr;gap:14px 28px}
+  .mastnav{margin-left:0}
+  .band{padding-top:40px;padding-bottom:40px}
+  .ro{font-size:10.5px}
+  .plate .pm{display:none}
+  .chartScroll{overflow-x:auto;scrollbar-width:thin}
+  .chartWrap{min-width:560px}
+}
+@media (prefers-reduced-motion:reduce){
+  .sweepG,.secG,.det,.ro,.ping,.utc .dot,.instHead .st .s1,.instHead .st .s2{animation:none!important}
+  .det{opacity:1;transform:none}
+  .ro{clip-path:none}
+  .instHead .st .s1{opacity:0}
+  .chartWrap .seriesL{stroke-dasharray:none;stroke-dashoffset:0;transition:none}
+  .seriesA,.endG,.pkG{transition:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- ======== live quote strip ======== -->
+<div class="quotes" id="quotes" aria-label="Reference market quotes, indicative">
+  <div class="q"><span class="sym">ROLEX 126610LN</span><span class="px" data-p="13850">13,850</span><span class="d up" data-d="0.6">+0.6%</span></div>
+  <div class="q"><span class="sym">PATEK 5711/1A</span><span class="px" data-p="138200">138,200</span><span class="d dn" data-d="-1.2">−1.2%</span></div>
+  <div class="q"><span class="sym">AP 15202ST</span><span class="px" data-p="91400">91,400</span><span class="d up" data-d="0.4">+0.4%</span></div>
+  <div class="q"><span class="sym">OMEGA 310.30.42</span><span class="px" data-p="6480">6,480</span><span class="d up" data-d="0.2">+0.2%</span></div>
+  <div class="q"><span class="sym">ROLEX 116500LN</span><span class="px" data-p="27900">27,900</span><span class="d dn" data-d="-0.8">−0.8%</span></div>
+  <div class="q"><span class="sym">TUDOR 79030N</span><span class="px" data-p="3120">3,120</span><span class="d up" data-d="1.1">+1.1%</span></div>
+  <div class="q"><span class="sym">CARTIER WSSA0018</span><span class="px" data-p="6050">6,050</span><span class="d up" data-d="0.9">+0.9%</span></div>
+  <div class="q"><span class="sym">GS SBGA211</span><span class="px" data-p="4780">4,780</span><span class="d up" data-d="1.6">+1.6%</span></div>
+</div>
+
+<!-- ======== masthead ======== -->
+<header class="mast">
+  <a class="mark" href="#top" aria-label="ChronoLens home">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+      <circle cx="15" cy="15" r="13" fill="none" stroke="#c9a24f" stroke-width="1.5"/>
+      <circle cx="15" cy="15" r="6.5" fill="none" stroke="#93a89a" stroke-width="1.2"/>
+      <line x1="15" y1="0" x2="15" y2="6" stroke="#c9a24f" stroke-width="1.5"/>
+      <line x1="15" y1="24" x2="15" y2="30" stroke="#c9a24f" stroke-width="1.5"/>
+      <line x1="0" y1="15" x2="6" y2="15" stroke="#c9a24f" stroke-width="1.5"/>
+      <line x1="24" y1="15" x2="30" y2="15" stroke="#c9a24f" stroke-width="1.5"/>
+      <circle cx="15" cy="15" r="1.6" fill="#c9a24f"/>
+    </svg>
+    <span class="wd">CHRONO<b>LENS</b></span>
+  </a>
+  <nav class="mastnav" aria-label="Sections">
+    <a href="#scan"><b>01</b> SCAN</a>
+    <a href="#history"><b>02</b> PRICE HISTORY</a>
+    <a href="#brands"><b>03</b> COVERAGE</a>
+    <a href="#download"><b>04</b> DOWNLOAD</a>
+  </nav>
+  <span class="utc"><span class="dot" aria-hidden="true"></span>MARKET FEED LIVE · <span id="utc">--:--:--</span> UTC</span>
+</header>
+
+<!-- ======== BAND 01 · camera-scan demo ======== -->
+<main id="top">
+<section class="hero" id="scan" aria-labelledby="h1">
+  <div>
+    <p class="refline">HANDS-ON INSTRUMENT Nº 01 — THE SCANNER</p>
+    <h1 id="h1">POINT AT A WRIST.<br>READ ITS <span class="gilt">MARKET.</span></h1>
+    <p class="lede">ChronoLens reads any wristwatch from one photo — <b>reference, configuration, production era</b> — then quotes it against live dealer asks and realized auction results from 14 venues. Built for the people who buy and sell, not just browse.</p>
+    <div class="heroCta">
+      <a class="btn" href="#download">GET THE APP <span class="ar">↧</span></a>
+      <p class="aside">iOS &amp; ANDROID · SCAN WORKS OFFLINE<br>QUOTES REFRESH EVERY 15 MIN</p>
+    </div>
+    <div class="spec">
+      <div><p class="k">MEDIAN ID TIME</p><p class="v">0.84 <small>s</small></p></div>
+      <div><p class="k">REFERENCES INDEXED</p><p class="v">128,412</p></div>
+      <div><p class="k">PRICE VENUES</p><p class="v">14 <small>markets</small></p></div>
+    </div>
+  </div>
+
+  <figure class="instrument" aria-label="Animated demo: the camera scanner identifying a Submariner and returning a live quote">
+    <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+    <div class="instHead">
+      <span>CAM 01 · ƒ/1.8 · MACRO</span>
+      <span class="st"><span class="s1">SCANNING…</span><span class="s2">LOCKED · REF FOUND</span></span>
+    </div>
+    <svg class="scanSvg" viewBox="-210 -230 420 452" role="img" aria-label="Line drawing of a Submariner dive watch inside a graduated scanning bezel, with a sweeping scan hand and detection markers">
+      <defs>
+        <linearGradient id="wedge" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#c9a24f" stop-opacity="0"/>
+          <stop offset="1" stop-color="#c9a24f" stop-opacity=".22"/>
+        </linearGradient>
+        <clipPath id="ring"><circle cx="0" cy="0" r="150"/></clipPath>
+      </defs>
+
+      <!-- bracelet -->
+      <g class="wSoft">
+        <path d="M-56 -128 L-62 -226 M56 -128 L62 -226 M-19 -132 L-21 -226 M19 -132 L21 -226"/>
+        <path d="M-60 -160 L60 -160 M-60.8 -193 L60.8 -193"/>
+        <path d="M-56 128 L-62 222 M56 128 L62 222 M-19 132 L-21 222 M19 132 L21 222"/>
+        <path d="M-60 160 L60 160 M-60.8 193 L60.8 193"/>
+      </g>
+      <!-- lugs + case + crown -->
+      <g class="wLine">
+        <path d="M-56 -128 L-50 -108 M56 -128 L50 -108 M-56 128 L-50 108 M56 128 L50 108"/>
+        <circle cx="0" cy="0" r="124"/>
+        <path d="M124 -14 L136 -10 M124 14 L136 10 M136 -10 L136 10"/>
+        <path d="M138 -8 h9 v16 h-9 z M140 -4 h5 M140 0 h5 M140 4 h5"/>
+      </g>
+      <!-- watch bezel (line-drawn dive bezel) -->
+      <circle cx="0" cy="0" r="117" class="wLine"/>
+      <circle cx="0" cy="0" r="97" class="wLine"/>
+      <g class="wSoft" opacity=".8">
+        <path d="M0 -117 L0 -97 M58.5 -101.3 L48.5 -84 M101.3 -58.5 L84 -48.5 M117 0 L97 0 M101.3 58.5 L84 48.5 M58.5 101.3 L48.5 84 M0 117 L0 97 M-58.5 101.3 L-48.5 84 M-101.3 58.5 L-84 48.5 M-117 0 L-97 0 M-101.3 -58.5 L-84 -48.5 M-58.5 -101.3 L-48.5 -84"/>
+      </g>
+      <path d="M -6 -114 L 0 -101 L 6 -114 Z" class="wLine"/>
+      <!-- dial -->
+      <circle cx="0" cy="0" r="92" class="wFill"/>
+      <circle cx="0" cy="0" r="92" class="wLine"/>
+      <circle cx="0" cy="0" r="86" class="wSoft" stroke-dasharray="1.5 7.5"/>
+      <g>
+        <path d="M -9 -65 L 0 -81 L 9 -65 Z" class="dialTri"/><circle cx="36" cy="-62.4" r="6" class="dialDot"/><circle cx="62.4" cy="-36" r="6" class="dialDot"/><rect x="65" y="-7" width="15" height="14" class="dateWin"/><circle cx="62.4" cy="36" r="6" class="dialDot"/><circle cx="36" cy="62.4" r="6" class="dialDot"/><rect x="-4" y="61" width="8" height="22" class="dialBat"/><circle cx="-36" cy="62.4" r="6" class="dialDot"/><circle cx="-62.4" cy="36" r="6" class="dialDot"/><rect x="-83" y="-4" width="22" height="8" class="dialBat"/><circle cx="-62.4" cy="-36" r="6" class="dialDot"/><circle cx="-36" cy="-62.4" r="6" class="dialDot"/>
+      </g>
+      <text x="0" y="-30" class="dialTxt">126610LN</text>
+      <text x="0" y="44" class="dialTxt">300m = 1000ft</text>
+      <!-- hands -->
+      <g class="hands">
+        <path d="M0 0 L-28 -23"/><circle cx="-19" cy="-15.6" r="7"/>
+        <path d="M0 0 L19 -66"/>
+      </g>
+      <g class="secG"><g><line x1="0" y1="6" x2="0" y2="-74" class="secHand"/><circle cx="0" cy="-56" r="4.5" class="secLolli"/></g></g>
+      <circle cx="0" cy="0" r="3.2" fill="#dbe5dd"/>
+
+      <!-- scan-ring graduations (instrument chrome) -->
+      <g>
+        <line x1="0" y1="-155" x2="0" y2="-170" class="bzM"/><line x1="16.8" y1="-160.1" x2="17.8" y2="-169.1" class="bz"/><line x1="33.5" y1="-157.5" x2="35.3" y2="-166.3" class="bz"/><line x1="49.8" y1="-153.1" x2="52.5" y2="-161.7" class="bz"/><line x1="65.5" y1="-147.1" x2="69.1" y2="-155.3" class="bz"/><line x1="77.5" y1="-134.2" x2="85" y2="-147.2" class="bzM"/><line x1="94.6" y1="-130.3" x2="99.9" y2="-137.5" class="bz"/><line x1="107.7" y1="-119.6" x2="113.8" y2="-126.3" class="bz"/><line x1="119.6" y1="-107.7" x2="126.3" y2="-113.8" class="bz"/><line x1="130.3" y1="-94.6" x2="137.5" y2="-99.9" class="bz"/><line x1="134.2" y1="-77.5" x2="147.2" y2="-85" class="bzM"/><line x1="147.1" y1="-65.5" x2="155.3" y2="-69.1" class="bz"/><line x1="153.1" y1="-49.8" x2="161.7" y2="-52.5" class="bz"/><line x1="157.5" y1="-33.5" x2="166.3" y2="-35.3" class="bz"/><line x1="160.1" y1="-16.8" x2="169.1" y2="-17.8" class="bz"/><line x1="155" y1="0" x2="170" y2="0" class="bzM"/><line x1="160.1" y1="16.8" x2="169.1" y2="17.8" class="bz"/><line x1="157.5" y1="33.5" x2="166.3" y2="35.3" class="bz"/><line x1="153.1" y1="49.8" x2="161.7" y2="52.5" class="bz"/><line x1="147.1" y1="65.5" x2="155.3" y2="69.1" class="bz"/><line x1="134.2" y1="77.5" x2="147.2" y2="85" class="bzM"/><line x1="130.3" y1="94.6" x2="137.5" y2="99.9" class="bz"/><line x1="119.6" y1="107.7" x2="126.3" y2="113.8" class="bz"/><line x1="107.7" y1="119.6" x2="113.8" y2="126.3" class="bz"/><line x1="94.6" y1="130.3" x2="99.9" y2="137.5" class="bz"/><line x1="77.5" y1="134.2" x2="85" y2="147.2" class="bzM"/><line x1="65.5" y1="147.1" x2="69.1" y2="155.3" class="bz"/><line x1="49.8" y1="153.1" x2="52.5" y2="161.7" class="bz"/><line x1="33.5" y1="157.5" x2="35.3" y2="166.3" class="bz"/><line x1="16.8" y1="160.1" x2="17.8" y2="169.1" class="bz"/><line x1="0" y1="155" x2="0" y2="170" class="bzM"/><line x1="-16.8" y1="160.1" x2="-17.8" y2="169.1" class="bz"/><line x1="-33.5" y1="157.5" x2="-35.3" y2="166.3" class="bz"/><line x1="-49.8" y1="153.1" x2="-52.5" y2="161.7" class="bz"/><line x1="-65.5" y1="147.1" x2="-69.1" y2="155.3" class="bz"/><line x1="-77.5" y1="134.2" x2="-85" y2="147.2" class="bzM"/><line x1="-94.6" y1="130.3" x2="-99.9" y2="137.5" class="bz"/><line x1="-107.7" y1="119.6" x2="-113.8" y2="126.3" class="bz"/><line x1="-119.6" y1="107.7" x2="-126.3" y2="113.8" class="bz"/><line x1="-130.3" y1="94.6" x2="-137.5" y2="99.9" class="bz"/><line x1="-134.2" y1="77.5" x2="-147.2" y2="85" class="bzM"/><line x1="-147.1" y1="65.5" x2="-155.3" y2="69.1" class="bz"/><line x1="-153.1" y1="49.8" x2="-161.7" y2="52.5" class="bz"/><line x1="-157.5" y1="33.5" x2="-166.3" y2="35.3" class="bz"/><line x1="-160.1" y1="16.8" x2="-169.1" y2="17.8" class="bz"/><line x1="-155" y1="0" x2="-170" y2="0" class="bzM"/><line x1="-160.1" y1="-16.8" x2="-169.1" y2="-17.8" class="bz"/><line x1="-157.5" y1="-33.5" x2="-166.3" y2="-35.3" class="bz"/><line x1="-153.1" y1="-49.8" x2="-161.7" y2="-52.5" class="bz"/><line x1="-147.1" y1="-65.5" x2="-155.3" y2="-69.1" class="bz"/><line x1="-134.2" y1="-77.5" x2="-147.2" y2="-85" class="bzM"/><line x1="-130.3" y1="-94.6" x2="-137.5" y2="-99.9" class="bz"/><line x1="-119.6" y1="-107.7" x2="-126.3" y2="-113.8" class="bz"/><line x1="-107.7" y1="-119.6" x2="-113.8" y2="-126.3" class="bz"/><line x1="-94.6" y1="-130.3" x2="-99.9" y2="-137.5" class="bz"/><line x1="-77.5" y1="-134.2" x2="-85" y2="-147.2" class="bzM"/><line x1="-65.5" y1="-147.1" x2="-69.1" y2="-155.3" class="bz"/><line x1="-49.8" y1="-153.1" x2="-52.5" y2="-161.7" class="bz"/><line x1="-33.5" y1="-157.5" x2="-35.3" y2="-166.3" class="bz"/><line x1="-16.8" y1="-160.1" x2="-17.8" y2="-169.1" class="bz"/>
+        <text x="120.4" y="-69.5" class="bzN">10</text><text x="120.4" y="69.5" class="bzN">20</text><text x="0" y="139" class="bzN">30</text><text x="-120.4" y="69.5" class="bzN">40</text><text x="-120.4" y="-69.5" class="bzN">50</text>
+        <path d="M -7 -148 L 0 -136 L 7 -148 Z" class="bzTri"/>
+      </g>
+
+      <!-- sweep + ping, clipped to the ring -->
+      <g clip-path="url(#ring)">
+        <g class="sweepG">
+          <path class="sweepWedge" d="M0 0 L150 0 A150 150 0 0 0 129.9 -75 Z" transform="rotate(-90)"/>
+          <line x1="0" y1="0" x2="0" y2="-150" class="sweepLine"/>
+        </g>
+      </g>
+      <circle cx="0" cy="0" r="150" class="ping"/>
+
+      <!-- detection crosshairs -->
+      <g class="det det1">
+        <rect x="-104" y="-104" width="32" height="32"/>
+        <line x1="-88" y1="-112" x2="-88" y2="-96"/><line x1="-96" y1="-88" x2="-80" y2="-88"/>
+        <text x="-112" y="-118" text-anchor="start">CERAMIC BEZEL · 60-CLICK</text>
+      </g>
+      <g class="det det2">
+        <rect x="122" y="-14" width="28" height="28"/>
+        <line x1="136" y1="-22" x2="136" y2="-6"/><line x1="128" y1="0" x2="144" y2="0"/>
+        <text x="150" y="34" text-anchor="end">TRIPLOCK CROWN</text>
+      </g>
+      <g class="det det3">
+        <rect x="22" y="48" width="28" height="28"/>
+        <line x1="36" y1="40" x2="36" y2="56"/><line x1="28" y1="62" x2="44" y2="62"/>
+        <text x="54" y="86" text-anchor="start">MAXI DIAL · LUME PLOTS</text>
+      </g>
+    </svg>
+
+    <figcaption class="readout">
+      <p class="ro ro1"><span class="n">›</span>SCAN 042 — LOCK ACQUIRED IN <b>0.84 s</b> · 3 CUES MATCHED</p>
+      <p class="ro ro2"><span class="n">›</span>REF <b>126610LN</b> · SUBMARINER DATE 41 · CONFIDENCE <b>99.2%</b></p>
+      <p class="ro ro3"><span class="n">›</span>CERAMIC BEZEL · OYSTERSTEEL · CAL 3235 · 2020–PRESENT</p>
+      <p class="ro ro4"><span class="n">›</span>LAST TRADE <b>$13,850</b> <span class="up">▲ +0.6% / 24H</span> · 14 VENUES POLLED</p>
+    </figcaption>
+  </figure>
+</section>
+
+<!-- ======== BAND 02 · Submariner price history ======== -->
+<div class="ruler" role="presentation"><span class="rulerTag"><span class="no">02</span><span class="ln"></span><span class="tt">PRICE HISTORY — WORKED EXAMPLE</span></span></div>
+
+<section class="band" id="history" aria-labelledby="h2a">
+  <div class="band-h">
+    <h2 id="h2a">ONE SCAN PUTS THE WHOLE TAPE IN YOUR HAND.</h2>
+    <p>Every identified reference opens its price book. Here is the one the app returns most: the Submariner Date, ref 126610LN — five years of secondary-market trades, the 2022 hype peak included.</p>
+  </div>
+
+  <div class="tiles">
+    <div class="tile"><p class="k">LAST TRADE</p><p class="v">$13,850</p><p class="s">Q2 2026 · USD</p></div>
+    <div class="tile"><p class="k">24H MOVE</p><p class="v"><span class="up">▲ +0.6%</span></p><p class="s">ACROSS 14 VENUES</p></div>
+    <div class="tile"><p class="k">VS. SWISS LIST</p><p class="v">+35.1%</p><p class="s">LIST $10,250</p></div>
+    <div class="tile"><p class="k">FROM 2022 PEAK</p><p class="v"><span class="dn">▼ −25.7%</span></p><p class="s">PEAK $18,650 · MAR ’22</p></div>
+  </div>
+
+  <div class="histGrid">
+    <div class="chartCard">
+      <div class="chartTitle">
+        <span class="lt"><b>ROLEX SUBMARINER DATE · 126610LN</b> — QUARTERLY MEDIAN TRADE, USD</span>
+        <span class="rt">2021 — 2026 · SECONDARY MARKET</span>
+      </div>
+      <div class="chartScroll"><div class="chartWrap" id="chartWrap" tabindex="0" role="application"
+           aria-label="Line chart of quarterly median trade price. Use left and right arrow keys to step through values; the same figures are in the yearly ledger table.">
+        <svg class="chart" id="chart" viewBox="0 0 760 440" aria-hidden="true">
+          <!-- grid: solid hairlines, one step off surface -->
+          <line class="gline" x1="44" y1="73.6" x2="660" y2="73.6"/>
+          <line class="gline" x1="44" y1="172.8" x2="660" y2="172.8"/>
+          <line class="gline" x1="44" y1="272" x2="660" y2="272"/>
+          <line class="gline" x1="44" y1="371.2" x2="660" y2="371.2"/>
+          <text class="glab" x="44" y="66">18,000</text>
+          <text class="glab" x="44" y="165.2">16,000</text>
+          <text class="glab" x="44" y="264.4">14,000</text>
+          <text class="glab" x="44" y="363.6">12,000</text>
+          <line class="axis" x1="44" y1="396" x2="660" y2="396"/>
+          <text class="xlab" x="44" y="416">’21</text>
+          <text class="xlab" x="161.3" y="416">’22</text>
+          <text class="xlab" x="278.7" y="416">’23</text>
+          <text class="xlab" x="396" y="416">’24</text>
+          <text class="xlab" x="513.3" y="416">’25</text>
+          <text class="xlab" x="630.7" y="416">’26</text>
+          <!-- series: area wash + 2px line -->
+          <path class="seriesA" d="M44 351.4 L73.3 316.6 L102.7 262.1 L132 182.7 L161.3 41.4 L190.7 78.6 L220 153 L249.3 187.7 L278.7 217.4 L308 232.3 L337.3 254.6 L366.7 269.5 L396 281.9 L425.3 291.8 L454.7 299.3 L484 306.7 L513.3 314.2 L542.7 319.1 L572 311.7 L601.3 296.8 L630.7 286.9 L660 279.4 L 660 396 L 44 396 Z"/>
+          <path class="seriesL" pathLength="1" d="M44 351.4 L73.3 316.6 L102.7 262.1 L132 182.7 L161.3 41.4 L190.7 78.6 L220 153 L249.3 187.7 L278.7 217.4 L308 232.3 L337.3 254.6 L366.7 269.5 L396 281.9 L425.3 291.8 L454.7 299.3 L484 306.7 L513.3 314.2 L542.7 319.1 L572 311.7 L601.3 296.8 L630.7 286.9 L660 279.4"/>
+          <!-- selective direct labels: peak + endpoint -->
+          <g class="pkG">
+            <line class="pkTick" x1="161.3" y1="41.4" x2="161.3" y2="28"/>
+            <text class="pkLab" x="170" y="32">18,650 · MAR ’22 PEAK</text>
+          </g>
+          <g class="endG">
+            <circle class="endDot" cx="660" cy="279.4" r="4.5"/>
+            <text class="endLab" x="672" y="276">13,850</text>
+            <text class="endLab" x="672" y="290"><tspan>LAST</tspan></text>
+          </g>
+          <!-- crosshair -->
+          <line class="xhair" id="xhair" x1="0" y1="24" x2="0" y2="396"/>
+          <circle class="xdot" id="xdot" r="4.5"/>
+        </svg>
+        <div class="tip" id="tip" role="status"><span class="tk"></span><span class="tv" id="tipV"></span><span class="tl" id="tipL"></span></div>
+      </div></div>
+      <p class="chartFoot">MEDIAN OF REALIZED TRADES: DEALER SALES + AUCTION HAMMER, FULL-SET EXAMPLES · HOVER OR FOCUS + ←/→ FOR QUARTERLY READINGS — FULL FIGURES IN THE LEDGER →</p>
+    </div>
+
+    <aside class="ledger" aria-label="Yearly ledger for reference 126610LN">
+      <h3>YEARLY LEDGER · 126610LN · USD</h3>
+      <table>
+        <thead><tr><th scope="col">YEAR</th><th scope="col">HIGH</th><th scope="col">LOW</th><th scope="col">CLOSE</th><th scope="col">Δ YR</th></tr></thead>
+        <tbody>
+          <tr><td>2021</td><td>15,800</td><td>12,400</td><td>15,800</td><td><span class="up">+27.4%</span></td></tr>
+          <tr><td>2022</td><td>18,650</td><td>15,700</td><td>15,700</td><td><span class="dn">−0.6%</span></td></tr>
+          <tr><td>2023</td><td>15,100</td><td>14,050</td><td>14,050</td><td><span class="dn">−10.5%</span></td></tr>
+          <tr><td>2024</td><td>13,800</td><td>13,300</td><td>13,300</td><td><span class="dn">−5.3%</span></td></tr>
+          <tr><td>2025</td><td>13,500</td><td>13,050</td><td>13,500</td><td><span class="up">+1.5%</span></td></tr>
+          <tr><td>2026 YTD</td><td>13,850</td><td>13,700</td><td>13,850</td><td><span class="up">+2.6%</span></td></tr>
+        </tbody>
+      </table>
+      <p class="note">SPREAD, VENUE-BY-VENUE ASKS AND BID DEPTH SHIP IN THE APP. SET AN ALERT AT YOUR ENTRY PRICE AND CHRONOLENS WATCHES THE TAPE FOR YOU.</p>
+    </aside>
+  </div>
+</section>
+
+<!-- ======== BAND 03 · supported brands ======== -->
+<div class="ruler" role="presentation"><span class="rulerTag"><span class="no">03</span><span class="ln"></span><span class="tt">COVERAGE — HOUSES ON THE BOOK</span></span></div>
+
+<section class="band" id="brands" aria-labelledby="h3a">
+  <div class="band-h">
+    <h2 id="h3a">EVERY HOUSE THAT TRADES, ON ONE BOOK.</h2>
+    <p>From the big four to the independents your clients ask about on Sundays. Each house below is fully indexed: reference, dial variant, bracelet code, production year.</p>
+  </div>
+
+  <div class="brandsWrap">
+    <div class="bTable">
+      <table>
+        <thead><tr><th scope="col">HOUSE</th><th scope="col">EST</th><th scope="col">ORIGIN</th><th scope="col">REFS</th><th scope="col">90D IDX</th></tr></thead>
+        <tbody>
+          <tr><td>ROLEX</td><td>1905</td><td>GENEVA</td><td>12,481</td><td><span class="up">+2.1%</span></td></tr>
+          <tr><td>PATEK PHILIPPE</td><td>1839</td><td>GENEVA</td><td>6,912</td><td><span class="up">+1.4%</span></td></tr>
+          <tr><td>AUDEMARS PIGUET</td><td>1875</td><td>LE BRASSUS</td><td>3,204</td><td><span class="dn">−0.8%</span></td></tr>
+          <tr><td>OMEGA</td><td>1848</td><td>BIENNE</td><td>9,730</td><td><span class="up">+0.9%</span></td></tr>
+          <tr><td>CARTIER</td><td>1847</td><td>PARIS</td><td>5,118</td><td><span class="up">+3.2%</span></td></tr>
+          <tr><td>TUDOR</td><td>1926</td><td>GENEVA</td><td>2,845</td><td><span class="up">+1.1%</span></td></tr>
+          <tr><td>GRAND SEIKO</td><td>1960</td><td>SHIOJIRI</td><td>1,970</td><td><span class="up">+4.0%</span></td></tr>
+          <tr><td>IWC</td><td>1868</td><td>SCHAFFHAUSEN</td><td>2,466</td><td><span class="dn">−0.3%</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="bTable">
+      <table>
+        <thead><tr><th scope="col">HOUSE</th><th scope="col">EST</th><th scope="col">ORIGIN</th><th scope="col">REFS</th><th scope="col">90D IDX</th></tr></thead>
+        <tbody>
+          <tr><td>JAEGER-LECOULTRE</td><td>1833</td><td>LE SENTIER</td><td>3,858</td><td><span class="up">+0.5%</span></td></tr>
+          <tr><td>VACHERON CONSTANTIN</td><td>1755</td><td>GENEVA</td><td>2,203</td><td><span class="up">+1.8%</span></td></tr>
+          <tr><td>A. LANGE &amp; SÖHNE</td><td>1845</td><td>GLASHÜTTE</td><td>1,124</td><td><span class="up">+2.6%</span></td></tr>
+          <tr><td>BREITLING</td><td>1884</td><td>GRENCHEN</td><td>3,542</td><td><span class="dn">−1.2%</span></td></tr>
+          <tr><td>PANERAI</td><td>1860</td><td>FLORENCE</td><td>1,689</td><td><span class="dn">−2.4%</span></td></tr>
+          <tr><td>ZENITH</td><td>1865</td><td>LE LOCLE</td><td>1,433</td><td><span class="up">+0.7%</span></td></tr>
+          <tr><td>TAG HEUER</td><td>1860</td><td>LA CHAUX-DE-FONDS</td><td>4,051</td><td><span class="dn">−0.5%</span></td></tr>
+          <tr><td>SEIKO</td><td>1881</td><td>TOKYO</td><td>8,362</td><td><span class="up">+1.9%</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="covFoot"><b>+27</b> FURTHER HOUSES INCL. NOMOS, LONGINES, F.P. JOURNE, H. MOSER — <b>128,412</b> REFERENCES INDEXED · 90D IDX = CHRONOLENS TRADE-WEIGHTED PRICE INDEX PER HOUSE, TRAILING 90 DAYS</p>
+</section>
+
+<!-- ======== BAND 04 · app-store download ======== -->
+<div class="ruler" role="presentation"><span class="rulerTag"><span class="no">04</span><span class="ln"></span><span class="tt">DOWNLOAD — iOS &amp; ANDROID</span></span></div>
+
+<section class="band" id="download" aria-labelledby="h4a">
+  <div class="dl">
+    <div>
+      <h2 id="h4a">THE LOUPE STAYS HOME. THE TERMINAL COMES WITH YOU.</h2>
+      <p class="band-h" style="color:var(--ink-2)">Vintage fair, pawn counter, a stranger’s wrist at dinner — ChronoLens is built for the moment a watch appears and the price matters.</p>
+      <ul class="dlList">
+        <li><b>Scan offline.</b>&nbsp;Identification runs on-device; quotes sync when you’re back on signal.</li>
+        <li><b>Price alerts.</b>&nbsp;Name your entry on any reference; the app watches the tape.</li>
+        <li><b>Deal margin.</b>&nbsp;Asking price in, spread vs. live market out — before you shake hands.</li>
+      </ul>
+    </div>
+    <div class="plates">
+      <a class="plate" href="#download" aria-label="Download ChronoLens on the App Store">
+        <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.24 2.31-.93 3.57-.84 1.51.12 2.65.72 3.4 1.8-3.12 1.87-2.38 5.98.48 7.13-.57 1.5-1.31 2.99-2.54 4.09l.01-.01zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/></svg>
+        <span><span class="pk">iOS 16+ · 84 MB</span><br><span class="pv">APP STORE</span></span>
+        <span class="pm">4.8 ★ / 21,384<br>RATINGS</span>
+      </a>
+      <a class="plate" href="#download" aria-label="Get ChronoLens on Google Play">
+        <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4.2 2.6 L19.8 12 L4.2 21.4 Z"/><path d="M4.2 2.6 L13.6 12 L4.2 21.4"/></g></svg>
+        <span><span class="pk">ANDROID 12+ · 71 MB</span><br><span class="pv">GOOGLE PLAY</span></span>
+        <span class="pm">4.7 ★ / 33,090<br>RATINGS</span>
+      </a>
+      <p class="aside" style="font-family:var(--mono);font-size:10.5px;color:var(--ink-3);line-height:1.8">FREE TO SCAN AND QUOTE · PRO UNLOCKS BID/ASK DEPTH, EXPORT AND UNLIMITED ALERTS</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ======== footer ======== -->
+<footer>
+  <div class="ruler" role="presentation" style="border-bottom:0"></div>
+  <div class="footIn">
+    <span class="fmark">CHRONO<b>LENS</b></span>
+    <nav aria-label="Footer">
+      <a href="#scan">SCANNER</a>
+      <a href="#history">PRICE BOOK</a>
+      <a href="#brands">COVERAGE</a>
+      <a href="#download">GET THE APP</a>
+    </nav>
+    <span>GENEVA · SEOUL · NEW YORK</span>
+    <p class="legal">© 2026 CHRONOLENS SA. PRICES AGGREGATE DEALER ASKS AND REALIZED AUCTION HAMMER ACROSS 14 VENUES, DELAYED UP TO 15 MINUTES. QUOTES ARE INDICATIVE, NOT AN OFFER TO BUY OR SELL, AND NOT INVESTMENT ADVICE. ROLEX, PATEK PHILIPPE AND ALL HOUSE NAMES ARE TRADEMARKS OF THEIR OWNERS; CHRONOLENS IS NOT AFFILIATED WITH ANY WATCH MANUFACTURER.</p>
+  </div>
+</footer>
+
+<script>
+/* ---------- UTC clock ---------- */
+(function(){
+  var el=document.getElementById('utc');
+  function tick(){
+    var d=new Date(),p=function(n){return String(n).padStart(2,'0')};
+    el.textContent=p(d.getUTCHours())+':'+p(d.getUTCMinutes())+':'+p(d.getUTCSeconds());
+  }
+  tick();setInterval(tick,1000);
+})();
+
+/* ---------- quote strip: live-ish nudges ---------- */
+(function(){
+  var cells=[].slice.call(document.querySelectorAll('#quotes .q'));
+  var fmt=function(n){return Math.round(n).toLocaleString('en-US')};
+  setInterval(function(){
+    var q=cells[Math.floor(Math.random()*cells.length)];
+    var px=q.querySelector('.px'),d=q.querySelector('.d');
+    var base=+px.dataset.p, delta=+d.dataset.d + (Math.random()-.5)*.2;
+    d.dataset.d=delta.toFixed(2);
+    var neg=delta<0;
+    d.textContent=(neg?'−':'+')+Math.abs(delta).toFixed(1)+'%';
+    d.classList.toggle('up',!neg);d.classList.toggle('dn',neg);
+    px.textContent=fmt(base*(1+delta/100));
+    q.classList.add('flash');
+    setTimeout(function(){q.classList.remove('flash')},500);
+  },2800);
+})();
+
+/* ---------- chart: draw-on-view + crosshair/tooltip (pointer + keyboard) ---------- */
+(function(){
+  var wrap=document.getElementById('chartWrap');if(!wrap)return;
+  var svg=document.getElementById('chart'),xh=document.getElementById('xhair'),
+      xd=document.getElementById('xdot'),tip=document.getElementById('tip'),
+      tipV=document.getElementById('tipV'),tipL=document.getElementById('tipL');
+  var PTS=[[44,351.4],[73.3,316.6],[102.7,262.1],[132,182.7],[161.3,41.4],[190.7,78.6],[220,153],[249.3,187.7],[278.7,217.4],[308,232.3],[337.3,254.6],[366.7,269.5],[396,281.9],[425.3,291.8],[454.7,299.3],[484,306.7],[513.3,314.2],[542.7,319.1],[572,311.7],[601.3,296.8],[630.7,286.9],[660,279.4]];
+  var VALS=[12400,13100,14200,15800,18650,17900,16400,15700,15100,14800,14350,14050,13800,13600,13450,13300,13150,13050,13200,13500,13700,13850];
+  var LABS=["Q1 ’21","Q2 ’21","Q3 ’21","Q4 ’21","Q1 ’22","Q2 ’22","Q3 ’22","Q4 ’22","Q1 ’23","Q2 ’23","Q3 ’23","Q4 ’23","Q1 ’24","Q2 ’24","Q3 ’24","Q4 ’24","Q1 ’25","Q2 ’25","Q3 ’25","Q4 ’25","Q1 ’26","Q2 ’26"];
+  var VBW=760,idx=-1;
+
+  new IntersectionObserver(function(en,ob){
+    en.forEach(function(e){if(e.isIntersecting){wrap.classList.add('drawn');ob.disconnect();}});
+  },{threshold:.35}).observe(wrap);
+
+  function show(i){
+    idx=i;
+    var p=PTS[i],r=svg.getBoundingClientRect(),s=r.width/VBW;
+    xh.setAttribute('x1',p[0]);xh.setAttribute('x2',p[0]);
+    xd.setAttribute('cx',p[0]);xd.setAttribute('cy',p[1]);
+    tipV.textContent='$'+VALS[i].toLocaleString('en-US');
+    tipL.textContent=LABS[i]+' · median trade';
+    var tx=p[0]*s, ty=p[1]*s;
+    tip.style.left=Math.max(70,Math.min(r.width-70,tx))+'px';
+    tip.style.top=Math.max(4,ty-64)+'px';
+    wrap.classList.add('hov');
+  }
+  function hide(){wrap.classList.remove('hov');idx=-1;}
+
+  wrap.addEventListener('pointermove',function(ev){
+    var r=svg.getBoundingClientRect(),s=r.width/VBW,x=(ev.clientX-r.left)/s,best=0,bd=1e9;
+    for(var i=0;i<PTS.length;i++){var d=Math.abs(PTS[i][0]-x);if(d<bd){bd=d;best=i;}}
+    show(best);
+  });
+  wrap.addEventListener('pointerleave',hide);
+  wrap.addEventListener('focus',function(){show(idx<0?PTS.length-1:idx)});
+  wrap.addEventListener('blur',hide);
+  wrap.addEventListener('keydown',function(ev){
+    if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){
+      ev.preventDefault();
+      var i=idx<0?PTS.length-1:idx;
+      i=ev.key==='ArrowLeft'?Math.max(0,i-1):Math.min(PTS.length-1,i+1);
+      show(i);
+    } else if(ev.key==='Escape'){hide();}
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEON CRYPT — a pixel-art roguelike</title>
+<meta name="description" content="NEON CRYPT is a 16-color pixel roguelike where the dungeon rebuilds itself out of your previous corpses — 92 stacking relics, six grown biomes, one life. Wishlist on Steam.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jacquard+12&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* == NEON CRYPT · 16 colors, 0 blur filters, 0 rounded corners ============= */
+:root{
+  --ink:#140c1c;   /* base — DB16 darkest */
+  --ink2:#1b1129;
+  --panel:#241a35;
+  --deep:#0d0714;
+  --maroon:#442434;
+  --violet:#30346d;
+  --bone:#deeed6;
+  --dim:#8595a1;
+  --dust:#757161;
+  --blood:#d04648;
+  --gold:#dad45e;
+  --cyan:#6dc2ca;
+  --green:#6daa2c;
+  --ember:#d27d2c;
+  --blue:#597dce;
+  --fd:'Jacquard 12','VT323',monospace;
+  --fb:'VT323','Courier New',monospace;
+  --fh:'Silkscreen','VT323',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-padding-top:76px}
+body{
+  background-color:#140c1c;
+  background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="%23140c1c"/><rect x="1" y="1" width="1" height="1" fill="%231a1026"/><rect x="5" y="3" width="1" height="1" fill="%231a1026"/><rect x="3" y="6" width="1" height="1" fill="%23100a18"/><rect x="7" y="0" width="1" height="1" fill="%23100a18"/></svg>');
+  color:var(--bone);
+  font:20px/1.5 var(--fb);
+}
+/* CRT scanlines + vignette over everything, pointer-through */
+body::after{
+  content:"";position:fixed;inset:0;z-index:200;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 50% 36%,transparent 56%,rgba(5,2,10,.38) 100%),
+    repeating-linear-gradient(0deg,rgba(4,2,8,.17) 0 1px,transparent 1px 3px);
+  animation:crt 5s steps(3) infinite;
+}
+@keyframes crt{0%,100%{opacity:1}50%{opacity:.93}}
+::selection{background:var(--gold);color:var(--ink)}
+::-webkit-scrollbar{width:14px}
+::-webkit-scrollbar-track{background:var(--deep);border-left:2px solid var(--violet)}
+::-webkit-scrollbar-thumb{background:var(--maroon);border:2px solid var(--violet)}
+::-webkit-scrollbar-thumb:hover{background:var(--blood)}
+a{color:var(--cyan)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+img{max-width:100%}
+.wrap{width:min(1040px,92vw);margin:0 auto}
+
+/* == HUD top bar =========================================================== */
+.hud{
+  position:fixed;inset:0 0 auto 0;height:56px;z-index:120;
+  display:flex;align-items:center;gap:16px;padding:0 16px;
+  background:var(--deep);border-bottom:3px solid var(--violet);
+}
+.hud-logo{
+  font:700 13px var(--fh);color:var(--gold);text-decoration:none;
+  display:flex;align-items:center;gap:8px;white-space:nowrap;
+}
+.hud-logo b{color:var(--blood);font-weight:400}
+.hud-nav{margin-inline:auto;display:flex;gap:2px;flex-wrap:wrap}
+.hud-nav a{
+  font:19px var(--fb);color:var(--dim);text-decoration:none;
+  padding:4px 12px;border:2px solid transparent;
+}
+.hud-nav a:hover{background:var(--bone);color:var(--ink)}
+.hud-nav a.on{color:var(--gold);border-color:var(--violet);background:var(--ink2)}
+.hud-meters{display:flex;gap:16px;font:700 11px var(--fh);color:var(--dim);white-space:nowrap}
+.hud-meters b{color:var(--gold);font-weight:700}
+.hud-meters .hp b{color:var(--green)}
+.hud-meters .hp i{color:var(--maroon);font-style:normal}
+
+/* == depth rail ============================================================ */
+.rail{
+  position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:110;
+  display:flex;flex-direction:column;gap:3px;
+}
+.rail a{
+  writing-mode:vertical-rl;text-decoration:none;
+  font:700 10px var(--fh);color:var(--dust);letter-spacing:.05em;
+  padding:12px 6px;border-right:6px solid var(--maroon);background:var(--deep);
+}
+.rail a:hover{color:var(--bone)}
+.rail a.on{color:var(--gold);border-right-color:var(--blood);background:var(--ink2)}
+
+/* == floors + stairs ======================================================= */
+.floor{padding:78px 0}
+.stairs{
+  height:46px;display:flex;align-items:center;justify-content:center;
+  background:repeating-linear-gradient(45deg,var(--deep) 0 14px,var(--ink2) 14px 28px);
+  border-top:2px solid var(--violet);border-bottom:2px solid var(--violet);
+}
+.stairs span{
+  font:700 11px var(--fh);color:var(--gold);
+  background:var(--deep);border:2px solid var(--violet);padding:6px 14px;
+}
+.floor-head{
+  display:flex;align-items:stretch;border:2px solid var(--violet);
+  background:var(--deep);margin-bottom:38px;box-shadow:6px 6px 0 rgba(5,2,10,.85);
+}
+.fh-no{
+  font:700 12px var(--fh);background:var(--gold);color:var(--ink);
+  padding:10px 14px;display:flex;align-items:center;white-space:nowrap;
+}
+.floor-head h2{
+  font:400 clamp(1.7rem,3.6vw,2.7rem)/1 var(--fd);font-weight:400;
+  padding:10px 18px;flex:1;color:var(--bone);
+}
+.fh-note{
+  font:17px var(--fb);color:var(--dim);padding:10px 14px;
+  border-left:2px dashed var(--violet);display:flex;align-items:center;white-space:nowrap;
+}
+
+/* == FLOOR 0 · surface / title screen ===================================== */
+.surface{padding:130px 0 96px}
+.hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:56px;align-items:center}
+.boot{margin-bottom:26px;color:var(--green);font-size:17px;line-height:1.55}
+.boot .ok{color:var(--dim)}
+.bl{width:max-content;max-width:100%;white-space:nowrap;overflow:hidden;
+    clip-path:inset(0 100% 0 0);animation:type .7s steps(26,end) forwards}
+.b1{animation-delay:.15s}.b2{animation-delay:.75s}.b3{animation-delay:1.35s}.b4{animation-delay:1.95s}
+@keyframes type{to{clip-path:inset(0 0 0 0)}}
+h1{
+  font:400 clamp(3.6rem,11vw,8.75rem)/.9 var(--fd);color:var(--bone);
+  text-shadow:3px 0 0 rgba(208,70,72,.55),-3px 0 0 rgba(109,194,202,.5),7px 7px 0 var(--deep);
+  margin:0 0 10px;
+}
+.tagline{font:26px var(--fb);color:var(--blood);margin-bottom:10px}
+.sub{max-width:52ch;color:var(--dim);margin-bottom:30px}
+.menu{list-style:none;margin-bottom:30px}
+.menu a,.menu span{
+  font:26px/1.35 var(--fb);text-decoration:none;display:inline-block;padding:2px 6px 2px 0;
+}
+.menu a::before,.menu span::before{content:"\25B6\FE0E ";color:transparent;display:inline-block;width:1.3em}
+.menu a{color:var(--bone)}
+.menu a:hover,.menu a:focus-visible{color:var(--ink);background:var(--bone)}
+.menu a:hover::before,.menu a:focus-visible::before{color:var(--ink)}
+.menu a.primary{color:var(--gold)}
+.menu a.primary::before{color:var(--gold);animation:blink 1.1s steps(2) infinite}
+.menu a.primary:hover{color:var(--ink);background:var(--gold)}
+.menu a.primary:hover::before{color:var(--ink);animation:none}
+.menu .disabled{color:var(--dust);cursor:not-allowed}
+@keyframes blink{50%{opacity:0}}
+.metaline{font:17px var(--fb);color:var(--dim)}
+.metaline em{font-style:normal;color:var(--cyan);padding:0 6px}
+/* skull */
+.hero-art{text-align:center}
+.skull-wrap{
+  --spx:16px;position:relative;margin:0 auto;
+  width:calc(var(--spx)*14);height:calc(var(--spx)*12);
+  animation:bob 2.2s steps(1,end) infinite;
+}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(var(--spx)*-.5))}}
+.eye{
+  position:absolute;width:calc(var(--spx)*2);height:var(--spx);
+  top:calc(var(--spx)*5);background:var(--blood);animation:eyes 3.8s steps(1,end) infinite;
+}
+.eye.eL{left:calc(var(--spx)*3)}
+.eye.eR{left:calc(var(--spx)*9)}
+@keyframes eyes{
+  0%,66%{background:var(--blood)}70%{background:var(--ember)}74%{background:var(--blood)}
+  90%{background:var(--blood)}93%{background:transparent}96%,100%{background:var(--blood)}
+}
+.art-cap{
+  margin-top:26px;font:15px var(--fb);color:var(--dust);
+  border-top:2px dashed var(--maroon);display:inline-block;padding-top:8px;
+}
+
+/* == FLOOR 1 · gameplay gifs ============================================== */
+#footage{background:var(--ink)}
+.gif-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.gif{grid-column:auto}
+.gif.wide{grid-column:1/-1}
+.gif-screen{
+  position:relative;background:var(--deep);overflow:hidden;
+  border:3px solid var(--violet);box-shadow:0 0 0 3px var(--deep),8px 10px 0 var(--deep);
+  aspect-ratio:16/9;
+}
+.gif.wide .gif-screen{aspect-ratio:21/9}
+.gif-static{
+  position:absolute;inset:0;opacity:.6;
+  background:
+    repeating-linear-gradient(0deg,#1b1129 0 2px,#241a35 2px 4px),
+    repeating-linear-gradient(90deg,#17102a 0 3px,transparent 3px 6px);
+  animation:staticJit .5s steps(5) infinite;
+}
+@keyframes staticJit{to{background-position:0 8px,12px 0}}
+.gif-tag{
+  position:absolute;top:0;left:0;z-index:3;
+  font:700 10px var(--fh);background:var(--gold);color:var(--ink);padding:4px 8px;
+}
+.gif-msg{
+  position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:10px;text-align:center;padding:14px;
+}
+.gif-msg .play{
+  font:32px/1 var(--fb);color:var(--gold);border:3px solid var(--gold);
+  width:64px;height:64px;display:flex;align-items:center;justify-content:center;
+  background:rgba(13,7,20,.85);
+}
+.gif:hover .play{background:var(--gold);color:var(--ink)}
+.gif-msg b{font:700 12px var(--fh);color:var(--bone)}
+.gif-msg i{font:16px var(--fb);font-style:normal;color:var(--dim)}
+.gif figcaption{
+  display:flex;gap:14px;align-items:center;justify-content:space-between;
+  background:var(--ink2);border:2px solid var(--violet);border-top:0;
+  padding:7px 12px;font:16px var(--fb);color:var(--dim);
+}
+.gif .fn{color:var(--cyan);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gif .rec{color:var(--blood);animation:blink 1s steps(2) infinite;white-space:nowrap}
+.gif-note{margin-top:24px;font:17px var(--fb);color:var(--dust)}
+.gif-note a{color:var(--gold)}
+
+/* == FLOOR 2 · features + relic codex ===================================== */
+#features{background:#180f26}
+.pickup{
+  display:flex;gap:22px;align-items:flex-start;
+  background:var(--ink2);border:2px solid var(--violet);border-left:8px solid var(--rc,var(--dim));
+  box-shadow:8px 8px 0 rgba(5,2,10,.85);padding:22px;margin-bottom:26px;max-width:860px;
+}
+.pickup.st1{margin-left:0}
+.pickup.st2{margin-left:64px}
+.pickup.st3{margin-left:128px}
+.pickup.r-rare{--rc:var(--cyan)}
+.pickup.r-cursed{--rc:var(--blood)}
+.pickup.r-legend{--rc:var(--gold)}
+.pk-iconbox{background:var(--deep);border:2px solid var(--violet);padding:12px;flex:none}
+.pk-icon{--ipx:7px;width:calc(var(--ipx)*8);height:calc(var(--ipx)*8)}
+.pk-you{font:15px var(--fb);color:var(--dust)}
+.pickup h3{font:400 clamp(1.5rem,2.6vw,2.1rem)/1 var(--fd);margin:2px 0 10px;color:var(--rc)}
+.rarity{font:700 10px var(--fh);vertical-align:middle;background:var(--rc);color:var(--ink);padding:3px 7px;margin-left:10px}
+.hnum{font-family:var(--fb);font-size:.82em;letter-spacing:-.02em}
+.pk-body p{color:var(--bone)}
+.pk-stats{
+  margin-top:12px;padding-top:10px;border-top:2px dashed var(--maroon);
+  font:16px var(--fb);color:var(--dim);
+}
+.pk-stats b{color:var(--rc);font-weight:400}
+/* relic codex */
+.codex{margin-top:56px;border:2px solid var(--violet);background:var(--deep);padding:22px;box-shadow:8px 8px 0 rgba(5,2,10,.85)}
+.codex-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.codex-head h3{font:400 1.9rem/1 var(--fd);color:var(--bone)}
+.codex-head p{font:16px var(--fb);color:var(--dim)}
+.codex-head b{color:var(--gold);font-weight:400}
+.codex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
+.slot{
+  aspect-ratio:1;display:flex;align-items:center;justify-content:center;
+  background:var(--ink);border:2px solid #2a1d3f;font:22px/1 var(--fb);color:var(--dust);
+}
+.slot.locked{cursor:default}
+button.slot{cursor:pointer}
+.slot.c-common{color:var(--bone);border-color:var(--dim)}
+.slot.c-uncommon{color:var(--green);border-color:var(--green)}
+.slot.c-rare{color:var(--cyan);border-color:var(--cyan)}
+.slot.c-legendary{color:var(--gold);border-color:var(--gold)}
+.slot.c-cursed{color:var(--blood);border-color:var(--blood)}
+button.slot:hover{background:var(--maroon)}
+.legend{margin-top:16px;font:15px var(--fb);color:var(--dim);display:flex;gap:16px;flex-wrap:wrap}
+.legend i{font-style:normal;display:inline-flex;align-items:center;gap:6px}
+.legend i::before{content:"";width:10px;height:10px;display:inline-block;background:var(--lc)}
+.legend .lg1{--lc:var(--dim)}.legend .lg2{--lc:var(--green)}.legend .lg3{--lc:var(--cyan)}
+.legend .lg4{--lc:var(--gold)}.legend .lg5{--lc:var(--blood)}
+.tip{
+  position:fixed;z-index:150;width:250px;background:var(--deep);
+  border:2px solid var(--tc,var(--dim));box-shadow:6px 6px 0 rgba(5,2,10,.9);
+  padding:10px 12px;pointer-events:none;
+}
+.tip.c-common{--tc:var(--dim)}.tip.c-uncommon{--tc:var(--green)}.tip.c-rare{--tc:var(--cyan)}
+.tip.c-legendary{--tc:var(--gold)}.tip.c-cursed{--tc:var(--blood)}
+.tip-n{font:700 11px var(--fh);color:var(--tc)}
+.tip-r{font:14px var(--fb);color:var(--dust);margin-bottom:4px}
+.tip-f{font:16px/1.35 var(--fb);color:var(--bone)}
+.codex noscript p,.codex-fallback{font:16px var(--fb);color:var(--dust)}
+
+/* == FLOOR 3 · wishlist checkpoint ======================================== */
+#wishlist{background:#1d1230}
+.save-panel{
+  max-width:660px;margin:0 auto;text-align:center;
+  background:var(--ink2);border:3px solid var(--gold);
+  box-shadow:0 0 0 3px var(--ink),0 0 0 5px var(--maroon),12px 14px 0 rgba(5,2,10,.85);
+  padding:44px 34px 38px;
+}
+.sp-line{font:700 11px var(--fh);color:var(--green);margin-bottom:18px}
+.save-panel h3{font:400 clamp(2rem,4.4vw,3.1rem)/1 var(--fd);color:var(--bone);margin-bottom:14px}
+.save-panel>p{color:var(--dim);max-width:48ch;margin:0 auto 28px}
+.btn{
+  display:inline-block;text-decoration:none;cursor:pointer;
+  font:700 15px var(--fh);color:var(--ink);background:var(--gold);
+  border:4px solid;border-color:#f2ecac #6f6a1f #6f6a1f #f2ecac;
+  padding:16px 30px;box-shadow:7px 7px 0 var(--deep);
+}
+.btn:hover{background:#e9e37a}
+.btn:active{transform:translate(5px,5px);box-shadow:none;border-color:#6f6a1f #f2ecac #f2ecac #6f6a1f}
+.btn.small{font-size:11px;padding:9px 16px;box-shadow:5px 5px 0 var(--deep)}
+.sp-sub{margin-top:24px;font:16px var(--fb);color:var(--dust)}
+.sp-sub em{font-style:normal;color:var(--cyan)}
+.toast{
+  position:fixed;left:18px;bottom:18px;z-index:140;display:flex;gap:14px;align-items:center;
+  background:var(--ink2);border:3px solid var(--gold);box-shadow:6px 6px 0 rgba(5,2,10,.9);
+  padding:12px 18px 12px 14px;transform:translateY(180%);transition:transform .3s steps(4);
+}
+.toast.show{transform:none}
+.t-star{font:30px/1 var(--fb);color:var(--gold)}
+.toast b{display:block;font:700 11px var(--fh);color:var(--gold)}
+.toast span{font:16px var(--fb);color:var(--bone)}
+
+/* == FLOOR 4 · press vault ================================================= */
+#press{background:#200f1e;border-top:4px solid var(--maroon)}
+.vault-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:44px;align-items:start}
+.vault-grid h3{font:400 1.8rem/1 var(--fd);color:var(--bone);margin:0 0 14px}
+.vault-grid h3 + h3{margin-top:30px}
+blockquote{
+  border:2px dashed var(--violet);background:var(--deep);
+  padding:16px 18px;color:var(--bone);margin-bottom:12px;
+}
+#copyBtn{margin-bottom:34px}
+.facts{width:100%;border-collapse:collapse;font:19px var(--fb)}
+.facts th{
+  text-align:left;font-weight:400;color:var(--dust);width:38%;
+  padding:9px 10px 9px 0;vertical-align:top;
+}
+.facts td{color:var(--bone);padding:9px 0}
+.facts tr{border-bottom:2px dashed #2a1d3f}
+.facts .f-gold{color:var(--gold)}
+.facts .f-cyan{color:var(--cyan)}
+.facts a{color:var(--cyan)}
+.file{
+  display:flex;gap:14px;align-items:center;text-decoration:none;
+  background:var(--deep);border:2px solid var(--violet);
+  padding:12px 14px;margin-bottom:12px;color:var(--bone);font:18px var(--fb);
+}
+.file .dl{
+  flex:none;width:34px;height:34px;display:flex;align-items:center;justify-content:center;
+  border:2px solid var(--gold);color:var(--gold);font-size:20px;
+}
+.file .fmeta{margin-left:auto;color:var(--dust);white-space:nowrap}
+.file:hover{background:var(--bone);color:var(--ink)}
+.file:hover .fname i{color:var(--maroon)}
+.file:hover .dl{background:var(--gold);color:var(--ink)}
+.file:hover .fmeta{color:var(--maroon)}
+.fname i{display:block;font-style:normal;font-size:15px;color:var(--dust)}
+.v-keys{
+  margin-top:22px;border-left:6px solid var(--blood);background:var(--deep);
+  padding:14px 16px;font:17px/1.5 var(--fb);color:var(--dim);
+}
+.v-keys b{color:var(--blood);font-weight:400}
+
+/* == footer ================================================================ */
+.foot{
+  background:var(--deep);border-top:4px solid var(--violet);
+  padding:26px 0;font:16px var(--fb);color:var(--dust);
+}
+.foot .wrap{display:flex;gap:10px 28px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.foot a{color:var(--dim);text-decoration:none;padding:2px 4px}
+.foot a:hover{background:var(--bone);color:var(--ink)}
+.foot .deaths b{color:var(--blood);font-weight:400}
+
+/* == responsive ============================================================ */
+@media (max-width:1100px){.rail{display:none}}
+@media (max-width:880px){
+  .hero-grid{grid-template-columns:1fr;gap:44px}
+  .hero-art{order:-1}
+  .skull-wrap{--spx:11px}
+  .gif-grid{grid-template-columns:1fr}
+  .gif.wide .gif-screen{aspect-ratio:16/9}
+  .pickup.st2,.pickup.st3{margin-left:0}
+  .vault-grid{grid-template-columns:1fr}
+  .hud-meters{display:none}
+  .fh-note{display:none}
+  body{font-size:19px}
+}
+@media (max-width:560px){
+  .hud{height:auto;padding:8px 12px;flex-wrap:wrap;gap:6px}
+  .hud-nav{margin-inline:0;width:100%;justify-content:flex-start}
+  .surface{padding-top:150px}
+}
+/* == reduced motion ======================================================== */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .bl{clip-path:none}
+  .toast.show{transform:none}
+}
+</style>
+</head>
+<body id="top">
+
+<!-- HUD -->
+<header class="hud">
+  <a class="hud-logo" href="#top"><b>&#9760;&#xFE0E;</b> NEON CRYPT</a>
+  <nav class="hud-nav" aria-label="Main">
+    <a href="#footage">FOOTAGE</a>
+    <a href="#features">FEATURES</a>
+    <a href="#wishlist">WISHLIST</a>
+    <a href="#press">PRESS VAULT</a>
+  </nav>
+  <div class="hud-meters" aria-hidden="true">
+    <span class="hp">HP <b>&#9646;&#9646;&#9646;&#9646;</b><i>&#9646;</i></span>
+    <span>SEED <b>6F2A</b></span>
+    <span>DEPTH <b id="depth">000</b>m</span>
+  </div>
+</header>
+
+<!-- depth rail -->
+<nav class="rail" aria-label="Floors">
+  <a href="#top">FL&middot;0 SURFACE</a>
+  <a href="#footage">FL&middot;1 FOOTAGE</a>
+  <a href="#features">FL&middot;2 FEATURES</a>
+  <a href="#wishlist">FL&middot;3 CHECKPOINT</a>
+  <a href="#press">FL&middot;4 VAULT</a>
+</nav>
+
+<!-- ===== FLOOR 0 · SURFACE ===== -->
+<section class="floor surface" id="surface" aria-label="Title screen">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="boot" aria-hidden="true">
+        <p class="bl b1">&gt; BOOT CRYPT.EXE ............. <span class="ok">OK</span></p>
+        <p class="bl b2">&gt; LOADING TILESET ............ 16 COLORS</p>
+        <p class="bl b3">&gt; COUNTING RELICS ............ 92</p>
+        <p class="bl b4">&gt; SEARCHING FOR RESPAWNS ..... 0 FOUND</p>
+      </div>
+      <h1>NEON CRYPT</h1>
+      <p class="tagline">DIE. DESCEND. DIE DEEPER.</p>
+      <p class="sub">A pixel-art roguelike about looting a crypt that redecorates itself
+        with your corpses. Built for people who read patch notes for fun.</p>
+      <ul class="menu">
+        <li><a class="primary" href="https://store.steampowered.com/app/0000000/NEON_CRYPT/" target="_blank" rel="noopener">WISHLIST ON STEAM</a></li>
+        <li><a href="#footage">WATCH THE FOOTAGE</a></li>
+        <li><a href="#press">RAID THE PRESS VAULT</a></li>
+        <li><span class="disabled">CONTINUE &mdash; NO SAVE FOUND</span></li>
+      </ul>
+      <p class="metaline">WIN &middot; LINUX &middot; STEAM DECK <em>&#10022;</em> 2027 <em>&#10022;</em> BONE ORCHARD GAMES</p>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="skull-wrap" id="skullWrap">
+        <div id="skull"></div>
+        <div class="eye eL"></div>
+        <div class="eye eR"></div>
+      </div>
+      <p class="art-cap">EXHIBIT A &mdash; THE MASCOT (DECEASED)</p>
+    </div>
+  </div>
+</section>
+
+<div class="stairs" aria-hidden="true"><span>&#9660; STAIRS DOWN &middot; FLOOR 01 &#9660;</span></div>
+
+<!-- ===== FLOOR 1 · GAMEPLAY FOOTAGE ===== -->
+<section class="floor" id="footage" aria-label="Gameplay footage">
+  <div class="wrap">
+    <header class="floor-head">
+      <span class="fh-no">FLOOR 01</span>
+      <h2>GAMEPLAY FOOTAGE</h2>
+      <span class="fh-note">3 CAPTURES BURIED HERE</span>
+    </header>
+    <div class="gif-grid">
+      <figure class="gif wide">
+        <div class="gif-screen">
+          <span class="gif-tag">GIF</span>
+          <div class="gif-static" aria-hidden="true"></div>
+          <div class="gif-msg">
+            <span class="play" aria-hidden="true">&#9654;&#xFE0E;</span>
+            <b>GAMEPLAY GIF PLACEHOLDER</b>
+            <i>floor 3 ambush &mdash; relic STATIC HEART live &mdash; capture lands with the trailer</i>
+          </div>
+        </div>
+        <figcaption><span class="fn">crypt_f03_ambush_loop.gif</span><span>14.2 MB</span><span class="rec">&#9679; REC</span></figcaption>
+      </figure>
+      <figure class="gif">
+        <div class="gif-screen">
+          <span class="gif-tag">GIF</span>
+          <div class="gif-static" aria-hidden="true"></div>
+          <div class="gif-msg">
+            <span class="play" aria-hidden="true">&#9654;&#xFE0E;</span>
+            <b>GAMEPLAY GIF PLACEHOLDER</b>
+            <i>relic break UI &mdash; 4-relic synergy chain</i>
+          </div>
+        </div>
+        <figcaption><span class="fn">crypt_relic_break_ui.gif</span><span>6.8 MB</span><span class="rec">&#9679; REC</span></figcaption>
+      </figure>
+      <figure class="gif">
+        <div class="gif-screen">
+          <span class="gif-tag">GIF</span>
+          <div class="gif-static" aria-hidden="true"></div>
+          <div class="gif-msg">
+            <span class="play" aria-hidden="true">&#9654;&#xFE0E;</span>
+            <b>GAMEPLAY GIF PLACEHOLDER</b>
+            <i>boss: THE OSSUARY &mdash; phase two, no damage</i>
+          </div>
+        </div>
+        <figcaption><span class="fn">crypt_boss_ossuary.gif</span><span>18.1 MB</span><span class="rec">&#9679; REC</span></figcaption>
+      </figure>
+    </div>
+    <p class="gif-note">&gt; Press: raw uncompressed .mp4 loops of every capture live in <a href="#press">the vault, floor 04</a>. Take them.</p>
+  </div>
+</section>
+
+<div class="stairs" aria-hidden="true"><span>&#9660; STAIRS DOWN &middot; FLOOR 02 &#9660;</span></div>
+
+<!-- ===== FLOOR 2 · FEATURES ===== -->
+<section class="floor" id="features" aria-label="Features">
+  <div class="wrap">
+    <header class="floor-head">
+      <span class="fh-no">FLOOR 02</span>
+      <h2>WHAT THE CRYPT DOES</h2>
+      <span class="fh-note">READ BEFORE DYING</span>
+    </header>
+
+    <article class="pickup st1 r-rare">
+      <div class="pk-iconbox"><div class="pk-icon" data-art="stairs" aria-hidden="true"></div></div>
+      <div class="pk-body">
+        <p class="pk-you">YOU FOUND:</p>
+        <h3>PROCEDURAL FLOORS <span class="rarity">RARE</span></h3>
+        <p>Every descent is grown from a fresh seed &mdash; rooms, traps, shrines, shopkeeps,
+           and the cruel little gaps between them. You learn systems, not layouts.
+           The daily seed puts the whole community in the same grave.</p>
+        <p class="pk-stats">BIOMES <b>6</b> &middot; ROOM GRAMMARS <b>40+</b> &middot; SEED <b>shareable</b> &middot; ELEVATORS <b>none. walk.</b></p>
+      </div>
+    </article>
+
+    <article class="pickup st2 r-cursed">
+      <div class="pk-iconbox"><div class="pk-icon" data-art="grave" aria-hidden="true"></div></div>
+      <div class="pk-body">
+        <p class="pk-you">YOU FOUND:</p>
+        <h3>PERMADEATH <span class="rarity">CURSED</span></h3>
+        <p>One life. The save file deletes itself out of respect. But the crypt remembers:
+           your corpse, your loadout, and your last mistake are baked into the next run
+           as geometry, loot, and a warning.</p>
+        <p class="pk-stats">CONTINUES <b>0</b> &middot; SAVE SCUMMING <b>patched in build 0.2</b> &middot; YOUR CORPSE <b>next run&rsquo;s furniture</b></p>
+      </div>
+    </article>
+
+    <article class="pickup st3 r-legend">
+      <div class="pk-iconbox"><div class="pk-icon" data-art="relic" aria-hidden="true"></div></div>
+      <div class="pk-body">
+        <p class="pk-you">YOU FOUND:</p>
+        <h3><span class="hnum">90+</span> RELICS <span class="rarity">LEGENDARY</span></h3>
+        <p>Ninety-two relics at launch, every one built to stack. Break the game on
+           purpose &mdash; the synergy tables are public, caps don&rsquo;t exist, and the nerf
+           policy is: we buff the other ninety-one.</p>
+        <p class="pk-stats">RELICS <b>92</b> &middot; SYNERGIES <b>uncapped</b> &middot; CURSED ONES <b>13</b> &middot; NERF POLICY <b>buff everything else</b></p>
+      </div>
+    </article>
+
+    <div class="codex">
+      <div class="codex-head">
+        <h3>RELIC CODEX</h3>
+        <p><b>12</b> / 92 IDENTIFIED &mdash; the rest are still in the dark. Hover what glows.</p>
+      </div>
+      <div class="codex-grid" id="codexGrid"></div>
+      <noscript><p>92 relic slots render here with JavaScript. Without it: there are 92 relics. You&rsquo;ll have to trust us.</p></noscript>
+      <p class="legend" aria-hidden="true">
+        <i class="lg1">COMMON</i><i class="lg2">UNCOMMON</i><i class="lg3">RARE</i><i class="lg4">LEGENDARY</i><i class="lg5">CURSED</i>
+      </p>
+    </div>
+  </div>
+</section>
+
+<div class="stairs" aria-hidden="true"><span>&#9660; STAIRS DOWN &middot; FLOOR 03 &#9660;</span></div>
+
+<!-- ===== FLOOR 3 · WISHLIST CHECKPOINT ===== -->
+<section class="floor" id="wishlist" aria-label="Wishlist">
+  <div class="wrap">
+    <header class="floor-head">
+      <span class="fh-no">FLOOR 03</span>
+      <h2>CHECKPOINT</h2>
+      <span class="fh-note">SAFE ROOM &mdash; NO ENEMIES</span>
+    </header>
+    <div class="save-panel">
+      <p class="sp-line">== CHECKPOINT REACHED == PROGRESS CANNOT BE SAVED. YOURS OR OURS. ==</p>
+      <h3>WISHLIST IT. FEED THE ALGORITHM.</h3>
+      <p>Launch-day visibility on Steam is decided by wishlists &mdash; for a three-person
+         team that button matters more than any review score. Costs nothing.
+         Deletes none of your saves. We can&rsquo;t say the same about ours.</p>
+      <a class="btn" id="wl" href="https://store.steampowered.com/app/0000000/NEON_CRYPT/" target="_blank" rel="noopener">+ WISHLIST NEON CRYPT ON STEAM</a>
+      <p class="sp-sub">Free demo at the next <em>Steam Next Fest</em> &middot; launching <em>2027</em> on Windows, Linux &amp; Steam Deck</p>
+    </div>
+  </div>
+</section>
+
+<div class="stairs" aria-hidden="true"><span>&#9660; STAIRS DOWN &middot; FLOOR 04 &#9660;</span></div>
+
+<!-- ===== FLOOR 4 · PRESS VAULT ===== -->
+<section class="floor" id="press" aria-label="Press kit">
+  <div class="wrap">
+    <header class="floor-head">
+      <span class="fh-no">FLOOR 04</span>
+      <h2>THE PRESS VAULT</h2>
+      <span class="fh-note">ACCESS: UNRESTRICTED</span>
+    </header>
+    <div class="vault-grid">
+      <div>
+        <h3>LOGLINE &mdash; COPY IT, WE WROTE IT FOR YOU</h3>
+        <blockquote id="logline">NEON CRYPT is a 16-color pixel roguelike where the dungeon
+          rebuilds itself out of your previous corpses &mdash; 92 stacking relics, six grown
+          biomes, one life.</blockquote>
+        <button class="btn small" id="copyBtn" type="button">COPY LOGLINE</button>
+        <h3>FACTSHEET</h3>
+        <table class="facts">
+          <tr><th scope="row">DEVELOPER</th><td>Bone Orchard Games &mdash; three people, one shared skeleton</td></tr>
+          <tr><th scope="row">RELEASE</th><td class="f-gold">2027 &middot; demo at Steam Next Fest</td></tr>
+          <tr><th scope="row">PLATFORMS</th><td>Windows &middot; Linux &middot; Steam Deck</td></tr>
+          <tr><th scope="row">PRICE</th><td class="f-gold">$19.99 &mdash; no editions, no season pass</td></tr>
+          <tr><th scope="row">ENGINE</th><td>Custom C + a grudge</td></tr>
+          <tr><th scope="row">RESOLUTION</th><td>480&times;270, integer-scaled with love</td></tr>
+          <tr><th scope="row">PRESS CONTACT</th><td><a href="mailto:press@neoncrypt.game">press@neoncrypt.game</a></td></tr>
+          <tr><th scope="row">EVERYTHING ELSE</th><td class="f-cyan">@neoncrypt, everywhere that still works</td></tr>
+        </table>
+      </div>
+      <div>
+        <h3>THE LOOT</h3>
+        <a class="file" href="press/neoncrypt_presskit.zip">
+          <span class="dl" aria-hidden="true">&#8595;</span>
+          <span class="fname">neoncrypt_presskit.zip<i>key art &middot; logos &middot; 14 GIFs &middot; factsheet</i></span>
+          <span class="fmeta">184 MB</span>
+        </a>
+        <a class="file" href="press/neoncrypt_factsheet.txt">
+          <span class="dl" aria-hidden="true">&#8595;</span>
+          <span class="fname">neoncrypt_factsheet.txt<i>plain text, no surprises</i></span>
+          <span class="fmeta">4 KB</span>
+        </a>
+        <a class="file" href="press/neoncrypt_keyart_3840x2160.png">
+          <span class="dl" aria-hidden="true">&#8595;</span>
+          <span class="fname">neoncrypt_keyart_3840x2160.png<i>the skull, at press quality</i></span>
+          <span class="fmeta">12 MB</span>
+        </a>
+        <a class="file" href="press/neoncrypt_gifs_raw.zip">
+          <span class="dl" aria-hidden="true">&#8595;</span>
+          <span class="fname">neoncrypt_gifs_raw.zip<i>uncompressed .mp4 capture loops</i></span>
+          <span class="fmeta">96 MB</span>
+        </a>
+        <p class="v-keys"><b>REVIEW BUILDS:</b> email from your outlet address with one link to
+          prior roguelike coverage &mdash; Steam keys go out same week. Curator Connect opens at
+          announce. We read everything; the skeleton files it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>&copy; 2026 BONE ORCHARD GAMES</span>
+    <span class="deaths">DEATHS LOGGED IN PLAYTEST: <b>48,112</b></span>
+    <nav aria-label="Social">
+      <a href="https://discord.com" rel="noopener">[DISCORD]</a>
+      <a href="https://bsky.app" rel="noopener">[BLUESKY]</a>
+      <a href="https://youtube.com" rel="noopener">[YOUTUBE]</a>
+      <a href="https://store.steampowered.com" rel="noopener">[STEAM]</a>
+    </nav>
+    <span>NO COOKIES &middot; NO ANALYTICS &middot; NO BLUR FILTERS &middot; 16 COLORS</span>
+  </div>
+</footer>
+
+<!-- achievement toast -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span class="t-star" aria-hidden="true">&#9733;</span>
+  <div><b>ACHIEVEMENT UNLOCKED</b><span>CRYPT BELIEVER &mdash; wishlisted before playing a single run</span></div>
+</div>
+
+<!-- relic tooltip -->
+<div class="tip" id="tip" role="tooltip" hidden>
+  <p class="tip-n" id="tipN"></p>
+  <p class="tip-r" id="tipR"></p>
+  <p class="tip-f" id="tipF"></p>
+</div>
+
+<script>
+/* ---- box-shadow pixel-art renderer ----
+   The shadow anchor must stay exactly one pixel-unit large (a box-shadow copies
+   its element's size), so we draw on a px-by-px child and let the container
+   keep its full cols-by-rows CSS footprint. */
+function drawPixels(el, rows, pal, px){
+  var sh = [];
+  rows.forEach(function(row, y){
+    row.split('').forEach(function(ch, x){
+      var c = pal[ch];
+      if(c) sh.push((x*px)+'px '+(y*px)+'px 0 0 '+c);
+    });
+  });
+  var dot = document.createElement('i');
+  dot.style.cssText = 'display:block;width:'+px+'px;height:'+px+'px;box-shadow:'+sh.join(',');
+  el.textContent = '';
+  el.appendChild(dot);
+}
+var BONE='#deeed6', SHADE='#8595a1', BLOOD='#d04648', GOLD='#dad45e',
+    CYAN='#6dc2ca', EMBER='#d27d2c', DEEPC='#0d0714';
+
+/* skull: 14 x 12 — eye pixels (E) skipped; animated .eye divs sit in the sockets */
+var SKULL = [
+  "...XXXXXXXX...",
+  ".XXXXXXXXXXXX.",
+  "XXXXXXXXXXXXXS",
+  "XXXXXXXXXXXXXS",
+  "XX....XX....XX",
+  "XX.EE.XX.EE.XX",
+  "XX....XX....XX",
+  "XXXXXX..XXXXXX",
+  ".XXXXXXXXXXXX.",
+  ".X.XX.XX.XX.X.",
+  "..XXXXXXXXXX..",
+  "..SSSSSSSSSS.."
+];
+var skull = document.getElementById('skull');
+var wrapEl = document.getElementById('skullWrap');
+if(skull){
+  var spx = window.innerWidth < 880 ? 11 : 16;
+  wrapEl.style.setProperty('--spx', spx+'px');
+  drawPixels(skull, SKULL, {X:BONE, S:SHADE}, spx);
+}
+
+/* feature icons: 8 x 8 */
+var ICONS = {
+  stairs: {pal:{X:CYAN, S:'#3b8891'}, rows:[
+    "XX......", "XXS.....", ".XXX....", ".XXXS...",
+    "...XXX..", "...XXXS.", ".....XXX", ".....XXS"]},
+  grave: {pal:{X:BONE, S:SHADE, R:BLOOD}, rows:[
+    ".XXXXXX.", "XXXXXXXX", "XXXRRXXX", "XXRRRRXX",
+    "XXXRRXXX", "XXXXXXXX", "XXXXXXXX", "SSSSSSSS"]},
+  relic: {pal:{G:GOLD, W:BONE, S:EMBER}, rows:[
+    "...GG...", "..GGGG..", ".GGWGGG.", "GGWWGGGS",
+    ".GGGGGS.", "..GGGS..", "...GS...", "........"]}
+};
+document.querySelectorAll('.pk-icon').forEach(function(el){
+  var art = ICONS[el.getAttribute('data-art')];
+  if(art) drawPixels(el, art.rows, art.pal, 7);
+});
+
+/* ---- relic codex: 92 slots, 12 identified ---- */
+var RELICS = [
+  {i:2,  g:'☿', r:'rare',      n:"COWARD'S COMPASS", f:'Points away from the boss. Invaluable.'},
+  {i:7,  g:'♄', r:'common',    n:'GRAVE DIRT', f:"It's dirt. From a grave. +1 HP."},
+  {i:13, g:'✚', r:'uncommon',  n:'THIRD LUNG', f:'Breathe freely in poison rooms. Smells like winning.'},
+  {i:19, g:'☾', r:'rare',      n:'PHOSPHOR TOOTH', f:'Bite the dark: reveals the floor layout for 9 seconds.'},
+  {i:26, g:'♥︎', r:'rare', n:'STATIC HEART', f:'On death: survive at 1 HP; the screen becomes CRT noise for 30 seconds.'},
+  {i:33, g:'⚙︎', r:'uncommon', n:'POCKET SHRINE', f:'Pray anywhere. The gods still judge the location.'},
+  {i:41, g:'✶', r:'legendary', n:'MOLTEN DICE', f:'Reroll every relic on the floor. Once. Choose the moment.'},
+  {i:48, g:'♜︎', r:'common', n:'LUCKY FEMUR', f:"+3% crit. It was somebody's."},
+  {i:57, g:'♰', r:'cursed',    n:'CURSED LEDGER', f:'Records every death. The book remembers what you owe.'},
+  {i:66, g:'❖', r:'legendary', n:'SKELETON KEY OF SKELETONS', f:'Opens any door. Summons whatever knocked.'},
+  {i:74, g:'♆', r:'cursed',    n:'DEPTH CHARGE', f:'Skip two floors down. Arrive on fire.'},
+  {i:88, g:'✦', r:'legendary', n:'NEON VIAL', f:'Your ghost keeps fighting for 5 seconds after permadeath.'}
+];
+var grid = document.getElementById('codexGrid');
+var tip  = document.getElementById('tip');
+var tipN = document.getElementById('tipN'), tipR = document.getElementById('tipR'), tipF = document.getElementById('tipF');
+if(grid){
+  var byIndex = {};
+  RELICS.forEach(function(r){ byIndex[r.i] = r; });
+  for(var i = 0; i < 92; i++){
+    var r = byIndex[i];
+    if(r){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'slot c-' + r.r;
+      b.textContent = r.g;
+      b.setAttribute('aria-label', r.n + ' — ' + r.r + ' relic. ' + r.f);
+      (function(rel){
+        b.addEventListener('mouseenter', function(e){ showTip(e.currentTarget, rel); });
+        b.addEventListener('focus',      function(e){ showTip(e.currentTarget, rel); });
+        b.addEventListener('mouseleave', hideTip);
+        b.addEventListener('blur',       hideTip);
+      })(r);
+      grid.appendChild(b);
+    } else {
+      var s = document.createElement('span');
+      s.className = 'slot locked';
+      s.textContent = '?';
+      s.setAttribute('aria-hidden', 'true');
+      grid.appendChild(s);
+    }
+  }
+}
+function showTip(el, r){
+  tip.className = 'tip c-' + r.r;
+  tipN.textContent = r.n;
+  tipR.textContent = '[' + r.r.toUpperCase() + ' RELIC]';
+  tipF.textContent = r.f;
+  tip.hidden = false;
+  var rect = el.getBoundingClientRect();
+  var w = 250;
+  var x = Math.min(Math.max(rect.left + rect.width/2 - w/2, 8), window.innerWidth - w - 8);
+  var y = rect.top - tip.offsetHeight - 10;
+  if(y < 66) y = rect.bottom + 10;
+  tip.style.left = x + 'px';
+  tip.style.top  = y + 'px';
+}
+function hideTip(){ tip.hidden = true; }
+
+/* ---- HUD depth meter (scroll-linked, like the game) ---- */
+var depthEl = document.getElementById('depth');
+var ticking = false;
+function updDepth(){
+  var max = document.documentElement.scrollHeight - window.innerHeight;
+  var p = max > 0 ? window.scrollY / max : 0;
+  depthEl.textContent = String(Math.round(p * 448)).padStart(3, '0');
+  ticking = false;
+}
+window.addEventListener('scroll', function(){
+  if(!ticking){ ticking = true; requestAnimationFrame(updDepth); }
+}, {passive:true});
+updDepth();
+
+/* ---- current-floor highlight: HUD nav + rail ---- */
+var links = document.querySelectorAll('.hud-nav a, .rail a');
+var io = new IntersectionObserver(function(entries){
+  entries.forEach(function(en){
+    if(!en.isIntersecting) return;
+    var id = '#' + (en.target.id === 'surface' ? 'top' : en.target.id);
+    links.forEach(function(a){ a.classList.toggle('on', a.getAttribute('href') === id); });
+  });
+}, {rootMargin:'-40% 0px -50% 0px'});
+document.querySelectorAll('section.floor').forEach(function(s){ io.observe(s); });
+
+/* ---- wishlist achievement toast ---- */
+var toast = document.getElementById('toast'), toastT;
+document.getElementById('wl').addEventListener('click', function(){
+  toast.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(function(){ toast.classList.remove('show'); }, 4200);
+});
+
+/* ---- copy logline ---- */
+var copyBtn = document.getElementById('copyBtn');
+copyBtn.addEventListener('click', function(){
+  var txt = document.getElementById('logline').textContent.replace(/\s+/g, ' ').trim();
+  function done(){ copyBtn.textContent = 'COPIED. GO WRITE.'; setTimeout(function(){ copyBtn.textContent = 'COPY LOGLINE'; }, 2200); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done, function(){ fallbackCopy(txt); done(); });
+  } else { fallbackCopy(txt); done(); }
+});
+function fallbackCopy(txt){
+  var ta = document.createElement('textarea');
+  ta.value = txt; document.body.appendChild(ta);
+  ta.select(); try{ document.execCommand('copy'); }catch(e){} ta.remove();
+}
+</script>
+</body>
+</html>

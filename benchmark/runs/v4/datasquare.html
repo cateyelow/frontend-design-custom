@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>데이터광장 | 한빛광역시 공공데이터 포털</title>
+<meta name="description" content="한빛광역시 공공데이터 개방 플랫폼 데이터광장 — 데이터셋 검색, Open API 키 발급, 이달의 데이터 스토리">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23D8451A'/%3E%3Ctext x='16' y='23' font-family='sans-serif' font-weight='900' font-size='19' fill='%23E8EDF2' text-anchor='middle'%3ED%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============ 기준 모듈: 8px — 모든 간격·치수는 모듈의 배수 (Vignelli unit system) ============ */
+:root{
+  --m: 8px;
+  --paper:   #E8EDF2;  /* base */
+  --paper-2: #F2F6FA;  /* field / hover */
+  --paper-3: #F6F9FC;  /* chart surface */
+  --ink:     #0F1E30;
+  --ink-2:   #3E5063;
+  --ink-3:   #5D6E82;
+  --grid:    #C9D4E0;  /* hairline (표 내부 전용) */
+  --grid-d:  #2A3B52;  /* ink 밴드 위 hairline */
+  --data:    #2563A8;  /* 검증 완료: on #E8EDF2 */
+  --data-d:  #4A8BD4;  /* 검증 완료: on #0F1E30 */
+  --data-wash: rgba(37,99,168,.10);
+  --accent:  #D8451A;  /* 상호작용·스탬프 전용 */
+  --good:    #35803B;
+  --paper-on-ink: #E4EBF3;
+  --muted-on-ink: #93A5BA;
+  /* 분류 디스크 8색 — validate_palette.js ALL PASS (worst ΔE 15.4) */
+  --c-trf: #2563A8; --c-env: #35803B; --c-pop: #B84A9E; --c-fin: #A8790F;
+  --c-hlt: #C43A63; --c-cul: #048D78; --c-saf: #C4501F; --c-urb: #6B4FB3;
+  --flap: cubic-bezier(.215,.61,.355,1); /* split-flap board easing */
+  --sans: "IBM Plex Sans KR", "Apple SD Gothic Neo", sans-serif;
+  --disp: "Black Han Sans", "IBM Plex Sans KR", sans-serif;
+  --mono: "IBM Plex Mono", "Nanum Gothic Coding", monospace;
+}
+*,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+html{ scroll-behavior:smooth; }
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:15px; line-height:1.65; font-weight:400;
+  word-break:keep-all; overflow-wrap:break-word;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+h1,h2,h3,h4{ text-wrap:balance; line-height:1.15; }
+p,li,dd{ text-wrap:pretty; }
+::selection{ background:var(--accent); color:#fff; }
+a{ color:inherit; }
+button,input,select,textarea{ font:inherit; color:inherit; }
+img,svg{ max-width:100%; }
+.mono{ font-family:var(--mono); }
+.num{ font-variant-numeric:tabular-nums; }
+.vh{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+/* 접근성 */
+.skip{ position:absolute; left:-999px; top:0; z-index:99; background:var(--ink); color:var(--paper-on-ink); padding:calc(1.5*var(--m)) calc(3*var(--m)); font-family:var(--mono); font-size:13px; text-decoration:none; }
+.skip:focus{ left:0; }
+:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+
+/* ============ 상단 관리 스트립 ============ */
+.topbar{
+  background:var(--ink); color:var(--paper-on-ink);
+  display:flex; justify-content:space-between; align-items:center; gap:calc(2*var(--m));
+  padding:calc(.75*var(--m)) calc(3*var(--m));
+  font-family:var(--mono); font-size:11.5px; letter-spacing:.02em;
+}
+.topbar .sys{ display:flex; align-items:center; gap:calc(1*var(--m)); }
+.topbar .lamp{ width:8px; height:8px; border-radius:50%; background:#5FBF6B; animation:lamp 2.4s ease-in-out infinite; }
+@keyframes lamp{ 0%,100%{opacity:1} 50%{opacity:.35} }
+.topbar .r{ display:flex; gap:calc(3*var(--m)); color:var(--muted-on-ink); }
+.topbar .r b{ color:var(--paper-on-ink); font-weight:500; }
+
+/* ============ 마스트헤드 (표지판 로크업) ============ */
+.masthead{ padding:calc(6*var(--m)) calc(3*var(--m)) 0; }
+.mast-grid{ display:grid; grid-template-columns:1fr auto; gap:calc(4*var(--m)); align-items:end; }
+.lockup{ display:flex; align-items:flex-start; gap:calc(3*var(--m)); }
+.disc-d{
+  flex:none; width:calc(9*var(--m)); height:calc(9*var(--m)); border-radius:50%;
+  background:var(--accent); color:var(--paper);
+  font-family:var(--disp); font-size:calc(5*var(--m));
+  display:grid; place-items:center; padding-top:4px; /* 광학 중심 보정 */
+  margin-top:calc(2*var(--m));
+}
+.lockup h1{ font-family:var(--disp); font-weight:400; font-size:clamp(46px, 6.5vw, 84px); line-height:.98; letter-spacing:-.01em; }
+.lockup .sub{ margin-top:calc(1*var(--m)); font-size:15px; color:var(--ink-2); }
+.lockup .sub b{ font-weight:600; color:var(--ink); }
+.mast-meta{ display:flex; gap:calc(4*var(--m)); padding-bottom:calc(1*var(--m)); }
+.mast-meta .cell{ border-left:3px solid var(--ink); padding-left:calc(2*var(--m)); min-width:calc(15*var(--m)); }
+.mast-meta .k{ font-family:var(--mono); font-size:11px; color:var(--ink-2); letter-spacing:.03em; }
+.mast-meta .v{ font-size:28px; font-weight:600; line-height:1.2; } /* 큰 수치 = 비례폭 숫자 */
+.mast-meta .u{ font-size:13px; font-weight:400; color:var(--ink-2); }
+
+/* 표지판 탭 내비게이션 */
+.signnav{ display:flex; flex-wrap:wrap; gap:calc(1*var(--m)); margin-top:calc(4*var(--m)); }
+.signnav a{
+  flex:1 1 calc(28*var(--m)); min-height:calc(7*var(--m));
+  display:flex; align-items:center; gap:calc(1.5*var(--m));
+  border:2px solid var(--ink); text-decoration:none;
+  padding:calc(1*var(--m)) calc(2*var(--m));
+  transition:background-color 160ms ease, color 160ms ease;
+}
+.signnav a .code{ font-family:var(--mono); font-size:11px; font-weight:600; letter-spacing:.04em; border-right:2px solid currentColor; padding-right:calc(1.5*var(--m)); }
+.signnav a .lbl{ font-weight:600; font-size:15px; }
+.signnav a:hover{ background:var(--ink); color:var(--paper); }
+.signnav a:active{ transform:scale(.98); }
+
+/* 마스트헤드 등장 연출 — 로크업만, 섹션 전체 X */
+.rise{ animation:rise .5s var(--flap) both; }
+@keyframes rise{ from{ opacity:0; transform:translateY(12px);} }
+.d1{ animation-delay:.05s } .d2{ animation-delay:.15s } .d3{ animation-delay:.25s } .d4{ animation-delay:.35s }
+.mastrule{ border:0; border-top:6px solid var(--ink); margin-top:calc(4*var(--m)); transform-origin:left; animation:drawrule .7s var(--flap) .2s both; }
+@keyframes drawrule{ from{ transform:scaleX(0);} }
+
+/* ============ 실시간 갱신 티커 ============ */
+.ticker{ display:flex; align-items:stretch; border-bottom:2px solid var(--ink); background:var(--paper); }
+.ticker .tag{
+  flex:none; background:var(--ink); color:var(--paper-on-ink);
+  font-family:var(--mono); font-size:11.5px; font-weight:600; letter-spacing:.05em;
+  display:flex; align-items:center; gap:calc(1*var(--m));
+  padding:calc(1.25*var(--m)) calc(2*var(--m));
+}
+.ticker .tag .lamp{ width:7px; height:7px; border-radius:50%; background:var(--accent); animation:lamp 1.6s ease-in-out infinite; }
+.ticker .track{ overflow:hidden; flex:1; display:flex; align-items:center; }
+.ticker .belt{ display:flex; flex:none; gap:calc(6*var(--m)); padding:0 calc(3*var(--m)); animation:belt 46s linear infinite; }
+.ticker .track:hover .belt{ animation-play-state:paused; }
+@keyframes belt{ to{ transform:translateX(-50%);} }
+.tk{ display:flex; align-items:center; gap:calc(1*var(--m)); font-family:var(--mono); font-size:12px; white-space:nowrap; color:var(--ink-2); }
+.tk .dot{ width:10px; height:10px; border-radius:50%; flex:none; }
+.tk b{ color:var(--ink); font-weight:500; }
+.tk .t{ font-variant-numeric:tabular-nums; }
+
+/* ============ 밴드 공통: 좌측 사인코드 레일 + 본문 ============ */
+.band{ display:grid; grid-template-columns:calc(11*var(--m)) 1fr; border-top:6px solid var(--ink); }
+.band:first-of-type{ border-top:0; }
+.rail{ border-right:2px solid var(--ink); position:relative; }
+.rail-in{ position:sticky; top:calc(3*var(--m)); display:flex; flex-direction:column; align-items:center; gap:calc(2*var(--m)); padding:calc(3*var(--m)) 0; }
+.rail .rcode{ font-family:var(--disp); font-size:26px; writing-mode:vertical-rl; transform:rotate(180deg); letter-spacing:.06em; }
+.rail .rlbl{ font-family:var(--mono); font-size:11px; color:var(--ink-2); writing-mode:vertical-rl; transform:rotate(180deg); letter-spacing:.12em; }
+.band-body{ min-width:0; padding:calc(6*var(--m)) calc(3*var(--m)) calc(7*var(--m)); }
+.band-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:calc(2*var(--m)); margin-bottom:calc(4*var(--m)); }
+.band-head h2{ font-family:var(--disp); font-weight:400; font-size:clamp(26px,3vw,36px); }
+.band-head .note{ font-family:var(--mono); font-size:12px; color:var(--ink-3); }
+
+/* ============ D-01 데이터셋 검색 ============ */
+.search-row{ display:grid; grid-template-columns:1fr auto; gap:calc(2*var(--m)); align-items:stretch; }
+.search{
+  height:calc(8*var(--m)); border:3px solid var(--ink); border-radius:0;
+  background:var(--paper-2); padding:0 calc(2.5*var(--m));
+  font-size:19px; font-weight:500; width:100%;
+}
+.search::placeholder{ color:var(--ink-3); font-weight:400; }
+.counter{
+  border:3px solid var(--ink); background:var(--ink); color:var(--paper-on-ink);
+  min-width:calc(21*var(--m)); padding:0 calc(2.5*var(--m));
+  display:flex; align-items:center; justify-content:center; gap:calc(1*var(--m));
+  perspective:400px;
+}
+.counter .n{
+  font-family:var(--mono); font-size:26px; font-weight:600; font-variant-numeric:tabular-nums;
+  backface-visibility:hidden; display:inline-block;
+}
+.counter .u{ font-size:13px; color:var(--muted-on-ink); }
+.search-hint{ margin-top:calc(1*var(--m)); font-size:13px; color:var(--ink-3); }
+.search-hint button{ background:none; border:0; text-decoration:underline; text-underline-offset:3px; cursor:pointer; color:var(--ink-2); padding:2px 4px; }
+.search-hint button:hover{ color:var(--accent); }
+
+.chips{ display:flex; flex-wrap:wrap; gap:calc(1*var(--m)); margin:calc(3*var(--m)) 0 calc(4*var(--m)); }
+.chip{
+  min-height:calc(5.5*var(--m)); border:2px solid var(--ink); border-radius:0; background:var(--paper);
+  display:inline-flex; align-items:center; gap:calc(1*var(--m));
+  padding:0 calc(2*var(--m)); cursor:pointer; font-size:13.5px; font-weight:500;
+  transition:background-color 140ms ease, color 140ms ease;
+}
+.chip .dot{ width:13px; height:13px; border-radius:50%; background:var(--dc, var(--ink)); flex:none; }
+.chip .cnt{ font-family:var(--mono); font-size:11px; color:var(--ink-3); font-variant-numeric:tabular-nums; }
+.chip:hover{ background:var(--paper-2); }
+.chip[aria-pressed="true"]{ background:var(--ink); color:var(--paper); }
+.chip[aria-pressed="true"] .cnt{ color:var(--muted-on-ink); }
+.chip[aria-pressed="true"] .dot{ box-shadow:0 0 0 2px var(--paper); } /* 표면 링 */
+.chip:active{ transform:scale(.96); }
+
+.table-scroll{ overflow-x:auto; }
+table.ledger{ width:100%; border-collapse:collapse; min-width:760px; }
+.ledger thead th{
+  font-family:var(--mono); font-weight:600; font-size:11px; letter-spacing:.04em; color:var(--ink-2);
+  text-align:left; border-bottom:3px solid var(--ink); padding:calc(1*var(--m)) calc(1.5*var(--m));
+}
+.ledger thead th.r{ text-align:right; }
+.ledger tbody td{ border-bottom:1px solid var(--grid); padding:calc(1.25*var(--m)) calc(1.5*var(--m)); font-size:13.5px; vertical-align:middle; }
+.ledger tbody tr{ transition:background-color 120ms ease; }
+.ledger tbody tr:hover{ background:var(--paper-2); }
+.ledger .code{ font-family:var(--mono); font-size:12px; color:var(--ink-2); white-space:nowrap; }
+.ledger .name a{ font-weight:600; text-decoration:none; border-bottom:1px solid var(--grid); }
+.ledger .name a:hover{ border-bottom-color:var(--accent); color:var(--accent); }
+.ledger .cat{ display:inline-flex; align-items:center; gap:6px; white-space:nowrap; font-size:12.5px; }
+.ledger .cat .dot{ width:11px; height:11px; border-radius:50%; }
+.ledger .fmt{ display:flex; gap:4px; flex-wrap:wrap; }
+.ledger .fmt span{ font-family:var(--mono); font-size:10.5px; border:1px solid var(--ink-3); padding:1px 6px; color:var(--ink-2); white-space:nowrap; }
+.ledger td.r{ text-align:right; font-family:var(--mono); font-size:13px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.ledger .date{ font-family:var(--mono); font-size:12px; color:var(--ink-2); white-space:nowrap; }
+.ledger tr.empty td{ padding:calc(5*var(--m)); text-align:center; color:var(--ink-3); font-size:14px; border-bottom:0; }
+.table-note{ margin-top:calc(2*var(--m)); font-family:var(--mono); font-size:12px; color:var(--ink-3); }
+.table-note a{ color:var(--ink-2); }
+
+/* ============ D-02 최다 다운로드 — ink 밴드 ============ */
+.band-ink{ background:var(--ink); color:var(--paper-on-ink); }
+.band-ink .rail{ border-right-color:var(--paper-on-ink); }
+.band-ink .band-head .note{ color:var(--muted-on-ink); }
+.rank-list{ list-style:none; }
+.rank-row{
+  display:grid; grid-template-columns:calc(8*var(--m)) minmax(200px,.9fr) 1fr calc(13*var(--m)) calc(11*var(--m));
+  gap:calc(2*var(--m)); align-items:center;
+  border-bottom:1px solid var(--grid-d); padding:calc(1.5*var(--m)) 0;
+}
+.rank-row:last-child{ border-bottom:0; }
+.rank-no{ font-family:var(--disp); font-size:28px; color:var(--paper-on-ink); text-align:center; line-height:1; }
+.rank-name{ min-width:0; }
+.rank-name .nm{ font-weight:600; font-size:14.5px; }
+.rank-name .cd{ font-family:var(--mono); font-size:11px; color:var(--muted-on-ink); display:flex; align-items:center; gap:6px; margin-top:2px; }
+.rank-name .cd .dot{ width:10px; height:10px; border-radius:50%; flex:none; }
+.rank-bar{ height:18px; background:var(--data-d); border-radius:0 4px 4px 0; width:var(--w);
+  transform:scaleX(0); transform-origin:left; transition:transform .7s var(--flap); transition-delay:calc(var(--i)*70ms); }
+.inview .rank-bar{ transform:scaleX(1); }
+.rank-val{ font-family:var(--mono); font-size:14px; font-variant-numeric:tabular-nums; text-align:right; }
+.rank-val .u{ font-size:11px; color:var(--muted-on-ink); }
+.rank-delta{ font-family:var(--mono); font-size:12px; font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap; }
+.rank-delta.up{ color:var(--data-d); }
+.rank-delta.dn{ color:var(--muted-on-ink); }
+.rank-note{ margin-top:calc(3*var(--m)); border-left:3px solid var(--accent); padding-left:calc(2*var(--m)); font-size:13px; color:var(--muted-on-ink); max-width:70ch; }
+.rank-note b{ color:var(--paper-on-ink); font-weight:600; }
+
+/* ============ D-03 API 키 발급 ============ */
+.grid-api{ display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:calc(6*var(--m)); }
+.field{ margin-bottom:calc(3*var(--m)); }
+.field label, .field .glbl{ display:block; font-family:var(--mono); font-size:12px; font-weight:600; letter-spacing:.03em; color:var(--ink-2); margin-bottom:calc(.75*var(--m)); }
+.field .req{ color:var(--accent); }
+.field input[type="text"], .field input[type="email"]{
+  width:100%; height:calc(7.5*var(--m)); border:2px solid var(--ink); border-radius:0;
+  background:var(--paper-2); padding:0 calc(2*var(--m)); font-size:16px;
+}
+.field textarea{
+  width:100%; min-height:calc(15*var(--m)); border:2px solid var(--ink); border-radius:0;
+  background:var(--paper-2); padding:calc(1.5*var(--m)) calc(2*var(--m)); font-size:15px; resize:vertical;
+}
+.seg{ display:grid; grid-template-columns:repeat(4,1fr); gap:calc(1*var(--m)); }
+.seg input{ position:absolute; opacity:0; pointer-events:none; }
+.seg label{
+  display:flex; align-items:center; justify-content:center; min-height:calc(7*var(--m));
+  border:2px solid var(--ink); font-size:13.5px; font-weight:500; cursor:pointer; text-align:center;
+  padding:calc(.5*var(--m)); transition:background-color 140ms ease, color 140ms ease;
+  margin-bottom:0; font-family:var(--sans); letter-spacing:0; color:var(--ink);
+}
+.seg label:hover{ background:var(--paper-2); }
+.seg input:checked + label{ background:var(--ink); color:var(--paper); }
+.seg input:focus-visible + label{ outline:3px solid var(--accent); outline-offset:2px; }
+.agree{ display:flex; align-items:flex-start; gap:calc(1.25*var(--m)); font-size:13.5px; color:var(--ink-2); margin:calc(3*var(--m)) 0; }
+.agree input{ width:20px; height:20px; accent-color:var(--ink); margin-top:2px; flex:none; }
+.agree a{ text-decoration:underline; text-underline-offset:3px; }
+.submit{
+  width:100%; height:calc(8*var(--m)); border:0; border-radius:0; cursor:pointer;
+  background:var(--ink); color:var(--paper);
+  font-family:var(--disp); font-size:20px; letter-spacing:.02em;
+  transition:background-color 160ms ease, transform 80ms ease;
+}
+.submit:hover{ background:var(--accent); }
+.submit:active{ transform:scale(.96); }
+.form-err{ color:var(--accent); font-family:var(--mono); font-size:12.5px; margin-top:calc(1.5*var(--m)); min-height:1.4em; }
+.issued{ border:3px solid var(--ink); background:var(--paper-3); padding:calc(3*var(--m)); margin-top:calc(3*var(--m)); }
+.issued .hd{ font-family:var(--mono); font-size:11.5px; font-weight:600; letter-spacing:.04em; color:var(--good); margin-bottom:calc(1*var(--m)); }
+.keyline{ display:flex; gap:calc(1*var(--m)); align-items:stretch; flex-wrap:wrap; }
+.keyline code{
+  flex:1 1 auto; font-family:var(--mono); font-size:16.5px; font-weight:600; letter-spacing:.01em;
+  background:var(--paper); border:2px dashed var(--ink-3); padding:calc(1.25*var(--m)) calc(2*var(--m));
+  display:flex; align-items:center; overflow-x:auto; white-space:nowrap;
+}
+.copybtn{ flex:none; min-width:calc(11*var(--m)); border:2px solid var(--ink); background:var(--paper); cursor:pointer;
+  font-family:var(--mono); font-size:12.5px; font-weight:600; padding:0 calc(2*var(--m));
+  transition:background-color 140ms ease, color 140ms ease; }
+.copybtn:hover{ background:var(--ink); color:var(--paper); }
+.copybtn:active{ transform:scale(.96); }
+.issued .meta{ margin-top:calc(1.5*var(--m)); font-size:13px; color:var(--ink-2); }
+.guide h3{ font-size:16px; font-weight:700; margin-bottom:calc(2*var(--m)); }
+.steps{ list-style:none; counter-reset:st; margin-bottom:calc(4*var(--m)); }
+.steps li{ counter-increment:st; display:flex; gap:calc(2*var(--m)); padding:calc(1.5*var(--m)) 0; border-bottom:1px solid var(--grid); font-size:14px; }
+.steps li::before{ content:counter(st,decimal-leading-zero); font-family:var(--mono); font-weight:600; font-size:13px; color:var(--data); flex:none; padding-top:2px; }
+.limits{ width:100%; border-collapse:collapse; margin-bottom:calc(4*var(--m)); }
+.limits th{ font-family:var(--mono); font-size:11px; font-weight:600; letter-spacing:.04em; color:var(--ink-2); text-align:left; border-bottom:2px solid var(--ink); padding:calc(.75*var(--m)) calc(1*var(--m)); }
+.limits td{ border-bottom:1px solid var(--grid); padding:calc(1*var(--m)); font-size:13px; }
+.limits td.r{ text-align:right; font-family:var(--mono); font-variant-numeric:tabular-nums; }
+.codeblock{ background:var(--ink); color:var(--paper-on-ink); font-family:var(--mono); font-size:12.5px; line-height:1.7; padding:calc(2.5*var(--m)); overflow-x:auto; }
+.codeblock .c{ color:var(--muted-on-ink); }
+.codeblock .k{ color:var(--data-d); }
+
+/* ============ D-04 이달의 데이터 스토리 ============ */
+.issue-strip{ display:flex; align-items:center; gap:calc(2*var(--m)); flex-wrap:wrap; margin-bottom:calc(4*var(--m)); }
+.issue-strip .vol{ font-family:var(--mono); font-size:12px; color:var(--ink-2); }
+.stamp{
+  border:2px solid var(--accent); color:var(--accent);
+  font-family:var(--mono); font-size:11px; font-weight:600; letter-spacing:.06em;
+  padding:calc(.5*var(--m)) calc(1.5*var(--m)); transform:rotate(-2.5deg);
+}
+.grid-story{ display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:calc(6*var(--m)); align-items:start; }
+.story .kicker{ font-family:var(--mono); font-size:12px; color:var(--ink-2); margin-bottom:calc(1.5*var(--m)); }
+.story h3{ font-family:var(--disp); font-weight:400; font-size:clamp(28px,3.4vw,42px); line-height:1.12; margin-bottom:calc(3*var(--m)); }
+.story p{ font-size:15.5px; line-height:1.78; color:var(--ink); max-width:62ch; margin-bottom:calc(2*var(--m)); }
+.story .byline{ font-family:var(--mono); font-size:12px; color:var(--ink-3); margin:calc(2*var(--m)) 0 calc(3*var(--m)); }
+.tiles{ display:grid; grid-template-columns:repeat(3,1fr); gap:calc(1*var(--m)); margin-bottom:calc(3*var(--m)); }
+.tile{ border:2px solid var(--ink); padding:calc(2*var(--m)); }
+.tile .k{ font-size:12px; color:var(--ink-2); }
+.tile .v{ font-size:26px; font-weight:600; line-height:1.25; margin-top:2px; } /* 대형 수치 = 비례폭 */
+.tile .d{ font-family:var(--mono); font-size:11.5px; margin-top:2px; color:var(--ink-3); }
+.tile .d.up{ color:var(--good); }
+.story-links{ display:flex; gap:calc(1*var(--m)); flex-wrap:wrap; }
+.story-links a{
+  display:inline-flex; align-items:center; min-height:calc(5.5*var(--m)); border:2px solid var(--ink);
+  padding:0 calc(2*var(--m)); text-decoration:none; font-size:13.5px; font-weight:600;
+  transition:background-color 140ms ease, color 140ms ease;
+}
+.story-links a:hover{ background:var(--ink); color:var(--paper); }
+.story-links a .mono{ font-size:11px; font-weight:600; margin-left:calc(1*var(--m)); color:var(--ink-3); }
+.story-links a:hover .mono{ color:var(--muted-on-ink); }
+
+.chartpanel{ border:2px solid var(--ink); background:var(--paper-3); padding:calc(3*var(--m)); }
+.chartpanel h4{ font-size:14.5px; font-weight:700; }
+.chartpanel .sub{ font-family:var(--mono); font-size:11.5px; color:var(--ink-3); margin:2px 0 calc(2*var(--m)); }
+.chartwrap{ position:relative; }
+.chartwrap:focus-visible{ outline:3px solid var(--accent); outline-offset:4px; }
+.chartwrap svg{ display:block; width:100%; height:auto; }
+.chart-tip{
+  position:absolute; pointer-events:none; background:var(--ink); color:var(--paper-on-ink);
+  font-family:var(--mono); font-size:12px; padding:5px 10px; white-space:nowrap;
+  transform:translate(-50%,-130%); opacity:0; transition:opacity 120ms ease;
+}
+.chart-tip.on{ opacity:1; }
+.chart-hint{ font-family:var(--mono); font-size:11px; color:var(--ink-3); margin-top:calc(1*var(--m)); }
+.chartpanel details{ margin-top:calc(2*var(--m)); border-top:1px solid var(--grid); padding-top:calc(1.5*var(--m)); }
+.chartpanel summary{ font-family:var(--mono); font-size:12px; font-weight:600; color:var(--ink-2); cursor:pointer; }
+.chartpanel details table{ width:100%; border-collapse:collapse; margin-top:calc(1.5*var(--m)); }
+.chartpanel details th, .chartpanel details td{ font-family:var(--mono); font-size:12px; padding:5px 8px; border-bottom:1px solid var(--grid); text-align:right; font-variant-numeric:tabular-nums; }
+.chartpanel details th:first-child, .chartpanel details td:first-child{ text-align:left; }
+
+/* ============ 푸터 ============ */
+footer{ background:var(--ink); color:var(--paper-on-ink); border-top:6px solid var(--accent); }
+.foot-grid{ display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:calc(4*var(--m)); padding:calc(6*var(--m)) calc(3*var(--m)); }
+.foot-grid h5{ font-family:var(--mono); font-size:11px; font-weight:600; letter-spacing:.05em; color:var(--muted-on-ink); margin-bottom:calc(1.5*var(--m)); }
+.foot-grid p, .foot-grid li{ font-size:13px; color:var(--paper-on-ink); line-height:1.8; }
+.foot-grid ul{ list-style:none; }
+.foot-grid a{ text-decoration:none; color:var(--paper-on-ink); border-bottom:1px solid var(--grid-d); }
+.foot-grid a:hover{ border-bottom-color:var(--accent); color:#fff; }
+.foot-lockup{ font-family:var(--disp); font-size:26px; margin-bottom:calc(1*var(--m)); }
+.foot-bottom{ border-top:1px solid var(--grid-d); padding:calc(2*var(--m)) calc(3*var(--m)); display:flex; justify-content:space-between; gap:calc(2*var(--m)); flex-wrap:wrap; font-family:var(--mono); font-size:11.5px; color:var(--muted-on-ink); }
+
+/* ============ 반응형 ============ */
+@media (max-width: 920px){
+  .mast-grid{ grid-template-columns:1fr; align-items:start; }
+  .grid-api, .grid-story{ grid-template-columns:1fr; }
+  .rank-row{ grid-template-columns:calc(6*var(--m)) 1fr calc(12*var(--m)); grid-template-areas:"no name val" "no bar bar" "no delta delta"; row-gap:4px; }
+  .rank-no{ grid-area:no; } .rank-name{ grid-area:name; } .rank-bar{ grid-area:bar; }
+  .rank-val{ grid-area:val; } .rank-delta{ grid-area:delta; text-align:left; }
+  .foot-grid{ grid-template-columns:1fr 1fr; }
+}
+@media (max-width: 680px){
+  .band{ grid-template-columns:1fr; }
+  .rail{ border-right:0; border-bottom:2px solid var(--ink); }
+  .band-ink .rail{ border-bottom-color:var(--paper-on-ink); }
+  .rail-in{ position:static; flex-direction:row; padding:calc(1.5*var(--m)) calc(3*var(--m)); }
+  .rail .rcode, .rail .rlbl{ writing-mode:horizontal-tb; transform:none; }
+  .search-row{ grid-template-columns:1fr; }
+  .seg{ grid-template-columns:repeat(2,1fr); }
+  .tiles{ grid-template-columns:1fr; }
+  .mast-meta{ flex-wrap:wrap; gap:calc(2*var(--m)); }
+  .topbar .r span:nth-child(2){ display:none; }
+}
+
+/* ============ 모션 축소 ============ */
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior:auto; }
+  *{ animation:none !important; transition:none !important; }
+  .ticker .track{ overflow-x:auto; }
+  .rank-bar{ transform:scaleX(1); }
+}
+</style>
+</head>
+<body data-palette="#2563A8,#D8451A">
+<a class="skip" href="#datasets">본문 바로가기</a>
+
+<div class="topbar" role="banner">
+  <span class="sys"><span class="lamp" aria-hidden="true"></span>시스템 정상 운영 중 · 오늘 06:00 정기 배치 완료</span>
+  <span class="r"><span>2026.07.05 (일) 06:00 기준</span><span>API 평균 응답 <b>82ms</b></span><span><b>한빛광역시</b> HANBIT METROPOLITAN CITY</span></span>
+</div>
+
+<header class="masthead">
+  <div class="mast-grid">
+    <div class="lockup">
+      <span class="disc-d rise d1" aria-hidden="true">D</span>
+      <div>
+        <h1 class="rise d2">데이터광장</h1>
+        <p class="sub rise d3"><b>한빛광역시 공공데이터 개방 플랫폼</b> — 시민·언론·개발자 누구나, 신청 절차 없이 바로 씁니다.</p>
+      </div>
+    </div>
+    <div class="mast-meta rise d3">
+      <div class="cell"><div class="k">등록 데이터셋</div><div class="v">3,412<span class="u"> 건</span></div></div>
+      <div class="cell"><div class="k">Open API</div><div class="v">214<span class="u"> 종</span></div></div>
+      <div class="cell"><div class="k">이번 주 갱신</div><div class="v">186<span class="u"> 건</span></div></div>
+    </div>
+  </div>
+  <nav class="signnav rise d4" aria-label="주요 구역">
+    <a href="#datasets"><span class="code">D-01</span><span class="lbl">데이터셋 검색</span></a>
+    <a href="#top"><span class="code">D-02</span><span class="lbl">최다 다운로드</span></a>
+    <a href="#api"><span class="code">D-03</span><span class="lbl">API 키 발급</span></a>
+    <a href="#story"><span class="code">D-04</span><span class="lbl">이달의 데이터 스토리</span></a>
+  </nav>
+  <hr class="mastrule">
+</header>
+
+<div class="ticker" aria-label="실시간 데이터 갱신 피드">
+  <span class="tag"><span class="lamp" aria-hidden="true"></span>실시간 갱신</span>
+  <div class="track">
+    <div class="belt" id="belt">
+      <span class="tk"><span class="dot" style="background:var(--c-env)"></span><b>대기질 측정소별 5분 단위 측정값</b><span class="t">06:00</span></span>
+      <span class="tk"><span class="dot" style="background:var(--c-trf)"></span><b>시내버스 실시간 도착정보</b><span class="t">05:58</span></span>
+      <span class="tk"><span class="dot" style="background:var(--c-urb)"></span><b>공영주차장 실시간 주차면</b><span class="t">05:55</span></span>
+      <span class="tk"><span class="dot" style="background:var(--c-hlt)"></span><b>병의원·약국 진료시간</b><span class="t">05:40</span></span>
+      <span class="tk"><span class="dot" style="background:var(--c-cul)"></span><b>축제·행사 일정</b><span class="t">05:12</span></span>
+      <span class="tk"><span class="dot" style="background:var(--c-saf)"></span><b>CCTV 설치 위치</b><span class="t">04:47</span></span>
+      <span class="tk"><span class="dot" style="background:var(--c-fin)"></span><b>세출 예산 집행 현황</b><span class="t">03:30</span></span>
+      <span class="tk"><span class="dot" style="background:var(--c-pop)"></span><b>주민등록 인구 통계</b><span class="t">01:00</span></span>
+    </div>
+  </div>
+</div>
+
+<main>
+<!-- ============ D-01 ============ -->
+<section class="band" id="datasets" aria-labelledby="h-d01">
+  <div class="rail" aria-hidden="true"><div class="rail-in"><span class="rcode">D-01</span><span class="rlbl">데이터셋 검색</span></div></div>
+  <div class="band-body">
+    <div class="band-head">
+      <h2 id="h-d01">무엇을 찾고 계신가요?</h2>
+      <span class="note">키워드 + 분류로 즉시 필터링 · 로그인 불필요</span>
+    </div>
+
+    <div class="search-row">
+      <input class="search" id="q" type="search" autocomplete="off"
+             placeholder="데이터셋 이름 또는 코드 검색 — 예: 버스, 미세먼지, HB-SAF"
+             aria-label="데이터셋 검색" aria-describedby="hint">
+      <div class="counter" aria-hidden="false">
+        <span class="n num" id="count" role="status" aria-live="polite">16</span><span class="u">건 표시</span>
+      </div>
+    </div>
+    <p class="search-hint" id="hint">바로 찾기:
+      <button type="button" data-q="버스">버스</button> ·
+      <button type="button" data-q="대기질">대기질</button> ·
+      <button type="button" data-q="어린이보호구역">어린이보호구역</button> ·
+      <button type="button" data-q="예산">예산</button>
+    </p>
+
+    <div class="chips" role="group" aria-label="분류 필터">
+      <button class="chip" type="button" data-cat="all" aria-pressed="true"><span class="dot" aria-hidden="true"></span>전체 <span class="cnt">3,412</span></button>
+      <button class="chip" type="button" data-cat="trf" style="--dc:var(--c-trf)" aria-pressed="false"><span class="dot" aria-hidden="true"></span>교통 <span class="cnt">486</span></button>
+      <button class="chip" type="button" data-cat="env" style="--dc:var(--c-env)" aria-pressed="false"><span class="dot" aria-hidden="true"></span>환경 <span class="cnt">512</span></button>
+      <button class="chip" type="button" data-cat="pop" style="--dc:var(--c-pop)" aria-pressed="false"><span class="dot" aria-hidden="true"></span>인구·주택 <span class="cnt">391</span></button>
+      <button class="chip" type="button" data-cat="fin" style="--dc:var(--c-fin)" aria-pressed="false"><span class="dot" aria-hidden="true"></span>재정 <span class="cnt">264</span></button>
+      <button class="chip" type="button" data-cat="hlt" style="--dc:var(--c-hlt)" aria-pressed="false"><span class="dot" aria-hidden="true"></span>보건·복지 <span class="cnt">447</span></button>
+      <button class="chip" type="button" data-cat="cul" style="--dc:var(--c-cul)" aria-pressed="false"><span class="dot" aria-hidden="true"></span>문화·관광 <span class="cnt">502</span></button>
+      <button class="chip" type="button" data-cat="saf" style="--dc:var(--c-saf)" aria-pressed="false"><span class="dot" aria-hidden="true"></span>안전 <span class="cnt">318</span></button>
+      <button class="chip" type="button" data-cat="urb" style="--dc:var(--c-urb)" aria-pressed="false"><span class="dot" aria-hidden="true"></span>도시계획 <span class="cnt">492</span></button>
+    </div>
+
+    <div class="table-scroll">
+    <table class="ledger" id="dstable">
+      <thead>
+        <tr><th scope="col">코드</th><th scope="col">데이터셋</th><th scope="col">분류</th><th scope="col">제공 형식</th><th scope="col">최종 갱신</th><th scope="col" class="r">누적 다운로드</th></tr>
+      </thead>
+      <tbody>
+        <tr data-cat="trf"><td class="code">HB-TRF-0007</td><td class="name"><a href="#api">시내버스 실시간 도착정보</a></td><td><span class="cat"><span class="dot" style="background:var(--c-trf)"></span>교통</span></td><td><div class="fmt"><span>API</span></div></td><td class="date">2026-07-05</td><td class="r">342,117</td></tr>
+        <tr data-cat="pop"><td class="code">HB-POP-0003</td><td class="name"><a href="#api">주민등록 인구 통계 (동별·연령별)</a></td><td><span class="cat"><span class="dot" style="background:var(--c-pop)"></span>인구·주택</span></td><td><div class="fmt"><span>CSV</span><span>JSON</span></div></td><td class="date">2026-07-01</td><td class="r">187,553</td></tr>
+        <tr data-cat="hlt"><td class="code">HB-HLT-0009</td><td class="name"><a href="#api">병의원·약국 진료시간 및 위치</a></td><td><span class="cat"><span class="dot" style="background:var(--c-hlt)"></span>보건·복지</span></td><td><div class="fmt"><span>CSV</span><span>JSON</span><span>API</span></div></td><td class="date">2026-07-04</td><td class="r">156,077</td></tr>
+        <tr data-cat="trf"><td class="code">HB-TRF-0031</td><td class="name"><a href="#story">심야버스 노선별 승하차 인원</a></td><td><span class="cat"><span class="dot" style="background:var(--c-trf)"></span>교통</span></td><td><div class="fmt"><span>CSV</span><span>JSON</span><span>API</span></div></td><td class="date">2026-07-04</td><td class="r">128,402</td></tr>
+        <tr data-cat="saf"><td class="code">HB-SAF-0033</td><td class="name"><a href="#api">CCTV 설치 위치 (방범·교통)</a></td><td><span class="cat"><span class="dot" style="background:var(--c-saf)"></span>안전</span></td><td><div class="fmt"><span>CSV</span><span>SHP</span><span>API</span></div></td><td class="date">2026-07-02</td><td class="r">119,634</td></tr>
+        <tr data-cat="env"><td class="code">HB-ENV-0117</td><td class="name"><a href="#api">대기질 측정소별 5분 단위 측정값</a></td><td><span class="cat"><span class="dot" style="background:var(--c-env)"></span>환경</span></td><td><div class="fmt"><span>CSV</span><span>API</span></div></td><td class="date">2026-07-05</td><td class="r">96,340</td></tr>
+        <tr data-cat="saf"><td class="code">HB-SAF-0015</td><td class="name"><a href="#api">어린이보호구역 지정 현황</a></td><td><span class="cat"><span class="dot" style="background:var(--c-saf)"></span>안전</span></td><td><div class="fmt"><span>CSV</span><span>SHP</span></div></td><td class="date">2026-06-25</td><td class="r">88,921</td></tr>
+        <tr data-cat="pop"><td class="code">HB-POP-0058</td><td class="name"><a href="#api">전월세 실거래 신고 현황</a></td><td><span class="cat"><span class="dot" style="background:var(--c-pop)"></span>인구·주택</span></td><td><div class="fmt"><span>CSV</span></div></td><td class="date">2026-07-02</td><td class="r">74,210</td></tr>
+        <tr data-cat="cul"><td class="code">HB-CUL-0006</td><td class="name"><a href="#api">축제·행사 일정</a></td><td><span class="cat"><span class="dot" style="background:var(--c-cul)"></span>문화·관광</span></td><td><div class="fmt"><span>JSON</span><span>API</span></div></td><td class="date">2026-07-05</td><td class="r">61,208</td></tr>
+        <tr data-cat="urb"><td class="code">HB-URB-0002</td><td class="name"><a href="#api">도시계획 용도지역·지구</a></td><td><span class="cat"><span class="dot" style="background:var(--c-urb)"></span>도시계획</span></td><td><div class="fmt"><span>SHP</span><span>JSON</span></div></td><td class="date">2026-06-20</td><td class="r">52,346</td></tr>
+        <tr data-cat="fin"><td class="code">HB-FIN-0012</td><td class="name"><a href="#api">세출 예산 집행 현황 (사업별)</a></td><td><span class="cat"><span class="dot" style="background:var(--c-fin)"></span>재정</span></td><td><div class="fmt"><span>CSV</span><span>JSON</span><span>API</span></div></td><td class="date">2026-07-03</td><td class="r">45,882</td></tr>
+        <tr data-cat="hlt"><td class="code">HB-HLT-0044</td><td class="name"><a href="#api">감염병 발생 주간 통계</a></td><td><span class="cat"><span class="dot" style="background:var(--c-hlt)"></span>보건·복지</span></td><td><div class="fmt"><span>CSV</span></div></td><td class="date">2026-07-01</td><td class="r">33,469</td></tr>
+        <tr data-cat="cul"><td class="code">HB-CUL-0021</td><td class="name"><a href="#api">공공도서관 장서·대출 현황</a></td><td><span class="cat"><span class="dot" style="background:var(--c-cul)"></span>문화·관광</span></td><td><div class="fmt"><span>CSV</span><span>JSON</span></div></td><td class="date">2026-06-30</td><td class="r">28,754</td></tr>
+        <tr data-cat="env"><td class="code">HB-ENV-0042</td><td class="name"><a href="#api">생활 쓰레기 배출량 (동별·월별)</a></td><td><span class="cat"><span class="dot" style="background:var(--c-env)"></span>환경</span></td><td><div class="fmt"><span>CSV</span><span>JSON</span></div></td><td class="date">2026-06-30</td><td class="r">21,684</td></tr>
+        <tr data-cat="fin"><td class="code">HB-FIN-0027</td><td class="name"><a href="#api">지방보조금 교부 내역</a></td><td><span class="cat"><span class="dot" style="background:var(--c-fin)"></span>재정</span></td><td><div class="fmt"><span>CSV</span></div></td><td class="date">2026-06-28</td><td class="r">12,930</td></tr>
+        <tr data-cat="urb"><td class="code">HB-URB-0048</td><td class="name"><a href="#api">빈집 실태조사 현황</a></td><td><span class="cat"><span class="dot" style="background:var(--c-urb)"></span>도시계획</span></td><td><div class="fmt"><span>CSV</span></div></td><td class="date">2026-06-27</td><td class="r">9,517</td></tr>
+        <tr class="empty" hidden><td colspan="6">검색 결과가 없습니다 — 다른 키워드나 분류를 시도해 보세요.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="table-note">다운로드 상위 16건을 우선 표시합니다. 등록된 3,412건 전체는 <a href="#api">목록 조회 API</a>로 내려받을 수 있습니다.</p>
+  </div>
+</section>
+
+<!-- ============ D-02 ============ -->
+<section class="band band-ink" id="top" aria-labelledby="h-d02">
+  <div class="rail" aria-hidden="true"><div class="rail-in"><span class="rcode">D-02</span><span class="rlbl">최다 다운로드</span></div></div>
+  <div class="band-body">
+    <div class="band-head">
+      <h2 id="h-d02">6월, 시민이 가장 많이 꺼내 쓴 데이터</h2>
+      <span class="note">2026-06-01 – 06-30 · 월간 다운로드 기준</span>
+    </div>
+    <ol class="rank-list" id="ranklist">
+      <li class="rank-row" style="--i:0"><span class="rank-no" aria-hidden="true">1</span>
+        <div class="rank-name"><div class="nm">시내버스 실시간 도착정보</div><div class="cd"><span class="dot" style="background:var(--c-trf)"></span>교통 · HB-TRF-0007</div></div>
+        <div class="rank-bar" style="--w:100%" role="img" aria-label="월간 41,238회"></div>
+        <span class="rank-val num">41,238<span class="u"> 회</span></span>
+        <span class="rank-delta up">▲ +8.2% <span class="vh">전월 대비 증가</span></span></li>
+      <li class="rank-row" style="--i:1"><span class="rank-no" aria-hidden="true">2</span>
+        <div class="rank-name"><div class="nm">주민등록 인구 통계</div><div class="cd"><span class="dot" style="background:var(--c-pop)"></span>인구·주택 · HB-POP-0003</div></div>
+        <div class="rank-bar" style="--w:55.6%" role="img" aria-label="월간 22,914회"></div>
+        <span class="rank-val num">22,914<span class="u"> 회</span></span>
+        <span class="rank-delta up">▲ +2.1% <span class="vh">전월 대비 증가</span></span></li>
+      <li class="rank-row" style="--i:2"><span class="rank-no" aria-hidden="true">3</span>
+        <div class="rank-name"><div class="nm">병의원·약국 진료시간 및 위치</div><div class="cd"><span class="dot" style="background:var(--c-hlt)"></span>보건·복지 · HB-HLT-0009</div></div>
+        <div class="rank-bar" style="--w:45.0%" role="img" aria-label="월간 18,562회"></div>
+        <span class="rank-val num">18,562<span class="u"> 회</span></span>
+        <span class="rank-delta up">▲ +5.4% <span class="vh">전월 대비 증가</span></span></li>
+      <li class="rank-row" style="--i:3"><span class="rank-no" aria-hidden="true">4</span>
+        <div class="rank-name"><div class="nm">심야버스 노선별 승하차 인원</div><div class="cd"><span class="dot" style="background:var(--c-trf)"></span>교통 · HB-TRF-0031</div></div>
+        <div class="rank-bar" style="--w:41.3%" role="img" aria-label="월간 17,041회"></div>
+        <span class="rank-val num">17,041<span class="u"> 회</span></span>
+        <span class="rank-delta up">▲ +31.6% <span class="vh">전월 대비 증가</span></span></li>
+      <li class="rank-row" style="--i:4"><span class="rank-no" aria-hidden="true">5</span>
+        <div class="rank-name"><div class="nm">CCTV 설치 위치 (방범·교통)</div><div class="cd"><span class="dot" style="background:var(--c-saf)"></span>안전 · HB-SAF-0033</div></div>
+        <div class="rank-bar" style="--w:34.9%" role="img" aria-label="월간 14,377회"></div>
+        <span class="rank-val num">14,377<span class="u"> 회</span></span>
+        <span class="rank-delta up">▲ +4.0% <span class="vh">전월 대비 증가</span></span></li>
+      <li class="rank-row" style="--i:5"><span class="rank-no" aria-hidden="true">6</span>
+        <div class="rank-name"><div class="nm">대기질 측정소별 5분 단위 측정값</div><div class="cd"><span class="dot" style="background:var(--c-env)"></span>환경 · HB-ENV-0117</div></div>
+        <div class="rank-bar" style="--w:27.2%" role="img" aria-label="월간 11,209회"></div>
+        <span class="rank-val num">11,209<span class="u"> 회</span></span>
+        <span class="rank-delta dn">▼ −3.2% <span class="vh">전월 대비 감소</span></span></li>
+      <li class="rank-row" style="--i:6"><span class="rank-no" aria-hidden="true">7</span>
+        <div class="rank-name"><div class="nm">어린이보호구역 지정 현황</div><div class="cd"><span class="dot" style="background:var(--c-saf)"></span>안전 · HB-SAF-0015</div></div>
+        <div class="rank-bar" style="--w:23.9%" role="img" aria-label="월간 9,846회"></div>
+        <span class="rank-val num">9,846<span class="u"> 회</span></span>
+        <span class="rank-delta up">▲ +1.1% <span class="vh">전월 대비 증가</span></span></li>
+    </ol>
+    <p class="rank-note"><b>편집자 주</b> — 6월호 데이터 스토리 게재 이후 「심야버스 노선별 승하차 인원」 다운로드가 전월 대비 31.6% 늘었습니다. 스토리가 데이터를 광장으로 꺼내 옵니다.</p>
+  </div>
+</section>
+
+<!-- ============ D-03 ============ -->
+<section class="band" id="api" aria-labelledby="h-d03">
+  <div class="rail" aria-hidden="true"><div class="rail-in"><span class="rcode">D-03</span><span class="rlbl">API 키 발급</span></div></div>
+  <div class="band-body">
+    <div class="band-head">
+      <h2 id="h-d03">API 키, 심사 없이 즉시 발급</h2>
+      <span class="note">214종 Open API 공통 키 · 발급 즉시 호출 가능</span>
+    </div>
+    <div class="grid-api">
+      <form id="keyform" novalidate>
+        <div class="field">
+          <label for="f-name">이름 또는 소속 <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="f-name" name="name" autocomplete="name" placeholder="예: 김한빛 / 한빛일보 데이터팀">
+        </div>
+        <div class="field">
+          <label for="f-mail">이메일 <span class="req" aria-hidden="true">*</span></label>
+          <input type="email" id="f-mail" name="email" autocomplete="email" placeholder="키와 이용 안내를 받을 주소">
+        </div>
+        <div class="field">
+          <span class="glbl" id="who-l">이용자 유형 <span class="req" aria-hidden="true">*</span></span>
+          <div class="seg" role="radiogroup" aria-labelledby="who-l">
+            <input type="radio" name="who" id="w1" value="citizen" checked><label for="w1">시민</label>
+            <input type="radio" name="who" id="w2" value="press"><label for="w2">언론·연구</label>
+            <input type="radio" name="who" id="w3" value="dev"><label for="w3">개발자·기업</label>
+            <input type="radio" name="who" id="w4" value="gov"><label for="w4">공공기관</label>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-use">활용 목적 (한 줄이면 충분합니다) <span class="req" aria-hidden="true">*</span></label>
+          <textarea id="f-use" name="use" placeholder="예: 우리 동네 대기질 알림 앱을 만들려고 합니다"></textarea>
+        </div>
+        <label class="agree">
+          <input type="checkbox" id="f-agree">
+          <span><a href="#policy">공공데이터 이용약관</a>과 호출 한도 정책에 동의합니다. 수집 항목은 이메일 하나뿐이며, 발급 통계 외 다른 용도로 쓰지 않습니다.</span>
+        </label>
+        <button class="submit" type="submit">API 키 즉시 발급</button>
+        <p class="form-err" id="ferr" role="alert" aria-live="assertive"></p>
+        <div class="issued" id="issued" hidden aria-live="polite">
+          <p class="hd">발급 완료 — 지금 바로 호출할 수 있습니다</p>
+          <div class="keyline">
+            <code id="keyval">HB-LIVE-…</code>
+            <button class="copybtn" type="button" id="copykey">키 복사</button>
+          </div>
+          <p class="meta">등급: <b id="keytier">일반</b> · 일 10,000회 · 발급일 2026-07-05 · 키 분실 시 같은 이메일로 재발급하면 이전 키는 자동 폐기됩니다.</p>
+        </div>
+      </form>
+
+      <aside class="guide" aria-label="이용 안내">
+        <h3>발급에서 첫 호출까지, 1분</h3>
+        <ol class="steps">
+          <li>왼쪽 양식 제출 — 심사·대기 없음, 화면에서 즉시 키 확인</li>
+          <li>요청 헤더 <code class="mono">X-Hanbit-Key</code>에 키를 넣어 호출</li>
+          <li>모든 응답은 JSON 기본, CSV는 <code class="mono">format=csv</code></li>
+          <li>한도 초과 시 차단 대신 지연 응답 — 자정에 자동 초기화</li>
+        </ol>
+        <table class="limits">
+          <caption class="vh">이용자 등급별 호출 한도</caption>
+          <thead><tr><th scope="col">등급</th><th scope="col">일 호출</th><th scope="col">초당</th></tr></thead>
+          <tbody>
+            <tr><td>체험 (미로그인)</td><td class="r">1,000</td><td class="r">2</td></tr>
+            <tr><td>일반 (시민·개발자)</td><td class="r">10,000</td><td class="r">10</td></tr>
+            <tr><td>언론·연구</td><td class="r">100,000</td><td class="r">30</td></tr>
+            <tr><td>공공기관</td><td class="r">무제한</td><td class="r">50</td></tr>
+          </tbody>
+        </table>
+        <pre class="codeblock"><span class="c"># 심야버스 승하차 — 최근 7일</span>
+curl "https://api.data.hanbit.go.kr/v2/trf/0031?days=7" \
+  -H <span class="k">"X-Hanbit-Key: HB-LIVE-****-****"</span>
+
+<span class="c"># 응답 (JSON)</span>
+{ "route":"N16", "date":"2026-07-04",
+  "hour":0, "boardings":6140 }</pre>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============ D-04 ============ -->
+<section class="band" id="story" aria-labelledby="h-d04">
+  <div class="rail" aria-hidden="true"><div class="rail-in"><span class="rcode">D-04</span><span class="rlbl">데이터 스토리</span></div></div>
+  <div class="band-body">
+    <div class="band-head">
+      <h2 id="h-d04">이달의 데이터 스토리</h2>
+      <span class="note">매월 5일, 시 데이터 하나를 끝까지 읽습니다</span>
+    </div>
+    <div class="issue-strip">
+      <span class="vol">2026년 7월호 · 통권 31호</span>
+      <span class="stamp">7월 5일 발행</span>
+    </div>
+    <div class="grid-story">
+      <article class="story">
+        <p class="kicker">심야버스 승하차 데이터 (HB-TRF-0031) × 데이터스토리팀</p>
+        <h3>자정의 버스는 어디로 가는가 — 심야 노선이 그린 도시의 맥박</h3>
+        <p>한빛시의 밤은 자정에 가장 붐빕니다. 6월 한 달, 심야버스 여섯 개 노선의 승차 기록 81만 2천 건을 시간대별로 펼치자 두 개의 파도가 나타났습니다. 막차를 놓친 퇴근길이 만드는 자정의 첫 파도, 그리고 첫차가 뜨기 전 새벽 5시, 시장과 물류센터로 향하는 노동의 두 번째 파도입니다.</p>
+        <p>가장 붐비는 N16 노선의 새벽 2시 승객 절반은 중앙시장 정류장에서 내립니다. 심야버스는 유흥의 교통수단이 아니라 야간 노동의 발이라는 것 — 이 한 줄이 데이터가 말해 준 이번 달의 결론입니다. 원자료와 집계 스크립트를 모두 공개하니, 다른 결론을 찾으셨다면 알려 주세요.</p>
+        <p class="byline">글 데이터정책과 데이터스토리팀 · 검증 한빛시 열린데이터위원회 · 2026-07-05</p>
+        <div class="tiles">
+          <div class="tile"><div class="k">6월 심야 승차</div><div class="v">812,430건</div><div class="d up">+12.4% · 전월 대비</div></div>
+          <div class="tile"><div class="k">승차 피크 시간대</div><div class="v">00시대</div><div class="d">평균 6,140명/시</div></div>
+          <div class="tile"><div class="k">최다 이용 노선</div><div class="v">N16</div><div class="d">금·토 심야 집중</div></div>
+        </div>
+        <div class="story-links">
+          <a href="#datasets">원자료 내려받기 <span class="mono">HB-TRF-0031</span></a>
+          <a href="#api">Open API로 받기 <span class="mono">v2/trf/0031</span></a>
+          <a href="#datasets">지난 호 모아 보기 <span class="mono">30편</span></a>
+        </div>
+      </article>
+
+      <div class="chartpanel">
+        <h4>시간대별 평균 심야 승차 인원</h4>
+        <p class="sub">2026-06 · 6개 노선 합산 · 단위: 명/시</p>
+        <div class="chartwrap" id="chartwrap" tabindex="0" role="img"
+             aria-label="시간대별 평균 심야 승차 인원 선 그래프. 23시 4,820명에서 자정 6,140명으로 정점을 찍고 4시 1,870명까지 감소한 뒤 5시 2,640명으로 반등합니다.">
+          <div class="chart-tip" id="ctip"></div>
+        </div>
+        <p class="chart-hint">그래프에 마우스를 올리거나, 포커스 후 ←→ 키로 시간대별 수치를 볼 수 있습니다.</p>
+        <details>
+          <summary>수치를 표로 보기</summary>
+          <table>
+            <thead><tr><th scope="col">시각</th><th scope="col">평균 승차 (명)</th></tr></thead>
+            <tbody id="charttable"></tbody>
+          </table>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer id="policy">
+  <div class="foot-grid">
+    <div>
+      <div class="foot-lockup">데이터광장</div>
+      <p>운영 한빛광역시 스마트도시국 데이터정책과<br>한빛광역시 시청대로 1, 본관 7층 · 대표전화 042-120</p>
+    </div>
+    <div>
+      <h5>이용 정책</h5>
+      <ul>
+        <li><a href="#policy">공공누리 제1유형 (출처표시)</a></li>
+        <li><a href="#policy">데이터 품질 관리 기준</a></li>
+        <li><a href="#policy">개인정보 처리방침</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5>참여</h5>
+      <ul>
+        <li><a href="#datasets">데이터 개방 요청</a></li>
+        <li><a href="#story">스토리 제보</a></li>
+        <li><a href="#api">오류 신고 · 품질 문의</a></li>
+      </ul>
+    </div>
+    <div>
+      <h5>시스템</h5>
+      <ul>
+        <li>정기 배치 매일 06:00</li>
+        <li>API 평균 응답 82ms</li>
+        <li>이번 달 무중단 100%</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span>© 2026 한빛광역시 데이터광장 · 본 페이지의 모든 수치는 시연용 예시 데이터입니다</span>
+    <span>KOGL Type 1 · data.hanbit.go.kr</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var RM = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var FLAP = "cubic-bezier(.215,.61,.355,1)";
+
+  /* ---------- 티커: 벨트 복제로 이음새 없는 순환 ---------- */
+  var belt = document.getElementById("belt");
+  belt.innerHTML += belt.innerHTML;
+
+  /* ---------- D-01 검색 + 분류 필터 ---------- */
+  var q = document.getElementById("q");
+  var countEl = document.getElementById("count");
+  var rows = Array.prototype.slice.call(document.querySelectorAll("#dstable tbody tr[data-cat]"));
+  var emptyRow = document.querySelector("#dstable tr.empty");
+  var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+  var cat = "all";
+
+  function flap(el){ /* split-flap: 갱신된 값이 위에서 접혀 내려온다 */
+    if (RM || !el.animate) return;
+    el.animate(
+      [{ transform:"rotateX(-88deg)", opacity:.3 }, { transform:"rotateX(0deg)", opacity:1 }],
+      { duration:280, easing:FLAP }
+    );
+  }
+  function apply(){
+    var kw = q.value.trim().toLowerCase();
+    var n = 0;
+    rows.forEach(function(tr){
+      var hit = (cat === "all" || tr.getAttribute("data-cat") === cat);
+      if (hit && kw){
+        hit = tr.textContent.toLowerCase().indexOf(kw) !== -1;
+      }
+      tr.hidden = !hit;
+      if (hit) n++;
+    });
+    emptyRow.hidden = n !== 0;
+    if (countEl.textContent !== String(n)){
+      countEl.textContent = n;
+      flap(countEl);
+    }
+  }
+  q.addEventListener("input", apply);
+  chips.forEach(function(ch){
+    ch.addEventListener("click", function(){
+      cat = ch.getAttribute("data-cat");
+      chips.forEach(function(c){ c.setAttribute("aria-pressed", c === ch ? "true" : "false"); });
+      apply();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".search-hint button"), function(b){
+    b.addEventListener("click", function(){ q.value = b.getAttribute("data-q"); apply(); q.focus(); });
+  });
+
+  /* ---------- D-02 막대 등장 (교차 관찰, 1회) ---------- */
+  var rank = document.getElementById("ranklist");
+  if ("IntersectionObserver" in window && !RM){
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if (e.isIntersecting){ rank.classList.add("inview"); io.disconnect(); } });
+    }, { threshold:.25 });
+    io.observe(rank);
+  } else {
+    rank.classList.add("inview");
+  }
+
+  /* ---------- D-03 키 발급 ---------- */
+  var form = document.getElementById("keyform");
+  var ferr = document.getElementById("ferr");
+  var issued = document.getElementById("issued");
+  var keyval = document.getElementById("keyval");
+  var keytier = document.getElementById("keytier");
+  var TIER = { citizen:"일반", press:"언론·연구", dev:"일반", gov:"공공기관" };
+  function hex(n){
+    var a = new Uint8Array(n);
+    (window.crypto || { getRandomValues:function(x){ for(var i=0;i<x.length;i++) x[i]=Math.random()*256|0; } }).getRandomValues(a);
+    return Array.prototype.map.call(a, function(b){ return ("0"+b.toString(16)).slice(-2); }).join("");
+  }
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var name = document.getElementById("f-name").value.trim();
+    var mail = document.getElementById("f-mail").value.trim();
+    var use  = document.getElementById("f-use").value.trim();
+    var ok   = document.getElementById("f-agree").checked;
+    if (!name){ ferr.textContent = "이름 또는 소속을 입력해 주세요."; document.getElementById("f-name").focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){ ferr.textContent = "이메일 형식을 확인해 주세요."; document.getElementById("f-mail").focus(); return; }
+    if (!use){ ferr.textContent = "활용 목적을 한 줄만 적어 주세요."; document.getElementById("f-use").focus(); return; }
+    if (!ok){ ferr.textContent = "이용약관 동의가 필요합니다."; document.getElementById("f-agree").focus(); return; }
+    ferr.textContent = "";
+    var who = form.querySelector("input[name=who]:checked").value;
+    keytier.textContent = TIER[who];
+    keyval.textContent = "HB-LIVE-" + hex(2) + "-" + hex(2) + "-" + hex(4);
+    issued.hidden = false;
+    flap(keyval);
+    issued.scrollIntoView({ behavior: RM ? "auto" : "smooth", block:"nearest" });
+  });
+  document.getElementById("copykey").addEventListener("click", function(){
+    var btn = this, txt = keyval.textContent;
+    function done(ok){ btn.textContent = ok ? "복사됨 ✓" : "복사 실패"; setTimeout(function(){ btn.textContent = "키 복사"; }, 1600); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ done(true); }, function(){ done(false); });
+    } else { done(false); }
+  });
+
+  /* ---------- D-04 차트 (단일 계열 선 + 10% 면 · 격자 hairline · 크로스헤어 툴팁) ---------- */
+  var DATA = [["23시",4820],["00시",6140],["01시",5380],["02시",3960],["03시",2310],["04시",1870],["05시",2640]];
+  var W=560, H=300, ML=46, MR=14, MT=20, MB=36;
+  var PW=W-ML-MR, PH=H-MT-MB, YMAX=7000;
+  function X(i){ return ML + i*(PW/(DATA.length-1)); }
+  function Y(v){ return MT + PH*(1 - v/YMAX); }
+  var pts = DATA.map(function(d,i){ return [X(i), Y(d[1])]; });
+  var lineD = pts.map(function(p,i){ return (i?"L":"M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ");
+  var areaD = lineD + " L" + pts[pts.length-1][0].toFixed(1) + " " + Y(0) + " L" + pts[0][0].toFixed(1) + " " + Y(0) + " Z";
+  var peak = 1; /* 00시 — 유일한 직접 라벨(선택적 라벨링) */
+
+  var s = "";
+  s += '<svg viewBox="0 0 '+W+' '+H+'" aria-hidden="true">';
+  [0,2000,4000,6000].forEach(function(t){
+    var y = Y(t).toFixed(1);
+    s += '<line x1="'+ML+'" y1="'+y+'" x2="'+(W-MR)+'" y2="'+y+'" stroke="#C9D4E0" stroke-width="1"/>';
+    s += '<text x="'+(ML-8)+'" y="'+y+'" font-family="IBM Plex Mono,monospace" font-size="10.5" fill="#5D6E82" text-anchor="end" dominant-baseline="middle">'+t.toLocaleString("ko-KR")+'</text>';
+  });
+  DATA.forEach(function(d,i){
+    s += '<text x="'+X(i).toFixed(1)+'" y="'+(H-12)+'" font-family="IBM Plex Mono,monospace" font-size="11" fill="#3E5063" text-anchor="middle">'+d[0]+'</text>';
+  });
+  s += '<path d="'+areaD+'" fill="rgba(37,99,168,.10)" id="carea"/>';
+  s += '<path d="'+lineD+'" fill="none" stroke="#2563A8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="cline"/>';
+  s += '<line id="cross" x1="0" y1="'+MT+'" x2="0" y2="'+(MT+PH)+'" stroke="#3E5063" stroke-width="1" opacity="0"/>';
+  pts.forEach(function(p,i){
+    s += '<circle class="cdot" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="4.5" fill="#2563A8" stroke="#F6F9FC" stroke-width="2"/>';
+  });
+  s += '<text x="'+pts[peak][0].toFixed(1)+'" y="'+(pts[peak][1]-14).toFixed(1)+'" font-family="IBM Plex Sans KR,sans-serif" font-weight="600" font-size="12.5" fill="#0F1E30" text-anchor="middle">6,140명</text>';
+  s += '</svg>';
+
+  var wrap = document.getElementById("chartwrap");
+  wrap.insertAdjacentHTML("afterbegin", s);
+  var tip = document.getElementById("ctip");
+  var cross = wrap.querySelector("#cross");
+  var svgEl = wrap.querySelector("svg");
+
+  document.getElementById("charttable").innerHTML = DATA.map(function(d){
+    return "<tr><td>"+d[0]+"</td><td>"+d[1].toLocaleString("ko-KR")+"</td></tr>";
+  }).join("");
+
+  var curIdx = -1;
+  function showIdx(i){
+    curIdx = i;
+    var r = svgEl.getBoundingClientRect();
+    var px = pts[i][0]/W*r.width, py = pts[i][1]/H*r.height;
+    tip.textContent = DATA[i][0] + " · " + DATA[i][1].toLocaleString("ko-KR") + "명";
+    tip.style.left = px + "px"; tip.style.top = py + "px";
+    tip.classList.add("on");
+    cross.setAttribute("x1", pts[i][0]); cross.setAttribute("x2", pts[i][0]);
+    cross.setAttribute("opacity", ".45");
+  }
+  function hideTip(){ curIdx = -1; tip.classList.remove("on"); cross.setAttribute("opacity","0"); }
+  wrap.addEventListener("mousemove", function(ev){
+    var r = svgEl.getBoundingClientRect();
+    var vx = (ev.clientX - r.left)/r.width*W;
+    var best = 0, bd = 1e9;
+    pts.forEach(function(p,i){ var d = Math.abs(p[0]-vx); if (d<bd){ bd=d; best=i; } });
+    showIdx(best);
+  });
+  wrap.addEventListener("mouseleave", hideTip);
+  wrap.addEventListener("keydown", function(ev){
+    if (ev.key === "ArrowRight"){ showIdx(Math.min(DATA.length-1, curIdx<0?0:curIdx+1)); ev.preventDefault(); }
+    else if (ev.key === "ArrowLeft"){ showIdx(Math.max(0, curIdx<0?0:curIdx-1)); ev.preventDefault(); }
+    else if (ev.key === "Escape"){ hideTip(); }
+  });
+  wrap.addEventListener("blur", hideTip);
+
+  /* 선 그리기 — 스크롤 진입 시 1회 */
+  var cline = wrap.querySelector("#cline");
+  var carea = wrap.querySelector("#carea");
+  var dots = wrap.querySelectorAll(".cdot");
+  if (!RM && cline.getTotalLength && "IntersectionObserver" in window){
+    var L = cline.getTotalLength();
+    cline.style.strokeDasharray = L; cline.style.strokeDashoffset = L;
+    carea.style.opacity = 0;
+    dots.forEach(function(d){ d.style.opacity = 0; });
+    var io2 = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (!e.isIntersecting) return;
+        io2.disconnect();
+        cline.style.transition = "stroke-dashoffset .9s " + FLAP;
+        cline.style.strokeDashoffset = 0;
+        carea.style.transition = "opacity .5s ease .55s";
+        carea.style.opacity = 1;
+        dots.forEach(function(d,i){
+          d.style.transition = "opacity .3s ease " + (0.15 + i*0.09) + "s";
+          d.style.opacity = 1;
+        });
+      });
+    }, { threshold:.4 });
+    io2.observe(wrap);
+  }
+})();
+</script>
+</body>
+</html>

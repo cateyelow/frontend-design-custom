@@ -1,0 +1,503 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gitgrep(1) — semantic search for git history</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@700;900&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F8F2;
+    --bar:#E4EFDB;
+    --ink:#262A24;
+    --ink-faint:#6B7264;
+    --red:#B3271E;
+    --hole-rim:rgba(38,42,36,.22);
+    --hole-fill:#EDF1E7;
+    --marker:rgba(255,225,54,.55);
+    --tractor-w:52px;
+    --pad-l:calc(var(--tractor-w) + 3.2rem);
+    --pad-r:calc(var(--tractor-w) + 2.5rem);
+    --line:1.62;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background-color:#F6F8F2;
+    background-image:repeating-linear-gradient(
+      to bottom,
+      var(--bar) 0,
+      var(--bar) 3.9rem,
+      transparent 3.9rem,
+      transparent 7.8rem
+    );
+    color:var(--ink);
+    font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:15px;
+    line-height:var(--line);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  ::selection{background:var(--ink);color:var(--paper)}
+
+  /* ── tractor-feed sprocket strips ─────────────────────────────── */
+  .tractor{
+    position:fixed;top:0;bottom:0;width:var(--tractor-w);z-index:5;
+    background-image:radial-gradient(circle at 50% 50%,
+      var(--hole-fill) 0 5px,
+      var(--hole-rim) 5.5px 6.5px,
+      transparent 7px);
+    background-size:var(--tractor-w) 34px;
+    background-position:center;
+    pointer-events:none;
+  }
+  .tractor.l{left:0;border-right:1px dashed rgba(38,42,36,.28)}
+  .tractor.r{right:0;border-left:1px dashed rgba(38,42,36,.28)}
+
+  .sheet{
+    padding:3.4rem var(--pad-r) 4rem var(--pad-l);
+    max-width:1060px;
+  }
+  @media (max-width:720px){
+    :root{
+      --tractor-w:22px;
+      --pad-l:calc(var(--tractor-w) + 1.2rem);
+      --pad-r:calc(var(--tractor-w) + 1rem);
+    }
+    body{font-size:13.5px}
+    .sheet{padding:2.2rem var(--pad-r) 3rem var(--pad-l)}
+  }
+
+  a{color:var(--red);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+  a:hover{background:var(--red);color:var(--paper);text-decoration:none}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+
+  /* ── JCL job card ─────────────────────────────────────────────── */
+  .jobcard{color:var(--ink-faint);font-size:.82em;white-space:pre;overflow-x:auto;margin-bottom:2.6rem}
+  .jobcard b{color:var(--ink);font-weight:500}
+
+  /* ── masthead ─────────────────────────────────────────────────── */
+  .manline{display:flex;justify-content:space-between;gap:1ch;font-size:.85em;color:var(--ink-faint);margin-bottom:.4rem}
+  h1{
+    font-family:"Doto",monospace;
+    font-weight:900;
+    font-size:clamp(3.2rem,10.5vw,7.4rem);
+    line-height:.95;
+    letter-spacing:.02em;
+    color:var(--ink);
+    /* double-strike ribbon pass */
+    text-shadow:1px 0 0 currentColor;
+    margin:.4rem 0 1rem;
+  }
+  .tagline{max-width:62ch;font-size:1.05em}
+  .tagline em{font-style:normal;box-shadow:inset 0 -0.62em var(--marker)}
+  .metaline{margin-top:1rem;color:var(--ink-faint);font-size:.88em}
+  .metaline b{color:var(--ink);font-weight:500}
+
+  .stamp{
+    display:inline-block;
+    border:3px double var(--red);
+    color:var(--red);
+    padding:.15em .7em;
+    font-weight:600;
+    letter-spacing:.08em;
+    transform:rotate(-6.5deg);
+    margin:1.1rem 0 0 .2rem;
+    opacity:.82;
+    mix-blend-mode:multiply;
+    user-select:none;
+  }
+
+  /* ── table of contents ────────────────────────────────────────── */
+  .toc{margin:2.6rem 0 0;max-width:56ch}
+  .toc li{display:flex;align-items:baseline;list-style:none;gap:1ch}
+  .toc .dots{flex:1;overflow:hidden;white-space:nowrap;color:var(--ink-faint)}
+  .toc .dots::after{content:". . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ."}
+  .toc .pg{color:var(--ink-faint)}
+
+  /* ── perforated page break ────────────────────────────────────── */
+  .perf{
+    display:flex;justify-content:space-between;align-items:center;gap:2ch;
+    border-top:2px dashed rgba(38,42,36,.35);
+    /* full-bleed: the tear runs across the entire form, tractor strips included */
+    width:100vw;
+    margin:3.6rem 0 3rem calc(-1 * var(--pad-l));
+    padding:.35rem var(--pad-r) 0 var(--pad-l);
+    color:var(--ink-faint);font-size:.78em;
+    user-select:none;
+  }
+
+  /* ── section headings: ruled printer control lines ────────────── */
+  h2{
+    display:flex;align-items:baseline;gap:1.2ch;
+    font-size:1.05em;font-weight:600;letter-spacing:.04em;
+    text-shadow:.6px 0 0 currentColor; /* double strike */
+    margin-bottom:1.5rem;
+    white-space:nowrap;
+  }
+  h2::before{content:"==";color:var(--ink-faint);font-weight:400;text-shadow:none}
+  h2::after{
+    content:"==========================================================================================";
+    flex:1;overflow:hidden;color:var(--ink-faint);font-weight:400;text-shadow:none;
+  }
+  h2 .no{color:var(--red)}
+
+  section p{max-width:70ch;margin-bottom:1rem}
+  .fine{color:var(--ink-faint);font-size:.88em;max-width:70ch}
+
+  /* ── install rows ─────────────────────────────────────────────── */
+  .install{display:grid;gap:.4rem;margin:1.4rem 0 1.2rem}
+  .cmdrow{
+    display:flex;flex-wrap:wrap;align-items:baseline;gap:1.5ch;
+    padding:.45rem .8rem .45rem 0;
+  }
+  .cmdrow code{font-weight:600}
+  .cmdrow code::before{content:"$ ";color:var(--ink-faint);font-weight:400}
+  .cmdrow .why{color:var(--ink-faint);font-size:.88em}
+  button.copy{
+    font:inherit;font-size:.82em;letter-spacing:.05em;
+    background:none;border:none;cursor:pointer;
+    color:var(--red);text-decoration:underline;text-underline-offset:3px;
+    padding:0 .2em;
+  }
+  button.copy:hover{background:var(--red);color:var(--paper);text-decoration:none}
+  button.copy.done{color:var(--ink);text-decoration:none;background:none}
+
+  /* ── console (animated usage) ─────────────────────────────────── */
+  .console{
+    border:1px dashed rgba(38,42,36,.4);
+    padding:1.3rem 1.4rem 1.5rem;
+    margin:1.6rem 0 1rem;
+    overflow-x:auto;
+    position:relative;
+  }
+  .console-head{
+    display:flex;justify-content:space-between;gap:2ch;flex-wrap:wrap;
+    color:var(--ink-faint);font-size:.78em;letter-spacing:.05em;
+    border-bottom:1px dashed rgba(38,42,36,.3);
+    padding-bottom:.6rem;margin-bottom:1rem;
+  }
+  button.reprint{
+    font:inherit;font-size:1em;background:none;border:none;cursor:pointer;
+    color:var(--red);text-decoration:underline;text-underline-offset:3px;letter-spacing:.05em;
+  }
+  button.reprint:hover{background:var(--red);color:var(--paper);text-decoration:none}
+  .ln{
+    white-space:pre;min-height:calc(1em * var(--line));
+    visibility:hidden;position:relative;
+  }
+  .ln.on{visibility:visible}
+  @media (prefers-reduced-motion: no-preference){
+    .ln.on{animation:printline .30s steps(28,end) both}
+    .ln.on::after{
+      content:"";position:absolute;top:.18em;bottom:.18em;width:.62ch;
+      background:var(--ink);left:0;
+      animation:printhead .30s steps(28,end) both;
+    }
+  }
+  @keyframes printline{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -2ch 0 0)}}
+  @keyframes printhead{from{left:0;opacity:.85}90%{opacity:.85}to{left:100%;opacity:0}}
+  .ln .p{color:var(--ink-faint)}          /* prompt / dim */
+  .ln .q{font-weight:600}                 /* query string */
+  .ln .sc{color:var(--red);font-weight:600} /* similarity score */
+  .ln .sha{font-weight:600}
+  .ln .del{color:var(--red)}
+  .ln .add{font-weight:600}
+  .cursor{display:inline-block;width:.62ch;height:1.05em;background:var(--ink);vertical-align:text-bottom;animation:blink 1s steps(1,end) infinite}
+  @media (prefers-reduced-motion: reduce){.cursor{animation:none}}
+  @keyframes blink{50%{opacity:0}}
+
+  /* ── tables ───────────────────────────────────────────────────── */
+  .tblwrap{overflow-x:auto;margin:1.4rem 0 1rem}
+  table{border-collapse:collapse;min-width:640px;width:100%}
+  caption{text-align:left;color:var(--ink-faint);font-size:.82em;padding-bottom:.5rem}
+  th{
+    text-align:left;font-weight:600;font-size:.88em;letter-spacing:.05em;
+    border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);
+    padding:.5rem 2.2ch .5rem 0;
+    text-shadow:.5px 0 0 currentColor;
+  }
+  td{padding:.42rem 2.2ch .42rem 0;vertical-align:top}
+  tbody tr:last-child td{border-bottom:2px solid var(--ink)}
+  tbody tr:hover td{background:var(--marker)}
+  td code,.flag{font-weight:600;white-space:nowrap}
+  td.dim,.dim{color:var(--ink-faint)}
+  .no-x{color:var(--red);font-weight:600}
+  .yes-o{font-weight:600}
+
+  /* ── comparison columns ───────────────────────────────────────── */
+  .vs{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:1.6rem 0}
+  .vs>div{padding:0 2.4ch 0 0}
+  .vs>div+div{border-left:1px solid rgba(38,42,36,.35);padding:0 0 0 2.4ch}
+  .vs h3{font-size:.95em;font-weight:600;margin-bottom:.8rem;letter-spacing:.03em}
+  .vs h3 .lbl{display:inline-block;border:1px solid currentColor;padding:0 .6ch;margin-right:1ch;font-size:.82em}
+  .vs h3.bad .lbl{color:var(--red)}
+  .vs pre{white-space:pre;overflow-x:auto;font-size:.92em;line-height:1.55}
+  .vs .note{color:var(--ink-faint);font-size:.85em;margin-top:.8rem;max-width:40ch}
+  @media (max-width:820px){
+    .vs{grid-template-columns:1fr}
+    .vs>div+div{border-left:none;border-top:1px dashed rgba(38,42,36,.35);padding:1.4rem 0 0;margin-top:1.4rem}
+  }
+
+  /* ── source / footer ──────────────────────────────────────────── */
+  .repo-line{font-size:clamp(1.05rem,2.6vw,1.5rem);font-weight:600;margin:1.2rem 0}
+  .trailer{margin-top:3rem;color:var(--ink-faint);font-size:.82em;white-space:pre;overflow-x:auto}
+  .trailer b{color:var(--ink);font-weight:500}
+  kbd{font-family:inherit;border:1px solid var(--ink-faint);padding:0 .5ch;font-size:.9em}
+</style>
+
+<div class="tractor l" aria-hidden="true"></div>
+<div class="tractor r" aria-hidden="true"></div>
+
+<div class="sheet">
+
+  <pre class="jobcard" aria-label="job card">//GITGREP  JOB (SRCH),'GIT HISTORY',CLASS=A,MSGCLASS=X,NOTIFY=&amp;SYSUID
+//STEP01   EXEC PGM=<b>GITGREP</b>,PARM='--semantic'
+//SYSPRINT DD SYSOUT=*                          LISTING FOLLOWS —</pre>
+
+  <header>
+    <div class="manline" aria-hidden="true"><span>GITGREP(1)</span><span>User Commands</span><span>GITGREP(1)</span></div>
+    <h1>GITGREP</h1>
+    <p class="tagline">Semantic search for git history. Ask your repository a question in plain
+    language; it answers with ranked commits. Embeddings are built and queried locally —
+    <em>no code leaves your machine</em>.</p>
+    <p class="metaline"><b>v0.4.2</b> · MIT · single static binary (Rust) · linux/mac/win · works offline · index lives in <b>.git/gitgrep</b></p>
+    <span class="stamp">OPEN&nbsp;SOURCE</span>
+
+    <nav aria-label="contents" class="toc">
+      <ul>
+        <li><a href="#install">1&nbsp;&nbsp;INSTALL</a><span class="dots" aria-hidden="true"></span><span class="pg">PG&nbsp;001</span></li>
+        <li><a href="#usage">2&nbsp;&nbsp;USAGE — LIVE SESSION</a><span class="dots" aria-hidden="true"></span><span class="pg">PG&nbsp;002</span></li>
+        <li><a href="#flags">3&nbsp;&nbsp;FLAG REFERENCE</a><span class="dots" aria-hidden="true"></span><span class="pg">PG&nbsp;003</span></li>
+        <li><a href="#vs">4&nbsp;&nbsp;VERSUS git log -S</a><span class="dots" aria-hidden="true"></span><span class="pg">PG&nbsp;004</span></li>
+        <li><a href="#source">5&nbsp;&nbsp;SOURCE</a><span class="dots" aria-hidden="true"></span><span class="pg">PG&nbsp;005</span></li>
+      </ul>
+    </nav>
+  </header>
+
+  <div class="perf" aria-hidden="true"><span>· · · tear here · · ·</span><span>PAGE 001</span></div>
+
+  <section id="install">
+    <h2><span class="no">1</span> INSTALL</h2>
+    <div class="install">
+      <div class="cmdrow">
+        <code id="c1">brew install gitgrep</code>
+        <button class="copy" data-for="c1">[COPY]</button>
+        <span class="why"># macOS / linuxbrew</span>
+      </div>
+      <div class="cmdrow">
+        <code id="c2">cargo install gitgrep</code>
+        <button class="copy" data-for="c2">[COPY]</button>
+        <span class="why"># from source · Rust ≥ 1.75</span>
+      </div>
+      <div class="cmdrow">
+        <code id="c3">curl -fsSL https://gitgrep.dev/install.sh | sh</code>
+        <button class="copy" data-for="c3">[COPY]</button>
+        <span class="why"># you read install.sh first. of course you did.</span>
+      </div>
+    </div>
+    <p class="fine">First run inside a repo: <code>gitgrep index</code> — embeds every commit message and
+    hunk into a local vector index (~40&nbsp;MB per 10k commits). Incremental after that; a
+    post-commit hook keeps it warm. No daemon, no telemetry, no network calls. Ever.</p>
+  </section>
+
+  <div class="perf" aria-hidden="true"><span>· · · tear here · · ·</span><span>PAGE 002</span></div>
+
+  <section id="usage">
+    <h2><span class="no">2</span> USAGE — LIVE SESSION</h2>
+    <p>You remember the <i>intent</i> — “we used to retry failed webhooks, then we stopped” —
+    but not the token, the file, or the year. That is the query:</p>
+
+    <div class="console">
+      <div class="console-head">
+        <span>CONSOLE LOG · TTY03 · REPLAYED AT 132 CPS</span>
+        <button class="reprint" id="reprint" aria-label="replay the printed session">[ REPRINT ]</button>
+      </div>
+      <div id="tape" aria-live="off">
+        <div class="ln"><span class="p">$</span> gitgrep <span class="q">"when did we stop retrying failed webhooks"</span></div>
+        <div class="ln">&nbsp;</div>
+        <div class="ln"><span class="p">  reading index … 12,408 commits · cached · 0.02s</span></div>
+        <div class="ln">&nbsp;</div>
+        <div class="ln">  1. <span class="sha">a41f9c2</span>  <span class="sc">0.94</span>  fix: drop webhook retry loop after queue migration</div>
+        <div class="ln"><span class="p">     2023-11-14 · payments/webhooks.go · j.moreira</span></div>
+        <div class="ln">     <span class="del">-  for attempt := 0; attempt &lt; maxRetries; attempt++ {</span></div>
+        <div class="ln">     <span class="add">+  // retries now handled by queue redelivery (broker v2)</span></div>
+        <div class="ln">  2. <span class="sha">7c03e1d</span>  <span class="sc">0.87</span>  refactor: move delivery guarantees into broker config</div>
+        <div class="ln"><span class="p">     2023-11-02 · infra/broker.tf · s.okafor</span></div>
+        <div class="ln">  3. <span class="sha">de5510b</span>  <span class="sc">0.71</span>  docs: webhook delivery is at-least-once, not exactly-once</div>
+        <div class="ln"><span class="p">     2023-10-28 · docs/webhooks.md · j.moreira</span></div>
+        <div class="ln">&nbsp;</div>
+        <div class="ln"><span class="p">  3 commits over threshold · 12,408 searched · 0.18s</span></div>
+        <div class="ln"><span class="p">$</span> <span class="cursor" aria-hidden="true"></span></div>
+      </div>
+    </div>
+    <p class="fine">Answer: commit <code>a41f9c2</code>, November 2023 — retries moved into the broker.
+    Nobody typed the word “stop”. Nothing matched literally. It matched <i>meaning</i>.</p>
+  </section>
+
+  <div class="perf" aria-hidden="true"><span>· · · tear here · · ·</span><span>PAGE 003</span></div>
+
+  <section id="flags">
+    <h2><span class="no">3</span> FLAG REFERENCE</h2>
+    <div class="tblwrap">
+      <table>
+        <caption>gitgrep [FLAGS] "&lt;query&gt;" — all flags compose; order is irrelevant.</caption>
+        <thead>
+          <tr><th scope="col">FLAG</th><th scope="col">ARG</th><th scope="col">DEFAULT</th><th scope="col">PURPOSE</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="flag">-n, --limit</span></td><td>N</td><td class="dim">10</td><td>maximum results returned</td></tr>
+          <tr><td><span class="flag">-t, --threshold</span></td><td>FLOAT</td><td class="dim">0.65</td><td>minimum cosine similarity to report</td></tr>
+          <tr><td><span class="flag">--since</span></td><td>REV | DATE</td><td class="dim">—</td><td>restrict to commits after a rev or date</td></tr>
+          <tr><td><span class="flag">--path</span></td><td>GLOB</td><td class="dim">—</td><td>only commits touching matching paths</td></tr>
+          <tr><td><span class="flag">--author</span></td><td>PATTERN</td><td class="dim">—</td><td>filter by author name or email</td></tr>
+          <tr><td><span class="flag">--diff</span></td><td class="dim">(flag)</td><td class="dim">off</td><td>print matching hunks under each hit</td></tr>
+          <tr><td><span class="flag">--json</span></td><td class="dim">(flag)</td><td class="dim">off</td><td>machine-readable output, one object per line</td></tr>
+          <tr><td><span class="flag">--model</span></td><td>NAME</td><td class="dim">minilm-l6</td><td>local embedding model (<code>gitgrep models</code> lists)</td></tr>
+          <tr><td><span class="flag">--reindex</span></td><td class="dim">(flag)</td><td class="dim">off</td><td>rebuild the embedding index from scratch</td></tr>
+          <tr><td><span class="flag">--no-color</span></td><td class="dim">(flag)</td><td class="dim">auto</td><td>plain output; <code>NO_COLOR</code> is also honored</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fine">Exit codes: <b>0</b> hits found · <b>1</b> no hits over threshold · <b>2</b> no index
+    (run <code>gitgrep index</code>). Pipes cleanly: <code>gitgrep --json "…" | jq -r '.sha'</code>.</p>
+  </section>
+
+  <div class="perf" aria-hidden="true"><span>· · · tear here · · ·</span><span>PAGE 004</span></div>
+
+  <section id="vs">
+    <h2><span class="no">4</span> VERSUS git log -S</h2>
+    <p>Same question, both tools. Pickaxe needs the exact token; you have to already know
+    what you are looking for. That is precisely what you forgot.</p>
+
+    <div class="vs">
+      <div>
+        <h3 class="bad"><span class="lbl">A</span>git log -S "retry" — pickaxe</h3>
+        <pre>$ git log -S "retry" --oneline | wc -l
+     214
+
+$ # which of these 214 changed webhook
+$ # retry *semantics*? unknown. read
+$ # them. newest first. good luck.</pre>
+        <p class="note">214 candidates, chronological, unranked. The commit you want says
+        “queue redelivery” — the string “retry” isn’t even in it.</p>
+      </div>
+      <div>
+        <h3><span class="lbl">B</span>gitgrep "why did webhook retries stop"</h3>
+        <pre>$ gitgrep "why did webhook retries stop"
+  1. a41f9c2  0.94  fix: drop webhook
+     retry loop after queue migration
+  2. 7c03e1d  0.87  refactor: delivery
+     guarantees into broker config
+  3 hits · 0.18s</pre>
+        <p class="note">3 candidates, ranked by relevance, first one is the answer.
+        Query written from memory of intent, not of tokens.</p>
+      </div>
+    </div>
+
+    <div class="tblwrap">
+      <table>
+        <caption>Capability matrix — printed both ways, honestly.</caption>
+        <thead>
+          <tr><th scope="col">CAPABILITY</th><th scope="col">git log -S</th><th scope="col">gitgrep</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>needs the exact string</td><td class="no-x">YES</td><td class="yes-o">NO</td></tr>
+          <tr><td>survives renames &amp; rewrites</td><td class="no-x">NO</td><td class="yes-o">YES</td></tr>
+          <tr><td>ranks results by relevance</td><td class="no-x">NO — chronological</td><td class="yes-o">YES — cosine score</td></tr>
+          <tr><td>matches concept, not token</td><td class="no-x">NO</td><td class="yes-o">YES</td></tr>
+          <tr><td>works when memory is fuzzy</td><td class="no-x">NO</td><td class="yes-o">YES</td></tr>
+          <tr><td>ships inside core git</td><td class="yes-o">YES</td><td class="no-x">NO — <code>cargo install gitgrep</code></td></tr>
+          <tr><td>zero setup cost</td><td class="yes-o">YES</td><td class="no-x">NO — one-time <code>gitgrep index</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fine">* Keep using <code>-S</code> when you know the exact token — it is instant and built in.
+    gitgrep is for the other 80% of history questions: the ones you can only ask in prose.</p>
+  </section>
+
+  <div class="perf" aria-hidden="true"><span>· · · tear here · · ·</span><span>PAGE 005</span></div>
+
+  <section id="source">
+    <h2><span class="no">5</span> SOURCE</h2>
+    <p class="repo-line"><a href="https://github.com/gitgrep/gitgrep">github.com/gitgrep/gitgrep</a></p>
+    <p class="fine">MIT licensed. Issues and PRs welcome — the index format is documented in
+    <code>docs/INDEX.md</code> and deliberately boring. Clone it: <kbd>gh repo clone gitgrep/gitgrep</kbd>.
+    If it saved you an afternoon of <code>git log</code> spelunking, a star is the going rate.</p>
+  </section>
+
+  <pre class="trailer">//SYSOUT   DD SYSOUT=*            END OF LISTING
+*** JOB <b>GITGREP</b> ENDED — CC=0000 · 0 ERRORS · 5 PAGES ***
+*** PRINTED ON RECYCLED GREEN-BAR · SAVE FOR YOUR RECORDS ***</pre>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* copy buttons */
+  document.querySelectorAll("button.copy").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var src = document.getElementById(btn.getAttribute("data-for"));
+      var txt = src ? src.textContent : "";
+      function done(){
+        btn.textContent = "[COPIED]"; btn.classList.add("done");
+        setTimeout(function(){ btn.textContent = "[COPY]"; btn.classList.remove("done"); }, 1600);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(done, done);
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = txt; document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); } catch(e){}
+        document.body.removeChild(ta); done();
+      }
+    });
+  });
+
+  /* line-printer replay */
+  var tape   = document.getElementById("tape");
+  var lines  = Array.prototype.slice.call(tape.querySelectorAll(".ln"));
+  var replay = document.getElementById("reprint");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var timers = [];
+
+  function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
+
+  function showAll(){
+    clearTimers();
+    lines.forEach(function(l){ l.classList.add("on"); });
+  }
+
+  function print(){
+    if (reduce){ showAll(); return; }
+    clearTimers();
+    lines.forEach(function(l){ l.classList.remove("on"); });
+    // force reflow so re-added animation restarts
+    void tape.offsetWidth;
+    var t = 350;
+    lines.forEach(function(l, i){
+      var blank = l.textContent.trim() === "";
+      timers.push(setTimeout(function(){ l.classList.add("on"); }, t));
+      t += blank ? 140 : (i === 0 ? 620 : 330);
+      if (i === 2) t += 500;           /* pause after "reading index" */
+      if (i === 3) t += 260;           /* beat before results */
+    });
+  }
+
+  replay.addEventListener("click", print);
+
+  /* start when scrolled into view (or immediately if visible) */
+  if ("IntersectionObserver" in window && !reduce){
+    var seen = false;
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting && !seen){ seen = true; print(); io.disconnect(); }
+      });
+    }, {threshold:.35});
+    io.observe(tape);
+  } else {
+    showAll();
+  }
+})();
+</script>

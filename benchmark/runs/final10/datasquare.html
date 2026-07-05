@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>데이터광장 — 한빛광역시 공공데이터 포털</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cobalt:#14418b;        /* base — 사이니지 코발트 */
+    --cobalt-deep:#0d2f68;
+    --safety:#ffb400;        /* accent — 안전 옐로 */
+    --board:#f7f8f4;         /* 백색 보드 */
+    --ink:#16181d;
+    --ink-soft:#4b4f57;
+    --muted:#6d7168;
+    --hairline:#e3e5df;
+    --grid-strong:#c9ccc4;
+    --bar:#2a5fc4;           /* 차트 시리즈 (검증 통과) */
+    --bar-hi:#b87400;        /* 차트 강조 (검증 통과) */
+    /* 카테고리 노선색 — 번호+이름과 항상 병기, 색 단독 식별 없음 */
+    --l1:#e0452e; --l2:#009a63; --l3:#f0a800; --l4:#7d4fc9;
+    --l5:#d63c7b; --l6:#067ba0; --l7:#8a5a2b; --l8:#6b7f2a;
+    --rail-w:clamp(58px, 7vw, 88px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:#14418b;
+    color:var(--ink);
+    font-family:"IBM Plex Sans KR",sans-serif;
+    font-size:16px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--safety);color:var(--ink)}
+  .mono{font-family:"IBM Plex Mono",monospace}
+  .disp{font-family:"Black Han Sans",sans-serif;font-weight:400;line-height:1.12;letter-spacing:0}
+
+  a{color:inherit}
+  button{font:inherit;cursor:pointer}
+  :focus-visible{outline:3px solid var(--safety);outline-offset:2px}
+  .board--white :focus-visible,.board--yellow :focus-visible{outline-color:var(--cobalt)}
+
+  .skip{position:absolute;left:-9999px;top:0;background:var(--safety);color:var(--ink);padding:10px 16px;font-weight:700;z-index:99}
+  .skip:focus{left:0}
+
+  /* ── 보드(전 폭 사이니지 패널) ───────────────────────── */
+  .board{width:100%;border-bottom:4px solid var(--ink)}
+  .board__grid{display:grid;grid-template-columns:var(--rail-w) minmax(0,1fr);min-height:100%}
+  .board--white{background:var(--board);color:var(--ink)}
+  .board--yellow{background:var(--safety);color:var(--ink)}
+  .board--deep{background:var(--cobalt-deep);color:#fff}
+  .board--ink{background:var(--ink);color:#f2f3ef}
+
+  /* 좌측 노선 레일 */
+  .rail{position:relative;border-right:3px solid currentColor}
+  .board--white .rail,.board--yellow .rail{border-right-color:var(--ink)}
+  .rail::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:6px;margin-left:-3px;background:currentColor;opacity:.92}
+  .board--white .rail::before{background:var(--cobalt);opacity:1}
+  .board--yellow .rail::before{background:var(--ink);opacity:1}
+  .board--deep .rail::before{background:var(--safety);opacity:1}
+  .board--ink .rail::before{background:var(--safety);opacity:1}
+  .station{
+    position:relative;z-index:1;
+    width:calc(var(--rail-w) - 18px);max-width:64px;aspect-ratio:1;
+    margin:34px auto 0;
+    border-radius:50%;
+    background:var(--board);color:var(--cobalt);
+    border:4px solid var(--cobalt);
+    display:flex;align-items:center;justify-content:center;
+    font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:clamp(.72rem,1.4vw,.95rem);
+  }
+  .board--deep .station{background:var(--cobalt-deep);color:#fff;border-color:var(--safety)}
+  .board--yellow .station{background:var(--safety);color:var(--ink);border-color:var(--ink)}
+  .board--ink .station{background:var(--ink);color:var(--safety);border-color:var(--safety)}
+
+  .cell{padding:clamp(28px,4.5vw,56px) clamp(20px,4.5vw,64px) clamp(36px,5vw,64px) clamp(18px,3vw,40px);min-width:0}
+
+  .b-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px 18px;margin-bottom:10px}
+  .b-title{font-size:clamp(1.7rem,3.6vw,2.6rem)}
+  .b-sub{font-size:.92rem;color:inherit;opacity:.75;font-weight:500}
+  .b-rule{height:4px;background:currentColor;margin:14px 0 26px}
+  .board--white .b-rule{background:var(--ink)}
+
+  /* ── 헤더 ───────────────────────── */
+  header.board{background:var(--cobalt);color:#fff;border-bottom:0}
+  .gov-strip{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;padding:9px clamp(18px,3vw,40px);border-bottom:2px solid rgba(247,248,244,.55);font-size:.8rem;font-weight:500}
+  .gov-strip .mono{opacity:.85}
+  .masthead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:22px;align-items:end;padding:clamp(26px,4vw,52px) clamp(18px,3vw,40px) clamp(20px,3vw,34px)}
+  .brand{font-size:clamp(3rem,8.5vw,6.4rem);color:#fff}
+  .brand .sq{display:inline-block;width:.55em;height:.55em;background:var(--safety);margin-left:.12em;transform:translateY(-.04em)}
+  .brand-sub{margin-top:6px;font-size:clamp(.85rem,1.6vw,1.05rem);font-weight:500;letter-spacing:.02em;color:#dfe6f4}
+  .count-board{background:var(--ink);border:3px solid var(--board);padding:14px 20px;text-align:right;min-width:208px}
+  .count-board .lbl{display:flex;align-items:center;justify-content:flex-end;gap:8px;font-size:.75rem;font-weight:700;color:#f2f3ef}
+  .live-dot{width:10px;height:10px;background:var(--safety);animation:blink 1.6s steps(2,start) infinite}
+  .count-board .num{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:clamp(1.7rem,3vw,2.3rem);color:var(--safety);line-height:1.2}
+  .count-board .unit{font-size:.8rem;color:#c9cec2}
+  @keyframes blink{50%{opacity:.15}}
+
+  nav.tabs{display:flex;flex-wrap:wrap;border-top:3px solid var(--board)}
+  nav.tabs a{
+    flex:1 1 160px;text-align:center;text-decoration:none;
+    padding:15px 10px;font-weight:700;font-size:.98rem;color:#fff;
+    border-right:3px solid var(--board);border-bottom:3px solid var(--board);
+    display:flex;align-items:center;justify-content:center;gap:10px;
+  }
+  nav.tabs a:last-child{border-right:0}
+  nav.tabs a .code{font-family:"IBM Plex Mono",monospace;font-size:.78rem;border:2px solid #fff;padding:1px 7px}
+  nav.tabs a:hover{background:var(--board);color:var(--cobalt)}
+  nav.tabs a:hover .code{border-color:var(--cobalt)}
+
+  .ticker{background:var(--ink);border-bottom:4px solid var(--ink);overflow:hidden;position:relative}
+  .ticker__inner{display:flex;width:max-content;animation:ticker 36s linear infinite;padding:9px 0}
+  .ticker:hover .ticker__inner{animation-play-state:paused}
+  .ticker span{font-family:"IBM Plex Mono",monospace;font-size:.85rem;color:var(--safety);white-space:nowrap;padding-right:64px}
+  @keyframes ticker{to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion:reduce){
+    .ticker__inner{animation:none}
+    .live-dot{animation:none}
+    html{scroll-behavior:auto}
+  }
+
+  /* ── D01 검색 ───────────────────────── */
+  .search-row{display:flex;gap:0;border:3px solid var(--ink);background:#fff;max-width:860px}
+  .search-row input{
+    flex:1;min-width:0;border:0;background:transparent;padding:0 20px;height:64px;
+    font-family:"IBM Plex Sans KR",sans-serif;font-size:1.05rem;color:var(--ink);
+  }
+  .search-row input::placeholder{color:var(--muted)}
+  .search-row input:focus{outline:none}
+  .search-row:focus-within{outline:3px solid var(--cobalt);outline-offset:2px}
+  .search-row button{border:0;border-left:3px solid var(--ink);background:var(--cobalt);color:#fff;font-weight:700;font-size:1rem;padding:0 30px}
+  .search-row button:hover{background:var(--ink)}
+
+  .lines{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 8px}
+  .line-btn{
+    display:flex;align-items:center;gap:9px;
+    border:3px solid var(--ink);background:#fff;color:var(--ink);
+    padding:8px 16px 8px 9px;font-weight:700;font-size:.92rem;
+  }
+  .line-btn .dot{
+    width:28px;height:28px;border-radius:50%;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:.85rem;color:#fff;
+    background:var(--ink);
+  }
+  .line-btn[data-cat="0"] .dot{background:var(--ink)}
+  .line-btn:hover{background:var(--ink);color:#fff}
+  .line-btn[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .dot.c1{background:var(--l1)} .dot.c2{background:var(--l2)}
+  .dot.c3{background:var(--l3);color:var(--ink)} .dot.c4{background:var(--l4)}
+  .dot.c5{background:var(--l5)} .dot.c6{background:var(--l6)}
+  .dot.c7{background:var(--l7)} .dot.c8{background:var(--l8)}
+
+  .result-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;margin:26px 0 0;padding-bottom:10px;border-bottom:3px solid var(--ink)}
+  .result-meta strong{font-size:1.02rem}
+  .result-meta .mono{font-size:.8rem;color:var(--muted)}
+
+  ul.ds{list-style:none}
+  .ds li{border-bottom:2px solid var(--hairline)}
+  .ds-row{
+    display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px 16px;align-items:center;
+    padding:15px 6px;
+  }
+  .ds-row:hover{background:#fff}
+  .ds-row .dot{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Mono",monospace;font-weight:700;color:#fff;font-size:.95rem}
+  .ds-name{font-weight:700;font-size:1.02rem}
+  .ds-name a{text-decoration:none}
+  .ds-name a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px;text-decoration-color:var(--cobalt)}
+  .ds-org{font-size:.83rem;color:var(--ink-soft);margin-top:1px}
+  .ds-side{display:flex;align-items:center;gap:14px;justify-self:end}
+  .fmt{display:flex;gap:5px}
+  .fmt b{font-family:"IBM Plex Mono",monospace;font-weight:500;font-size:.68rem;border:2px solid var(--ink);padding:1px 6px;background:#fff}
+  .ds-upd{font-family:"IBM Plex Mono",monospace;font-size:.78rem;color:var(--muted)}
+  .ds-dl{font-family:"IBM Plex Mono",monospace;font-size:.9rem;font-weight:700;min-width:86px;text-align:right;font-variant-numeric:tabular-nums}
+  .ds-dl small{display:block;font-size:.66rem;font-weight:400;color:var(--muted)}
+  .empty{padding:38px 10px;text-align:center;font-weight:500;color:var(--ink-soft)}
+  .empty .mono{display:block;margin-top:6px;font-size:.8rem;color:var(--muted)}
+
+  /* ── D02 최다 다운로드 ───────────────────────── */
+  ol.top{list-style:none;counter-reset:rank;border-top:4px solid var(--ink)}
+  ol.top li{border-bottom:3px solid var(--ink)}
+  .top-row{display:grid;grid-template-columns:clamp(64px,9vw,110px) minmax(0,1fr) auto;align-items:center;gap:16px;padding:16px 8px 16px 0;text-decoration:none}
+  .top-row:hover{background:var(--ink);color:var(--safety)}
+  .top-rank{font-family:"Black Han Sans",sans-serif;font-size:clamp(2.4rem,5.5vw,4rem);line-height:1;text-align:center}
+  .top-name{font-weight:700;font-size:clamp(1.02rem,2vw,1.25rem)}
+  .top-org{font-size:.83rem;opacity:.72;margin-top:2px}
+  .top-num{font-family:"IBM Plex Mono",monospace;text-align:right;font-variant-numeric:tabular-nums}
+  .top-num b{font-size:clamp(1.05rem,2vw,1.4rem)}
+  .top-num span{display:block;font-size:.72rem;opacity:.72}
+  .top-note{margin-top:14px;font-size:.8rem;font-weight:500;color:var(--ink-soft)}
+
+  /* ── D03 API 발급 ───────────────────────── */
+  .api-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(26px,4vw,56px)}
+  .spec{border:3px solid var(--safety)}
+  .spec dt{background:var(--safety);color:var(--ink);font-weight:700;font-size:.82rem;padding:7px 14px}
+  .spec dd{padding:10px 14px 14px;font-family:"IBM Plex Mono",monospace;font-size:.88rem;border-bottom:2px solid rgba(255,180,0,.35)}
+  .spec dd:last-child{border-bottom:0}
+  .api-copy{margin:18px 0 0;font-size:.92rem;color:#cfd9ee}
+
+  form.ticket-form{display:grid;gap:18px}
+  .fld label{display:block;font-weight:700;font-size:.9rem;margin-bottom:7px;color:#fff}
+  .fld label .req{color:var(--safety)}
+  .fld input,.fld select{
+    width:100%;height:60px;border:3px solid var(--ink);background:#fff;color:var(--ink);
+    padding:0 16px;font-family:"IBM Plex Sans KR",sans-serif;font-size:1rem;border-radius:0;
+    appearance:none;-webkit-appearance:none;
+  }
+  .fld select{background-image:linear-gradient(45deg,transparent 49%,var(--ink) 50%),linear-gradient(-45deg,transparent 49%,var(--ink) 50%);background-position:calc(100% - 24px) 55%,calc(100% - 17px) 55%;background-size:7px 7px;background-repeat:no-repeat}
+  .fld .hint{font-size:.76rem;color:#aebdda;margin-top:5px}
+  .agree{display:flex;gap:10px;align-items:flex-start;font-size:.88rem;color:#dfe6f4}
+  .agree input{width:22px;height:22px;accent-color:var(--safety);flex:none;margin-top:2px}
+  .issue-btn{
+    height:66px;border:3px solid var(--ink);background:var(--safety);color:var(--ink);
+    font-family:"Black Han Sans",sans-serif;font-size:1.35rem;letter-spacing:.04em;
+  }
+  .issue-btn:hover{background:#fff}
+  .form-err{color:var(--safety);font-weight:700;font-size:.9rem;min-height:1.4em}
+
+  .ticket{border:3px solid var(--ink);background:var(--board);color:var(--ink);margin-top:6px}
+  .ticket__top{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 16px;background:var(--cobalt);color:#fff;font-size:.8rem;font-weight:700}
+  .ticket__body{padding:18px 16px;border-bottom:3px dashed var(--ink)}
+  .ticket__key{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:clamp(1.02rem,2.4vw,1.35rem);letter-spacing:.04em;word-break:break-all}
+  .ticket__foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;padding:12px 16px;font-size:.78rem}
+  .ticket__foot .mono{color:var(--ink-soft)}
+  .copy-btn{border:3px solid var(--ink);background:#fff;padding:7px 16px;font-weight:700;font-size:.85rem}
+  .copy-btn:hover{background:var(--ink);color:#fff}
+  [hidden]{display:none !important}
+
+  /* ── D04 데이터 이야기 ───────────────────────── */
+  .story-issue{display:inline-block;background:var(--cobalt);color:#fff;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:.8rem;padding:5px 12px;margin-bottom:14px}
+  .story-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(26px,4vw,56px);align-items:start}
+  .story-title{font-size:clamp(1.6rem,3.4vw,2.5rem);color:var(--cobalt)}
+  .story-lede{margin-top:16px;font-size:1.02rem}
+  .story-body{margin-top:12px;font-size:.95rem;color:var(--ink-soft)}
+  .story-links{margin-top:26px;border-top:3px solid var(--ink);padding-top:12px}
+  .story-links h4{font-size:.85rem;margin-bottom:8px}
+  .story-links ul{list-style:none}
+  .story-links li{padding:7px 0;border-bottom:2px solid var(--hairline);font-size:.9rem}
+  .story-links .mono{color:var(--muted);font-size:.76rem;margin-right:10px}
+  .story-links a{text-decoration:none;font-weight:500}
+  .story-links a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+
+  figure.chart{border:3px solid var(--ink);background:#fcfcfb;padding:20px 18px 12px;min-width:0}
+  figure.chart figcaption{font-weight:700;font-size:1rem}
+  figure.chart .cap-sub{display:block;font-size:.8rem;color:var(--muted);margin-top:2px;font-weight:400}
+  .chart-wrap{position:relative;margin-top:14px}
+  .chart-wrap svg{display:block;width:100%;height:auto}
+  .tick-txt{font-family:"IBM Plex Mono",monospace;font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums}
+  .x-txt{font-family:"IBM Plex Sans KR",sans-serif;font-size:12px;fill:var(--ink-soft);font-weight:500}
+  .peak-lbl{font-family:"IBM Plex Sans KR",sans-serif;font-size:12.5px;font-weight:700;fill:var(--ink)}
+  .grid-ln{stroke:var(--hairline);stroke-width:1}
+  .base-ln{stroke:var(--grid-strong);stroke-width:1}
+  .hit{fill:transparent;cursor:pointer}
+  .hit:focus-visible{outline:none;stroke:var(--cobalt);stroke-width:3;fill:rgba(42,95,196,.06)}
+  .bar-el.dim{opacity:.45}
+  .tip{
+    position:absolute;pointer-events:none;background:var(--ink);color:#f2f3ef;
+    font-size:.8rem;font-weight:500;padding:7px 11px;white-space:nowrap;
+    transform:translate(-50%,-100%);border:2px solid var(--safety);
+  }
+  .tip b{font-family:"IBM Plex Mono",monospace;color:var(--safety)}
+  .chart-src{margin-top:10px;font-size:.74rem;color:var(--muted)}
+  details.tbl{margin-top:12px;border-top:2px solid var(--hairline);padding-top:8px}
+  details.tbl summary{cursor:pointer;font-weight:700;font-size:.85rem}
+  details.tbl table{border-collapse:collapse;margin-top:10px;width:100%;max-width:420px;font-size:.85rem}
+  details.tbl th,details.tbl td{border:2px solid var(--hairline);padding:6px 10px;text-align:left}
+  details.tbl td.n{font-family:"IBM Plex Mono",monospace;text-align:right;font-variant-numeric:tabular-nums}
+
+  /* ── 푸터 ───────────────────────── */
+  footer .cell{padding-top:34px;padding-bottom:42px}
+  .foot-grid{display:flex;flex-wrap:wrap;gap:26px 60px;justify-content:space-between}
+  .foot-brand{font-size:1.5rem;color:#f2f3ef}
+  .foot-brand .sq{display:inline-block;width:.5em;height:.5em;background:var(--safety);margin-left:.1em}
+  .foot-meta{font-size:.82rem;color:#b9bdb2;margin-top:10px;max-width:46ch}
+  .nuri{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--safety);color:var(--safety);font-family:"IBM Plex Mono",monospace;font-size:.72rem;padding:5px 10px;margin-top:14px}
+  .foot-list h4{color:#f2f3ef;font-size:.85rem;margin-bottom:10px;border-bottom:2px solid var(--safety);display:inline-block;padding-bottom:3px}
+  .foot-list ul{list-style:none;font-size:.85rem;color:#c9cec2}
+  .foot-list li{padding:3px 0}
+  .foot-list a{text-decoration:none}
+  .foot-list a:hover{color:var(--safety)}
+  .foot-base{margin-top:30px;padding-top:14px;border-top:2px solid #3a3d34;font-family:"IBM Plex Mono",monospace;font-size:.72rem;color:#8f9387;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+
+  /* ── 반응형 ───────────────────────── */
+  @media (max-width:920px){
+    .api-grid,.story-grid{grid-template-columns:1fr}
+    .masthead{grid-template-columns:1fr}
+    .count-board{justify-self:start;text-align:left}
+    .count-board .lbl{justify-content:flex-start}
+  }
+  @media (max-width:660px){
+    :root{--rail-w:40px}
+    .station{width:30px;border-width:3px;font-size:.5rem;margin-top:28px}
+    .ds-row{grid-template-columns:44px minmax(0,1fr)}
+    .ds-side{grid-column:2;justify-self:start;flex-wrap:wrap;gap:8px 14px}
+    .ds-dl{text-align:left;min-width:0}
+    .top-row{grid-template-columns:56px minmax(0,1fr)}
+    .top-num{grid-column:2;text-align:left}
+  }
+</style>
+
+<a class="skip" href="#search">본문 바로가기</a>
+
+<header class="board">
+  <div class="gov-strip">
+    <span>한빛광역시 공식 공공데이터 제공 포털</span>
+    <span class="mono">HANBIT METROPOLITAN CITY · OPEN DATA</span>
+  </div>
+  <div class="masthead">
+    <div>
+      <h1 class="disp brand">데이터광장<span class="sq" aria-hidden="true"></span></h1>
+      <p class="brand-sub">시가 만드는 모든 데이터를 시민의 자리로 — 시민·기자·개발자를 위한 개방 창구</p>
+    </div>
+    <div class="count-board" role="status">
+      <p class="lbl"><span class="live-dot" aria-hidden="true"></span>현재 공개 데이터셋</p>
+      <p class="num">3,847<span class="unit"> 건</span></p>
+    </div>
+  </div>
+  <nav class="tabs" aria-label="주요 구역">
+    <a href="#search"><span class="code">D01</span>데이터셋 검색</a>
+    <a href="#top"><span class="code">D02</span>최다 다운로드</a>
+    <a href="#api"><span class="code">D03</span>API 키 발급</a>
+    <a href="#story"><span class="code">D04</span>이달의 데이터 이야기</a>
+  </nav>
+</header>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker__inner">
+    <span>알림 · 7월 정기 갱신 완료 — 신규 데이터셋 41건 추가</span>
+    <span>점검 · 07.12(일) 02:00–04:00 OpenAPI 서비스 일시 중단</span>
+    <span>모집 · 제3회 한빛 공공데이터 활용 경진대회 접수 중 (–07.31)</span>
+    <span>알림 · 7월 정기 갱신 완료 — 신규 데이터셋 41건 추가</span>
+    <span>점검 · 07.12(일) 02:00–04:00 OpenAPI 서비스 일시 중단</span>
+    <span>모집 · 제3회 한빛 공공데이터 활용 경진대회 접수 중 (–07.31)</span>
+  </div>
+</div>
+
+<main>
+<!-- D01 데이터셋 검색 -->
+<section class="board board--white" id="search" aria-labelledby="h-search">
+  <div class="board__grid">
+    <div class="rail"><div class="station">D01</div></div>
+    <div class="cell">
+      <div class="b-head">
+        <h2 class="disp b-title" id="h-search">데이터셋 검색</h2>
+        <p class="b-sub">이름·제공기관·키워드로 찾고, 노선(분류) 버튼으로 좁히세요.</p>
+      </div>
+      <div class="b-rule" aria-hidden="true"></div>
+
+      <div class="search-row" role="search">
+        <label class="skip" for="q">데이터셋 검색어</label>
+        <input id="q" type="search" placeholder="예: 심야버스, 미세먼지, 주차장…" autocomplete="off">
+        <button type="button" id="qbtn">검색</button>
+      </div>
+
+      <div class="lines" role="group" aria-label="분류 필터">
+        <button class="line-btn" data-cat="0" aria-pressed="true"><span class="dot">全</span>전체</button>
+        <button class="line-btn" data-cat="1" aria-pressed="false"><span class="dot c1">1</span>교통</button>
+        <button class="line-btn" data-cat="2" aria-pressed="false"><span class="dot c2">2</span>환경</button>
+        <button class="line-btn" data-cat="3" aria-pressed="false"><span class="dot c3">3</span>인구</button>
+        <button class="line-btn" data-cat="4" aria-pressed="false"><span class="dot c4">4</span>재정</button>
+        <button class="line-btn" data-cat="5" aria-pressed="false"><span class="dot c5">5</span>보건</button>
+        <button class="line-btn" data-cat="6" aria-pressed="false"><span class="dot c6">6</span>문화</button>
+        <button class="line-btn" data-cat="7" aria-pressed="false"><span class="dot c7">7</span>안전</button>
+        <button class="line-btn" data-cat="8" aria-pressed="false"><span class="dot c8">8</span>도시</button>
+      </div>
+
+      <div class="result-meta">
+        <strong aria-live="polite" id="cnt">검색 결과 12건</strong>
+        <span class="mono">UPDATED 2026-07-04 06:00 KST</span>
+      </div>
+      <ul class="ds" id="dslist"></ul>
+      <p class="empty" id="dsempty" hidden>
+        해당 조건의 데이터셋이 아직 없습니다.
+        <span class="mono">필요한 데이터라면 [데이터 제안]으로 개방을 요청할 수 있습니다 → data@hanbit.go.kr</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- D02 최다 다운로드 -->
+<section class="board board--yellow" id="top" aria-labelledby="h-top">
+  <div class="board__grid">
+    <div class="rail"><div class="station">D02</div></div>
+    <div class="cell">
+      <div class="b-head">
+        <h2 class="disp b-title" id="h-top">최다 다운로드 TOP 5</h2>
+        <p class="b-sub">최근 30일 · 파일 내려받기 + API 호출 합산</p>
+      </div>
+      <ol class="top">
+        <li><a class="top-row" href="#search">
+          <span class="top-rank" aria-hidden="true">1</span>
+          <span><span class="top-name">시내버스 실시간 위치 정보</span><span class="top-org">한빛교통공사 · JSON / API</span></span>
+          <span class="top-num"><b>214,332</b><span>전월 대비 ▲ 12,408</span></span>
+        </a></li>
+        <li><a class="top-row" href="#search">
+          <span class="top-rank" aria-hidden="true">2</span>
+          <span><span class="top-name">행정동별 주민등록 인구 통계</span><span class="top-org">시 정보화담당관 · CSV / JSON</span></span>
+          <span class="top-num"><b>189,552</b><span>전월 대비 ▲ 3,015</span></span>
+        </a></li>
+        <li><a class="top-row" href="#search">
+          <span class="top-rank" aria-hidden="true">3</span>
+          <span><span class="top-name">공영주차장 실시간 주차면 정보</span><span class="top-org">시 도시교통국 · API</span></span>
+          <span class="top-num"><b>175,203</b><span>전월 대비 ▲ 22,190</span></span>
+        </a></li>
+        <li><a class="top-row" href="#search">
+          <span class="top-rank" aria-hidden="true">4</span>
+          <span><span class="top-name">권역별 초미세먼지(PM2.5) 시간 측정값</span><span class="top-org">시 보건환경연구원 · CSV / API</span></span>
+          <span class="top-num"><b>156,940</b><span>전월 대비 ▼ 8,742</span></span>
+        </a></li>
+        <li><a class="top-row" href="#search">
+          <span class="top-rank" aria-hidden="true">5</span>
+          <span><span class="top-name">무더위쉼터 위치 및 운영 정보</span><span class="top-org">시 안전총괄과 · CSV / JSON</span></span>
+          <span class="top-num"><b>121,077</b><span>전월 대비 ▲ 41,663</span></span>
+        </a></li>
+      </ol>
+      <p class="top-note">집계 기준: 2026.06.05 – 2026.07.04 · 순위는 매일 06:00 갱신됩니다.</p>
+    </div>
+  </div>
+</section>
+
+<!-- D03 API 키 발급 -->
+<section class="board board--deep" id="api" aria-labelledby="h-api">
+  <div class="board__grid">
+    <div class="rail"><div class="station">D03</div></div>
+    <div class="cell">
+      <div class="b-head">
+        <h2 class="disp b-title" id="h-api">API 키 발급</h2>
+        <p class="b-sub">발급 즉시 사용 — 별도 심사 없이 전 데이터셋 OpenAPI 호출 가능</p>
+      </div>
+      <div class="b-rule" aria-hidden="true"></div>
+      <div class="api-grid">
+        <div>
+          <dl class="spec">
+            <dt>기본 제공량</dt><dd>10,000 req / day · 키 1개</dd>
+            <dt>인증 방식</dt><dd>HTTP Header — X-HANBIT-KEY</dd>
+            <dt>응답 형식</dt><dd>JSON · CSV (format 파라미터)</dd>
+            <dt>엔드포인트</dt><dd>https://api.data.hanbit.go.kr/v2/</dd>
+            <dt>증량 신청</dt><dd>운영 서비스 증빙 시 100,000 req / day</dd>
+          </dl>
+          <p class="api-copy">발급된 키는 이메일로도 전송됩니다. 키가 노출된 경우 마이페이지에서 즉시 재발급하세요. 미사용 키는 180일 후 자동 휴면 처리됩니다.</p>
+        </div>
+        <form class="ticket-form" id="apiform" novalidate>
+          <div class="fld">
+            <label for="f-name">이름 또는 단체명 <span class="req" aria-hidden="true">*</span></label>
+            <input id="f-name" name="name" type="text" autocomplete="name" required>
+          </div>
+          <div class="fld">
+            <label for="f-mail">이메일 <span class="req" aria-hidden="true">*</span></label>
+            <input id="f-mail" name="email" type="email" autocomplete="email" required>
+            <p class="hint">키 전송·중단 공지 수신 용도로만 사용합니다.</p>
+          </div>
+          <div class="fld">
+            <label for="f-use">활용 목적 <span class="req" aria-hidden="true">*</span></label>
+            <select id="f-use" required>
+              <option value="">선택하세요</option>
+              <option>앱·웹 서비스 개발</option>
+              <option>기사 작성·데이터 저널리즘</option>
+              <option>연구·논문</option>
+              <option>수업·교육</option>
+              <option>개인 분석·학습</option>
+              <option>기타</option>
+            </select>
+          </div>
+          <label class="agree">
+            <input type="checkbox" id="f-agree">
+            <span>이용약관 및 개인정보 수집·이용(이름, 이메일 / 보유 1년)에 동의합니다.</span>
+          </label>
+          <p class="form-err" id="ferr" role="alert"></p>
+          <button class="issue-btn" type="submit">발급하기</button>
+
+          <div class="ticket" id="ticket" hidden>
+            <div class="ticket__top"><span>한빛광역시 OPENAPI 인증키</span><span class="mono">NO. <span id="t-no">—</span></span></div>
+            <div class="ticket__body">
+              <p class="ticket__key" id="t-key" aria-live="polite">—</p>
+            </div>
+            <div class="ticket__foot">
+              <span class="mono">발급 <span id="t-date">—</span> · 한도 10,000 req/day</span>
+              <button class="copy-btn" type="button" id="t-copy">키 복사</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- D04 이달의 데이터 이야기 -->
+<section class="board board--white" id="story" aria-labelledby="h-story">
+  <div class="board__grid">
+    <div class="rail"><div class="station">D04</div></div>
+    <div class="cell">
+      <div class="b-head">
+        <h2 class="disp b-title" id="h-story">이달의 데이터 이야기</h2>
+        <p class="b-sub">매월 첫 주, 시 데이터 한 벌을 골라 도시를 읽습니다.</p>
+      </div>
+      <div class="b-rule" aria-hidden="true"></div>
+      <div class="story-grid">
+        <div>
+          <span class="story-issue">2026년 7월호 · VOL.19</span>
+          <h3 class="disp story-title">새벽 1시의 도시 — 심야버스 N24는 누가 타는가</h3>
+          <p class="story-lede">교통카드 태그 데이터 6월분을 열어 보면, 심야버스 N24의 승차는 자정을 넘겨 오히려 늘어나 새벽 1시대에 하루 최고치를 찍습니다. 야간 노동을 마친 시민이 도시를 가로질러 귀가하는 시간입니다.</p>
+          <p class="story-body">1시대 승차의 62%는 음식점·물류·병원 밀집 3개 권역에서 발생했습니다. 시는 이 데이터를 근거로 9월부터 N24의 1–2시대 배차를 20분에서 15분으로 줄입니다. 분석에 사용한 원본 데이터셋은 아래에서 그대로 내려받을 수 있습니다.</p>
+          <div class="story-links">
+            <h4>지난 호</h4>
+            <ul>
+              <li><span class="mono">VOL.18 · 6월</span><a href="#story">폭염 지도 — 무더위쉼터는 옳은 자리에 있는가</a></li>
+              <li><span class="mono">VOL.17 · 5월</span><a href="#story">자전거도로 10년, 통행량으로 본 성적표</a></li>
+              <li><span class="mono">VOL.16 · 4월</span><a href="#story">동네 약국의 밤 — 심야 운영 공백 지대</a></li>
+            </ul>
+          </div>
+        </div>
+        <figure class="chart">
+          <figcaption>심야버스 N24 시간대별 평균 승차 인원<span class="cap-sub">2026년 6월 운행일 평균 · 단위: 명</span></figcaption>
+          <div class="chart-wrap" id="chartwrap">
+            <svg id="nchart" viewBox="0 0 720 320" role="img" aria-label="막대 차트: 심야버스 N24 시간대별 평균 승차 인원. 23시 4,120명, 0시 6,850명, 1시 7,940명으로 최고, 2시 5,210명, 3시 2,880명, 4시 1,460명."></svg>
+            <div class="tip" id="tip" hidden></div>
+          </div>
+          <p class="chart-src">출처: 한빛교통공사 「심야버스 N24 시간대별 승차 인원」 (2026.06) · 이 포털에서 CSV로 제공</p>
+          <details class="tbl">
+            <summary>표로 보기</summary>
+            <table>
+              <caption class="skip">심야버스 N24 시간대별 평균 승차 인원</caption>
+              <thead><tr><th scope="col">시간대</th><th scope="col">평균 승차 인원(명)</th></tr></thead>
+              <tbody id="tblbody"></tbody>
+            </table>
+          </details>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="board board--ink" style="border-bottom:0">
+  <div class="board__grid">
+    <div class="rail"><div class="station">D05</div></div>
+    <div class="cell">
+      <div class="foot-grid">
+        <div>
+          <p class="disp foot-brand">데이터광장<span class="sq" aria-hidden="true"></span></p>
+          <p class="foot-meta">한빛광역시 데이터담당관 · (34100) 한빛광역시 중구 광장로 1 시청 7층<br>대표전화 120 · data@hanbit.go.kr</p>
+          <span class="nuri">공공누리 제1유형 — 출처표시 후 자유이용</span>
+        </div>
+        <div class="foot-list">
+          <h4>이용 안내</h4>
+          <ul>
+            <li><a href="#api">OpenAPI 개발 가이드</a></li>
+            <li><a href="#search">데이터 제안하기</a></li>
+            <li><a href="#top">제공 데이터 목록 전체보기</a></li>
+            <li><a href="#story">데이터 이야기 구독</a></li>
+          </ul>
+        </div>
+        <div class="foot-list">
+          <h4>정책</h4>
+          <ul>
+            <li><a href="#">개인정보 처리방침</a></li>
+            <li><a href="#">저작권 정책</a></li>
+            <li><a href="#">품질 오류 신고</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot-base">
+        <span>© 2026 HANBIT METROPOLITAN CITY. DATA SQUARE v2.4</span>
+        <span>LAST BUILD 2026-07-04 06:00 KST</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ── D01: 데이터셋 목록 + 검색/필터 ───────────────────── */
+const CATS = {1:"교통",2:"환경",3:"인구",4:"재정",5:"보건",6:"문화",7:"안전",8:"도시"};
+const DATA = [
+  {c:1,t:"시내버스 실시간 위치 정보",o:"한빛교통공사",f:["JSON","API"],u:"2026-07-01",d:214332},
+  {c:8,t:"공영주차장 실시간 주차면 정보",o:"시 도시교통국",f:["API"],u:"2026-07-04",d:175203},
+  {c:3,t:"행정동별 주민등록 인구 통계",o:"시 정보화담당관",f:["CSV","JSON"],u:"2026-07-01",d:189552},
+  {c:2,t:"권역별 초미세먼지(PM2.5) 시간 측정값",o:"시 보건환경연구원",f:["CSV","API"],u:"2026-07-03",d:156940},
+  {c:7,t:"무더위쉼터 위치 및 운영 정보",o:"시 안전총괄과",f:["CSV","JSON"],u:"2026-07-04",d:121077},
+  {c:5,t:"야간·휴일 운영 약국 현황",o:"시 보건정책과",f:["CSV","API"],u:"2026-07-02",d:97410},
+  {c:1,t:"심야버스 N24 시간대별 승차 인원",o:"한빛교통공사",f:["CSV"],u:"2026-06-30",d:88207},
+  {c:4,t:"세출 예산 집행 현황 (사업별)",o:"시 재정기획관",f:["CSV"],u:"2026-06-28",d:42118},
+  {c:6,t:"공공도서관 장서·대출 통계",o:"시 도서관본부",f:["CSV"],u:"2026-06-25",d:33684},
+  {c:3,t:"전입·전출 이동 인구 통계",o:"시 정보화담당관",f:["CSV"],u:"2026-06-30",d:27514},
+  {c:2,t:"생활폐기물 배출량 월별 통계",o:"시 자원순환과",f:["CSV"],u:"2026-06-20",d:18932},
+  {c:6,t:"시립미술관 전시·관람객 통계",o:"시립미술관",f:["JSON"],u:"2026-06-15",d:12053},
+];
+const nf = n => n.toLocaleString("ko-KR");
+const list = document.getElementById("dslist");
+const cnt = document.getElementById("cnt");
+const emptyEl = document.getElementById("dsempty");
+const q = document.getElementById("q");
+let activeCat = 0;
+
+function render(){
+  const kw = q.value.trim().toLowerCase();
+  const rows = DATA.filter(r =>
+    (activeCat === 0 || r.c === activeCat) &&
+    (!kw || (r.t + r.o + CATS[r.c]).toLowerCase().includes(kw))
+  );
+  list.innerHTML = rows.map(r => `
+    <li><div class="ds-row">
+      <span class="dot c${r.c}" title="${CATS[r.c]}">${r.c}</span>
+      <span>
+        <span class="ds-name"><a href="#search">${r.t}</a></span>
+        <span class="ds-org">${CATS[r.c]} · ${r.o}</span>
+      </span>
+      <span class="ds-side">
+        <span class="fmt">${r.f.map(x=>`<b>${x}</b>`).join("")}</span>
+        <span class="ds-upd">${r.u}</span>
+        <span class="ds-dl">${nf(r.d)}<small>다운로드</small></span>
+      </span>
+    </div></li>`).join("");
+  cnt.textContent = `검색 결과 ${rows.length}건`;
+  emptyEl.hidden = rows.length !== 0;
+}
+q.addEventListener("input", render);
+document.getElementById("qbtn").addEventListener("click", render);
+document.querySelectorAll(".line-btn").forEach(b => {
+  b.addEventListener("click", () => {
+    activeCat = Number(b.dataset.cat);
+    document.querySelectorAll(".line-btn").forEach(x =>
+      x.setAttribute("aria-pressed", String(x === b)));
+    render();
+  });
+});
+render();
+
+/* ── D03: API 키 발급 ───────────────────── */
+const form = document.getElementById("apiform");
+const ferr = document.getElementById("ferr");
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  const name = document.getElementById("f-name").value.trim();
+  const mail = document.getElementById("f-mail").value.trim();
+  const use  = document.getElementById("f-use").value;
+  const ok   = document.getElementById("f-agree").checked;
+  if(!name){ ferr.textContent = "이름 또는 단체명을 입력하세요."; return; }
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)){ ferr.textContent = "올바른 이메일 주소를 입력하세요."; return; }
+  if(!use){ ferr.textContent = "활용 목적을 선택하세요."; return; }
+  if(!ok){ ferr.textContent = "약관 동의가 필요합니다."; return; }
+  ferr.textContent = "";
+  const seg = () => Array.from({length:4}, () =>
+    "ABCDEFGHJKMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*31)]).join("");
+  document.getElementById("t-key").textContent = `HBD-${seg()}-${seg()}-${seg()}`;
+  document.getElementById("t-no").textContent = String(Math.floor(Math.random()*90000)+10000);
+  document.getElementById("t-date").textContent = new Date().toISOString().slice(0,10);
+  document.getElementById("ticket").hidden = false;
+});
+document.getElementById("t-copy").addEventListener("click", async e => {
+  const key = document.getElementById("t-key").textContent;
+  try{ await navigator.clipboard.writeText(key); }catch(_){}
+  e.target.textContent = "복사됨";
+  setTimeout(() => e.target.textContent = "키 복사", 1600);
+});
+
+/* ── D04: 차트 (단일 시리즈 → 범례 없음 · 최고점만 직접 라벨) ── */
+const CD = [
+  {h:"23시", v:4120}, {h:"00시", v:6850}, {h:"01시", v:7940, peak:true},
+  {h:"02시", v:5210}, {h:"03시", v:2880}, {h:"04시", v:1460},
+];
+const svg = document.getElementById("nchart");
+const NS = "http://www.w3.org/2000/svg";
+const L=56, R=704, T=28, B=280, MAX=8000, BAND=(R-L)/CD.length;
+const y = v => B - (v/MAX)*(B-T);
+const el = (n,a) => { const e=document.createElementNS(NS,n);
+  for(const k in a) e.setAttribute(k,a[k]); return e; };
+
+[0,2000,4000,6000,8000].forEach(v => {
+  svg.appendChild(el("line",{x1:L,x2:R,y1:y(v),y2:y(v),class:v===0?"base-ln":"grid-ln"}));
+  const t = el("text",{x:L-8,y:y(v)+4,"text-anchor":"end",class:"tick-txt"});
+  t.textContent = nf(v); svg.appendChild(t);
+});
+CD.forEach((d,i) => {
+  const cx = L + BAND*i + BAND/2, yv = y(d.v), w = 24, r = 4;
+  const bar = el("path",{class:"bar-el",fill:d.peak?"#b87400":"#2a5fc4",
+    d:`M${cx-w/2},${B} V${yv+r} Q${cx-w/2},${yv} ${cx-w/2+r},${yv} H${cx+w/2-r} Q${cx+w/2},${yv} ${cx+w/2},${yv+r} V${B} Z`});
+  svg.appendChild(bar);
+  const xl = el("text",{x:cx,y:B+22,"text-anchor":"middle",class:"x-txt"});
+  xl.textContent = d.h; svg.appendChild(xl);
+  if(d.peak){
+    const pl = el("text",{x:cx,y:yv-9,"text-anchor":"middle",class:"peak-lbl"});
+    pl.textContent = nf(d.v)+"명"; svg.appendChild(pl);
+  }
+  const hit = el("rect",{x:L+BAND*i,y:T,width:BAND,height:B-T,class:"hit",
+    tabindex:"0",role:"img","aria-label":`${d.h} 평균 ${nf(d.v)}명`});
+  hit.dataset.i = i; svg.appendChild(hit);
+});
+const tip = document.getElementById("tip"), wrap = document.getElementById("chartwrap");
+const bars = svg.querySelectorAll(".bar-el");
+function showTip(i){
+  const d = CD[i], box = wrap.getBoundingClientRect(), sc = box.width/720;
+  tip.innerHTML = `${d.h} · 평균 <b>${nf(d.v)}</b> 명`;
+  tip.style.left = (L + BAND*i + BAND/2)*sc + "px";
+  tip.style.top  = (y(d.v)*sc - 8) + "px";
+  tip.hidden = false;
+  bars.forEach((b,bi) => b.classList.toggle("dim", bi !== i));
+}
+function hideTip(){ tip.hidden = true; bars.forEach(b => b.classList.remove("dim")); }
+svg.querySelectorAll(".hit").forEach(h => {
+  const i = Number(h.dataset.i);
+  h.addEventListener("mouseenter", () => showTip(i));
+  h.addEventListener("focus", () => showTip(i));
+  h.addEventListener("mouseleave", hideTip);
+  h.addEventListener("blur", hideTip);
+});
+document.getElementById("tblbody").innerHTML =
+  CD.map(d => `<tr><th scope="row">${d.h}</th><td class="n">${nf(d.v)}</td></tr>`).join("");
+</script>
+</html>

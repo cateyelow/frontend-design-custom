@@ -1,0 +1,727 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Somnia is a dream journal you mumble into at 6 a.m. AI writes the entry, reads it with you, and tracks the symbols that keep coming back.">
+<title>Somnia — a dream journal that reads back</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M16.6 3.2a9.4 9.4 0 1 0 4.9 12.3A8 8 0 0 1 16.6 3.2Z' fill='%23FFD98E' stroke='%2396660A' stroke-width='1.4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;600;700;800;900&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  /* ============ SOMNIA · claymorphism dawn-dreamscape ============ */
+  :root{
+    --sky:        #E4EDF8;   /* committed base — dawn-blue clay sky */
+    --sky-deep:   #C7D8EE;
+    --clay:       #F6F9FE;   /* raised clay surface */
+    --clay-butter:#FBF2DE;
+    --clay-mint:  #E7F5EE;
+    --clay-blush: #FCEDE5;
+    --ink:        #2C3E5C;
+    --ink-soft:   #52678E;
+    --coral:      #FF8A6B;   /* committed accent — sunrise coral */
+    --coral-deep: #E86A45;
+    --butter:     #FFD98E;
+    --mint:       #9FDCC8;
+    /* data marks — validated (dataviz six checks, light surface #E4EDF8) */
+    --d-water:#3D69C2; --d-late:#C24E22; --d-fly:#1F8A66; --d-teeth:#96660A;
+
+    /* clay recipe: soft outer drop + white top-left inset + shaded bottom-right inset */
+    --clay-shadow:
+      16px 20px 38px rgba(93,119,164,.30),
+      -10px -12px 26px rgba(255,255,255,.85),
+      inset 5px 7px 12px rgba(255,255,255,.85),
+      inset -7px -9px 16px rgba(140,164,203,.28);
+    --clay-shadow-sm:
+      8px 10px 20px rgba(93,119,164,.28),
+      -6px -7px 14px rgba(255,255,255,.8),
+      inset 3px 4px 7px rgba(255,255,255,.85),
+      inset -4px -5px 9px rgba(140,164,203,.26);
+    --clay-pressed:
+      4px 5px 10px rgba(93,119,164,.22),
+      inset 6px 8px 14px rgba(124,150,192,.35),
+      inset -4px -5px 10px rgba(255,255,255,.7);
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{overflow-x:clip}
+  html{scroll-behavior:smooth;background:#E4EDF8}
+  body{
+    background:#E4EDF8; /* == --sky, kept literal for the audit hard-check */
+    color:var(--ink);
+    font-family:'Quicksand',sans-serif;
+    font-weight:500;
+    font-size:1.075rem;
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.disp{font-family:'Grandstander',cursive;line-height:1.08;font-weight:800}
+  a{color:inherit}
+  ::selection{background:var(--butter);color:var(--ink)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+  :focus-visible{outline:4px solid var(--ink);outline-offset:3px;border-radius:14px}
+
+  /* ---------- dawn atmosphere (decorative layer; body bg stays the base hex) ---------- */
+  .sky{position:fixed;inset:0;z-index:-1;pointer-events:none}
+  .sky i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55}
+  .sky .glow-sun {width:min(52vw,740px);height:min(52vw,740px);right:-250px;top:-280px;background:#FFE8BC}
+  .sky .glow-mint{width:min(44vw,620px);height:min(44vw,620px);left:-230px;top:34%;background:#D9F2E6;opacity:.5}
+  .sky .glow-rose{width:min(46vw,660px);height:min(46vw,660px);right:-200px;bottom:-250px;background:#FFDCCB;opacity:.5}
+
+  /* ---------- header ---------- */
+  header{
+    display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;
+    padding:1.6rem clamp(1rem,4vw,3.2rem);
+  }
+  .logo{
+    display:inline-flex;align-items:center;gap:.55rem;text-decoration:none;
+    background:var(--clay);box-shadow:var(--clay-shadow-sm);
+    border-radius:999px;padding:.55rem 1.25rem .6rem 0.85rem;
+  }
+  .logo svg{width:1.55rem;height:1.55rem}
+  .logo b{font-family:'Grandstander',cursive;font-weight:900;font-size:1.3rem;letter-spacing:.01em}
+  nav{display:flex;gap:.6rem;margin-left:auto;flex-wrap:wrap}
+  nav a{
+    text-decoration:none;font-weight:700;font-size:.95rem;color:var(--ink);
+    background:var(--clay);box-shadow:var(--clay-shadow-sm);
+    border-radius:999px;padding:.5rem 1.05rem;
+    transition:transform .18s cubic-bezier(.34,1.56,.64,1), box-shadow .18s;
+  }
+  nav a:hover{transform:scale(.94) rotate(-1.5deg);box-shadow:var(--clay-pressed)}
+
+  /* ---------- islands: floating clay platforms, alternating drift ---------- */
+  main{padding-bottom:4rem}
+  .isl{
+    position:relative;
+    max-width:1080px;
+    background:var(--clay);
+    box-shadow:var(--clay-shadow);
+    padding:clamp(1.8rem,4.5vw,3.6rem) clamp(1.4rem,4.5vw,3.8rem);
+    margin:0 clamp(1rem,4vw,4rem);
+  }
+  .isl.left {margin-right:auto;margin-left:clamp(1rem,5vw,6rem);border-radius:64px 48px 58px 42px}
+  .isl.right{margin-left:auto;margin-right:clamp(1rem,5vw,6rem);border-radius:44px 62px 40px 60px}
+  .isl.tint-butter{background:var(--clay-butter)}
+  .isl.tint-mint  {background:var(--clay-mint)}
+  .isl.tint-blush {background:var(--clay-blush)}
+
+  .kicker{
+    display:inline-flex;align-items:center;gap:.5rem;
+    font-family:'Grandstander',cursive;font-weight:700;font-size:.98rem;
+    background:var(--sky);box-shadow:var(--clay-pressed);
+    border-radius:999px;padding:.4rem 1.1rem;margin-bottom:1.3rem;color:var(--ink-soft);
+  }
+  .kicker b{color:var(--coral-deep);font-weight:800}
+  h2{font-size:clamp(1.9rem,4.2vw,3rem);margin-bottom:.9rem}
+  .lede{font-size:1.13rem;color:var(--ink-soft);max-width:56ch;font-weight:500}
+
+  /* ---------- the sleep-trail between islands ---------- */
+  .trail{display:flex;justify-content:center;padding:.4rem 0;position:relative}
+  .trail svg{width:min(420px,70vw);height:150px;overflow:visible}
+  .trail path{fill:none;stroke:var(--ink-soft);stroke-width:3.5;stroke-linecap:round;stroke-dasharray:.1 14;opacity:.55}
+  .trail.flip svg{transform:scaleX(-1)}
+  .trail .z{
+    position:absolute;font-family:'Grandstander',cursive;font-weight:800;color:var(--ink-soft);
+    opacity:0;animation:zfloat 4.2s ease-in-out infinite;
+  }
+  .trail .z1{font-size:1rem;left:calc(50% - 60px);top:58%;animation-delay:0s}
+  .trail .z2{font-size:1.35rem;left:calc(50% - 22px);top:38%;animation-delay:1.4s}
+  .trail .z3{font-size:1.7rem;left:calc(50% + 22px);top:16%;animation-delay:2.8s}
+  @keyframes zfloat{
+    0%{opacity:0;transform:translateY(14px) rotate(-6deg)}
+    30%{opacity:.75}
+    70%{opacity:.4}
+    100%{opacity:0;transform:translateY(-22px) rotate(8deg)}
+  }
+
+  /* ---------- hero ---------- */
+  .hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(1.5rem,4vw,3rem);align-items:center}
+  .hero h1{font-size:clamp(2.5rem,5.6vw,4.3rem);font-weight:900;letter-spacing:-.005em}
+  .hero h1 .echo{color:var(--coral-deep);display:block}
+  .hero .lede{margin:1.2rem 0 1.8rem}
+  .night-chip{
+    display:inline-flex;align-items:center;gap:.45rem;margin-bottom:1.2rem;
+    font-weight:700;font-size:.92rem;color:var(--ink-soft);
+    background:var(--sky);box-shadow:var(--clay-pressed);border-radius:999px;padding:.42rem 1rem;
+  }
+  .night-chip i{width:.6rem;height:.6rem;border-radius:50%;background:var(--coral);box-shadow:inset -2px -2px 3px rgba(160,60,20,.4), inset 2px 2px 3px rgba(255,255,255,.7)}
+
+  .btn{
+    display:inline-flex;align-items:center;gap:.6rem;cursor:pointer;border:0;
+    font-family:'Grandstander',cursive;font-weight:800;font-size:1.22rem;color:#3E1C0E;
+    background:var(--coral);
+    border-radius:999px;padding:1.05rem 2.1rem 1.15rem;text-decoration:none;
+    box-shadow:14px 16px 30px rgba(93,119,164,.35), -8px -9px 20px rgba(255,255,255,.75),
+      inset 4px 6px 10px rgba(255,236,220,.9), inset -6px -8px 14px rgba(196,74,36,.45);
+    transition:transform .16s cubic-bezier(.34,1.56,.64,1), box-shadow .16s;
+  }
+  .btn:hover,.btn:active{transform:scale(.955)}
+  .btn:active{box-shadow:6px 7px 14px rgba(93,119,164,.3), inset 8px 10px 16px rgba(176,62,26,.5), inset -4px -6px 10px rgba(255,236,220,.8)}
+  .btn-note{display:block;margin-top:.85rem;font-size:.95rem;color:var(--ink-soft);font-weight:600}
+
+  /* moon scene */
+  .dreamscene{position:relative;min-height:340px}
+  .moon{
+    position:absolute;right:6%;top:8%;width:min(240px,58%);aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle at 32% 28%, #FFFDF4, #FBEFCF 58%, #EDD9A8);
+    box-shadow:18px 22px 44px rgba(93,119,164,.38), -10px -12px 26px rgba(255,255,255,.9),
+      inset 8px 10px 18px rgba(255,255,255,.9), inset -12px -16px 26px rgba(196,158,88,.45);
+    animation:bob 7s ease-in-out infinite;
+  }
+  .moon .eye{position:absolute;top:44%;width:17%;height:9%;border-bottom:5px solid #8A6B3A;border-radius:0 0 50% 50%/0 0 100% 100%}
+  .moon .eye.l{left:24%}.moon .eye.r{right:24%}
+  .moon .blush{position:absolute;top:56%;width:13%;aspect-ratio:1;border-radius:50%;background:#F7B9A0;opacity:.8;filter:blur(1px)}
+  .moon .blush.l{left:15%}.moon .blush.r{right:15%}
+  .moon .mouth{position:absolute;left:46%;top:60%;width:8%;height:5%;border-bottom:4px solid #8A6B3A;border-radius:0 0 50% 50%/0 0 100% 100%}
+  .cloud{
+    position:absolute;background:var(--clay);
+    box-shadow:var(--clay-shadow-sm);
+    animation:bob 9s ease-in-out infinite reverse;
+  }
+  .cloud.c1{left:0;bottom:16%;width:52%;height:24%;border-radius:47% 53% 55% 45%/60% 65% 35% 40%}
+  .cloud.c2{right:-4%;bottom:2%;width:44%;height:20%;border-radius:55% 45% 48% 52%/68% 60% 40% 32%;animation-duration:11s}
+  .cloud.c1::before,.cloud.c2::before{
+    content:"";position:absolute;top:-38%;left:22%;width:42%;height:76%;
+    background:inherit;border-radius:50% 50% 45% 55%/60% 60% 40% 40%;box-shadow:inherit;
+  }
+  .dream-z{position:absolute;font-family:'Grandstander',cursive;font-weight:900;color:var(--ink-soft);opacity:0;animation:zfloat 4.6s ease-in-out infinite}
+  .dream-z.a{right:2%;top:6%;font-size:1.5rem;animation-delay:.6s}
+  .dream-z.b{right:-2%;top:-4%;font-size:2rem;animation-delay:2.2s}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+  /* ---------- ritual steps ---------- */
+  .steps{display:grid;gap:1.6rem;margin-top:2.4rem}
+  .step{
+    display:grid;grid-template-columns:auto minmax(0,1fr);gap:1.2rem;align-items:start;
+    background:var(--clay);box-shadow:var(--clay-shadow-sm);
+    border-radius:38px 46px 42px 34px;padding:1.4rem 1.7rem;max-width:640px;
+  }
+  .step:nth-child(2){margin-left:clamp(0rem,7vw,5.5rem);border-radius:46px 36px 34px 44px}
+  .step:nth-child(3){margin-left:clamp(0rem,3vw,2rem)}
+  .step:nth-child(4){margin-left:clamp(0rem,9vw,7rem);border-radius:34px 44px 48px 38px}
+  .bead{
+    width:3rem;height:3rem;flex:none;border-radius:50%;display:grid;place-items:center;
+    font-family:'Grandstander',cursive;font-weight:900;font-size:1.3rem;color:#3E1C0E;
+    background:var(--butter);
+    box-shadow:6px 7px 14px rgba(93,119,164,.3), inset 3px 4px 6px rgba(255,255,255,.85), inset -4px -5px 8px rgba(190,140,50,.45);
+  }
+  .step h3{font-size:1.28rem;margin-bottom:.35rem}
+  .step p{color:var(--ink-soft);font-size:1rem}
+  .step .demo{
+    margin-top:.8rem;background:var(--sky);box-shadow:var(--clay-pressed);
+    border-radius:22px;padding:.8rem 1rem;font-size:.95rem;color:var(--ink);
+  }
+  .wave{display:inline-flex;align-items:flex-end;gap:3px;height:1.1rem;margin-right:.5rem;vertical-align:middle}
+  .wave i{width:4px;border-radius:2px;background:var(--coral-deep);animation:wv 1.2s ease-in-out infinite}
+  .wave i:nth-child(1){height:35%}.wave i:nth-child(2){height:90%;animation-delay:.15s}
+  .wave i:nth-child(3){height:55%;animation-delay:.3s}.wave i:nth-child(4){height:100%;animation-delay:.45s}
+  .wave i:nth-child(5){height:45%;animation-delay:.6s}
+  @keyframes wv{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1.1)}}
+  .sticker-row{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:.8rem}
+  .sticker{
+    display:inline-flex;align-items:center;gap:.4rem;font-weight:700;font-size:.92rem;
+    border-radius:999px;padding:.4rem .95rem;background:var(--clay);
+    box-shadow:5px 6px 12px rgba(93,119,164,.25), inset 2px 3px 5px rgba(255,255,255,.9), inset -3px -4px 6px rgba(140,164,203,.3);
+  }
+  .sticker .dot{width:.62rem;height:.62rem;border-radius:50%}
+
+  /* ---------- patterns: ledger + chart ---------- */
+  .patterns-grid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(1.4rem,3.5vw,2.6rem);margin-top:2.2rem;align-items:start}
+  .ledger{display:grid;gap:1rem}
+  .row{
+    display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.9rem;align-items:center;
+    background:var(--clay);box-shadow:var(--clay-shadow-sm);border-radius:26px;padding:.85rem 1.15rem;
+  }
+  .row .sym{width:2.4rem;height:2.4rem;border-radius:50%;display:grid;place-items:center;background:var(--sky);box-shadow:var(--clay-pressed)}
+  .row .sym svg{width:1.3rem;height:1.3rem}
+  .row h4{font-family:'Grandstander',cursive;font-weight:800;font-size:1.05rem}
+  .row small{display:block;color:var(--ink-soft);font-size:.88rem;font-weight:600;line-height:1.4}
+  .row .count{font-family:'Grandstander',cursive;font-weight:900;font-size:1.15rem;color:var(--ink)}
+
+  .chart{
+    background:var(--clay);box-shadow:var(--clay-shadow-sm);
+    border-radius:40px 30px 36px 44px;padding:1.6rem 1.7rem 1.3rem;
+  }
+  .chart-title{font-family:'Grandstander',cursive;font-weight:800;font-size:1.12rem;margin-bottom:.2rem}
+  .chart-sub{display:block;font-family:'Quicksand',sans-serif;font-weight:600;font-size:.86rem;color:var(--ink-soft);margin-bottom:1.2rem}
+  .plot{
+    position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;
+    height:210px;align-items:end;padding-top:1.4rem;
+    border-bottom:2px solid var(--sky-deep);
+  }
+  .plot::before{ /* recessive gridlines */
+    content:"";position:absolute;inset:1.4rem 0 0;pointer-events:none;
+    background:repeating-linear-gradient(to top, transparent 0 62px, rgba(82,103,142,.16) 62px 64px);
+  }
+  .bar{position:relative;height:100%;display:flex;align-items:flex-end;justify-content:center;border-radius:12px 12px 0 0}
+  .bar i{
+    display:block;width:min(64%,44px);height:calc(var(--v)/6*100%);
+    background:var(--d-water);border-radius:10px 10px 4px 4px;
+    box-shadow:inset 3px 4px 6px rgba(255,255,255,.35), inset -4px -5px 8px rgba(20,42,100,.4);
+    transform-origin:bottom;
+  }
+  .bar .m{
+    position:absolute;top:100%;padding-top:.45rem;font-weight:700;font-size:.85rem;color:var(--ink-soft);font-style:normal;
+  }
+  .bar .val{
+    position:absolute;bottom:calc(var(--v)/6*100% + .35rem);
+    font-family:'Grandstander',cursive;font-weight:900;font-size:1rem;color:var(--ink);font-style:normal;
+  }
+  .bar .tip{
+    position:absolute;bottom:calc(var(--v)/6*100% + 1.9rem);left:50%;transform:translateX(-50%) scale(.9);
+    background:var(--ink);color:#F6F9FE;font-size:.82rem;font-weight:700;white-space:nowrap;
+    border-radius:12px;padding:.3rem .7rem;opacity:0;pointer-events:none;transition:opacity .15s, transform .15s;z-index:2;
+  }
+  .bar:hover .tip,.bar:focus-visible .tip{opacity:1;transform:translateX(-50%) scale(1)}
+  .bar.note i{outline:3px dashed var(--coral-deep);outline-offset:3px}
+  .anno{display:flex;align-items:center;gap:.55rem;margin-top:2.1rem;font-size:.92rem;font-weight:600;color:var(--ink-soft)}
+  .anno .bead-dot{width:.7rem;height:.7rem;flex:none;border-radius:50%;background:var(--coral-deep);box-shadow:inset -2px -2px 3px rgba(120,40,10,.5), inset 2px 2px 3px rgba(255,255,255,.6)}
+
+  .ai-slip{
+    margin-top:2.2rem;display:grid;grid-template-columns:auto minmax(0,1fr);gap:1rem;align-items:start;
+    background:var(--sky);box-shadow:var(--clay-pressed);border-radius:30px;padding:1.3rem 1.5rem;max-width:760px;
+  }
+  .ai-slip .orb{
+    width:2.7rem;height:2.7rem;border-radius:50%;flex:none;
+    background:radial-gradient(circle at 32% 28%, #FFD3C2, var(--coral) 60%, var(--coral-deep));
+    box-shadow:6px 7px 12px rgba(93,119,164,.3), inset 3px 3px 5px rgba(255,255,255,.7), inset -4px -5px 8px rgba(170,60,25,.5);
+    animation:bob 5.5s ease-in-out infinite;
+  }
+  .ai-slip p{font-size:1.02rem}
+  .ai-slip b{font-family:'Grandstander',cursive;font-weight:800}
+
+  /* ---------- privacy ---------- */
+  .privacy-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(1.5rem,4vw,3rem);align-items:center;margin-top:1.8rem}
+  .lockscene{position:relative;display:grid;place-items:center;padding:1rem 0}
+  .lock{
+    position:relative;width:min(210px,70%);aspect-ratio:1/1.05;border-radius:44px;
+    background:radial-gradient(circle at 34% 26%, #B9E9D7, var(--mint) 55%, #6FBEA4);
+    box-shadow:16px 20px 38px rgba(93,119,164,.32), -10px -12px 24px rgba(255,255,255,.85),
+      inset 6px 8px 14px rgba(255,255,255,.75), inset -9px -12px 20px rgba(46,120,96,.45);
+    animation:bob 8s ease-in-out infinite;
+  }
+  .lock::before{ /* shackle */
+    content:"";position:absolute;left:50%;top:-42%;transform:translateX(-50%);
+    width:58%;aspect-ratio:1;border-radius:50%;border:26px solid #CBD9EC;border-bottom-color:transparent;
+    box-shadow:inset 4px 5px 8px rgba(255,255,255,.7);
+    clip-path:inset(0 0 44% 0);
+  }
+  .lock .hole{
+    position:absolute;left:50%;top:38%;transform:translateX(-50%);
+    width:20%;aspect-ratio:1;border-radius:50%;background:#2E6B56;
+    box-shadow:inset 4px 5px 8px rgba(0,0,0,.35);
+  }
+  .lock .hole::after{content:"";position:absolute;left:50%;top:82%;transform:translateX(-50%);width:34%;height:120%;border-radius:8px;background:#2E6B56}
+  .promises{display:grid;gap:1rem}
+  .promise{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.95rem;align-items:start}
+  .tick{
+    width:2.1rem;height:2.1rem;flex:none;border-radius:50%;display:grid;place-items:center;
+    background:var(--mint);
+    box-shadow:5px 6px 11px rgba(93,119,164,.28), inset 2px 3px 5px rgba(255,255,255,.8), inset -3px -4px 6px rgba(46,120,96,.4);
+  }
+  .tick svg{width:1rem;height:1rem}
+  .promise b{font-family:'Grandstander',cursive;font-weight:800}
+  .promise p{color:var(--ink-soft);font-size:.98rem}
+
+  .shred-demo{
+    margin-top:2.4rem;background:var(--clay);box-shadow:var(--clay-shadow-sm);
+    border-radius:34px;padding:1.5rem 1.7rem;max-width:640px;
+  }
+  .shred-demo h4{font-family:'Grandstander',cursive;font-weight:800;margin-bottom:.9rem;font-size:1.1rem}
+  .entry-card{
+    position:relative;background:var(--sky);box-shadow:var(--clay-pressed);border-radius:22px;
+    padding:1rem 1.2rem;font-size:.98rem;transition:transform .55s cubic-bezier(.5,-.4,.7,.2), opacity .5s, filter .5s;
+  }
+  .entry-card small{color:var(--ink-soft);font-weight:700}
+  .shredded .entry-card{transform:scale(.05) rotate(340deg);opacity:0;filter:blur(6px)}
+  .shred-btn{
+    margin-top:1rem;position:relative;overflow:hidden;
+    display:inline-flex;align-items:center;gap:.55rem;cursor:pointer;border:0;
+    font-family:'Grandstander',cursive;font-weight:800;font-size:1rem;color:#F6F9FE;
+    background:var(--ink);border-radius:999px;padding:.7rem 1.5rem;
+    box-shadow:8px 10px 18px rgba(93,119,164,.35), inset 2px 3px 5px rgba(255,255,255,.25), inset -3px -4px 7px rgba(0,0,0,.35);
+    transition:transform .15s cubic-bezier(.34,1.56,.64,1);
+  }
+  .shred-btn:hover{transform:scale(.96)}
+  .shred-btn .fill{position:absolute;inset:0;background:var(--coral-deep);transform:scaleX(0);transform-origin:left;z-index:0}
+  .holding .shred-btn .fill{transform:scaleX(1);transition:transform .9s linear}
+  .shred-btn span{position:relative;z-index:1}
+  .poof{margin-top:.9rem;font-weight:700;color:var(--ink-soft);opacity:0;transition:opacity .4s}
+  .shredded .poof{opacity:1}
+  .poof button{border:0;background:none;cursor:pointer;font:inherit;font-weight:800;color:var(--coral-deep);text-decoration:underline wavy;text-underline-offset:4px}
+
+  /* ---------- download CTA ---------- */
+  .cta-isl{text-align:center;overflow:hidden}
+  .cta-isl h2{font-size:clamp(2.3rem,5vw,3.6rem)}
+  .sunrise{
+    position:relative;width:210px;height:100px;margin:3rem auto 1.6rem;
+    clip-path:inset(-80px -50px 0 -50px); /* crop only the bottom — rays may rise above */
+  }
+  .sunrise .sun{
+    position:absolute;left:50%;bottom:-52px;transform:translateX(-50%);
+    width:132px;height:132px;border-radius:50%;
+    background:radial-gradient(circle at 34% 30%, #FFEDC4, var(--butter) 55%, #F2B14E);
+    box-shadow:10px 12px 24px rgba(93,119,164,.3), inset 5px 6px 10px rgba(255,255,255,.8), inset -7px -9px 14px rgba(196,130,40,.5);
+    animation:rise 6s ease-in-out infinite;
+  }
+  .sunrise .ray{
+    position:absolute;left:50%;top:76px;width:9px;height:26px;border-radius:6px;background:#F2B14E;
+    transform:translate(-50%,-50%) rotate(var(--a,0deg)) translateY(-96px);
+    animation:raypulse 6s ease-in-out infinite;
+  }
+  .sunrise .ray:nth-child(1){--a:-44deg}
+  .sunrise .ray:nth-child(2){--a:0deg;animation-delay:.4s}
+  .sunrise .ray:nth-child(3){--a:44deg;animation-delay:.8s}
+  .sunrise .horizon{
+    position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);
+    width:250px;height:44px;border-radius:999px;background:var(--clay);
+    box-shadow:var(--clay-shadow-sm);
+  }
+  .sunrise .horizon::before{
+    content:"";position:absolute;top:-16px;left:26px;width:74px;height:44px;
+    background:inherit;border-radius:52% 48% 50% 50%/62% 66% 34% 38%;box-shadow:inherit;
+  }
+  @keyframes rise{0%,100%{transform:translateX(-50%) translateY(10px)}50%{transform:translateX(-50%) translateY(-4px)}}
+  @keyframes raypulse{0%,100%{opacity:.55}50%{opacity:1}}
+  .stores{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin:1.8rem 0 1rem}
+  .store{
+    display:inline-flex;align-items:center;gap:.7rem;text-decoration:none;
+    background:var(--ink);color:#F6F9FE;border-radius:999px;padding:.85rem 1.7rem;
+    box-shadow:12px 14px 26px rgba(93,119,164,.35), inset 2px 3px 5px rgba(255,255,255,.25), inset -4px -5px 9px rgba(0,0,0,.4);
+    transition:transform .16s cubic-bezier(.34,1.56,.64,1);
+  }
+  .store:hover{transform:scale(.955) rotate(-1deg)}
+  .store:nth-child(2):hover{transform:scale(.955) rotate(1deg)}
+  .store svg{width:1.4rem;height:1.4rem;flex:none}
+  .store small{display:block;font-size:.72rem;font-weight:600;opacity:.85;text-align:left;line-height:1.2}
+  .store b{font-family:'Grandstander',cursive;font-weight:800;font-size:1.05rem;display:block;text-align:left}
+  .cta-note{color:var(--ink-soft);font-weight:600;font-size:.98rem}
+
+  /* ---------- footer ---------- */
+  footer{
+    margin-top:4.5rem;padding:2.6rem clamp(1rem,4vw,3.2rem) 2.2rem;
+    background:var(--sky-deep);
+    border-radius:70px 70px 0 0;
+    box-shadow:inset 0 14px 24px rgba(93,119,164,.25), inset 0 -8px 16px rgba(255,255,255,.4);
+    display:flex;flex-wrap:wrap;gap:1rem;align-items:center;justify-content:space-between;
+    font-weight:600;color:var(--ink);
+  }
+  footer .links{display:flex;gap:1.4rem;flex-wrap:wrap}
+  footer a{text-decoration:underline wavy;text-underline-offset:4px;text-decoration-color:var(--coral-deep)}
+  footer .pebbles{display:flex;gap:.5rem}
+  footer .pebbles i{width:.85rem;height:.7rem;border-radius:50%;background:var(--clay);box-shadow:2px 3px 5px rgba(93,119,164,.35), inset 1px 2px 3px rgba(255,255,255,.9)}
+
+  /* ---------- reveal: islands inflate (scale + overshoot, no translate).
+       Content is VISIBLE by default; entering the viewport only replays the
+       inflate — so no-JS, print, and full-page capture always see everything. */
+  .rv.in{animation:inflate .8s cubic-bezier(.34,1.56,.64,1) both}
+  @keyframes inflate{from{opacity:0;transform:scale(.93)}to{opacity:1;transform:none}}
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none !important;transition:none !important}
+    html{scroll-behavior:auto}
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 900px){
+    .hero{grid-template-columns:1fr}
+    .dreamscene{min-height:280px;order:-1}
+    .patterns-grid,.privacy-grid{grid-template-columns:1fr}
+    .lockscene{padding:2.2rem 0 1rem}
+  }
+  @media (max-width: 620px){
+    .isl.left,.isl.right{margin-left:.8rem;margin-right:.8rem;border-radius:38px 30px 36px 28px}
+    .step{grid-template-columns:auto 1fr;padding:1.15rem 1.2rem}
+    .step:nth-child(2),.step:nth-child(3),.step:nth-child(4){margin-left:0}
+    nav{margin-left:0}
+    .plot{gap:7px;height:180px}
+    .trail svg{height:110px}
+  }
+</style>
+
+<div class="sky" aria-hidden="true"><i class="glow-sun"></i><i class="glow-mint"></i><i class="glow-rose"></i></div>
+
+<header>
+  <a class="logo" href="#top" aria-label="Somnia home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.6 3.2a9.4 9.4 0 1 0 4.9 12.3A8 8 0 0 1 16.6 3.2Z" fill="#FFD98E" stroke="#96660A" stroke-width="1.4" stroke-linejoin="round"/></svg>
+    <b>Somnia</b>
+  </a>
+  <nav aria-label="Sections">
+    <a href="#ritual">the ritual</a>
+    <a href="#patterns">patterns</a>
+    <a href="#promise">the promise</a>
+    <a href="#tonight">get it</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- ===================== HERO ISLAND ===================== -->
+  <section class="isl left hero rv" aria-labelledby="hero-h">
+    <div>
+      <p class="night-chip"><i aria-hidden="true"></i> night 214 · logged half-asleep at 6:42</p>
+      <h1 id="hero-h">Dreams repeat themselves. <span class="echo">Somnia notices.</span></h1>
+      <p class="lede">A dream journal you mumble into before you're fully awake. AI turns the mumble into an entry, reads it with you over coffee, and keeps score of the symbols that won't leave you alone.</p>
+      <a class="btn" href="#tonight">Start your journal — free</a>
+      <span class="btn-note">iOS &amp; Android · about 60 seconds a morning</span>
+    </div>
+    <div class="dreamscene" aria-hidden="true">
+      <div class="moon">
+        <span class="eye l"></span><span class="eye r"></span>
+        <span class="blush l"></span><span class="blush r"></span>
+        <span class="mouth"></span>
+      </div>
+      <span class="dream-z a">z</span><span class="dream-z b">z</span>
+      <div class="cloud c1"></div>
+      <div class="cloud c2"></div>
+    </div>
+  </section>
+
+  <div class="trail" aria-hidden="true">
+    <svg viewBox="0 0 420 150"><path d="M40 8 C 180 40, 100 90, 240 105 S 380 125, 396 144"/></svg>
+    <span class="z z1">z</span><span class="z z2">z</span><span class="z z3">z</span>
+  </div>
+
+  <!-- ===================== RITUAL ISLAND ===================== -->
+  <section class="isl right tint-butter rv" id="ritual" aria-labelledby="ritual-h">
+    <p class="kicker"><b>part one</b> — the 6 a.m. ritual</p>
+    <h2 id="ritual-h">Log it before it dissolves.</h2>
+    <p class="lede">Dreams have a shelf life of about a coffee's length. Somnia's whole logging flow fits inside it — eyes closed, pillow still warm.</p>
+
+    <div class="steps">
+      <div class="step">
+        <span class="bead" aria-hidden="true">1</span>
+        <div>
+          <h3>Mumble first, wake up later.</h3>
+          <p>Tap once and talk. Somnia untangles half-asleep rambling — even the part where your school was somehow also an airport.</p>
+          <p class="demo"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>"…was in my old school but it was… an airport?? and the gate kept moving…"</p>
+        </div>
+      </div>
+      <div class="step">
+        <span class="bead" aria-hidden="true">2</span>
+        <div>
+          <h3>One good question.</h3>
+          <p>While the dream is still warm, the AI asks exactly one thing — <em>"who was flying the plane?"</em> That single answer usually saves the whole dream.</p>
+        </div>
+      </div>
+      <div class="step">
+        <span class="bead" aria-hidden="true">3</span>
+        <div>
+          <h3>Symbols circle themselves.</h3>
+          <p>Water, teeth, your old house, being late — Somnia tags what recurs and files it to your pattern map. No folders, no chores.</p>
+          <div class="sticker-row" aria-label="Symbols tagged in this entry">
+            <span class="sticker"><span class="dot" style="background:var(--d-water)" aria-hidden="true"></span>water</span>
+            <span class="sticker"><span class="dot" style="background:var(--d-teeth)" aria-hidden="true"></span>old school</span>
+            <span class="sticker"><span class="dot" style="background:var(--d-late)" aria-hidden="true"></span>being late</span>
+            <span class="sticker"><span class="dot" style="background:var(--d-fly)" aria-hidden="true"></span>flying</span>
+          </div>
+        </div>
+      </div>
+      <div class="step">
+        <span class="bead" aria-hidden="true">4</span>
+        <div>
+          <h3>A short reading, not a horoscope.</h3>
+          <p>Two honest paragraphs about what tonight might be doing — and how it rhymes with your last 90 nights. Skeptic-friendly by design.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="trail flip" aria-hidden="true">
+    <svg viewBox="0 0 420 150"><path d="M40 8 C 180 40, 100 90, 240 105 S 380 125, 396 144"/></svg>
+    <span class="z z1">z</span><span class="z z2">z</span><span class="z z3">z</span>
+  </div>
+
+  <!-- ===================== PATTERNS ISLAND ===================== -->
+  <section class="isl left rv" id="patterns" aria-labelledby="patterns-h">
+    <p class="kicker"><b>part two</b> — what keeps coming back</p>
+    <h2 id="patterns-h">One night is a dream. Ninety nights are a message.</h2>
+    <p class="lede">After a few weeks, Somnia stops summarizing single nights and starts showing you seasons. Here's a real shape of one (names changed, dreams intact).</p>
+
+    <div class="patterns-grid">
+      <div class="ledger" aria-label="Recurring symbol ledger">
+        <div class="row">
+          <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3c3.5 4.4 6 7.6 6 10.6a6 6 0 1 1-12 0C6 10.6 8.5 7.4 12 3Z" fill="var(--d-water)"/></svg></span>
+          <div><h4>Water</h4><small>swells before big decisions</small></div>
+          <span class="count">×14</span>
+        </div>
+        <div class="row">
+          <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4c2 0 2.6 1.4 6 1.4S16 4 18 4c2.4 0 3 2.4 2.4 5.4-.5 2.6-1.6 4-2.4 8.4-.3 1.6-2.2 1.7-2.6 0-.4-1.8-.6-4.4-3.4-4.4s-3 2.6-3.4 4.4c-.4 1.7-2.3 1.6-2.6 0C5.2 13.4 4.1 12 3.6 9.4 3 6.4 3.6 4 6 4Z" fill="var(--d-teeth)"/></svg></span>
+          <div><h4>Teeth</h4><small>cluster around deadlines</small></div>
+          <span class="count">×9</span>
+        </div>
+        <div class="row">
+          <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="var(--d-late)" stroke-width="2.6"/><path d="M12 7v5.2l3.6 2.4" fill="none" stroke="var(--d-late)" stroke-width="2.6" stroke-linecap="round"/></svg></span>
+          <div><h4>Being late</h4><small>Sunday nights, almost exclusively</small></div>
+          <span class="count">×7</span>
+        </div>
+        <div class="row">
+          <span class="sym" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 13.5 21 5l-6.2 14.2-3-5.4L3 13.5Z" fill="var(--d-fly)"/></svg></span>
+          <div><h4>Flying</h4><small>shows up after you say no to things</small></div>
+          <span class="count">×5</span>
+        </div>
+      </div>
+
+      <figure class="chart rv">
+        <figcaption>
+          <span class="chart-title">"Water" dreams per month</span>
+          <span class="chart-sub">one dreamer · January to June · 178 nights logged</span>
+        </figcaption>
+        <div class="plot">
+          <div class="bar" style="--v:1" tabindex="0"><i></i><span class="tip" role="tooltip">January · 1 night</span><span class="m">J</span></div>
+          <div class="bar" style="--v:2" tabindex="0"><i></i><span class="tip" role="tooltip">February · 2 nights</span><span class="m">F</span></div>
+          <div class="bar" style="--v:2" tabindex="0"><i></i><span class="tip" role="tooltip">March · 2 nights</span><span class="m">M</span></div>
+          <div class="bar" style="--v:3" tabindex="0"><i></i><span class="tip" role="tooltip">April · 3 nights</span><span class="m">A</span></div>
+          <div class="bar note" style="--v:5" tabindex="0"><i></i><span class="tip" role="tooltip">May · 5 nights — decision month</span><span class="m">M</span></div>
+          <div class="bar" style="--v:6" tabindex="0"><i></i><span class="val">6</span><span class="tip" role="tooltip">June · 6 nights</span><span class="m">J</span></div>
+        </div>
+        <p class="anno"><span class="bead-dot" aria-hidden="true"></span>May — the month the move stopped being hypothetical.</p>
+        <table class="sr-only">
+          <caption>Water dreams per month, January to June</caption>
+          <thead><tr><th scope="col">Month</th><th scope="col">Water dreams</th></tr></thead>
+          <tbody>
+            <tr><td>January</td><td>1</td></tr><tr><td>February</td><td>2</td></tr>
+            <tr><td>March</td><td>2</td></tr><tr><td>April</td><td>3</td></tr>
+            <tr><td>May</td><td>5</td></tr><tr><td>June</td><td>6</td></tr>
+          </tbody>
+        </table>
+      </figure>
+    </div>
+
+    <div class="ai-slip">
+      <span class="orb" aria-hidden="true"></span>
+      <p><b>Somnia noticed:</b> water rises roughly two weeks before you make a big call — six of the last seven times. Whatever you're circling right now, your sleep already seems to know.</p>
+    </div>
+  </section>
+
+  <div class="trail" aria-hidden="true">
+    <svg viewBox="0 0 420 150"><path d="M40 8 C 180 40, 100 90, 240 105 S 380 125, 396 144"/></svg>
+    <span class="z z1">z</span><span class="z z2">z</span><span class="z z3">z</span>
+  </div>
+
+  <!-- ===================== PRIVACY ISLAND ===================== -->
+  <section class="isl right tint-mint rv" id="promise" aria-labelledby="promise-h">
+    <p class="kicker"><b>part three</b> — the promise</p>
+    <h2 id="promise-h">A diary with a real lock.</h2>
+    <p class="lede">Dreams are the least filtered thing you produce. We built Somnia as if someone might one day subpoena ours.</p>
+
+    <div class="privacy-grid">
+      <div class="lockscene" aria-hidden="true">
+        <div class="lock"><span class="hole"></span></div>
+      </div>
+      <div class="promises">
+        <div class="promise">
+          <span class="tick" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 8.5 6 12l7.5-8" fill="none" stroke="#1D5C47" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div><b>Encrypted before it leaves your phone.</b><p>Entries are sealed on-device; sync is end-to-end. We couldn't read your dreams if we wanted to.</p></div>
+        </div>
+        <div class="promise">
+          <span class="tick" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 8.5 6 12l7.5-8" fill="none" stroke="#1D5C47" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div><b>Never ad fuel.</b><p>Somnia is paid for by subscriptions, not by selling your subconscious. There is no advertising anything, anywhere.</p></div>
+        </div>
+        <div class="promise">
+          <span class="tick" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 8.5 6 12l7.5-8" fill="none" stroke="#1D5C47" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div><b>Your entries train no one.</b><p>Interpretations run in a sealed session. Your raw dreams are never used to train models — ours or anyone else's.</p></div>
+        </div>
+        <div class="promise">
+          <span class="tick" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2.5 8.5 6 12l7.5-8" fill="none" stroke="#1D5C47" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div><b>Delete means delete.</b><p>Hold the button and the entry is gone everywhere — device, sync, backups. Try it on a fake one:</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="shred-demo" id="shredDemo">
+      <h4>The delete button, demonstrated</h4>
+      <div class="entry-card" id="entryCard">
+        <small>night 87 · 6:12 a.m.</small><br>
+        "I told my boss the office was made of pudding. He agreed. We ate a load-bearing wall."
+      </div>
+      <button class="shred-btn" id="shredBtn" aria-describedby="poofMsg"><span class="fill" aria-hidden="true"></span><span>hold to shred</span></button>
+      <p class="poof" id="poofMsg" aria-live="polite">poof — gone everywhere. <button type="button" id="poofReset">dream it again</button></p>
+    </div>
+  </section>
+
+  <div class="trail flip" aria-hidden="true">
+    <svg viewBox="0 0 420 150"><path d="M40 8 C 180 40, 100 90, 240 105 S 380 125, 396 144"/></svg>
+    <span class="z z1">z</span><span class="z z2">z</span><span class="z z3">z</span>
+  </div>
+
+  <!-- ===================== DOWNLOAD ISLAND ===================== -->
+  <section class="isl left tint-blush cta-isl rv" id="tonight" aria-labelledby="cta-h">
+    <div class="sunrise" aria-hidden="true">
+      <span class="ray"></span><span class="ray"></span><span class="ray"></span>
+      <span class="sun"></span>
+      <span class="horizon"></span>
+    </div>
+    <h2 id="cta-h">Tonight, then.</h2>
+    <p class="lede" style="margin:0 auto">Put your phone by the pillow. Tomorrow at 6 a.m., entry no.1 practically writes itself.</p>
+    <div class="stores">
+      <a class="store" href="#" aria-label="Download Somnia on the App Store">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.7c0-2.4 2-3.6 2.1-3.7-1.1-1.7-2.9-1.9-3.5-1.9-1.5-.2-2.9.9-3.7.9-.8 0-1.9-.9-3.2-.9-1.6 0-3.1 1-4 2.4-1.7 3-.4 7.4 1.2 9.8.8 1.2 1.8 2.5 3.1 2.4 1.2 0 1.7-.8 3.2-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.6-1-2.7-3.8ZM14 5.6c.7-.8 1.1-1.9 1-3-1 0-2.1.6-2.8 1.4-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.8-1.4Z" fill="#F6F9FE"/></svg>
+        <span><small>download on the</small><b>App Store</b></span>
+      </a>
+      <a class="store" href="#" aria-label="Get Somnia on Google Play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3.4v17.2c0 .5.6.9 1 .6l10-8.1c.4-.3.4-.8 0-1.1L5 2.8c-.4-.3-1 0-1 .6Zm12.6 6.3 2.8 2c.5.4.5 1.1 0 1.5l-2.8 2-2.4-2.7 2.4-2.8Z" fill="#F6F9FE"/></svg>
+        <span><small>get it on</small><b>Google Play</b></span>
+      </a>
+    </div>
+    <p class="cta-note">Free to start · most people meet their first pattern around night 14.</p>
+  </section>
+
+</main>
+
+<footer>
+  <span>Somnia — made by four chronically vivid dreamers. © 2026</span>
+  <span class="links">
+    <a href="#promise">privacy</a>
+    <a href="#">support</a>
+    <a href="#">@somnia.app</a>
+  </span>
+  <span class="pebbles" aria-hidden="true"><i></i><i></i><i></i></span>
+</footer>
+
+<script>
+  (function(){
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var targets = document.querySelectorAll('.rv');
+    if (reduce || !('IntersectionObserver' in window)) {
+      targets.forEach(function(el){ el.classList.add('in'); });
+    } else {
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(e){
+          if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+        });
+      }, {threshold:.15});
+      targets.forEach(function(el){ io.observe(el); });
+    }
+
+    /* hold-to-shred demo */
+    var demo = document.getElementById('shredDemo');
+    var btn = document.getElementById('shredBtn');
+    var reset = document.getElementById('poofReset');
+    var timer = null;
+    function arm(){
+      if (demo.classList.contains('shredded')) return;
+      demo.classList.add('holding');
+      timer = setTimeout(function(){
+        demo.classList.remove('holding');
+        demo.classList.add('shredded');
+      }, reduce ? 150 : 900);
+    }
+    function disarm(){
+      demo.classList.remove('holding');
+      if (timer) { clearTimeout(timer); timer = null; }
+    }
+    btn.addEventListener('pointerdown', arm);
+    btn.addEventListener('pointerup', disarm);
+    btn.addEventListener('pointerleave', disarm);
+    btn.addEventListener('keydown', function(e){
+      if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); arm(); }
+    });
+    btn.addEventListener('keyup', function(e){
+      if (e.key === 'Enter' || e.key === ' ') disarm();
+    });
+    reset.addEventListener('click', function(){
+      demo.classList.remove('shredded', 'holding');
+    });
+  })();
+</script>

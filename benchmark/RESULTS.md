@@ -58,3 +58,60 @@ variety 8:6 and 7:6, craft 8:7 both, ai-look 5:7 and 5:6.
 - final = before + adjective guard + regeneration rule + audit hard checks → DEPLOYED to
   `skills/frontend-design/SKILL.md`. Snapshots of every variant: `skill_before.md`,
   `skill_after.md`, `skill_v3.md`, `skill_final.md`.
+
+# Benchmark results — 2026-07-06: skill_v4 (research-first) vs skill_final
+
+`skill_v4.md` = skill_final + (1) mandatory Reference Research phase (2–4 web searches for
+masters/masterworks + one pro motion technique, extracted as concrete-value anchors in a new
+REQUIRED ritual slot, must ship in CSS; "offline — none" fallback keeps it benchmark-safe);
+(2) Korean line-break hygiene (keep-all / overflow-wrap / text-wrap) as audit hard check #4;
+(3) HSL palette discipline (one accent hue, von Restorff scarcity, no pure #000/#fff);
+(4) Craft Details section (distilled from jakubkrehel/make-interfaces-feel-better).
+Baseline run `final10` generated fresh — skill_final never had a full 10-brief run (only
+3-brief luxury probes). Generators: Fable 5, one isolated agent per brief, v4 generators
+had WebSearch (that is the treatment). Judges: 12 blind (10 pairs, A/B randomized per brief
++ 2 set-level, X/Y randomized), unblind key sealed until all verdicts returned.
+
+## Run-level aggregates
+
+| run | editorial | serif head | dark bg | mean tells | uniq display fonts | mean pairwise dist |
+|---|---|---|---|---|---|---|
+| final10 | 1/10 (dental) | 2 | 2 | 0.3 | 10 | 0.779 |
+| v4 | **0/10** | 1 | 5 | **0.0** | 10 | 0.734 |
+
+dental — the deepest editorial attractor (Song Myung ledger on #f2f4ef in final10) — holds
+at zero under v4 for the first time on a style-silent brief (dark-green Aicher signage).
+
+## Blind judgments
+
+- Pair judges: **v4 ships 6/10** (quantdesk, chronolens, gitgrep, somnia, cargoflow,
+  datasquare; final10 takes dental, phonicspop, neoncrypt, stillpoint).
+  Means v4 vs final10 — craft 8.0:7.6, hierarchy 8.2:7.5, brief_fit 8.2:8.1,
+  distinct 7.9:8.5, ai_look 3.0:2.8. Non-regression gate (craft/hierarchy/brief-fit must
+  not regress) passes with all three up.
+- Set judges split 1–1. Pro-v4: baseline repeats blueprint grammar on 2/10 tiles
+  (chronolens FIG-plates + quantdesk drafting sheet), claymorphic somnia "closest to
+  mass-produced AI mood". Pro-baseline: v4 converges on "dark technical-document mood"
+  (matches dark_bg 2→5 and the pairwise-dist dip 0.779→0.734).
+- Research anchors verifiably shape output and win judgments: v4 pages implement
+  named-master techniques with concrete values (Aicher signage dental, Atkins-cyanotype
+  somnia, Solari split-flap cargoflow, Bloomberg/Tufte quantdesk, Rand/Blair/UPA
+  phonicspop), and pro-v4 ship reasons repeatedly credit exactly that domain fluency
+  ("실제 퀀트 터미널의 문법", diegetic game-menu press page, manifest board an ops manager
+  can parse).
+- v4's four losses are craft-defect or conversion-shaped, not concept-shaped:
+  stillpoint = broken LATIN display wrap ("STILLPOIN/T" — the kr guard covers Korean only),
+  chronolens = no above-fold download CTA, gitgrep = hard-left column wasting half the
+  viewport, dental = judge preferred final10's editorial-adjacent ledger (scored it
+  distinct 9 / ai_look 2 — the deterministic editorial flag and judge taste can disagree
+  on a well-executed page).
+
+## Verdict
+
+- **v4 KEPT** (deployed as `skills/frontend-design/SKILL.md`). First variant to beat the
+  incumbent in blind pair review since the fork (v2 lost 2:8, v3 rejected pre-judging).
+- Watch items for a future patch, each with measured evidence in this run: dark-bg
+  convergence (5/10), display-type wrapping for Latin (extend the wrap guard beyond
+  Korean), above-fold primary CTA on landing briefs.
+- Judge materials: `shots/judge_v4_20260706/` (contact sheets, unblind_key.json,
+  verdicts.json).

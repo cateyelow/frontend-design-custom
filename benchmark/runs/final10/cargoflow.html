@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CargoFlow — Freight-Forwarding Operations System</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil:opsz,wght@10..72,500;10..72,700;10..72,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --steel:#21282e;        /* base — gunmetal hull steel */
+    --steel-2:#2a333b;
+    --steel-3:#39424a;
+    --orange:#ff6a13;       /* safety orange */
+    --orange-ink:#331603;
+    --hull:#2b4756;         /* hull blue band */
+    --hull-2:#233a47;
+    --concrete:#d9dcd6;     /* concrete apron band */
+    --concrete-2:#c9cdc5;
+    --paper:#f2f0e9;        /* document sheet — artifact, not page bg */
+    --ink:#1c2126;
+    --chalk:#e9edef;        /* light text on steel */
+    --chalk-dim:#9aa7ae;
+    --ok:#5fae4e;
+    --warn:#e0a422;
+    --risk:#ff6a13;
+    --hold:#c8452c;
+    --stencil:"Big Shoulders Stencil","Big Shoulders Stencil Display","Barlow Condensed",sans-serif;
+    --body:"Barlow",sans-serif;
+    --mono:"IBM Plex Mono",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;border-radius:0!important}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--steel);
+    color:var(--chalk);
+    font-family:var(--body);
+    font-size:16px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--orange);color:var(--orange-ink)}
+
+  /* ------- shared industrial atoms ------- */
+  .hazard{
+    height:14px;
+    background:repeating-linear-gradient(-45deg,var(--orange) 0 16px,var(--ink) 16px 32px);
+  }
+  .hazard.animated{
+    background-size:45.25px 45.25px;
+    animation:march 1.6s linear infinite;
+  }
+  @keyframes march{to{background-position:45.25px 0}}
+  @media (prefers-reduced-motion:reduce){
+    .hazard.animated{animation:none}
+    *{animation-duration:.001s!important;transition-duration:.001s!important}
+  }
+
+  .band{position:relative}
+  .band-inner{padding:72px clamp(20px,6vw,96px) 84px clamp(64px,9vw,140px)}
+
+  /* rotated stencil edge marking on every band */
+  .edge-mark{
+    position:absolute;left:0;top:0;bottom:0;width:clamp(44px,5vw,64px);
+    border-right:2px solid currentColor;
+    display:flex;align-items:flex-start;justify-content:center;
+    padding-top:26px;
+    opacity:.85;
+  }
+  .edge-mark span{
+    writing-mode:vertical-rl;
+    font-family:var(--mono);
+    font-size:11px;letter-spacing:.35em;
+    white-space:nowrap;
+  }
+  /* container corner castings */
+  .casting{position:absolute;width:22px;height:22px;background:currentColor}
+  .casting::after{content:"";position:absolute;inset:6px;background:var(--cast-hole,#000);}
+  .casting.tl{top:14px;left:14px}.casting.tr{top:14px;right:14px}
+  .casting.bl{bottom:14px;left:14px}.casting.br{bottom:14px;right:14px}
+
+  .band-head{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;margin-bottom:38px}
+  .band-no{
+    font-family:var(--mono);font-size:13px;font-weight:600;letter-spacing:.12em;
+    padding:5px 10px;border:2px solid currentColor;
+  }
+  .band-title{
+    font-family:var(--stencil);font-weight:800;line-height:.9;
+    font-size:clamp(2.4rem,5.2vw,4.2rem);
+    text-transform:uppercase;
+  }
+  .band-sub{max-width:60ch;font-size:17px}
+
+  .btn{
+    display:inline-block;
+    font-family:var(--stencil);font-weight:700;text-transform:uppercase;
+    font-size:1.35rem;letter-spacing:.04em;
+    padding:16px 34px 18px;
+    background:var(--orange);color:var(--orange-ink);
+    border:3px solid var(--orange-ink);
+    box-shadow:6px 6px 0 var(--orange-ink); /* hard offset block, not soft shadow */
+    text-decoration:none;cursor:pointer;
+    transition:transform .08s ease,box-shadow .08s ease;
+  }
+  .btn:hover{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--orange-ink)}
+  .btn:active{transform:translate(6px,6px);box-shadow:0 0 0 var(--orange-ink)}
+
+  a.plainlink{color:inherit;font-family:var(--mono);font-size:13px;text-decoration:underline;text-underline-offset:4px}
+  a.plainlink:hover{background:var(--chalk);color:var(--steel);text-decoration:none}
+
+  /* ================= HEADER ================= */
+  header{
+    display:flex;align-items:stretch;flex-wrap:wrap;
+    border-bottom:3px solid var(--chalk);
+    background:var(--steel);
+  }
+  .brand{
+    display:flex;align-items:center;gap:14px;
+    padding:14px clamp(16px,3vw,32px);
+    border-right:3px solid var(--chalk);
+  }
+  .brand-box{
+    width:40px;height:40px;background:var(--orange);
+    display:grid;place-items:center;
+    font-family:var(--stencil);font-weight:800;font-size:24px;color:var(--orange-ink);
+    border:3px solid var(--orange-ink);
+  }
+  .brand-name{font-family:var(--stencil);font-weight:800;font-size:30px;letter-spacing:.02em;text-transform:uppercase;line-height:1}
+  .brand-code{font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--chalk-dim);display:block;margin-top:2px}
+  nav{display:flex;flex:1;min-width:280px}
+  nav a{
+    flex:1;display:grid;place-items:center;
+    font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.1em;
+    color:var(--chalk);text-decoration:none;
+    border-right:2px solid var(--steel-3);
+    padding:16px 8px;
+  }
+  nav a:hover{background:var(--chalk);color:var(--steel)}
+  .hdr-cta{
+    display:grid;place-items:center;
+    font-family:var(--stencil);font-weight:700;font-size:18px;text-transform:uppercase;
+    background:var(--orange);color:var(--orange-ink);text-decoration:none;
+    padding:0 clamp(18px,3vw,38px);border-left:3px solid var(--chalk);
+  }
+  .hdr-cta:hover{background:var(--chalk)}
+
+  /* ================= HERO ================= */
+  .hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(220px,.7fr);border-bottom:3px solid var(--ink)}
+  .hero-main{
+    padding:clamp(48px,7vw,96px) clamp(24px,5vw,72px) clamp(56px,7vw,96px) clamp(64px,9vw,140px);
+    position:relative;color:var(--chalk);
+  }
+  .hero-main .edge-mark{color:var(--steel-3)}
+  .waybill{
+    font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--chalk-dim);
+    display:flex;gap:24px;flex-wrap:wrap;margin-bottom:34px;
+  }
+  .waybill b{color:var(--chalk);font-weight:500}
+  h1{
+    font-family:var(--stencil);font-weight:800;text-transform:uppercase;
+    font-size:clamp(3.2rem,8.5vw,7.5rem);
+    line-height:.88;letter-spacing:.005em;
+    max-width:12ch;
+  }
+  h1 .h1-or{color:var(--orange)}
+  .hero-sub{margin:30px 0 40px;max-width:56ch;font-size:clamp(1.02rem,1.4vw,1.2rem);color:#cdd6da}
+  .hero-actions{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+  .hero-panel{
+    background:var(--orange);color:var(--orange-ink);
+    position:relative;--cast-hole:var(--orange);
+    display:flex;align-items:center;justify-content:center;
+    border-left:3px solid var(--ink);
+    min-height:340px;
+  }
+  .hero-panel .vert{
+    writing-mode:vertical-rl;
+    font-family:var(--stencil);font-weight:800;text-transform:uppercase;
+    font-size:clamp(2.2rem,4.6vw,4rem);line-height:.95;letter-spacing:.03em;
+    text-align:center;
+  }
+  .hero-panel .plate{
+    position:absolute;bottom:52px;left:50%;transform:translateX(-50%) rotate(-3deg);
+    font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+    border:2px solid var(--orange-ink);padding:6px 10px;white-space:nowrap;
+  }
+
+  /* ================= BAND 01 — BOARD ================= */
+  #board{background:var(--hull);color:var(--chalk);border-bottom:3px solid var(--ink)}
+  #board .edge-mark{color:#4d6b7b}
+  .board-shell{background:var(--ink);border:3px solid #0d1114;box-shadow:10px 10px 0 #0d1114}
+  .board-tabs{display:flex;flex-wrap:wrap;border-bottom:3px solid var(--steel-3);background:var(--steel)}
+  .board-tabs button{
+    font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.08em;
+    background:none;border:none;border-right:2px solid var(--steel-3);
+    color:var(--chalk-dim);padding:13px 18px;cursor:pointer;
+  }
+  .board-tabs button[aria-selected="true"]{background:var(--orange);color:var(--orange-ink)}
+  .board-tabs button:hover:not([aria-selected="true"]){color:var(--chalk)}
+  .board-sync{margin-left:auto;display:flex;align-items:center;gap:8px;padding:0 16px;font-family:var(--mono);font-size:11px;color:var(--chalk-dim)}
+  .blink{width:8px;height:8px;background:var(--ok);animation:blink 1.4s steps(2,end) infinite}
+  @keyframes blink{50%{opacity:.15}}
+  .board-scroll{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;min-width:920px;font-family:var(--mono);font-size:12.5px}
+  thead th{
+    text-align:left;font-weight:600;letter-spacing:.08em;font-size:10.5px;
+    color:var(--chalk-dim);padding:12px 14px;border-bottom:2px solid var(--steel-3);
+    background:var(--steel);white-space:nowrap;
+  }
+  tbody td{padding:12px 14px;border-bottom:1px solid #2c353d;white-space:nowrap;color:#d5dde1}
+  tbody tr:hover td{background:var(--chalk);color:var(--steel)}
+  tbody tr:hover .chip{filter:none}
+  td .lane b{color:var(--orange)} tbody tr:hover .lane b{color:#a33f00}
+  .chip{
+    display:inline-block;padding:3px 8px;font-size:10.5px;font-weight:600;letter-spacing:.06em;
+    border:2px solid currentColor;
+  }
+  .chip.ok{color:var(--ok)} .chip.warn{color:var(--warn)}
+  .chip.risk{color:var(--risk)} .chip.hold{color:var(--hold)}
+  .pct{display:inline-block;width:72px;height:8px;background:#2c353d;vertical-align:middle;margin-right:8px}
+  .pct i{display:block;height:100%;background:var(--chalk-dim)}
+  tbody tr:hover .pct{background:#b9c1c6}
+  .board-foot{
+    display:flex;gap:22px;flex-wrap:wrap;padding:13px 16px;
+    font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--chalk-dim);
+    border-top:2px solid var(--steel-3);background:var(--steel);
+  }
+  .board-foot b{color:var(--chalk);font-weight:600}
+  .board-note{margin-top:26px;font-family:var(--mono);font-size:12px;color:#b8c8d1;max-width:78ch}
+
+  /* ================= BAND 02 — DOCS ================= */
+  #docs{background:var(--concrete);color:var(--ink);border-bottom:3px solid var(--ink)}
+  #docs .edge-mark{color:#8f958b}
+  #docs .band-sub{color:#3a4147}
+  .doc-row{
+    display:grid;grid-template-columns:repeat(3,minmax(240px,1fr));
+    gap:clamp(18px,3vw,42px);align-items:start;margin-top:8px;
+  }
+  .doc{
+    background:var(--paper);color:var(--ink);
+    border:2px solid var(--ink);
+    box-shadow:8px 8px 0 var(--ink);
+    padding:22px 22px 26px;position:relative;
+  }
+  .doc:nth-child(1){transform:rotate(-1.2deg)}
+  .doc:nth-child(2){transform:rotate(.8deg) translateY(14px)}
+  .doc:nth-child(3){transform:rotate(-.6deg) translateY(-6px)}
+  .doc-tag{
+    font-family:var(--stencil);font-weight:800;font-size:34px;line-height:1;text-transform:uppercase;
+    border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:14px;
+    display:flex;justify-content:space-between;align-items:flex-end;gap:8px;
+  }
+  .doc-tag small{font-family:var(--mono);font-size:10px;font-weight:400;letter-spacing:.1em}
+  .doc-fields{font-family:var(--mono);font-size:11.5px;line-height:2.05}
+  .doc-fields .fld{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dotted #9a968a}
+  .doc-fields .fld span:first-child{color:#6b6f66}
+  .doc-fields .auto{background:#ffe0cc}
+  .stamp{
+    position:absolute;right:14px;bottom:44px;transform:rotate(-8deg);
+    font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.14em;
+    border:3px double var(--hold);color:var(--hold);padding:6px 10px;
+    background:rgba(242,240,233,.85);
+  }
+  .doc-time{margin-top:16px;font-family:var(--mono);font-size:11px;color:#5a5f57}
+  .doc-strip{
+    margin-top:56px;border-top:2px solid var(--ink);padding-top:14px;
+    display:flex;gap:26px;flex-wrap:wrap;
+    font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:#3a4147;
+  }
+  .doc-strip b{color:var(--ink)}
+
+  /* ================= BAND 03 — QUOTE ================= */
+  #quote{background:var(--orange);color:var(--orange-ink);border-bottom:3px solid var(--ink)}
+  #quote .edge-mark{color:#a34608}
+  #quote .band-no{border-color:var(--orange-ink)}
+  #quote .band-sub{color:#4d2508;max-width:64ch}
+  form{
+    background:var(--steel);color:var(--chalk);
+    border:3px solid var(--ink);box-shadow:12px 12px 0 var(--ink);
+    padding:clamp(24px,4vw,48px);
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 28px;
+    max-width:960px;
+  }
+  .f-full{grid-column:1/-1}
+  label,.f-lbl{
+    display:block;font-family:var(--mono);font-size:12px;font-weight:600;
+    letter-spacing:.07em;text-transform:uppercase;color:var(--chalk-dim);margin-bottom:8px;
+  }
+  input,select,textarea{
+    width:100%;min-height:62px;
+    -webkit-appearance:none;appearance:none;
+    background:var(--steel-2);color:var(--chalk);
+    border:2px solid var(--steel-3);
+    font-family:var(--mono);font-size:16px;padding:14px 16px;
+  }
+  textarea{min-height:96px;resize:vertical}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--orange);background:#313b44}
+  input::placeholder,textarea::placeholder{color:#5f6d75}
+  .ctn-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .ctn-tiles input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;min-height:0;padding:0;border:none}
+  .ctn-tiles label{
+    margin:0;display:grid;place-items:center;min-height:62px;cursor:pointer;
+    border:2px solid var(--steel-3);color:var(--chalk);
+    font-family:var(--stencil);font-weight:700;font-size:20px;letter-spacing:.02em;
+  }
+  .ctn-tiles input:checked+label{background:var(--orange);color:var(--orange-ink);border-color:var(--orange)}
+  .ctn-tiles input:focus-visible+label{border-color:var(--chalk)}
+  .f-actions{grid-column:1/-1;display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:6px}
+  .f-note{font-family:var(--mono);font-size:11.5px;color:var(--chalk-dim);max-width:38ch}
+  #quote-result{
+    grid-column:1/-1;display:none;
+    border:3px double var(--ok);color:var(--ok);
+    font-family:var(--mono);font-size:13px;letter-spacing:.05em;
+    padding:16px 18px;transform:rotate(-.5deg);
+  }
+  #quote-result.show{display:block}
+
+  /* ================= BAND 04 — SECURITY ================= */
+  #security{background:var(--steel);color:var(--chalk)}
+  #security .edge-mark{color:var(--steel-3)}
+  .plates{display:flex;flex-wrap:wrap;gap:18px;margin-top:6px}
+  .plate-card{
+    background:var(--steel-3);border:2px solid #4b565f;
+    padding:20px 22px 18px;position:relative;flex:1 1 240px;max-width:340px;
+  }
+  .rivet{position:absolute;width:7px;height:7px;background:#141a1f}
+  .rivet.a{top:7px;left:7px}.rivet.b{top:7px;right:7px}
+  .rivet.c{bottom:7px;left:7px}.rivet.d{bottom:7px;right:7px}
+  .plate-code{font-family:var(--stencil);font-weight:800;font-size:26px;text-transform:uppercase;line-height:1;color:var(--chalk)}
+  .plate-kind{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--orange);margin:6px 0 10px}
+  .plate-desc{font-size:13.5px;color:#b9c3c9;line-height:1.5}
+  .sec-list{
+    margin-top:44px;border-top:2px solid var(--steel-3);padding-top:20px;
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 34px;
+    font-family:var(--mono);font-size:12.5px;color:var(--chalk-dim);
+  }
+  .sec-list li{list-style:none;padding-left:20px;position:relative}
+  .sec-list li::before{content:"■";position:absolute;left:0;color:var(--orange);font-size:10px;top:3px}
+
+  /* ================= FOOTER ================= */
+  footer{border-top:3px solid var(--ink);background:var(--ink);color:var(--chalk-dim)}
+  .foot-inner{
+    padding:34px clamp(20px,6vw,96px);display:flex;justify-content:space-between;
+    gap:28px;flex-wrap:wrap;font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;
+  }
+  .foot-inner a{color:var(--chalk-dim)}
+  .foot-inner a:hover{color:var(--orange)}
+  .foot-brand{font-family:var(--stencil);font-weight:800;font-size:22px;color:var(--chalk);text-transform:uppercase}
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width:900px){
+    .hero{grid-template-columns:1fr}
+    .hero-panel{min-height:150px;border-left:none;border-top:3px solid var(--ink)}
+    .hero-panel .vert{writing-mode:horizontal-tb;font-size:clamp(1.6rem,7vw,2.6rem);padding:34px 20px}
+    .hero-panel .plate{display:none}
+    .doc-row{grid-template-columns:1fr;max-width:520px}
+    .doc:nth-child(n){transform:none}
+    form{grid-template-columns:1fr}
+    .ctn-tiles{grid-template-columns:repeat(2,1fr)}
+    .band-inner{padding-left:clamp(56px,12vw,80px)}
+  }
+  @media (max-width:560px){
+    nav a{font-size:10px;padding:12px 4px}
+    .brand{border-right:none;width:100%;border-bottom:2px solid var(--steel-3)}
+    .hdr-cta{padding:12px 16px}
+  }
+</style>
+</head>
+<body>
+
+<div class="hazard" aria-hidden="true"></div>
+
+<header>
+  <div class="brand">
+    <div class="brand-box">C</div>
+    <div>
+      <div class="brand-name">CargoFlow</div>
+      <span class="brand-code">CGFU 221 041-9 · 22G1 · TMS REV 2026.07</span>
+    </div>
+  </div>
+  <nav aria-label="Sections">
+    <a href="#board">01 · BOARD</a>
+    <a href="#docs">02 · DOCS</a>
+    <a href="#quote">03 · QUOTE</a>
+    <a href="#security">04 · SECURITY</a>
+  </nav>
+  <a class="hdr-cta" href="#quote">Get a rate</a>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="hero-main">
+    <div class="edge-mark" aria-hidden="true"><span>CGF · PAGE 00 · MANIFEST</span></div>
+    <div class="waybill">
+      <span>DOC <b>MASTER MANIFEST</b></span>
+      <span>SHIPPER <b>MID-SIZE EXPORTERS</b></span>
+      <span>CARRIERS <b>140+ VIA EDI 315 / API</b></span>
+      <span>ISSUED <b>2026-07-05</b></span>
+    </div>
+    <h1>Stop chasing containers <span class="h1-or">by email.</span></h1>
+    <p class="hero-sub">CargoFlow is the operations system for freight forwarding: live milestones
+      from 140+ ocean and air carriers on one board, B/L, CO and commercial invoices drafted
+      automatically from the booking, and demurrage flags raised before the clock starts —
+      not after the invoice lands.</p>
+    <div class="hero-actions">
+      <a class="btn" href="#quote">Request a rate →</a>
+      <a class="plainlink" href="#board">or inspect the live board, BAND 01 ↓</a>
+    </div>
+  </div>
+  <div class="hero-panel">
+    <div class="casting tl"></div><div class="casting tr"></div>
+    <div class="casting bl"></div><div class="casting br"></div>
+    <div class="vert">Freight-<br>Forwarding<br>OS</div>
+    <div class="plate">MAX GROSS 30,480 KG · TARE 2,180 KG</div>
+  </div>
+</section>
+
+<div class="hazard animated" aria-hidden="true"></div>
+
+<!-- ================= BAND 01 — TRACKING BOARD ================= -->
+<section class="band" id="board">
+  <div class="edge-mark" aria-hidden="true"><span>CGF · BAND 01 · LIVE BOARD</span></div>
+  <div class="band-inner">
+    <div class="band-head">
+      <span class="band-no">BAND 01</span>
+      <h2 class="band-title">The shipment board</h2>
+    </div>
+    <p class="band-sub" style="margin-bottom:34px">Every box your team is responsible for, on one
+      screen — milestone, vessel, free-time clock. Rows go orange before detention does.</p>
+
+    <div class="board-shell">
+      <div class="board-tabs" role="tablist" aria-label="Board filters">
+        <button role="tab" aria-selected="true">ALL · 9</button>
+        <button role="tab" aria-selected="false">ON WATER · 5</button>
+        <button role="tab" aria-selected="false">AT ORIGIN · 2</button>
+        <button role="tab" aria-selected="false">CUSTOMS · 1</button>
+        <button role="tab" aria-selected="false">D&amp;D RISK · 1</button>
+        <div class="board-sync"><span class="blink" aria-hidden="true"></span>EDI 315 SYNC <span id="sync-ago">00:07</span> AGO</div>
+      </div>
+      <div class="board-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>CONTAINER</th><th>B/L NO.</th><th>LANE</th><th>VESSEL / VOY</th>
+              <th>MILESTONE</th><th>TRANSIT</th><th>ETA</th><th>FREE TIME</th><th>STATUS</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>MSKU 730 219-4</td><td>CGF26-08841</td><td class="lane">KRPUS <b>→</b> NLRTM</td><td>MAERSK EDIRNE / 428W</td><td>DISCHARGED — RTM T2</td><td><span class="pct"><i style="width:96%"></i></span>96%</td><td>JUL 06</td><td>D4 OF 5</td><td><span class="chip risk">D&amp;D RISK</span></td></tr>
+            <tr><td>HLCU 118 004-2</td><td>CGF26-08832</td><td class="lane">KRPUS <b>→</b> DEHAM</td><td>HMM GARNET / 0067E</td><td>ON WATER — SUEZ SB</td><td><span class="pct"><i style="width:62%"></i></span>62%</td><td>JUL 14</td><td>—</td><td><span class="chip ok">ON TIME</span></td></tr>
+            <tr><td>TCLU 449 861-0</td><td>CGF26-08829</td><td class="lane">VNSGN <b>→</b> USLGB</td><td>ONE HANNOVER / 077E</td><td>ON WATER — PACIFIC</td><td><span class="pct"><i style="width:48%"></i></span>48%</td><td>JUL 19</td><td>—</td><td><span class="chip warn">ETA +2D</span></td></tr>
+            <tr><td>CSNU 662 730-8</td><td>CGF26-08825</td><td class="lane">CNSHA <b>→</b> BRSSZ</td><td>COSCO FAITH / 112W</td><td>CUSTOMS HOLD — SSZ</td><td><span class="pct"><i style="width:88%"></i></span>88%</td><td>JUL 07</td><td>D2 OF 7</td><td><span class="chip hold">HOLD</span></td></tr>
+            <tr><td>OOLU 905 114-7</td><td>CGF26-08820</td><td class="lane">KRICN <b>→</b> USORD</td><td>KE 037 / AWB 180-4471</td><td>DEPARTED — ICN AIR</td><td><span class="pct"><i style="width:31%"></i></span>31%</td><td>JUL 06</td><td>—</td><td><span class="chip ok">ON TIME</span></td></tr>
+            <tr><td>TGHU 210 553-1</td><td>CGF26-08816</td><td class="lane">KRPUS <b>→</b> AEJEA</td><td>CMA CGM URAL / 214W</td><td>ON WATER — INDIAN OC.</td><td><span class="pct"><i style="width:71%"></i></span>71%</td><td>JUL 11</td><td>—</td><td><span class="chip ok">ON TIME</span></td></tr>
+            <tr><td>FCIU 884 902-3</td><td>CGF26-08812</td><td class="lane">THLCH <b>→</b> JPYOK</td><td>WAN HAI 613 / N082</td><td>GATE-IN — LCH CY</td><td><span class="pct"><i style="width:12%"></i></span>12%</td><td>JUL 16</td><td>—</td><td><span class="chip ok">ON TIME</span></td></tr>
+            <tr><td>BEAU 417 220-6</td><td>CGF26-08807</td><td class="lane">KRPUS <b>→</b> MXVER</td><td>MSC ALTAIR / 726A</td><td>LOADED — PUS BERTH 4</td><td><span class="pct"><i style="width:8%"></i></span>8%</td><td>AUG 02</td><td>—</td><td><span class="chip ok">ON TIME</span></td></tr>
+            <tr><td>SEGU 335 087-5</td><td>CGF26-08801</td><td class="lane">IDJKT <b>→</b> KRPUS</td><td>SITC SHIDAO / 2519N</td><td>ON WATER — S. CHINA SEA</td><td><span class="pct"><i style="width:55%"></i></span>55%</td><td>JUL 12</td><td>—</td><td><span class="chip warn">ROLL RISK</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="board-foot">
+        <span><b>9</b> ACTIVE UNITS</span><span><b>5</b> ON WATER</span>
+        <span><b>1</b> CUSTOMS HOLD</span><span><b>1</b> D&amp;D RISK — EST. EXPOSURE <b>USD 1,240</b></span>
+        <span style="margin-left:auto">SOURCES: EDI 315 · DCSA T&amp;T API · AIS</span>
+      </div>
+    </div>
+
+    <p class="board-note">// Free-time countdown runs per terminal tariff, not per carrier promise.
+      When a unit hits D-2 of demurrage or detention, the row flags, the assigned operator is paged,
+      and a pre-filled extension request is queued.</p>
+  </div>
+</section>
+
+<!-- ================= BAND 02 — DOCUMENT AUTOMATION ================= -->
+<section class="band" id="docs">
+  <div class="edge-mark" aria-hidden="true"><span>CGF · BAND 02 · DOC AUTOMATION</span></div>
+  <div class="band-inner">
+    <div class="band-head">
+      <span class="band-no">BAND 02</span>
+      <h2 class="band-title">Documents draft themselves</h2>
+    </div>
+    <p class="band-sub" style="margin-bottom:48px">The booking already contains the shipper, consignee,
+      HS codes and incoterms. CargoFlow re-keys nothing: bill of lading, certificate of origin and
+      commercial invoice are drafted from the same record, cross-checked field-by-field, and held
+      for one human signature. Highlighted fields below were filled by the system.</p>
+
+    <div class="doc-row">
+      <article class="doc">
+        <div class="doc-tag">B/L <small>DCSA eBL 3.0</small></div>
+        <div class="doc-fields">
+          <div class="fld"><span>SHIPPER</span><span class="auto">HANIL PRECISION CO., LTD</span></div>
+          <div class="fld"><span>CONSIGNEE</span><span class="auto">TO ORDER OF BANK</span></div>
+          <div class="fld"><span>PORT OF LOADING</span><span class="auto">BUSAN, KR</span></div>
+          <div class="fld"><span>PORT OF DISCHARGE</span><span class="auto">ROTTERDAM, NL</span></div>
+          <div class="fld"><span>NO. OF PKGS</span><span class="auto">1,184 CTNS</span></div>
+          <div class="fld"><span>FREIGHT</span><span>AS ARRANGED</span></div>
+        </div>
+        <div class="stamp">AUTO-DRAFTED · 14 S</div>
+        <div class="doc-time">DRAFT → ISSUE: 14 SECONDS · 0 FIELDS RE-KEYED</div>
+      </article>
+
+      <article class="doc">
+        <div class="doc-tag">C/O <small>KCCI FORM A·K</small></div>
+        <div class="doc-fields">
+          <div class="fld"><span>EXPORTER</span><span class="auto">HANIL PRECISION CO., LTD</span></div>
+          <div class="fld"><span>ORIGIN CRITERION</span><span class="auto">WO — KOREA</span></div>
+          <div class="fld"><span>HS CODE</span><span class="auto">8482.10-1010</span></div>
+          <div class="fld"><span>FTA SCHEME</span><span class="auto">KR–EU FTA</span></div>
+          <div class="fld"><span>INVOICE REF</span><span class="auto">HP-INV-26-0774</span></div>
+          <div class="fld"><span>CHAMBER E-SEAL</span><span>PENDING SIGN</span></div>
+        </div>
+        <div class="stamp">FTA CHECK · PASS</div>
+        <div class="doc-time">ORIGIN RULES VALIDATED AGAINST KR–EU ANNEX II</div>
+      </article>
+
+      <article class="doc">
+        <div class="doc-tag">INVOICE <small>UN/EDIFACT INVOIC</small></div>
+        <div class="doc-fields">
+          <div class="fld"><span>TERMS</span><span class="auto">CIF ROTTERDAM · INCOTERMS 2020</span></div>
+          <div class="fld"><span>CURRENCY</span><span class="auto">EUR</span></div>
+          <div class="fld"><span>LINE ITEMS</span><span class="auto">38 (FROM PACKING LIST)</span></div>
+          <div class="fld"><span>AMOUNT</span><span class="auto">€ 412,930.00</span></div>
+          <div class="fld"><span>L/C REF</span><span class="auto">LC-2606-KEB-8841</span></div>
+          <div class="fld"><span>UCP 600 CHECK</span><span>21/21 CLAUSES OK</span></div>
+        </div>
+        <div class="stamp">L/C MATCHED</div>
+        <div class="doc-time">DISCREPANCY SCAN: 0 OF 21 UCP 600 CLAUSES FLAGGED</div>
+      </article>
+    </div>
+
+    <div class="doc-strip">
+      <span>INTAKE <b>EDI 315 / 301 · CARRIER API · OCR</b></span>
+      <span>OUTPUT <b>DCSA eBL · KCCI e-C/O · PDF/A</b></span>
+      <span>MEASURED <b>3.1 H → 14 S MEDIAN DRAFT TIME</b></span>
+      <span>AMENDMENTS <b>VERSIONED, NEVER OVERWRITTEN</b></span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BAND 03 — QUOTE FORM ================= -->
+<section class="band" id="quote">
+  <div class="edge-mark" aria-hidden="true"><span>CGF · BAND 03 · RATE REQUEST</span></div>
+  <div class="band-inner">
+    <div class="band-head">
+      <span class="band-no">BAND 03</span>
+      <h2 class="band-title">Request a rate</h2>
+    </div>
+    <p class="band-sub" style="margin-bottom:44px">File it like a booking. An operator who has
+      actually shipped your lane replies within one business day with a rate sheet, free-time terms,
+      and the cut-off calendar — no drip campaign, no "success manager".</p>
+
+    <form id="rate-form" novalidate>
+      <div>
+        <label for="q-origin">Origin port / airport</label>
+        <input id="q-origin" name="origin" placeholder="KRPUS — Busan" required>
+      </div>
+      <div>
+        <label for="q-dest">Destination</label>
+        <input id="q-dest" name="dest" placeholder="NLRTM — Rotterdam" required>
+      </div>
+      <div>
+        <label for="q-incoterms">Incoterms 2020</label>
+        <select id="q-incoterms" name="incoterms">
+          <option>FOB</option><option>CIF</option><option>CFR</option>
+          <option>EXW</option><option>DAP</option><option>DDP</option>
+        </select>
+      </div>
+      <div>
+        <label for="q-ready">Cargo ready date</label>
+        <input id="q-ready" name="ready" type="date" required>
+      </div>
+      <fieldset class="f-full" style="border:none">
+        <span class="f-lbl" id="ctn-lbl">Equipment</span>
+        <div class="ctn-tiles" role="radiogroup" aria-labelledby="ctn-lbl">
+          <input type="radio" id="ct-20" name="ctn" value="20GP" checked><label for="ct-20">20 GP</label>
+          <input type="radio" id="ct-40" name="ctn" value="40GP"><label for="ct-40">40 GP</label>
+          <input type="radio" id="ct-4h" name="ctn" value="40HC"><label for="ct-4h">40 HC</label>
+          <input type="radio" id="ct-lc" name="ctn" value="LCL"><label for="ct-lc">LCL / AIR</label>
+        </div>
+      </fieldset>
+      <div class="f-full">
+        <label for="q-commodity">Commodity &amp; HS code (if known)</label>
+        <textarea id="q-commodity" name="commodity" placeholder="e.g. tapered roller bearings — HS 8482.20, 18 t, non-hazardous"></textarea>
+      </div>
+      <div>
+        <label for="q-company">Company</label>
+        <input id="q-company" name="company" placeholder="Hanil Precision Co., Ltd" required>
+      </div>
+      <div>
+        <label for="q-email">Work e-mail</label>
+        <input id="q-email" name="email" type="email" placeholder="ops@yourcompany.com" required>
+      </div>
+      <div class="f-actions">
+        <button class="btn" type="submit">File rate request</button>
+        <p class="f-note">Filed requests get a reference number immediately and a human answer within 1 business day.</p>
+      </div>
+      <output id="quote-result" role="status"></output>
+    </form>
+  </div>
+</section>
+
+<div class="hazard" aria-hidden="true"></div>
+
+<!-- ================= BAND 04 — SECURITY ================= -->
+<section class="band" id="security">
+  <div class="edge-mark" aria-hidden="true"><span>CGF · BAND 04 · SECURITY PLATES</span></div>
+  <div class="band-inner">
+    <div class="band-head">
+      <span class="band-no">BAND 04</span>
+      <h2 class="band-title">Certified, plated, audited</h2>
+    </div>
+    <p class="band-sub" style="margin-bottom:40px;color:#c3ccd1">Your B/L data is a bank document.
+      CargoFlow is audited like one — supply-chain security certifications on the physical side,
+      information-security certifications on the software side.</p>
+
+    <div class="plates">
+      <div class="plate-card">
+        <span class="rivet a"></span><span class="rivet b"></span><span class="rivet c"></span><span class="rivet d"></span>
+        <div class="plate-code">ISO/IEC 27001:2022</div>
+        <div class="plate-kind">ISMS · CERT NO. KR-27001-4482</div>
+        <p class="plate-desc">Information-security management audited annually; statement of applicability covers all 93 controls.</p>
+      </div>
+      <div class="plate-card">
+        <span class="rivet a"></span><span class="rivet b"></span><span class="rivet c"></span><span class="rivet d"></span>
+        <div class="plate-code">SOC 2 · TYPE II</div>
+        <div class="plate-kind">12-MONTH OBSERVATION PERIOD</div>
+        <p class="plate-desc">Security, availability and confidentiality criteria; report available under NDA to customers and their banks.</p>
+      </div>
+      <div class="plate-card">
+        <span class="rivet a"></span><span class="rivet b"></span><span class="rivet c"></span><span class="rivet d"></span>
+        <div class="plate-code">ISO 28000</div>
+        <div class="plate-kind">SUPPLY-CHAIN SECURITY MGMT</div>
+        <p class="plate-desc">Security management for the supply chain itself — chain-of-custody events are logged and tamper-evident.</p>
+      </div>
+      <div class="plate-card">
+        <span class="rivet a"></span><span class="rivet b"></span><span class="rivet c"></span><span class="rivet d"></span>
+        <div class="plate-code">C-TPAT / AEO</div>
+        <div class="plate-kind">PARTNER-READY DATA TRAILS</div>
+        <p class="plate-desc">Export screening and document trails formatted for C-TPAT and AEO-F validations, per shipment, on demand.</p>
+      </div>
+    </div>
+
+    <ul class="sec-list">
+      <li>AES-256 AT REST · TLS 1.3 IN TRANSIT</li>
+      <li>SSO / SAML 2.0 + SCIM PROVISIONING</li>
+      <li>PER-SHIPMENT AUDIT LOG, EXPORTABLE CSV</li>
+      <li>DATA RESIDENCY: SEOUL · FRANKFURT · VIRGINIA</li>
+      <li>RTO 4 H / RPO 15 MIN, TESTED QUARTERLY</li>
+      <li>DENIED-PARTY SCREENING ON EVERY CONSIGNEE</li>
+    </ul>
+  </div>
+</section>
+
+<footer>
+  <div class="hazard" aria-hidden="true"></div>
+  <div class="foot-inner">
+    <div>
+      <div class="foot-brand">CargoFlow</div>
+      CGFU 221 041-9 · FREIGHT-FORWARDING OS<br>
+      BUSAN · SINGAPORE · ROTTERDAM
+    </div>
+    <div>
+      <a href="#board">BAND 01 — BOARD</a><br>
+      <a href="#docs">BAND 02 — DOCS</a><br>
+      <a href="#quote">BAND 03 — QUOTE</a><br>
+      <a href="#security">BAND 04 — SECURITY</a>
+    </div>
+    <div>
+      STATUS PAGE · API DOCS · TARIFF LIBRARY<br>
+      KCS BONDED OPERATOR NO. 020-82-44170<br>
+      © 2026 CARGOFLOW CO., LTD — NO PART OF THIS MANIFEST MAY BE RE-KEYED BY HAND
+    </div>
+  </div>
+</footer>
+
+<script>
+  // EDI sync counter — ticks up, resets on a fake sync pulse
+  (function(){
+    var el=document.getElementById('sync-ago'),s=7;
+    setInterval(function(){
+      s++; if(s>47){s=2}
+      var m=String(Math.floor(s/60)).padStart(2,'0'),ss=String(s%60).padStart(2,'0');
+      el.textContent=m+':'+ss;
+    },1000);
+  })();
+
+  // Board tabs — visual filter demo (selected state only; full board always shown for "ALL")
+  (function(){
+    var tabs=document.querySelectorAll('.board-tabs [role=tab]');
+    tabs.forEach(function(t){
+      t.addEventListener('click',function(){
+        tabs.forEach(function(x){x.setAttribute('aria-selected','false')});
+        t.setAttribute('aria-selected','true');
+        var key=t.textContent.split('·')[0].trim();
+        var map={'ALL':null,'ON WATER':'ON WATER','AT ORIGIN':/GATE-IN|LOADED/,'CUSTOMS':'CUSTOMS','D&D RISK':'D&D'};
+        var rows=document.querySelectorAll('#board tbody tr');
+        rows.forEach(function(r){
+          var f=map[key];
+          if(!f){r.style.display=''}
+          else if(f instanceof RegExp){r.style.display=f.test(r.textContent)?'':'none'}
+          else{r.style.display=r.textContent.indexOf(f)>-1?'':'none'}
+        });
+      });
+    });
+  })();
+
+  // Rate request — stamp a reference number, no fake network call
+  document.getElementById('rate-form').addEventListener('submit',function(e){
+    e.preventDefault();
+    var f=e.target;
+    if(!f.origin.value||!f.dest.value||!f.email.value||!f.company.value){
+      var out0=document.getElementById('quote-result');
+      out0.className='show';out0.style.borderColor='#e0a422';out0.style.color='#e0a422';
+      out0.textContent='INCOMPLETE MANIFEST — ORIGIN, DESTINATION, COMPANY AND E-MAIL ARE REQUIRED FIELDS.';
+      return;
+    }
+    var ref='CGF-Q-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+String(Math.floor(1000+Math.random()*9000));
+    var ctn=f.querySelector('[name=ctn]:checked').value;
+    var out=document.getElementById('quote-result');
+    out.className='show';out.style.borderColor='';out.style.color='';
+    out.textContent='FILED · REF '+ref+' · '+f.origin.value.toUpperCase()+' → '+f.dest.value.toUpperCase()
+      +' · '+ctn+' · '+f.incoterms.value+' — RATE SHEET TO '+f.email.value.toUpperCase()+' WITHIN 1 BUSINESS DAY.';
+    out.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+</script>
+</body>
+</html>

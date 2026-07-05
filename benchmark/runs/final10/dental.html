@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>미학치과 | 강남역 임플란트 비용 상담</title>
+<meta name="description" content="강남역 10번 출구 도보 3분, 임플란트 중점진료 미학치과. 대표원장 직접 진료, 시술 전 서면 견적 안내. 비용 상담 신청.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   미학치과 — 진료기록부(클리니컬 차트) 원장 스타일
+   base #F2F4EF · ruling #2B4C9B · ink #22252B · stamp #C03A2B
+   ============================================================ */
+:root{
+  --paper:#F2F4EF;
+  --paper2:#E9ECE3;
+  --paper3:#DEE3D6;
+  --blue:#2B4C9B;
+  --blue-deep:#1E3568;
+  --grid:#AEBCD9;
+  --grid-soft:#C9D2E6;
+  --ink:#22252B;
+  --ink-soft:#4A4F58;
+  --red:#C03A2B;
+  --red-deep:#9C2C20;
+  --mono:'IBM Plex Mono','IBM Plex Sans KR',monospace;
+  --disp:'Song Myung','IBM Plex Sans KR',serif;
+  --body:'IBM Plex Sans KR',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--body);
+  font-size:1.125rem;
+  line-height:1.75;
+  color:var(--ink);
+  background-color:#F2F4EF;
+  background-image:repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    rgba(43,76,155,0.05) 31px,
+    rgba(43,76,155,0.05) 32px
+  );
+  -webkit-font-smoothing:antialiased;
+}
+/* 차트지 붉은 여백선 (이중선) */
+body::before{
+  content:"";
+  position:fixed;
+  top:0;bottom:0;
+  left:76px;
+  width:6px;
+  border-left:2px solid rgba(192,58,43,0.5);
+  border-right:1px solid rgba(192,58,43,0.32);
+  pointer-events:none;
+  z-index:4;
+}
+::selection{background:var(--blue);color:var(--paper);}
+img,svg{max-width:100%;height:auto;display:block;}
+a{color:var(--blue);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;}
+a:hover{text-decoration-style:solid;}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px;}
+.skip{
+  position:absolute;left:-9999px;top:0;
+  background:var(--blue-deep);color:#fff;padding:10px 18px;z-index:99;
+}
+.skip:focus{left:110px;}
+
+.topband{height:10px;background:var(--blue-deep);}
+.doc{
+  margin:0 40px 0 118px;
+  max-width:1120px;
+}
+.mono{font-family:var(--mono);}
+
+/* ---------- 문서 헤더 ---------- */
+.doc-meta{
+  display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;
+  border-bottom:1.5px solid var(--blue);
+  padding:14px 0 12px;
+  font-family:var(--mono);
+  font-size:0.82rem;
+  color:var(--blue);
+  letter-spacing:0.02em;
+}
+.plate{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:32px;
+  align-items:end;
+  padding:52px 0 40px;
+  border-bottom:3px double var(--blue);
+}
+.plate h1{
+  font-family:var(--disp);
+  font-weight:400;
+  font-size:clamp(2.9rem,6.5vw,4.4rem);
+  line-height:1.08;
+  letter-spacing:0.04em;
+  color:var(--ink);
+  display:flex;align-items:flex-start;gap:18px;
+}
+.seal{
+  flex:none;
+  width:0.9em;height:0.9em;
+  margin-top:0.12em;
+  border:3px solid var(--red);
+  color:var(--red);
+  font-family:var(--disp);
+  font-size:0.5em;
+  line-height:1;
+  display:flex;align-items:center;justify-content:center;
+  transform:rotate(5deg);
+  opacity:0.9;
+}
+.plate .tagline{
+  margin-top:18px;
+  font-size:1.15rem;
+  font-weight:500;
+}
+.plate .tagline strong{color:var(--blue-deep);}
+.plate .addr{
+  margin-top:6px;
+  color:var(--ink-soft);
+  font-size:1rem;
+}
+.plate .addr b{color:var(--red-deep);font-weight:700;}
+.phonebox{
+  border:2px solid var(--blue);
+  padding:20px 26px;
+  background:var(--paper2);
+  min-width:280px;
+}
+.phonebox .lbl{
+  font-family:var(--mono);
+  font-size:0.78rem;
+  color:var(--blue);
+  border-bottom:1px dashed var(--grid);
+  padding-bottom:6px;margin-bottom:10px;
+}
+.phonebox a.tel{
+  font-family:var(--mono);
+  font-size:1.85rem;
+  font-weight:600;
+  color:var(--ink);
+  text-decoration:none;
+  letter-spacing:0.01em;
+  display:block;
+}
+.phonebox a.tel:hover{color:var(--blue-deep);}
+.phonebox .hours{
+  margin-top:8px;
+  font-size:0.9rem;
+  color:var(--ink-soft);
+}
+
+/* ---------- 목차 ---------- */
+.toc{padding:34px 0 44px;}
+.toc-cap{
+  font-family:var(--mono);
+  font-size:0.82rem;
+  color:var(--blue);
+  margin-bottom:14px;
+}
+.toc ol{list-style:none;}
+.toc li + li{margin-top:2px;}
+.toc a{
+  display:flex;align-items:baseline;gap:16px;
+  padding:12px 10px;
+  color:var(--ink);
+  text-decoration:none;
+  border-bottom:1px solid var(--grid-soft);
+}
+.toc a:hover{background:var(--paper2);}
+.toc .no{
+  font-family:var(--mono);
+  font-size:0.85rem;
+  font-weight:600;
+  color:var(--paper);
+  background:var(--blue);
+  padding:2px 9px;
+  flex:none;
+}
+.toc .t{font-weight:700;font-size:1.1rem;flex:none;}
+.toc .leader{
+  flex:1;
+  border-bottom:2px dotted var(--grid);
+  transform:translateY(-5px);
+  min-width:30px;
+}
+.toc .ref{
+  font-family:var(--mono);
+  font-size:0.82rem;
+  color:var(--ink-soft);
+  flex:none;
+}
+
+/* ---------- 섹션 공통 ---------- */
+section{padding:0 0 72px;scroll-margin-top:24px;}
+.sec-head{
+  display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;
+  border-top:3px double var(--blue);
+  padding:26px 0 30px;
+}
+.sec-no{
+  font-family:var(--mono);
+  font-size:1rem;
+  font-weight:600;
+  color:var(--paper);
+  background:var(--blue-deep);
+  padding:4px 13px;
+  flex:none;
+}
+.sec-head h2{
+  font-family:var(--disp);
+  font-weight:400;
+  font-size:clamp(1.7rem,3.4vw,2.15rem);
+  letter-spacing:0.03em;
+}
+.sec-note{
+  margin-left:auto;
+  font-family:var(--mono);
+  font-size:0.8rem;
+  color:var(--blue);
+}
+.lead{max-width:46em;}
+.lead b{color:var(--blue-deep);}
+
+/* ---------- 표 공통 ---------- */
+.dr-grid > *,.consult-grid > *,.visit-grid > *,.protocol .pmain,.protocol .fig{min-width:0;}
+.tblwrap{overflow-x:auto;border:1.5px solid var(--blue);}
+table.tbl{
+  width:100%;
+  border-collapse:collapse;
+  font-size:1rem;
+  min-width:520px;
+}
+.tbl caption{
+  caption-side:top;
+  text-align:left;
+  font-family:var(--mono);
+  font-size:0.8rem;
+  color:var(--blue);
+  padding:0 0 8px;
+}
+.tbl th,.tbl td{
+  border:1px solid var(--grid);
+  padding:11px 14px;
+  text-align:left;
+  vertical-align:top;
+}
+.tbl thead th{
+  background:var(--paper2);
+  font-weight:700;
+  color:var(--blue-deep);
+  border-bottom:2px solid var(--blue);
+}
+.tbl tbody th{background:var(--paper2);font-weight:700;white-space:nowrap;}
+.tbl .num{font-family:var(--mono);font-size:0.95rem;}
+.capline{
+  font-family:var(--mono);
+  font-size:0.8rem;
+  color:var(--blue);
+  margin:8px 0 10px;
+}
+
+/* ---------- 01 대표원장 ---------- */
+.dr-grid{
+  display:grid;
+  grid-template-columns:300px 1fr;
+  gap:48px;
+  align-items:start;
+}
+.idphoto{
+  border:1.5px solid var(--blue);
+  background:var(--paper2);
+  position:relative;
+  padding:14px;
+}
+.idphoto .tab{
+  position:absolute;width:26px;height:26px;background:var(--paper3);
+  border:1px solid var(--grid);
+}
+.idphoto .tab.tl{top:-8px;left:-8px;transform:rotate(45deg);}
+.idphoto .tab.tr{top:-8px;right:-8px;transform:rotate(-45deg);}
+.idphoto .tab.bl{bottom:-8px;left:-8px;transform:rotate(-45deg);}
+.idphoto .tab.br{bottom:-8px;right:-8px;transform:rotate(45deg);}
+.idphoto figure{margin:0;}
+.idphoto .frame{
+  border:1px solid var(--grid);
+  background:var(--paper);
+  aspect-ratio:3/4;
+  display:flex;align-items:flex-end;justify-content:center;
+  overflow:hidden;
+}
+.idphoto figcaption{
+  margin-top:12px;
+  text-align:center;
+  font-size:0.95rem;
+  line-height:1.5;
+}
+.idphoto figcaption b{display:block;font-size:1.12rem;}
+.idphoto figcaption span{font-family:var(--mono);font-size:0.78rem;color:var(--blue);}
+.dr-body h3{
+  font-family:var(--disp);
+  font-weight:400;
+  font-size:1.35rem;
+  margin-bottom:12px;
+  letter-spacing:0.02em;
+}
+.dr-body h3 .mono{font-size:0.8rem;color:var(--blue);margin-right:10px;}
+.dr-body > p{max-width:44em;margin-bottom:28px;}
+.cred{margin-bottom:28px;}
+.cred table{width:100%;border-collapse:collapse;font-size:1rem;}
+.cred td{border-bottom:1px solid var(--grid-soft);padding:9px 4px;vertical-align:top;}
+.cred td.y{
+  font-family:var(--mono);font-size:0.9rem;color:var(--blue);
+  white-space:nowrap;width:110px;font-weight:500;
+}
+.quals{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px 28px;
+  list-style:none;margin-bottom:32px;font-size:1rem;
+}
+.quals li{display:flex;gap:10px;align-items:baseline;padding:4px 0;}
+.quals li::before{
+  content:"";flex:none;width:11px;height:11px;
+  border:1.5px solid var(--blue);
+  background:
+    linear-gradient(45deg,transparent 44%,var(--blue) 44%,var(--blue) 56%,transparent 56%),
+    linear-gradient(-45deg,transparent 44%,var(--blue) 44%,var(--blue) 56%,transparent 56%);
+  transform:translateY(1px);
+}
+.pledge{
+  border:1.5px solid var(--blue);
+  background:var(--paper2);
+  padding:28px 30px 22px;
+}
+.pledge h4{
+  font-family:var(--mono);
+  font-size:0.85rem;
+  color:var(--blue);
+  font-weight:600;
+  margin-bottom:14px;
+}
+.pledge ol{list-style:none;counter-reset:pl;}
+.pledge ol li{
+  counter-increment:pl;
+  display:flex;gap:14px;
+  padding:8px 0;
+  border-bottom:1px dashed var(--grid);
+  font-weight:500;
+}
+.pledge ol li::before{
+  content:counter(pl);
+  font-family:var(--mono);
+  flex:none;
+  width:26px;height:26px;
+  border:1.5px solid var(--blue);
+  color:var(--blue);
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.85rem;font-weight:600;
+  transform:translateY(3px);
+}
+.pledge .sign{
+  display:flex;align-items:center;justify-content:flex-end;gap:14px;
+  margin-top:18px;
+  font-size:0.95rem;color:var(--ink-soft);
+}
+.pledge .sign .hand{
+  font-family:'Nanum Pen Script',cursive;
+  font-size:2.1rem;
+  color:var(--ink);
+  line-height:1;
+}
+.pledge .sign .stamp-mini{
+  width:38px;height:38px;
+  border:2.5px solid var(--red);
+  color:var(--red);
+  font-family:var(--disp);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.05rem;
+  transform:rotate(-6deg);
+  opacity:0.88;
+}
+
+/* ---------- 02 시술 안내 ---------- */
+.protocol{
+  border:1.5px solid var(--blue);
+  margin-top:34px;
+  background:var(--paper);
+}
+.protocol > header{
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  background:var(--blue-deep);
+  color:var(--paper);
+  padding:13px 20px;
+}
+.protocol > header .code{
+  font-family:var(--mono);
+  font-size:0.8rem;
+  border:1px solid rgba(242,244,239,0.55);
+  padding:2px 9px;
+}
+.protocol > header h3{
+  font-family:var(--disp);
+  font-weight:400;
+  font-size:1.32rem;
+  letter-spacing:0.03em;
+}
+.protocol > header .fit{
+  margin-left:auto;
+  font-size:0.85rem;
+  opacity:0.85;
+}
+.protocol .pbody{
+  display:grid;
+  grid-template-columns:250px 1fr;
+  gap:0;
+}
+.protocol .fig{
+  border-right:1px solid var(--grid);
+  padding:22px 18px;
+  background:var(--paper2);
+}
+.protocol .fig figcaption{
+  font-family:var(--mono);
+  font-size:0.75rem;
+  color:var(--blue);
+  margin-top:10px;
+  line-height:1.5;
+}
+.protocol .pmain{padding:24px 26px 26px;}
+.protocol .pmain > p{margin-bottom:18px;max-width:42em;font-size:1.02rem;}
+.steps{width:100%;border-collapse:collapse;font-size:0.98rem;margin-bottom:18px;}
+.steps th,.steps td{border:1px solid var(--grid);padding:8px 12px;text-align:left;}
+.steps thead th{background:var(--paper2);font-weight:700;color:var(--blue-deep);font-size:0.9rem;}
+.steps td.st{font-family:var(--mono);font-size:0.85rem;color:var(--blue);white-space:nowrap;font-weight:600;}
+.steps td.du{font-family:var(--mono);font-size:0.88rem;white-space:nowrap;}
+.facts{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  border:1.5px solid var(--blue);
+}
+.facts div{
+  padding:10px 14px;
+  border-right:1px solid var(--grid);
+}
+.facts div:last-child{border-right:none;}
+.facts dt{
+  font-size:0.8rem;
+  color:var(--blue);
+  font-weight:700;
+}
+.facts dd{
+  font-family:var(--mono);
+  font-size:0.98rem;
+  font-weight:600;
+}
+.warranty{
+  margin-top:30px;
+  border:1.5px solid var(--blue);
+  border-left:8px solid var(--blue);
+  background:var(--paper2);
+  padding:18px 24px;
+  font-size:1rem;
+  max-width:100%;
+}
+.warranty b{color:var(--blue-deep);}
+
+/* ---------- 03 상담 신청 ---------- */
+.consult-grid{
+  display:grid;
+  grid-template-columns:1fr 1.25fr;
+  gap:48px;
+  align-items:start;
+}
+.howto{list-style:none;counter-reset:ht;margin-bottom:30px;}
+.howto li{
+  counter-increment:ht;
+  display:flex;gap:16px;
+  padding:16px 0;
+  border-bottom:1px solid var(--grid-soft);
+}
+.howto li::before{
+  content:"0" counter(ht);
+  font-family:var(--mono);
+  flex:none;
+  width:44px;height:44px;
+  background:var(--blue);
+  color:var(--paper);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:600;
+}
+.howto b{display:block;font-size:1.08rem;}
+.howto p{font-size:0.95rem;color:var(--ink-soft);line-height:1.6;}
+.cost-policy{
+  border:1.5px solid var(--red);
+  padding:24px 26px;
+  background:var(--paper);
+}
+.cost-policy h4{
+  font-family:var(--mono);
+  font-size:0.85rem;
+  color:var(--red-deep);
+  margin-bottom:12px;
+}
+.cost-policy ul{list-style:none;font-size:1rem;}
+.cost-policy li{
+  padding:7px 0 7px 20px;
+  position:relative;
+  border-bottom:1px dashed var(--grid-soft);
+}
+.cost-policy li::before{
+  content:"—";
+  position:absolute;left:0;
+  color:var(--red);
+  font-family:var(--mono);
+}
+.formsheet{
+  border:2px solid var(--blue);
+  background:var(--paper);
+}
+.formsheet > header{
+  background:var(--paper2);
+  border-bottom:1.5px solid var(--blue);
+  padding:16px 24px;
+  display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;
+}
+.formsheet > header h3{
+  font-family:var(--disp);
+  font-weight:400;
+  font-size:1.3rem;
+}
+.formsheet > header .fno{
+  font-family:var(--mono);font-size:0.75rem;color:var(--blue);
+}
+.formsheet form{padding:26px 24px 30px;}
+.field{margin-bottom:22px;}
+.field label,.field .glabel{
+  display:block;
+  font-weight:700;
+  font-size:1rem;
+  margin-bottom:8px;
+}
+.req{
+  font-family:var(--mono);
+  font-size:0.75rem;
+  color:var(--red);
+  font-weight:600;
+  margin-left:6px;
+}
+.opt{
+  font-family:var(--mono);
+  font-size:0.75rem;
+  color:var(--ink-soft);
+  margin-left:6px;
+}
+input[type="text"],input[type="tel"],select,textarea{
+  width:100%;
+  border:1.5px solid var(--blue);
+  border-radius:0;
+  background:var(--paper);
+  font-family:var(--body);
+  font-size:1.12rem;
+  color:var(--ink);
+  padding:0 16px;
+  height:62px;
+}
+textarea{height:auto;min-height:110px;padding:14px 16px;line-height:1.6;resize:vertical;}
+select{
+  appearance:none;
+  background-image:linear-gradient(45deg,transparent 49%,var(--blue) 49%),linear-gradient(135deg,var(--blue) 51%,transparent 51%);
+  background-position:calc(100% - 24px) 50%,calc(100% - 17px) 50%;
+  background-size:7px 7px;
+  background-repeat:no-repeat;
+}
+input:focus,select:focus,textarea:focus{
+  outline:3px solid var(--red);
+  outline-offset:1px;
+}
+input[aria-invalid="true"],select[aria-invalid="true"]{
+  border-color:var(--red);
+  background:#F7EEEC;
+}
+.err{
+  display:none;
+  font-size:0.88rem;
+  color:var(--red-deep);
+  font-weight:500;
+  margin-top:6px;
+}
+.err.show{display:block;}
+.radios{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.radios label{
+  border:1.5px solid var(--blue);
+  padding:14px 8px;
+  text-align:center;
+  font-size:0.98rem;
+  font-weight:500;
+  cursor:pointer;
+  display:block;
+  margin:0;
+}
+.radios input{position:absolute;opacity:0;width:1px;height:1px;}
+.radios input:checked + span{color:var(--paper);}
+.radios label:has(input:checked){background:var(--blue);color:var(--paper);}
+.radios label:has(input:focus-visible){outline:3px solid var(--red);outline-offset:2px;}
+.consent{
+  border:1px solid var(--grid);
+  background:var(--paper2);
+  padding:16px 18px;
+  margin-bottom:24px;
+}
+.consent .row{display:flex;gap:12px;align-items:flex-start;}
+.consent input[type="checkbox"]{
+  width:24px;height:24px;flex:none;
+  accent-color:var(--blue);
+  margin-top:4px;
+}
+.consent label{font-weight:500;font-size:0.98rem;margin:0;display:inline;}
+.consent details{margin-top:10px;font-size:0.88rem;color:var(--ink-soft);}
+.consent summary{
+  cursor:pointer;
+  font-family:var(--mono);
+  font-size:0.78rem;
+  color:var(--blue);
+}
+.consent details table{
+  width:100%;border-collapse:collapse;margin-top:8px;font-size:0.85rem;
+}
+.consent details td,.consent details th{
+  border:1px solid var(--grid);padding:6px 10px;text-align:left;
+}
+.consent details th{background:var(--paper);white-space:nowrap;}
+.submitbtn{
+  width:100%;
+  height:68px;
+  border:none;
+  border-radius:0;
+  background:var(--blue-deep);
+  color:var(--paper);
+  font-family:var(--body);
+  font-size:1.22rem;
+  font-weight:700;
+  letter-spacing:0.04em;
+  cursor:pointer;
+  border-bottom:5px solid #142347;
+}
+.submitbtn:hover{background:var(--blue);}
+.submitbtn:active{transform:translateY(2px);border-bottom-width:3px;}
+.form-note{
+  margin-top:14px;
+  font-size:0.88rem;
+  color:var(--ink-soft);
+  text-align:center;
+}
+/* 접수증 */
+.receipt{display:none;padding:34px 28px 38px;position:relative;}
+.receipt.show{display:block;}
+.receipt h4{
+  font-family:var(--disp);
+  font-weight:400;
+  font-size:1.5rem;
+  margin-bottom:6px;
+}
+.receipt .sub{color:var(--ink-soft);font-size:0.98rem;margin-bottom:22px;}
+.receipt table{width:100%;border-collapse:collapse;font-size:1rem;margin-bottom:20px;}
+.receipt td,.receipt th{border:1px solid var(--grid);padding:10px 14px;text-align:left;}
+.receipt th{background:var(--paper2);width:130px;font-weight:700;}
+.receipt td{font-family:var(--mono);font-size:0.95rem;}
+.receipt .fine{font-size:0.88rem;color:var(--ink-soft);}
+.bigstamp{
+  position:absolute;
+  top:22px;right:26px;
+  width:104px;height:104px;
+  border:4px solid var(--red);
+  border-radius:50%;
+  color:var(--red);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:var(--disp);
+  transform:rotate(-11deg);
+  opacity:0.9;
+}
+.bigstamp .b1{font-size:1.35rem;letter-spacing:0.15em;}
+.bigstamp .b2{font-family:var(--mono);font-size:0.62rem;margin-top:2px;letter-spacing:0.05em;}
+.receipt.show .bigstamp{animation:stampin 0.45s cubic-bezier(0.2,1.6,0.4,1) both;}
+@keyframes stampin{
+  0%{transform:rotate(-11deg) scale(1.9);opacity:0;}
+  62%{transform:rotate(-11deg) scale(0.94);opacity:0.95;}
+  100%{transform:rotate(-11deg) scale(1);opacity:0.9;}
+}
+
+/* ---------- 04 진료 안내 ---------- */
+.visit-grid{
+  display:grid;
+  grid-template-columns:1fr 1.15fr;
+  gap:48px;
+  align-items:start;
+}
+.hours-tbl td .badge{
+  display:inline-block;
+  font-family:var(--mono);
+  font-size:0.72rem;
+  font-weight:600;
+  color:var(--paper);
+  background:var(--red);
+  padding:1px 8px;
+  margin-left:10px;
+  vertical-align:2px;
+}
+.hours-tbl{min-width:0;}
+.hours-tbl tr.today th{
+  border-left:6px solid var(--red);
+  background:#F0E4E0;
+}
+.hours-tbl tr.today td{background:#F7F0EE;font-weight:700;}
+.hnote{
+  margin-top:14px;
+  font-size:0.92rem;
+  color:var(--ink-soft);
+}
+.hnote li{margin-left:20px;padding:2px 0;}
+.addrbox{
+  border:1.5px solid var(--blue);
+  padding:20px 24px;
+  margin-bottom:20px;
+  background:var(--paper2);
+}
+.addrbox .a1{font-size:1.15rem;font-weight:700;}
+.addrbox .a2{color:var(--ink-soft);font-size:0.95rem;margin-top:4px;}
+.addrbox .a3{
+  margin-top:10px;font-weight:700;color:var(--red-deep);font-size:1.02rem;
+}
+.mapfig{border:1.5px solid var(--blue);background:var(--paper);}
+.mapfig figcaption{
+  font-family:var(--mono);
+  font-size:0.75rem;
+  color:var(--blue);
+  padding:10px 16px;
+  border-top:1px solid var(--grid);
+}
+.transport{width:100%;border-collapse:collapse;font-size:0.98rem;margin-top:20px;}
+.transport th,.transport td{border:1px solid var(--grid);padding:10px 14px;text-align:left;}
+.transport th{background:var(--paper2);width:96px;font-weight:700;white-space:nowrap;}
+
+/* ---------- 푸터 ---------- */
+footer{
+  border-top:3px double var(--blue);
+  padding:30px 0 120px;
+  font-size:0.88rem;
+  color:var(--ink-soft);
+}
+footer .frow{
+  display:flex;flex-wrap:wrap;gap:6px 22px;
+  font-family:var(--mono);
+  font-size:0.78rem;
+  margin-bottom:14px;
+}
+footer .legal{max-width:52em;line-height:1.7;}
+footer .toplink{
+  display:inline-block;margin-top:16px;
+  font-family:var(--mono);font-size:0.8rem;
+}
+
+/* ---------- 모바일 하단 상담바 ---------- */
+.callbar{
+  display:none;
+  position:fixed;
+  left:0;right:0;bottom:0;
+  z-index:20;
+  grid-template-columns:1fr 1fr;
+  border-top:2px solid var(--blue-deep);
+}
+.callbar a{
+  height:64px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  font-size:1.08rem;font-weight:700;
+  text-decoration:none;
+  color:var(--paper);
+}
+.callbar .call{background:var(--red-deep);}
+.callbar .go{background:var(--blue-deep);}
+
+/* ---------- 반응형 ---------- */
+@media (max-width:960px){
+  .dr-grid{grid-template-columns:260px 1fr;gap:32px;}
+  .consult-grid,.visit-grid{grid-template-columns:1fr;gap:36px;}
+  .protocol .pbody{grid-template-columns:1fr;}
+  .protocol .fig{border-right:none;border-bottom:1px solid var(--grid);}
+  .protocol .fig svg{max-width:260px;margin:0 auto;}
+}
+@media (max-width:760px){
+  body::before{left:16px;width:4px;}
+  .doc{margin:0 18px 0 40px;}
+  .skip:focus{left:44px;}
+  body{font-size:1.06rem;}
+  .plate{grid-template-columns:1fr;gap:24px;padding:38px 0 32px;}
+  .phonebox{min-width:0;}
+  .dr-grid{grid-template-columns:1fr;}
+  .idphoto{max-width:300px;}
+  .quals{grid-template-columns:1fr;}
+  .facts{grid-template-columns:1fr 1fr;}
+  .facts div:nth-child(2){border-right:none;}
+  .facts div:nth-child(1),.facts div:nth-child(2){border-bottom:1px solid var(--grid);}
+  .radios{grid-template-columns:1fr;}
+  .callbar{display:grid;}
+  footer{padding-bottom:150px;}
+  .toc .ref{display:none;}
+  .bigstamp{position:static;margin:0 0 18px;transform:rotate(-8deg);}
+  .receipt.show .bigstamp{animation-name:stampin-m;}
+  @keyframes stampin-m{
+    0%{transform:rotate(-8deg) scale(1.9);opacity:0;}
+    62%{transform:rotate(-8deg) scale(0.94);opacity:0.95;}
+    100%{transform:rotate(-8deg) scale(1);opacity:0.9;}
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto;}
+  *,*::before,*::after{animation:none !important;transition:none !important;}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#consult">본문 건너뛰고 상담 신청으로 이동</a>
+<div class="topband" aria-hidden="true"></div>
+
+<div class="doc">
+
+  <!-- ===== 문서 헤더 ===== -->
+  <header>
+    <div class="doc-meta" role="presentation">
+      <span>외래 안내 문서 · MH-2026-07</span>
+      <span>미학치과의원 진료지원팀 발행</span>
+      <span>개정 2026.07.05</span>
+    </div>
+
+    <div class="plate">
+      <div>
+        <h1>미학치과 <span class="seal" aria-hidden="true">美</span></h1>
+        <p class="tagline"><strong>임플란트 중점진료</strong> 치과의원 · 식립부터 보철까지 대표원장 직접 진료</p>
+        <p class="addr">서울특별시 강남구 강남대로 396, 미학빌딩 5층 · <b>강남역 10번 출구 도보 3분</b></p>
+      </div>
+      <div class="phonebox">
+        <p class="lbl">비용 상담 · 진료 예약</p>
+        <a class="tel" href="tel:0262050301">02-6205-0301</a>
+        <p class="hours">평일 09:30–18:30 · 화요일 야간 20:30까지</p>
+      </div>
+    </div>
+
+    <!-- 목차 -->
+    <nav class="toc" aria-label="문서 목차">
+      <p class="toc-cap">목차 — 아래 항목을 누르면 해당 부분으로 이동합니다</p>
+      <ol>
+        <li><a href="#doctor"><span class="no">01</span><span class="t">대표원장 소개</span><span class="leader" aria-hidden="true"></span><span class="ref">의료진 · 약력 · 진료 원칙</span></a></li>
+        <li><a href="#procedures"><span class="no">02</span><span class="t">임플란트 시술 안내 3종</span><span class="leader" aria-hidden="true"></span><span class="ref">일반 · 뼈이식 · 전악</span></a></li>
+        <li><a href="#consult"><span class="no">03</span><span class="t">비용 상담 신청</span><span class="leader" aria-hidden="true"></span><span class="ref">서면 견적 원칙 · 신청서</span></a></li>
+        <li><a href="#visit"><span class="no">04</span><span class="t">진료시간 · 오시는 길</span><span class="leader" aria-hidden="true"></span><span class="ref">진료표 · 약도 · 주차</span></a></li>
+      </ol>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <!-- ===== 01 대표원장 ===== -->
+    <section id="doctor" aria-labelledby="h-doctor">
+      <header class="sec-head">
+        <span class="sec-no">01</span>
+        <h2 id="h-doctor">대표원장 소개</h2>
+        <span class="sec-note">의료진 · 자격사항</span>
+      </header>
+
+      <div class="dr-grid">
+        <div class="idphoto">
+          <span class="tab tl" aria-hidden="true"></span>
+          <span class="tab tr" aria-hidden="true"></span>
+          <span class="tab bl" aria-hidden="true"></span>
+          <span class="tab br" aria-hidden="true"></span>
+          <figure>
+            <div class="frame" aria-hidden="true">
+              <svg viewBox="0 0 240 320" role="img" aria-label="대표원장 인물 실루엣" style="width:100%;height:auto;">
+                <rect width="240" height="320" fill="#F2F4EF"/>
+                <g stroke="#2B4C9B" stroke-width="2" fill="#E9ECE3">
+                  <ellipse cx="120" cy="112" rx="46" ry="54"/>
+                  <path d="M74 108 q-6 -58 46 -58 q52 0 46 58 q-4 -34 -46 -34 q-42 0 -46 34 Z" fill="#2B4C9B" opacity="0.85"/>
+                  <path d="M30 320 q6 -96 62 -110 l28 22 l28 -22 q56 14 62 110 Z" fill="#F2F4EF"/>
+                  <path d="M104 214 l16 14 l16 -14 l-6 44 l-10 12 l-10 -12 Z" fill="#E9ECE3"/>
+                  <path d="M92 212 l-30 100 M148 212 l30 100" fill="none"/>
+                </g>
+                <rect x="150" y="252" width="34" height="12" fill="none" stroke="#C03A2B" stroke-width="1.5"/>
+                <text x="167" y="261.5" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="7" fill="#C03A2B">MIHAK DC</text>
+              </svg>
+            </div>
+            <figcaption>
+              <b>대표원장 김성재</b>
+              치과보철과 전문의 · 치의학 박사
+              <span>면허번호 제 21374 호</span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="dr-body">
+          <h3><span class="mono">01-1</span>인사말</h3>
+          <p>임플란트는 심는 기술보다 <b style="color:var(--blue-deep);">10년 뒤에도 문제없이 쓰게 하는 계획</b>이 중요합니다.
+          저는 2009년부터 지금까지 임플란트 식립 12,400여 건을 직접 집도했고, 그 기록을 전부 보관하고 있습니다.
+          미학치과는 진단·식립·보철·사후관리 전 과정을 대표원장인 제가 책임지고 진료합니다.</p>
+
+          <h3><span class="mono">01-2</span>약력</h3>
+          <div class="cred">
+            <table>
+              <tbody>
+                <tr><td class="y">2003</td><td>서울대학교 치과대학 졸업</td></tr>
+                <tr><td class="y">2008</td><td>서울대학교 대학원 치의학 박사 (치과보철학 전공)</td></tr>
+                <tr><td class="y">2008</td><td>보건복지부 인증 치과보철과 전문의 취득</td></tr>
+                <tr><td class="y">2009–2016</td><td>가천대 길병원 치과보철과 임상조교수</td></tr>
+                <tr><td class="y">2016–현재</td><td>미학치과의원 대표원장 (강남역)</td></tr>
+                <tr><td class="y">2019–현재</td><td>대한치과보철학회 정회원 · 학술위원</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3><span class="mono">01-3</span>자격 · 학회 활동</h3>
+          <ul class="quals">
+            <li>치과보철과 전문의 (보건복지부 제472호)</li>
+            <li>대한치과이식임플란트학회 인증의</li>
+            <li>국제구강임플란트학회(ICOI) Fellow</li>
+            <li>대한디지털치의학회 정회원</li>
+            <li>오스템 임플란트 마스터코스 수료 및 임상 자문</li>
+            <li>스트라우만(Straumann) 공식 임상 교육 수료</li>
+          </ul>
+
+          <div class="pledge">
+            <h4>진료 원칙 — 환자와의 약속</h4>
+            <ol>
+              <li>필요하지 않은 시술은 권하지 않습니다. 남길 수 있는 자연치아는 남깁니다.</li>
+              <li>모든 비용은 시술 전에 항목별 서면 견적으로 안내하며, 견적 외 비용을 청구하지 않습니다.</li>
+              <li>상담부터 식립·보철·정기검진까지 대표원장이 직접 진료합니다.</li>
+            </ol>
+            <div class="sign">
+              <span>미학치과의원 대표원장</span>
+              <span class="hand" aria-hidden="true">김성재</span>
+              <span class="stamp-mini" aria-hidden="true">金</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 02 시술 안내 ===== -->
+    <section id="procedures" aria-labelledby="h-proc">
+      <header class="sec-head">
+        <span class="sec-no">02</span>
+        <h2 id="h-proc">임플란트 시술 안내 3종</h2>
+        <span class="sec-note">표준 진료 절차서</span>
+      </header>
+      <p class="lead">미학치과의 임플란트 진료는 아래 <b>세 가지 표준 절차</b>로 진행됩니다.
+      어느 절차가 필요한지는 3D CT 정밀진단 후 결정되며, 진단 결과와 치료 계획은 서면으로 드립니다.</p>
+
+      <!-- 02-가 일반 임플란트 -->
+      <article class="protocol" aria-labelledby="p1t">
+        <header>
+          <span class="code">02-가</span>
+          <h3 id="p1t">일반 임플란트</h3>
+          <span class="fit">적합: 치아 1개–여러 개 상실, 잇몸뼈 양호</span>
+        </header>
+        <div class="pbody">
+          <figure class="fig">
+            <svg viewBox="0 0 240 250" role="img" aria-label="임플란트 구조 단면도: 크라운, 지대주, 인공치근이 잇몸뼈에 식립된 모습">
+              <defs>
+                <pattern id="hatch1" width="8" height="8" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+                  <line x1="0" y1="0" x2="0" y2="8" stroke="#AEBCD9" stroke-width="1.4"/>
+                </pattern>
+              </defs>
+              <rect x="12" y="128" width="216" height="102" fill="url(#hatch1)" stroke="#2B4C9B" stroke-width="1.5"/>
+              <path d="M12 128 Q70 114 120 126 T228 124" fill="none" stroke="#2B4C9B" stroke-width="2"/>
+              <polygon points="103,118 137,118 133,196 120,208 107,196" fill="#F2F4EF" stroke="#2B4C9B" stroke-width="2"/>
+              <g stroke="#2B4C9B" stroke-width="1.3">
+                <line x1="105" y1="132" x2="135" y2="132"/>
+                <line x1="106" y1="146" x2="134" y2="146"/>
+                <line x1="107" y1="160" x2="133" y2="160"/>
+                <line x1="108" y1="174" x2="132" y2="174"/>
+                <line x1="110" y1="188" x2="130" y2="188"/>
+              </g>
+              <polygon points="108,118 132,118 128,96 112,96" fill="#E9ECE3" stroke="#2B4C9B" stroke-width="2"/>
+              <path d="M96 96 C92 52 148 52 144 96 L138 96 L134 74 L106 74 L102 96 Z" fill="#F2F4EF" stroke="#2B4C9B" stroke-width="2"/>
+              <path d="M96 96 C92 52 148 52 144 96" fill="#F2F4EF" stroke="#2B4C9B" stroke-width="2"/>
+              <g font-family="IBM Plex Mono, monospace" font-size="10" fill="#1E3568">
+                <line x1="144" y1="66" x2="186" y2="56" stroke="#2B4C9B" stroke-width="1"/>
+                <text x="188" y="59">크라운</text>
+                <line x1="132" y1="106" x2="186" y2="100" stroke="#2B4C9B" stroke-width="1"/>
+                <text x="188" y="103">지대주</text>
+                <line x1="136" y1="168" x2="186" y2="168" stroke="#2B4C9B" stroke-width="1"/>
+                <text x="188" y="164">인공치근</text>
+                <text x="188" y="176">(픽스처)</text>
+                <text x="20" y="222" fill="#4A4F58">치조골</text>
+              </g>
+            </svg>
+            <figcaption>그림 1. 임플란트 구조 단면 — 크라운·지대주·인공치근</figcaption>
+          </figure>
+          <div class="pmain">
+            <p>상실된 치아 자리에 인공치근(픽스처)을 심고 그 위에 크라운을 연결하는 표준 시술입니다.
+            잇몸뼈 상태가 양호하면 뼈이식 없이 진행하며, 수술은 국소마취로 30분–1시간 내외입니다.</p>
+            <table class="steps">
+              <caption class="capline" style="display:table-caption;">표준 진행 단계</caption>
+              <thead><tr><th scope="col">단계</th><th scope="col">내용</th><th scope="col">소요</th></tr></thead>
+              <tbody>
+                <tr><td class="st">1단계</td><td>정밀 진단 — 3D CT 촬영, 치료계획·서면 견적 안내</td><td class="du">1일</td></tr>
+                <tr><td class="st">2단계</td><td>임플란트 식립 수술 (국소마취)</td><td class="du">1일</td></tr>
+                <tr><td class="st">3단계</td><td>골유착 대기 — 뼈와 인공치근이 붙는 기간</td><td class="du">2–4개월</td></tr>
+                <tr><td class="st">4단계</td><td>지대주 연결 · 보철(크라운) 제작</td><td class="du">약 2주</td></tr>
+                <tr><td class="st">5단계</td><td>최종 보철 장착 · 교합 점검</td><td class="du">1일</td></tr>
+              </tbody>
+            </table>
+            <dl class="facts">
+              <div><dt>치료 기간</dt><dd>2–4개월</dd></div>
+              <div><dt>내원 횟수</dt><dd>5–7회</dd></div>
+              <div><dt>마취</dt><dd>국소마취</dd></div>
+              <div><dt>정품 보증</dt><dd>5년</dd></div>
+            </dl>
+          </div>
+        </div>
+      </article>
+
+      <!-- 02-나 뼈이식 임플란트 -->
+      <article class="protocol" aria-labelledby="p2t">
+        <header>
+          <span class="code">02-나</span>
+          <h3 id="p2t">뼈이식(골이식) 임플란트</h3>
+          <span class="fit">적합: 잇몸뼈 부족, 발치 후 오래 경과</span>
+        </header>
+        <div class="pbody">
+          <figure class="fig">
+            <svg viewBox="0 0 240 250" role="img" aria-label="뼈이식 단면도: 부족한 치조골 부위에 골이식재를 채우고 차폐막을 덮은 모습">
+              <defs>
+                <pattern id="hatch2" width="8" height="8" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+                  <line x1="0" y1="0" x2="0" y2="8" stroke="#AEBCD9" stroke-width="1.4"/>
+                </pattern>
+              </defs>
+              <path d="M12 132 L12 230 L228 230 L228 128 L150 128 Q120 172 88 158 Q54 142 40 132 Z" fill="url(#hatch2)" stroke="#2B4C9B" stroke-width="1.5"/>
+              <path d="M40 130 Q60 108 90 106 Q130 104 148 126" fill="none" stroke="#2B4C9B" stroke-width="1.5" stroke-dasharray="5 4"/>
+              <g fill="none" stroke="#C03A2B" stroke-width="1.4">
+                <circle cx="66" cy="128" r="3.4"/><circle cx="80" cy="120" r="3.4"/><circle cx="95" cy="116" r="3.4"/>
+                <circle cx="110" cy="118" r="3.4"/><circle cx="124" cy="124" r="3.4"/><circle cx="76" cy="134" r="3.4"/>
+                <circle cx="91" cy="129" r="3.4"/><circle cx="106" cy="130" r="3.4"/><circle cx="119" cy="136" r="3.4"/>
+                <circle cx="88" cy="143" r="3.4"/><circle cx="103" cy="142" r="3.4"/><circle cx="117" cy="148" r="3.4"/>
+              </g>
+              <path d="M34 124 Q60 96 96 94 Q140 94 156 122" fill="none" stroke="#2B4C9B" stroke-width="2.5"/>
+              <g font-family="IBM Plex Mono, monospace" font-size="10" fill="#1E3568">
+                <line x1="96" y1="94" x2="96" y2="62" stroke="#2B4C9B" stroke-width="1"/>
+                <text x="60" y="54">차폐막(멤브레인)</text>
+                <line x1="124" y1="124" x2="178" y2="96" stroke="#C03A2B" stroke-width="1"/>
+                <text x="164" y="88" fill="#9C2C20">골이식재</text>
+                <text x="150" y="196" fill="#4A4F58">기존 치조골</text>
+                <text x="40" y="176" fill="#4A4F58" font-size="9">골 소실 부위</text>
+              </g>
+            </svg>
+            <figcaption>그림 2. 골이식술(GBR) — 부족한 뼈를 만든 뒤 식립</figcaption>
+          </figure>
+          <div class="pmain">
+            <p>잇몸뼈가 부족하면 임플란트가 뼈에 단단히 고정되지 못합니다. 골이식재로 부족한 뼈를 먼저 만들고(GBR·상악동거상술),
+            뼈가 차오른 뒤 식립하는 절차입니다. 발치 후 오래 지났거나 잇몸질환으로 뼈가 내려앉은 분께 적용합니다.</p>
+            <table class="steps">
+              <caption class="capline" style="display:table-caption;">표준 진행 단계</caption>
+              <thead><tr><th scope="col">단계</th><th scope="col">내용</th><th scope="col">소요</th></tr></thead>
+              <tbody>
+                <tr><td class="st">1단계</td><td>정밀 진단 — 3D CT로 골밀도·골량 평가, 서면 견적</td><td class="du">1일</td></tr>
+                <tr><td class="st">2단계</td><td>골이식술(GBR) 또는 상악동거상술</td><td class="du">1일</td></tr>
+                <tr><td class="st">3단계</td><td>골 형성 대기 — 이식재가 자기 뼈로 자리잡는 기간</td><td class="du">3–6개월</td></tr>
+                <tr><td class="st">4단계</td><td>임플란트 식립 · 골유착 대기</td><td class="du">2–3개월</td></tr>
+                <tr><td class="st">5단계</td><td>보철 제작 · 최종 장착</td><td class="du">약 3주</td></tr>
+              </tbody>
+            </table>
+            <dl class="facts">
+              <div><dt>치료 기간</dt><dd>4–8개월</dd></div>
+              <div><dt>내원 횟수</dt><dd>7–10회</dd></div>
+              <div><dt>마취</dt><dd>국소마취</dd></div>
+              <div><dt>정품 보증</dt><dd>5년</dd></div>
+            </dl>
+          </div>
+        </div>
+      </article>
+
+      <!-- 02-다 전악 임플란트 -->
+      <article class="protocol" aria-labelledby="p3t">
+        <header>
+          <span class="code">02-다</span>
+          <h3 id="p3t">전악(풀아치) 임플란트</h3>
+          <span class="fit">적합: 치아 대부분 상실, 틀니가 불편한 분</span>
+        </header>
+        <div class="pbody">
+          <figure class="fig">
+            <svg viewBox="0 0 240 250" role="img" aria-label="전악 임플란트 도해: 6개의 인공치근 위에 고정형 풀아치 보철이 연결된 모습">
+              <defs>
+                <pattern id="hatch3" width="8" height="8" patternTransform="rotate(45)" patternUnits="userSpaceOnUse">
+                  <line x1="0" y1="0" x2="0" y2="8" stroke="#AEBCD9" stroke-width="1.4"/>
+                </pattern>
+              </defs>
+              <rect x="12" y="150" width="216" height="80" fill="url(#hatch3)" stroke="#2B4C9B" stroke-width="1.5"/>
+              <path d="M12 150 Q120 134 228 150" fill="none" stroke="#2B4C9B" stroke-width="2"/>
+              <g fill="#F2F4EF" stroke="#2B4C9B" stroke-width="1.8">
+                <polygon points="34,146 46,146 43,196 40,202 37,196"/>
+                <polygon points="66,142 78,142 75,196 72,202 69,196"/>
+                <polygon points="100,140 112,140 109,198 106,204 103,198"/>
+                <polygon points="128,140 140,140 137,198 134,204 131,198"/>
+                <polygon points="162,142 174,142 171,196 168,202 165,196"/>
+                <polygon points="194,146 206,146 203,196 200,202 197,196"/>
+              </g>
+              <path d="M22 132 Q120 108 218 132 L218 148 Q120 124 22 148 Z" fill="#F2F4EF" stroke="#2B4C9B" stroke-width="2"/>
+              <g stroke="#2B4C9B" stroke-width="1.1">
+                <line x1="44" y1="126" x2="44" y2="144"/><line x1="66" y1="122" x2="66" y2="141"/>
+                <line x1="88" y1="120" x2="88" y2="138"/><line x1="110" y1="118" x2="110" y2="137"/>
+                <line x1="132" y1="118" x2="132" y2="137"/><line x1="154" y1="120" x2="154" y2="138"/>
+                <line x1="176" y1="122" x2="176" y2="141"/><line x1="198" y1="126" x2="198" y2="144"/>
+              </g>
+              <g font-family="IBM Plex Mono, monospace" font-size="10" fill="#1E3568">
+                <line x1="120" y1="112" x2="120" y2="82" stroke="#2B4C9B" stroke-width="1"/>
+                <text x="62" y="74">고정형 풀아치 보철</text>
+                <line x1="106" y1="180" x2="60" y2="216" stroke="#2B4C9B" stroke-width="1"/>
+                <text x="20" y="228">임플란트 6–8개</text>
+                <text x="168" y="224" fill="#4A4F58">치조골</text>
+              </g>
+            </svg>
+            <figcaption>그림 3. 전악 고정형 보철 — 6–8개 식립으로 전체 치아 수복</figcaption>
+          </figure>
+          <div class="pmain">
+            <p>치아를 대부분 상실했거나 틀니의 이물감·헐거움이 불편한 경우, 6–8개의 임플란트로 전체 치아를 고정식으로
+            복원합니다. 디지털 가이드 수술로 계획하며, <b style="color:var(--blue-deep);">수술 당일 임시치아를 장착</b>해 식사와 일상생활이 가능합니다.</p>
+            <table class="steps">
+              <caption class="capline" style="display:table-caption;">표준 진행 단계</caption>
+              <thead><tr><th scope="col">단계</th><th scope="col">내용</th><th scope="col">소요</th></tr></thead>
+              <tbody>
+                <tr><td class="st">1단계</td><td>정밀 진단 — 3D CT·구강 스캔, 디지털 수술 계획</td><td class="du">1–2일</td></tr>
+                <tr><td class="st">2단계</td><td>임플란트 6–8개 식립 + 당일 임시치아 장착</td><td class="du">1일</td></tr>
+                <tr><td class="st">3단계</td><td>골유착 대기 (임시치아 사용 기간)</td><td class="du">3–4개월</td></tr>
+                <tr><td class="st">4단계</td><td>최종 풀아치 보철 제작 · 장착</td><td class="du">약 4주</td></tr>
+              </tbody>
+            </table>
+            <dl class="facts">
+              <div><dt>치료 기간</dt><dd>3–6개월</dd></div>
+              <div><dt>내원 횟수</dt><dd>8–12회</dd></div>
+              <div><dt>마취</dt><dd>국소/수면</dd></div>
+              <div><dt>임시치아</dt><dd>당일 장착</dd></div>
+            </dl>
+          </div>
+        </div>
+      </article>
+
+      <!-- 비교 요약표 -->
+      <p class="capline" style="margin-top:34px;">표 1. 시술별 요약 비교</p>
+      <div class="tblwrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th scope="col">구분</th>
+              <th scope="col">02-가 일반 임플란트</th>
+              <th scope="col">02-나 뼈이식 임플란트</th>
+              <th scope="col">02-다 전악 임플란트</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">적합 대상</th><td>치아 1개–여러 개 상실, 뼈 양호</td><td>잇몸뼈 부족 · 발치 후 오래 경과</td><td>치아 대부분 상실 · 틀니 불편</td></tr>
+            <tr><th scope="row">치료 기간</th><td class="num">2–4개월</td><td class="num">4–8개월</td><td class="num">3–6개월</td></tr>
+            <tr><th scope="row">내원 횟수</th><td class="num">5–7회</td><td class="num">7–10회</td><td class="num">8–12회</td></tr>
+            <tr><th scope="row">마취</th><td>국소마취</td><td>국소마취</td><td>국소 또는 수면마취</td></tr>
+            <tr><th scope="row">임시치아</th><td>필요 시 제작</td><td>필요 시 제작</td><td class="num">수술 당일 장착</td></tr>
+            <tr><th scope="row">정품 보증</th><td class="num">5년</td><td class="num">5년</td><td class="num">5년</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="warranty">
+        <b>정품 보증 안내</b> — 미학치과는 식약처 허가 정품 픽스처(오스템·스트라우만)만 사용하며,
+        시술 후 <b>제조사 정품 보증서를 서면으로 발급</b>합니다. 보증 기간 내 정기검진(연 1–2회)을 받으신 경우
+        픽스처 문제 발생 시 무상 재시술 규정을 적용합니다.
+      </div>
+    </section>
+
+    <!-- ===== 03 비용 상담 신청 ===== -->
+    <section id="consult" aria-labelledby="h-consult">
+      <header class="sec-head">
+        <span class="sec-no">03</span>
+        <h2 id="h-consult">비용 상담 신청</h2>
+        <span class="sec-note">양식 MH-C1 · 무료 상담</span>
+      </header>
+
+      <div class="consult-grid">
+        <div>
+          <p class="lead" style="margin-bottom:26px;">아래 신청서를 남겨주시면 <b>영업일 기준 당일</b> 상담 실장이 직접 전화드립니다.
+          전화 상담만으로 비용이 확정되지는 않으며, 내원 검진 후 정확한 서면 견적을 드립니다.</p>
+
+          <ol class="howto">
+            <li><div><b>신청서 접수</b><p>오른쪽 양식 작성 — 30초면 충분합니다. 전화(02-6205-0301)로도 접수됩니다.</p></div></li>
+            <li><div><b>전화 상담</b><p>희망 시간대에 맞춰 연락드리고, 궁금하신 비용 범위와 내원 일정을 안내합니다.</p></div></li>
+            <li><div><b>내원 정밀검진</b><p>3D CT 진단 후 치료계획과 항목별 견적을 서면으로 드립니다. 검진 당일 결정을 요구하지 않습니다.</p></div></li>
+          </ol>
+
+          <div class="cost-policy">
+            <h4>비용 안내 원칙</h4>
+            <ul>
+              <li>모든 비용은 검진 후 <b>항목별 서면 견적</b>으로 드리며, 견적 외 추가 비용을 청구하지 않습니다.</li>
+              <li>만 65세 이상은 <b>건강보험 임플란트 급여(평생 2개, 본인부담 30%)</b> 적용 여부를 함께 확인해 드립니다.</li>
+              <li>견적서를 가지고 다른 병원과 비교하셔도 됩니다. 상담 후 결정을 재촉하지 않습니다.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="formsheet">
+          <header>
+            <h3>비용 상담 신청서</h3>
+            <span class="fno">양식 MH-C1 · 개정 2026.07</span>
+          </header>
+
+          <form id="consultForm" novalidate>
+            <div class="field">
+              <label for="f-name">성함 <span class="req">*필수</span></label>
+              <input type="text" id="f-name" name="name" autocomplete="name" placeholder="예: 홍길동">
+              <p class="err" id="e-name">성함을 입력해 주세요 (2자 이상).</p>
+            </div>
+
+            <div class="field">
+              <label for="f-phone">연락처 <span class="req">*필수</span></label>
+              <input type="tel" id="f-phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000">
+              <p class="err" id="e-phone">연락 가능한 전화번호를 입력해 주세요.</p>
+            </div>
+
+            <div class="field">
+              <label for="f-topic">상담 항목 <span class="req">*필수</span></label>
+              <select id="f-topic" name="topic">
+                <option value="">— 항목을 선택해 주세요 —</option>
+                <option>일반 임플란트 (1개–여러 개)</option>
+                <option>뼈이식 임플란트</option>
+                <option>전악(풀아치) 임플란트</option>
+                <option>틀니에서 임플란트로 전환</option>
+                <option>잘 모르겠음 — 검진 후 결정</option>
+              </select>
+              <p class="err" id="e-topic">상담 항목을 선택해 주세요.</p>
+            </div>
+
+            <fieldset class="field" style="border:none;">
+              <legend class="glabel" style="font-weight:700;font-size:1rem;margin-bottom:8px;">통화 가능 시간대 <span class="opt">선택</span></legend>
+              <div class="radios">
+                <label><input type="radio" name="time" value="오전 (09–12시)"><span>오전 09–12시</span></label>
+                <label><input type="radio" name="time" value="오후 (12–18시)" checked><span>오후 12–18시</span></label>
+                <label><input type="radio" name="time" value="저녁 (18–20시)"><span>저녁 18–20시</span></label>
+              </div>
+            </fieldset>
+
+            <div class="field">
+              <label for="f-msg">문의 내용 <span class="opt">선택</span></label>
+              <textarea id="f-msg" name="msg" placeholder="예: 아래 어금니 2개가 없는 상태입니다. 뼈이식이 필요한지 궁금합니다."></textarea>
+            </div>
+
+            <div class="consent">
+              <div class="row">
+                <input type="checkbox" id="f-consent">
+                <label for="f-consent">개인정보 수집·이용에 동의합니다 <span class="req">*필수</span></label>
+              </div>
+              <details>
+                <summary>수집 항목 · 목적 · 보유 기간 보기</summary>
+                <table>
+                  <tr><th>수집 항목</th><td>성함, 연락처, 문의 내용</td></tr>
+                  <tr><th>이용 목적</th><td>비용 상담 및 예약 안내 연락</td></tr>
+                  <tr><th>보유 기간</th><td>상담 종료 후 6개월 이내 파기</td></tr>
+                </table>
+              </details>
+              <p class="err" id="e-consent">개인정보 수집·이용 동의가 필요합니다.</p>
+            </div>
+
+            <button type="submit" class="submitbtn">비용 상담 신청하기</button>
+            <p class="form-note">접수 즉시 문자로 확인 안내를 드립니다 · 상담은 무료입니다</p>
+          </form>
+
+          <!-- 접수증 -->
+          <div class="receipt" id="receipt" role="status" aria-live="polite">
+            <div class="bigstamp" aria-hidden="true">
+              <span class="b1">접 수</span>
+              <span class="b2">미학치과</span>
+            </div>
+            <h4>상담 신청이 접수되었습니다</h4>
+            <p class="sub">영업일 기준 당일, 희망 시간대에 맞춰 전화드리겠습니다.</p>
+            <table>
+              <tr><th scope="row">접수번호</th><td id="r-no">—</td></tr>
+              <tr><th scope="row">접수일</th><td id="r-date">—</td></tr>
+              <tr><th scope="row">성함</th><td id="r-name">—</td></tr>
+              <tr><th scope="row">연락처</th><td id="r-phone">—</td></tr>
+              <tr><th scope="row">상담 항목</th><td id="r-topic">—</td></tr>
+              <tr><th scope="row">통화 시간대</th><td id="r-time">—</td></tr>
+            </table>
+            <p class="fine">급하신 경우 <a href="tel:0262050301">02-6205-0301</a>로 전화 주시면 바로 연결됩니다.
+            접수 취소·변경도 같은 번호로 가능합니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 04 진료시간 · 오시는 길 ===== -->
+    <section id="visit" aria-labelledby="h-visit">
+      <header class="sec-head">
+        <span class="sec-no">04</span>
+        <h2 id="h-visit">진료시간 · 오시는 길</h2>
+        <span class="sec-note">진료표 · 약도 · 주차</span>
+      </header>
+
+      <div class="visit-grid">
+        <div>
+          <p class="capline">표 2. 주간 진료 시간표</p>
+          <div class="tblwrap">
+            <table class="tbl hours-tbl" id="hoursTbl">
+              <thead>
+                <tr><th scope="col">요일</th><th scope="col">진료 시간</th><th scope="col">비고</th></tr>
+              </thead>
+              <tbody>
+                <tr data-days="1,3,4,5"><th scope="row">월 · 수 · 목 · 금</th><td class="num">09:30 – 18:30</td><td>점심 13:00–14:00</td></tr>
+                <tr data-days="2"><th scope="row">화요일</th><td class="num">09:30 – 20:30</td><td><b style="color:var(--blue-deep);">야간진료</b> · 직장인 예약 가능</td></tr>
+                <tr data-days="6"><th scope="row">토요일</th><td class="num">09:30 – 14:00</td><td>점심시간 없이 진료</td></tr>
+                <tr data-days="0"><th scope="row">일요일 · 공휴일</th><td class="num">휴진</td><td>전화 접수는 홈페이지·문자로 가능</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <ul class="hnote">
+            <li>모든 진료는 예약제로 운영됩니다. 대기 시간을 10분 이내로 관리합니다.</li>
+            <li>수술 예약은 오전 시간대를 우선 배정해 드립니다.</li>
+            <li>보호자 동반 상담을 환영합니다 — 상담실에 보호자 좌석이 준비되어 있습니다.</li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="addrbox">
+            <p class="a1">서울특별시 강남구 강남대로 396, 미학빌딩 5층</p>
+            <p class="a2">지번: 역삼동 825-2 · 우편번호 06134</p>
+            <p class="a3">지하철 2호선 · 신분당선 강남역 10번 출구에서 도보 3분 (180m)</p>
+          </div>
+
+          <figure class="mapfig">
+            <svg viewBox="0 0 640 340" role="img" aria-label="오시는 길 약도: 강남역 10번 출구에서 강남대로를 따라 북쪽으로 180미터, 미학빌딩 5층">
+              <rect width="640" height="340" fill="#F2F4EF"/>
+              <!-- 강남대로 (세로) -->
+              <rect x="250" y="0" width="90" height="340" fill="#E9ECE3" stroke="#2B4C9B" stroke-width="1.5"/>
+              <line x1="295" y1="0" x2="295" y2="340" stroke="#AEBCD9" stroke-width="2" stroke-dasharray="14 10"/>
+              <!-- 테헤란로 (가로) -->
+              <rect x="340" y="230" width="300" height="70" fill="#E9ECE3" stroke="#2B4C9B" stroke-width="1.5"/>
+              <line x1="340" y1="265" x2="640" y2="265" stroke="#AEBCD9" stroke-width="2" stroke-dasharray="14 10"/>
+              <!-- 역 -->
+              <rect x="252" y="238" width="86" height="54" fill="#2B4C9B"/>
+              <text x="295" y="261" text-anchor="middle" font-family="IBM Plex Sans KR, sans-serif" font-weight="700" font-size="15" fill="#F2F4EF">강남역</text>
+              <text x="295" y="280" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#F2F4EF">2호선·신분당선</text>
+              <!-- 출구 -->
+              <rect x="342" y="206" width="30" height="22" fill="#F2F4EF" stroke="#2B4C9B" stroke-width="1.5"/>
+              <text x="357" y="222" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#1E3568">10</text>
+              <rect x="342" y="302" width="30" height="22" fill="#F2F4EF" stroke="#2B4C9B" stroke-width="1.5"/>
+              <text x="357" y="318" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#1E3568">11</text>
+              <!-- 도보 경로 -->
+              <path d="M372 216 L420 216 Q436 216 436 200 L436 96" fill="none" stroke="#C03A2B" stroke-width="3" stroke-dasharray="8 7"/>
+              <text x="452" y="170" font-family="IBM Plex Mono, monospace" font-size="11" fill="#9C2C20">도보 3분 (180m)</text>
+              <!-- 미학빌딩 -->
+              <rect x="404" y="40" width="64" height="56" fill="#F2F4EF" stroke="#C03A2B" stroke-width="3"/>
+              <text x="436" y="63" text-anchor="middle" font-family="IBM Plex Sans KR, sans-serif" font-weight="700" font-size="13" fill="#9C2C20">미학빌딩</text>
+              <text x="436" y="82" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#9C2C20">미학치과 5F</text>
+              <!-- 주변 표기 -->
+              <g font-family="IBM Plex Mono, monospace" font-size="10" fill="#4A4F58">
+                <text x="20" y="40">← 신논현역 방면</text>
+                <text x="20" y="322">← 역삼 · 서초 방면</text>
+                <text x="560" y="252" text-anchor="end">테헤란로 →</text>
+                <text x="308" y="26" font-size="11" fill="#1E3568">강남대로 ↑</text>
+                <rect x="490" y="46" width="120" height="34" fill="none" stroke="#AEBCD9" stroke-width="1.2"/>
+                <text x="550" y="67" text-anchor="middle">이면도로 · 상가</text>
+                <rect x="80" y="120" width="130" height="40" fill="none" stroke="#AEBCD9" stroke-width="1.2"/>
+                <text x="145" y="144" text-anchor="middle">버스 중앙차로 정류장</text>
+              </g>
+            </svg>
+            <figcaption>그림 4. 오시는 길 약도 — 강남역 10번 출구 기준</figcaption>
+          </figure>
+
+          <table class="transport">
+            <tr><th scope="row">지하철</th><td>2호선·신분당선 <b>강남역 10번 출구</b> → 강남대로 따라 북쪽 180m, 미학빌딩 5층</td></tr>
+            <tr><th scope="row">버스</th><td>강남역 중앙차로 정류장 하차 — 140 · 402 · 470 · 741 외 다수</td></tr>
+            <tr><th scope="row">주차</th><td>미학빌딩 지하주차장 — 진료 시 <b>90분 무료</b> (5층 데스크에서 등록)</td></tr>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== 푸터 ===== -->
+  <footer>
+    <div class="frow">
+      <span>의료기관명: 미학치과의원</span>
+      <span>대표자: 김성재</span>
+      <span>사업자등록번호: 220-90-45678</span>
+      <span>TEL 02-6205-0301</span>
+    </div>
+    <div class="frow">
+      <span>서울특별시 강남구 강남대로 396, 미학빌딩 5층</span>
+      <span>문서번호 MH-2026-07 · 개정 2026.07.05</span>
+    </div>
+    <p class="legal">본 페이지의 시술 정보는 일반적인 안내이며, 정확한 진단과 치료 계획은 내원 검진 후 안내드립니다.
+    치료 효과와 치료 기간은 개인의 구강 상태에 따라 다를 수 있으며, 모든 수술에는 출혈·감염 등
+    부작용이 발생할 수 있으므로 시술 전 의료진과 충분히 상담하시기 바랍니다.</p>
+    <a class="toplink" href="#main" onclick="window.scrollTo({top:0});return false;">↑ 문서 처음으로</a>
+  </footer>
+</div>
+
+<!-- 모바일 하단 상담바 -->
+<nav class="callbar" aria-label="빠른 상담">
+  <a class="call" href="tel:0262050301">전화 상담 02-6205-0301</a>
+  <a class="go" href="#consult">비용 상담 신청</a>
+</nav>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---- 오늘 요일 하이라이트 ---- */
+  var day = new Date().getDay();
+  var rows = document.querySelectorAll('#hoursTbl tbody tr');
+  rows.forEach(function(tr){
+    var days = (tr.getAttribute('data-days')||'').split(',');
+    if(days.indexOf(String(day)) !== -1){
+      tr.classList.add('today');
+      var td = tr.querySelector('td');
+      if(td){
+        var b = document.createElement('span');
+        b.className = 'badge';
+        b.textContent = '오늘';
+        td.appendChild(b);
+      }
+    }
+  });
+
+  /* ---- 연락처 자동 하이픈 ---- */
+  var phone = document.getElementById('f-phone');
+  phone.addEventListener('input', function(){
+    var d = this.value.replace(/\D/g,'').slice(0,11);
+    if(d.length >= 8 && d.slice(0,2) === '01'){
+      this.value = d.replace(/(\d{3})(\d{3,4})(\d{4})$/, function(m,a,b,c){ return a+'-'+b+'-'+c; });
+    } else if(d.length > 3){
+      this.value = d;
+    }
+  });
+
+  /* ---- 폼 검증 + 접수증 ---- */
+  var form = document.getElementById('consultForm');
+
+  function setErr(input, errId, on){
+    var e = document.getElementById(errId);
+    if(on){ e.classList.add('show'); input.setAttribute('aria-invalid','true'); }
+    else { e.classList.remove('show'); input.removeAttribute('aria-invalid'); }
+    return !on;
+  }
+
+  form.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var name = document.getElementById('f-name');
+    var topic = document.getElementById('f-topic');
+    var consent = document.getElementById('f-consent');
+
+    var okName = setErr(name, 'e-name', name.value.trim().length < 2);
+    var digits = phone.value.replace(/\D/g,'');
+    var okPhone = setErr(phone, 'e-phone', !(digits.length >= 9 && digits.length <= 11 && digits.charAt(0) === '0'));
+    var okTopic = setErr(topic, 'e-topic', topic.value === '');
+    var okConsent = setErr(consent, 'e-consent', !consent.checked);
+
+    if(!(okName && okPhone && okTopic && okConsent)){
+      var firstBad = form.querySelector('[aria-invalid="true"]');
+      if(firstBad) firstBad.focus();
+      return;
+    }
+
+    var now = new Date();
+    var pad = function(n){ return (n<10?'0':'')+n; };
+    var dateStr = now.getFullYear() + '.' + pad(now.getMonth()+1) + '.' + pad(now.getDate());
+    var no = 'MH-' + String(now.getFullYear()).slice(2) + pad(now.getMonth()+1) + pad(now.getDate())
+           + '-' + String(Math.floor(100 + Math.random()*900));
+    var timeSel = form.querySelector('input[name="time"]:checked');
+
+    document.getElementById('r-no').textContent = no;
+    document.getElementById('r-date').textContent = dateStr;
+    document.getElementById('r-name').textContent = name.value.trim();
+    document.getElementById('r-phone').textContent = phone.value;
+    document.getElementById('r-topic').textContent = topic.value;
+    document.getElementById('r-time').textContent = timeSel ? timeSel.value : '무관';
+
+    form.style.display = 'none';
+    var receipt = document.getElementById('receipt');
+    receipt.classList.add('show');
+    receipt.scrollIntoView({behavior:'smooth', block:'center'});
+  });
+})();
+</script>
+</body>
+</html>

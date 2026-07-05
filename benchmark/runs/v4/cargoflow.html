@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CargoFlow — Freight-Forwarding Management, Form CF-100</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Saira+Stencil+One&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EEF1F2;
+    --paper2:#F6F8F9;
+    --ink:#16232B;
+    --ink2:#46565F;
+    --ink3:#7C8B94;
+    --band:#10181D;
+    --accent:#E8500A;
+    --accent-hi:#FF7A29;
+    --board-bg:#101B23;
+    --tile:#0B141B;
+    --tile-tx:#DDE6EA;
+    --disp:'Barlow Condensed',sans-serif;
+    --mono:'IBM Plex Mono',monospace;
+    --body:'IBM Plex Sans',sans-serif;
+    --stencil:'Saira Stencil One',sans-serif;
+    --stamp-ease:cubic-bezier(0.18, 0.89, 0.32, 1.28);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    background:#EEF1F2;
+    color:var(--ink);
+    font-family:var(--body);
+    font-size:15px;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  ::selection{background:var(--accent);color:var(--paper2)}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  h1,h2,h3{font-family:var(--disp);text-transform:uppercase;line-height:.92;letter-spacing:.005em;text-wrap:balance;font-weight:700}
+  p{text-wrap:pretty}
+  a{color:inherit}
+
+  /* grain — printed-paper texture, no glass, no blur */
+  .grain{position:fixed;inset:0;pointer-events:none;z-index:60;opacity:.05;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E")}
+
+  /* ============ printed-form frame ============ */
+  .frame{margin:12px;border:2px solid var(--ink);background:var(--paper)}
+  section{border-top:2px solid var(--ink);position:relative}
+
+  .boxlab{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--ink);color:var(--paper);
+    font:600 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;
+    padding:6px 10px 5px;
+  }
+  .boxlab i{font-style:normal;color:var(--accent-hi)}
+
+  /* ============ Unigrid band header ============ */
+  .band{background:var(--band);color:var(--paper2);display:flex;align-items:stretch;flex-wrap:wrap}
+  .band-mark{display:flex;align-items:center;gap:14px;padding:16px 22px;border-right:1px solid #2B3A44}
+  .cfu{
+    font-family:var(--stencil);font-size:15px;line-height:1;color:var(--band);
+    background:var(--accent);padding:8px 9px 6px;letter-spacing:.04em;white-space:nowrap;
+  }
+  .wordmark{font-family:var(--disp);font-weight:700;font-size:30px;letter-spacing:.02em;text-transform:uppercase;line-height:1}
+  .wordmark small{display:block;font:500 9.5px/1.4 var(--mono);letter-spacing:.1em;color:var(--ink3);text-transform:uppercase;margin-top:3px}
+  .band-nav{display:flex;align-items:stretch;margin-left:auto}
+  .band-nav a{
+    display:flex;align-items:center;padding:0 20px;border-left:1px solid #2B3A44;
+    font:600 11.5px var(--mono);letter-spacing:.08em;text-decoration:none;text-transform:uppercase;
+    transition:background-color .18s ease,color .18s ease;
+  }
+  .band-nav a span{color:var(--ink3);margin-right:7px}
+  .band-nav a:hover{background:var(--accent);color:var(--band)}
+  .band-nav a:hover span{color:var(--band)}
+  .band-nav a:active{transform:scale(.96)}
+  .band-meta{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:0 22px;border-left:1px solid #2B3A44;
+    font:500 10.5px/1.35 var(--mono);letter-spacing:.06em;color:var(--ink3);text-transform:uppercase;text-align:right}
+  .band-meta b{color:var(--paper2);font-weight:600;font-variant-numeric:tabular-nums}
+
+  .portstrip{
+    border-top:2px solid var(--ink);
+    font:500 10px/1 var(--mono);letter-spacing:.08em;color:var(--ink2);text-transform:uppercase;
+    padding:8px 22px;display:flex;gap:0;flex-wrap:wrap;
+  }
+  .portstrip span{padding:2px 12px;border-right:1px solid #C6CDD1}
+  .portstrip span:first-child{padding-left:0}
+  .portstrip span:last-child{border-right:0}
+  .portstrip b{color:var(--ink);font-weight:600}
+
+  /* ============ BOX 01 — manifest hero ============ */
+  .hero{display:grid;grid-template-columns:1.55fr 1fr}
+  .hero-main{padding:34px 22px 44px;border-right:1px solid var(--ink);position:relative;display:grid;grid-template-columns:1fr 52px;gap:18px}
+  .hero-main h1{font-size:clamp(3.1rem,6.4vw,5.9rem);margin:26px 0 22px;max-width:14ch}
+  .hero-main h1 em{font-style:normal;color:var(--accent)}
+  .hero-copy{max-width:56ch;color:var(--ink2);font-size:15.5px}
+  .hero-copy b{color:var(--ink);font-weight:600}
+  .vlabel{
+    writing-mode:vertical-rl;justify-self:end;align-self:stretch;
+    font:600 10.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);
+    border-left:1px solid #C6CDD1;padding-left:14px;display:flex;align-items:flex-start;gap:14px;
+  }
+  .vlabel b{color:var(--accent);font-weight:600}
+  .hero-cta{display:flex;align-items:center;gap:22px;margin-top:34px;flex-wrap:wrap}
+  .btn{
+    appearance:none;border:2px solid var(--ink);background:var(--ink);color:var(--paper);
+    font:700 17px var(--disp);letter-spacing:.05em;text-transform:uppercase;text-decoration:none;
+    padding:16px 26px 15px;cursor:pointer;display:inline-flex;align-items:center;gap:12px;
+    transition:background-color .18s ease,color .18s ease,border-color .18s ease;
+  }
+  .btn:hover{background:var(--accent);border-color:var(--accent);color:var(--band)}
+  .btn:active{transform:scale(.96)}
+  .btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .xref{font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+  .xref a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+
+  .hero-side{display:flex;flex-direction:column}
+  .stat{border-bottom:1px solid var(--ink);padding:14px 20px 16px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+  .stat dt{font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+  .stat dd{font:700 34px/1 var(--disp);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+  .stat dd small{font:600 12px var(--mono);color:var(--ink3);margin-left:4px}
+  .stencilbox{
+    flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;
+    padding:22px 20px;font-family:var(--stencil);color:var(--ink2);
+    font-size:clamp(14px,1.4vw,19px);letter-spacing:.05em;line-height:1.5;text-transform:uppercase;
+    background:repeating-linear-gradient(0deg,transparent 0 34px,#DCE1E4 34px 35px);
+  }
+  .stencilbox .big{font-size:clamp(22px,2.3vw,32px);color:var(--ink)}
+  .stencilbox .acc{color:var(--accent)}
+
+  /* ============ BOX 02 — Solari board ============ */
+  .boardsec{background:var(--board-bg);color:var(--tile-tx)}
+  .boardsec .boxlab{background:var(--paper);color:var(--ink)}
+  .boardsec .boxlab i{color:var(--accent)}
+  .board-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:26px 22px 20px;flex-wrap:wrap}
+  .board-head h2{font-size:clamp(2rem,3.4vw,3.1rem);color:var(--paper2);margin-top:14px}
+  .board-head .sync{font:500 11px/1.6 var(--mono);letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);text-align:right}
+  .board-head .sync b{color:var(--accent-hi);font-variant-numeric:tabular-nums;font-weight:600}
+  .board-scroll{overflow-x:auto;padding:0 22px 8px}
+  .board{min-width:960px;border-top:1px solid #26343E}
+  .bhead,.brow{display:grid;grid-template-columns:11ch 13ch 17ch 8ch 14ch;gap:26px;align-items:center;padding:9px 0}
+  .bhead{font:600 10px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#5F7280;border-bottom:1px solid #26343E;padding:12px 0 8px}
+  .brow{border-bottom:1px solid #1B2830}
+  .cell{display:flex;gap:2px}
+  .tile{
+    width:1.62ch;height:26px;display:grid;place-items:center;position:relative;
+    background:var(--tile);color:var(--tile-tx);
+    font:600 13.5px var(--mono);font-variant-numeric:tabular-nums;text-transform:uppercase;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .tile::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.55)}
+  .brow .flag .tile{color:var(--accent-hi)}
+  .brow:hover .tile{background:#0E1922}
+  .board-foot{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #26343E;margin-top:6px}
+  .bmetric{padding:16px 22px 20px;border-right:1px solid #26343E}
+  .bmetric:last-child{border-right:0}
+  .bmetric dt{font:500 10px var(--mono);letter-spacing:.09em;text-transform:uppercase;color:#5F7280}
+  .bmetric dd{font:700 40px/1.05 var(--disp);color:var(--paper2);font-variant-numeric:tabular-nums;margin-top:4px}
+  .bmetric dd.acc{color:var(--accent-hi)}
+  .bmetric dd small{font:500 11px var(--mono);color:#5F7280;letter-spacing:.05em}
+  .board-legend{padding:12px 22px 22px;font:500 10.5px/1.7 var(--mono);letter-spacing:.05em;color:#5F7280;text-transform:uppercase}
+  .board-legend b{color:var(--accent-hi);font-weight:600}
+
+  /* ============ BOX 03 — document automation ============ */
+  .docs{display:grid;grid-template-columns:1.15fr 1fr 1fr 1fr}
+  .docs-intro{padding:30px 24px 34px;border-right:1px solid var(--ink)}
+  .docs-intro h2{font-size:clamp(2.2rem,3.6vw,3.4rem);margin:20px 0 16px}
+  .docs-intro h2 em{font-style:normal;color:var(--accent)}
+  .docs-intro p{color:var(--ink2);max-width:44ch}
+  .doclist{margin-top:26px;border-top:1.5px solid var(--ink)}
+  .doclist div{display:flex;justify-content:space-between;gap:14px;align-items:baseline;padding:10px 2px 9px;border-bottom:1px solid #C6CDD1;font:500 11.5px var(--mono);letter-spacing:.04em;text-transform:uppercase}
+  .doclist b{font-weight:600;color:var(--accent)}
+  .docs-note{margin-top:18px;font:500 11px/1.7 var(--mono);letter-spacing:.04em;color:var(--ink2);text-transform:uppercase}
+  .docwrap{padding:26px 18px 30px;border-right:1px solid var(--ink);display:flex;flex-direction:column;gap:12px;background:
+    repeating-linear-gradient(90deg,transparent 0 8px,rgba(22,35,43,.025) 8px 9px)}
+  .docwrap:last-child{border-right:0}
+  .doc{background:var(--paper2);border:1.5px solid var(--ink);flex:1;position:relative;display:flex;flex-direction:column}
+  .doc-h{display:flex;justify-content:space-between;gap:8px;border-bottom:1.5px solid var(--ink);padding:8px 10px 7px;
+    font:600 9px var(--mono);letter-spacing:.07em;text-transform:uppercase}
+  .doc-h span:last-child{color:var(--ink3)}
+  .doc-f{display:grid;grid-template-columns:1fr 1fr}
+  .df{border-bottom:1px solid #D3D9DC;padding:6px 9px 7px;min-height:44px}
+  .df.w{grid-column:1/-1}
+  .df.rb{border-right:1px solid #D3D9DC}
+  .df label{display:block;font:500 7.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+  .df p{font:500 10px/1.45 var(--mono);text-transform:uppercase;margin-top:2px;word-break:break-word}
+  .df.auto{background:rgba(232,80,10,.09);box-shadow:inset 2px 0 0 var(--accent)}
+  .df.auto label::after{content:" · AUTO";color:var(--accent);font-weight:600}
+  .doc-total{margin-top:auto;border-top:1.5px solid var(--ink);display:flex;justify-content:space-between;padding:8px 10px;
+    font:600 10.5px var(--mono);letter-spacing:.05em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+  .doc-cap{font:500 10px var(--mono);letter-spacing:.06em;color:var(--ink2);text-transform:uppercase;font-variant-numeric:tabular-nums}
+  .doc-cap b{color:var(--accent);font-weight:600}
+  .autoseal{
+    position:absolute;right:10px;top:34px;rotate:-9deg;color:var(--accent);border:2px double var(--accent);
+    font:700 13px var(--disp);letter-spacing:.09em;text-transform:uppercase;padding:4px 8px 3px;opacity:.92;pointer-events:none;
+  }
+
+  /* ============ BOX 04 — quote form ============ */
+  .quote-head{padding:30px 22px 8px;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+  .quote-head h2{font-size:clamp(2.2rem,3.6vw,3.4rem);margin-top:18px}
+  .quote-head p{font:500 11.5px/1.7 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);max-width:44ch;text-align:right}
+  .quote-head p b{color:var(--accent);font-weight:600}
+  form.qgrid{display:grid;grid-template-columns:repeat(6,1fr);border-top:1.5px solid var(--ink);margin-top:20px;position:relative}
+  .qf{border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:14px 18px 16px;transition:background-color .18s ease}
+  .qf:focus-within{background:var(--paper2);box-shadow:inset 0 0 0 2px var(--accent)}
+  .qf.s3{grid-column:span 3}.qf.s2{grid-column:span 2}.qf.s6{grid-column:span 6}
+  .qf.last{border-right:0}
+  .qf label{display:block;font:600 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+  .qf label i{font-style:normal;color:var(--accent);margin-right:6px}
+  .qf input,.qf select{
+    width:100%;border:0;background:transparent;color:var(--ink);
+    font:500 17px var(--mono);text-transform:uppercase;height:46px;margin-top:4px;border-radius:0;
+  }
+  .qf input::placeholder{color:#A6B1B7;text-transform:none}
+  .qf input:focus,.qf select:focus{outline:none}
+  .selwrap{position:relative}
+  .selwrap::after{content:"▾";position:absolute;right:2px;top:16px;color:var(--accent);font-size:15px;pointer-events:none}
+  .qf select{appearance:none;cursor:pointer;padding-right:26px}
+  .qsubmit{grid-column:span 6;display:flex;align-items:center;gap:26px;padding:20px 18px;flex-wrap:wrap;position:relative}
+  .qsubmit .btn{font-size:19px;padding:19px 34px 18px}
+  .qsubmit .note{font:500 10.5px/1.7 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);max-width:52ch}
+  .stamp{
+    position:absolute;right:34px;top:50%;translate:0 -50%;rotate:-8deg;
+    color:var(--accent);border:3px double var(--accent);padding:10px 18px 8px;
+    font:700 22px/1.1 var(--disp);letter-spacing:.08em;text-transform:uppercase;text-align:center;
+    background:rgba(232,80,10,.06);pointer-events:none;opacity:0;
+  }
+  .stamp small{display:block;font:600 10px var(--mono);letter-spacing:.08em;margin-top:3px;font-variant-numeric:tabular-nums}
+  .stamp.on{animation:stampIn .34s var(--stamp-ease) forwards}
+  @keyframes stampIn{
+    0%{opacity:0;transform:scale(1.9) rotate(-4deg)}
+    62%{opacity:1}
+    100%{opacity:1;transform:scale(1) rotate(0deg)}
+  }
+
+  /* ============ BOX 05 — security ============ */
+  .seals{display:grid;grid-template-columns:repeat(4,1fr)}
+  .seal{border-right:1px solid var(--ink);padding:34px 20px 26px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+  .seal:last-child{border-right:0}
+  .seal svg{width:158px;height:158px;opacity:0}
+  .seal.on svg{animation:stampIn .42s var(--stamp-ease) forwards}
+  .seal:nth-child(1) svg{rotate:-6deg}.seal:nth-child(2) svg{rotate:4deg}
+  .seal:nth-child(3) svg{rotate:-3deg}.seal:nth-child(4) svg{rotate:5deg}
+  .seal p{font:500 10.5px/1.7 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);max-width:30ch}
+  .sec-head{padding:30px 22px 4px}
+  .sec-head h2{font-size:clamp(2.2rem,3.6vw,3.4rem);margin-top:18px}
+  .sec-facts{border-top:1.5px solid var(--ink);display:grid;grid-template-columns:1fr 1fr}
+  .sf{display:flex;justify-content:space-between;gap:18px;align-items:baseline;padding:12px 22px;border-bottom:1px solid #C6CDD1;
+    font:500 11px var(--mono);letter-spacing:.05em;text-transform:uppercase}
+  .sf:nth-child(odd){border-right:1px solid #C6CDD1}
+  .sf dt{color:var(--ink2)}
+  .sf dd{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+  .sf dd b{color:var(--accent);font-weight:600}
+
+  /* ============ Unigrid band footer ============ */
+  footer.band{border-top:2px solid var(--ink);display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;align-items:stretch}
+  .f-col{padding:26px 22px;border-right:1px solid #2B3A44;font:500 11px/2 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)}
+  .f-col:last-child{border-right:0}
+  .f-col h4{font:700 20px var(--disp);letter-spacing:.03em;color:var(--paper2);text-transform:uppercase;margin-bottom:6px}
+  .f-col a{text-decoration:none;display:block}
+  .f-col a:hover{color:var(--accent-hi)}
+  .f-col b{color:var(--paper2);font-weight:600}
+  .f-legal{grid-column:1/-1;border-top:1px solid #2B3A44;padding:12px 22px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    font:500 9.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#5F7280}
+
+  /* ============ responsive ============ */
+  @media (max-width:1080px){
+    .hero{grid-template-columns:1fr}
+    .hero-main{border-right:0;border-bottom:1px solid var(--ink)}
+    .docs{grid-template-columns:1fr 1fr 1fr}
+    .docs-intro{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--ink)}
+    footer.band{grid-template-columns:1fr 1fr}
+    .f-col{border-bottom:1px solid #2B3A44}
+  }
+  @media (max-width:760px){
+    .frame{margin:8px}
+    .band-mark{border-right:0;width:100%;border-bottom:1px solid #2B3A44}
+    .band-nav{width:100%;margin-left:0}
+    .band-nav a{flex:1;justify-content:center;padding:12px 6px}
+    .band-nav a:first-child{border-left:0}
+    .band-meta{display:none}
+    .hero-main{grid-template-columns:1fr}
+    .vlabel{display:none}
+    .docs{grid-template-columns:1fr}
+    .docwrap{border-right:0;border-bottom:1px solid var(--ink)}
+    .docwrap:last-child{border-bottom:0}
+    .qf.s3,.qf.s2{grid-column:span 6;border-right:0}
+    .qf{border-right:0}
+    .seals{grid-template-columns:1fr 1fr}
+    .seal{border-bottom:1px solid var(--ink);padding:26px 12px 20px}
+    .seal svg{width:clamp(118px,36vw,158px);height:auto}
+    .sec-facts{grid-template-columns:1fr}
+    .sf:nth-child(odd){border-right:0}
+    .quote-head p{text-align:left}
+    .stamp{position:static;translate:none;margin-left:auto}
+    footer.band{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+    .stamp,.seal svg{opacity:1}
+  }
+</style>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="frame">
+
+  <!-- ══ BAND · HEADER (Unigrid) ══ -->
+  <header class="band">
+    <div class="band-mark">
+      <span class="cfu" aria-hidden="true">CF·U</span>
+      <div class="wordmark">CargoFlow
+        <small>Freight-Forwarding Management · Form CF-100</small>
+      </div>
+    </div>
+    <nav class="band-nav" aria-label="Form boxes">
+      <a href="#board"><span>02</span>Board</a>
+      <a href="#docs"><span>03</span>Documents</a>
+      <a href="#quote"><span>04</span>Quote</a>
+      <a href="#security"><span>05</span>Security</a>
+    </nav>
+    <div class="band-meta">
+      <span>Coordinated Universal Time</span>
+      <b id="utc">--:--:-- UTC</b>
+    </div>
+  </header>
+
+  <div class="portstrip" aria-label="Ports of service">
+    <span><b>KRPUS</b> Busan</span><span><b>CNSHA</b> Shanghai</span><span><b>SGSIN</b> Singapore</span>
+    <span><b>NLRTM</b> Rotterdam</span><span><b>DEHAM</b> Hamburg</span><span><b>USLGB</b> Long Beach</span>
+    <span><b>USNYC</b> New York</span><span><b>AEJEA</b> Jebel Ali</span><span><b>GBFXT</b> Felixstowe</span>
+  </div>
+
+  <!-- ══ BOX 01 · MASTER MANIFEST ══ -->
+  <section id="manifest" aria-labelledby="h-manifest">
+    <div class="hero">
+      <div class="hero-main">
+        <div>
+          <span class="boxlab"><i>Box 01</i> Master Manifest</span>
+          <h1 id="h-manifest">Every shipment,<br>one <em>manifest.</em></h1>
+          <p class="hero-copy">CargoFlow is freight-forwarding management software for mid-size exporters.
+            <b>Live container tracking</b>, <b>automated B/L, C/O and invoice issue</b>, and quote turnaround
+            measured in hours — filed in one ruled ledger instead of five inboxes and a carrier portal for
+            every lane.</p>
+          <div class="hero-cta">
+            <a class="btn" href="#quote">File a quote request ▸</a>
+            <span class="xref">or inspect the live board — <a href="#board">see box 02</a></span>
+          </div>
+        </div>
+        <div class="vlabel" aria-hidden="true"><b>CF-100</b> Master manifest · Rev 4 · issued 07-2026</div>
+      </div>
+      <dl class="hero-side">
+        <div class="stat"><dt>Carriers integrated</dt><dd>68</dd></div>
+        <div class="stat"><dt>Port pairs covered</dt><dd>1,940</dd></div>
+        <div class="stat"><dt>EDI messages / day</dt><dd>31,552</dd></div>
+        <div class="stat"><dt>Avg. quote turnaround</dt><dd>3<small>H</small> 40<small>M</small></dd></div>
+        <div class="stencilbox" aria-hidden="true">
+          <span class="big">CargoFlow</span>
+          <span>CF·U 400 122-7</span>
+          <span>Max gross 30,480 kg</span>
+          <span>Tare 2,180 kg · Cu cap 33.2 m³</span>
+          <span class="acc">Handle with software</span>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ══ BOX 02 · LIVE TRACKING BOARD ══ -->
+  <section id="board" class="boardsec" aria-labelledby="h-board">
+    <div class="board-head">
+      <div>
+        <span class="boxlab"><i>Box 02</i> Live Tracking Board</span>
+        <h2 id="h-board">Departure-board view of your whole book</h2>
+      </div>
+      <p class="sync">Feed: carrier EDI 315/322 + AIS<br>Last sync <b id="sync">04:32:11 UTC</b></p>
+    </div>
+    <p class="sr-only">Preview of the shipment tracking board: seven live shipments with reference,
+      route, vessel, ETA and status. Exceptions such as customs holds and rolled bookings are flagged.</p>
+    <div class="board-scroll">
+      <div class="board" aria-hidden="true">
+        <div class="bhead"><span>Ref</span><span>Route</span><span>Vessel / Voy</span><span>ETA</span><span>Status</span></div>
+        <div class="brow" data-row>
+          <div class="cell" data-flap="CF-24-8817"></div><div class="cell" data-flap="KRPUS→USLGB"></div>
+          <div class="cell" data-flap="MAERSK EDMONTON"></div><div class="cell" data-flap="26 JUL"></div>
+          <div class="cell" data-flap="ON WATER"></div>
+        </div>
+        <div class="brow" data-row>
+          <div class="cell" data-flap="CF-24-8821"></div><div class="cell" data-flap="CNSHA→DEHAM"></div>
+          <div class="cell" data-flap="ONE INNOVATION"></div><div class="cell" data-flap="03 AUG"></div>
+          <div class="cell flag" data-flap="CUSTOMS HOLD"></div>
+        </div>
+        <div class="brow" data-row>
+          <div class="cell" data-flap="CF-24-8802"></div><div class="cell" data-flap="KRPUS→NLRTM"></div>
+          <div class="cell" data-flap="HMM ALGECIRAS"></div><div class="cell" data-flap="19 JUL"></div>
+          <div class="cell" data-flap="GATE OUT"></div>
+        </div>
+        <div class="brow" data-row>
+          <div class="cell" data-flap="CF-24-8796"></div><div class="cell" data-flap="VNSGN→USNYC"></div>
+          <div class="cell" data-flap="EVER FORTUNE"></div><div class="cell" data-flap="22 JUL"></div>
+          <div class="cell" data-flap="ON WATER"></div>
+        </div>
+        <div class="brow" data-row>
+          <div class="cell" data-flap="CF-24-8830"></div><div class="cell" data-flap="KRICN→USORD"></div>
+          <div class="cell" data-flap="KE 037 · AIR"></div><div class="cell" data-flap="14 JUL"></div>
+          <div class="cell" data-flap="DOCS READY"></div>
+        </div>
+        <div class="brow" data-row>
+          <div class="cell" data-flap="CF-24-8788"></div><div class="cell" data-flap="INNSA→GBFXT"></div>
+          <div class="cell" data-flap="MSC AMBITION"></div><div class="cell" data-flap="31 JUL"></div>
+          <div class="cell flag" data-flap="ROLLED"></div>
+        </div>
+        <div class="brow" data-row>
+          <div class="cell" data-flap="CF-24-8815"></div><div class="cell" data-flap="THLCH→AUSYD"></div>
+          <div class="cell" data-flap="COSCO HARMONY"></div><div class="cell" data-flap="28 JUL"></div>
+          <div class="cell" data-flap="AT ANCHOR"></div>
+        </div>
+      </div>
+    </div>
+    <p class="board-legend"><b>▪ Orange = exception lane</b> — customs hold, rolled booking, missed cut-off.
+      In product, every row opens the full shipment file: milestones, documents, demurrage clock.</p>
+    <dl class="board-foot">
+      <div class="bmetric"><dt>Active shipments</dt><dd>212</dd></div>
+      <div class="bmetric"><dt>Exceptions flagged</dt><dd class="acc">14</dd></div>
+      <div class="bmetric"><dt>Docs issued on time</dt><dd>96.4<small>%</small></dd></div>
+    </dl>
+  </section>
+
+  <!-- ══ BOX 03 · DOCUMENT AUTOMATION ══ -->
+  <section id="docs" aria-labelledby="h-docs">
+    <div class="docs">
+      <div class="docs-intro">
+        <span class="boxlab"><i>Box 03</i> Document Automation</span>
+        <h2 id="h-docs">Type once. <em>Issue everything.</em></h2>
+        <p>One booking entry propagates to every document in the file. Field mappings are versioned per
+          consignee and per trade lane — change a notify party and the full set re-issues in seconds,
+          with an audit line for each field.</p>
+        <div class="doclist">
+          <div><span>Bill of Lading — master &amp; house</span><b>12 templates</b></div>
+          <div><span>Certificate of Origin — KR·EU·US FTA</span><b>9 forms</b></div>
+          <div><span>Commercial Invoice / Packing List</span><b>Auto-paired</b></div>
+          <div><span>Shipping Instruction · VGM · AMS/AFR</span><b>EDI direct</b></div>
+        </div>
+        <p class="docs-note">Full re-issue after a consignee change: <b style="color:var(--accent)">42 s</b> across B/L, C/O, invoice, SI.</p>
+      </div>
+
+      <div class="docwrap">
+        <div class="doc" role="img" aria-label="Facsimile of an auto-filled master bill of lading">
+          <div class="doc-h"><span>Master Bill of Lading · Original</span><span>CF-BL-24-8817</span></div>
+          <div class="doc-f">
+            <div class="df rb auto"><label>Shipper</label><p>Hanjin Precision Co., Ltd — Busan, KR</p></div>
+            <div class="df auto"><label>Consignee</label><p>Meridian Import LLC — Long Beach, CA</p></div>
+            <div class="df rb auto"><label>Vessel / Voy</label><p>Maersk Edmonton · 419E</p></div>
+            <div class="df auto"><label>Port of Loading</label><p>KRPUS Busan</p></div>
+            <div class="df rb auto"><label>Port of Discharge</label><p>USLGB Long Beach</p></div>
+            <div class="df"><label>Freight &amp; Charges</label><p>Freight prepaid</p></div>
+            <div class="df w auto"><label>Marks &amp; Nos · Container</label><p>MSKU 774 921-3 · Seal KR 048 812 · 40′ HC ×2</p></div>
+            <div class="df w"><label>Description of Goods</label><p>CNC spindle assemblies, 214 ctns — reviewed by ops</p></div>
+          </div>
+          <div class="doc-total"><span>No. of original B/L</span><span>Three (3)</span></div>
+        </div>
+        <p class="doc-cap"><b>34/38 fields auto-filled</b> · generated 0.8 s</p>
+      </div>
+
+      <div class="docwrap">
+        <div class="doc" role="img" aria-label="Facsimile of an auto-filled certificate of origin">
+          <span class="autoseal" aria-hidden="true">Auto-issued</span>
+          <div class="doc-h"><span>Certificate of Origin · KR–US FTA</span><span>CF-CO-24-8817</span></div>
+          <div class="doc-f">
+            <div class="df rb auto"><label>Exporter</label><p>Hanjin Precision Co., Ltd</p></div>
+            <div class="df auto"><label>Producer</label><p>Same as exporter</p></div>
+            <div class="df rb auto"><label>Importer</label><p>Meridian Import LLC</p></div>
+            <div class="df auto"><label>Country of Origin</label><p>Republic of Korea</p></div>
+            <div class="df rb auto"><label>HS Code</label><p>8466.93</p></div>
+            <div class="df auto"><label>Invoice No · Date</label><p>CI-24-8817 · 04 JUL 2026</p></div>
+            <div class="df w"><label>Declaration</label><p>I certify the goods meet the origin criteria of the KR–US agreement…</p></div>
+          </div>
+          <div class="doc-total"><span>Blanket period</span><span>07-2026 → 07-2027</span></div>
+        </div>
+        <p class="doc-cap"><b>21/23 fields auto-filled</b> · generated 0.6 s</p>
+      </div>
+
+      <div class="docwrap">
+        <div class="doc" role="img" aria-label="Facsimile of an auto-filled commercial invoice">
+          <div class="doc-h"><span>Commercial Invoice</span><span>CI-24-8817</span></div>
+          <div class="doc-f">
+            <div class="df rb auto"><label>Seller</label><p>Hanjin Precision Co., Ltd</p></div>
+            <div class="df auto"><label>Buyer</label><p>Meridian Import LLC</p></div>
+            <div class="df rb auto"><label>Incoterms 2020</label><p>FOB Busan</p></div>
+            <div class="df auto"><label>Currency</label><p>USD</p></div>
+            <div class="df w auto"><label>Line 01</label><p>Spindle assy SP-40 · 120 pcs · @ 640.00 · 76,800.00</p></div>
+            <div class="df w auto"><label>Line 02</label><p>Tool holder TH-12 · 94 pcs · @ 442.77 · 41,620.00</p></div>
+          </div>
+          <div class="doc-total"><span>Total FOB value</span><span>USD 118,420.00</span></div>
+        </div>
+        <p class="doc-cap"><b>17/19 fields auto-filled</b> · generated 0.4 s</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ BOX 04 · QUOTE REQUEST ══ -->
+  <section id="quote" aria-labelledby="h-quote">
+    <div class="quote-head">
+      <div>
+        <span class="boxlab"><i>Box 04</i> Quote Request</span>
+        <h2 id="h-quote">File a quote request</h2>
+      </div>
+      <p>Filed requests are rated against <b>68 carrier tariffs</b> and answered by a named operator —
+        median turnaround 3 h 40 m within working hours.</p>
+    </div>
+    <form class="qgrid" id="quoteform" novalidate>
+      <div class="qf s3"><label for="q-co"><i>10</i>Shipper / Company</label>
+        <input id="q-co" name="company" type="text" autocomplete="organization" placeholder="Hanjin Precision Co., Ltd" required></div>
+      <div class="qf s3 last"><label for="q-em"><i>11</i>Contact E-mail</label>
+        <input id="q-em" name="email" type="email" autocomplete="email" placeholder="ops@yourcompany.com" required></div>
+      <div class="qf s2"><label for="q-mode"><i>12</i>Mode / Equipment</label>
+        <div class="selwrap"><select id="q-mode" name="mode">
+          <option>FCL · 40′ HC</option><option>FCL · 20′ GP</option><option>LCL</option><option>Air freight</option><option>Reefer · 40′ RH</option>
+        </select></div></div>
+      <div class="qf s2"><label for="q-org"><i>13</i>Origin Port</label>
+        <input id="q-org" name="origin" type="text" placeholder="KRPUS Busan" required></div>
+      <div class="qf s2 last"><label for="q-dst"><i>14</i>Destination Port</label>
+        <input id="q-dst" name="destination" type="text" placeholder="USLGB Long Beach" required></div>
+      <div class="qf s2"><label for="q-date"><i>15</i>Cargo Ready Date</label>
+        <input id="q-date" name="ready" type="date"></div>
+      <div class="qf s2"><label for="q-hs"><i>16</i>Commodity · HS Code</label>
+        <input id="q-hs" name="commodity" type="text" placeholder="CNC parts · 8466.93"></div>
+      <div class="qf s2 last"><label for="q-wt"><i>17</i>Gross Weight / Volume</label>
+        <input id="q-wt" name="weight" type="text" placeholder="18,400 kg · 54 m³"></div>
+      <div class="qsubmit">
+        <button class="btn" type="submit">Stamp &amp; file ▸</button>
+        <p class="note">No account needed to file. The rated quote and a booking reference return to your
+          e-mail; the file converts to a live shipment when you accept.</p>
+        <div class="stamp" id="stamp" role="status" aria-live="polite"></div>
+      </div>
+    </form>
+  </section>
+
+  <!-- ══ BOX 05 · SECURITY CERTIFICATIONS ══ -->
+  <section id="security" aria-labelledby="h-sec">
+    <div class="sec-head">
+      <span class="boxlab"><i>Box 05</i> Security Certifications</span>
+      <h2 id="h-sec">Audited like a bonded warehouse</h2>
+    </div>
+    <div class="seals">
+      <div class="seal" data-seal='{"top":"ISO/IEC","big":"27001","sub":":2022 · ISMS","ring":"CARGOFLOW · INFORMATION SECURITY · KR-114 402 · "}'>
+        <p>Certified ISMS across product, EDI gateway and support tooling. Surveillance audit passed 03-2026.</p></div>
+      <div class="seal" data-seal='{"top":"AICPA","big":"SOC 2","sub":"TYPE II · 12 MO","ring":"CARGOFLOW · SECURITY · AVAILABILITY · SOC 2 · "}'>
+        <p>Twelve-month Type II observation window. Report available under NDA from your account operator.</p></div>
+      <div class="seal" data-seal='{"top":"GDPR","big":"EU/US","sub":"DATA RESIDENCY","ring":"CARGOFLOW · REGION-PINNED · FRANKFURT · OREGON · "}'>
+        <p>Shipment and party data pinned to your chosen region. DPA and SCCs signed as standard.</p></div>
+      <div class="seal" data-seal='{"top":"CTPAT","big":"AEO","sub":"PARTNER CHAIN","ring":"CARGOFLOW · SUPPLY CHAIN SECURITY · AEO-S · "}'>
+        <p>Partner-carrier network vetted under CTPAT / AEO-S supply-chain security criteria.</p></div>
+    </div>
+    <dl class="sec-facts">
+      <div class="sf"><dt>Encryption</dt><dd>TLS 1.3 in transit · <b>AES-256</b> at rest</dd></div>
+      <div class="sf"><dt>Access control</dt><dd>SSO / SAML 2.0 · SCIM · role-based</dd></div>
+      <div class="sf"><dt>Audit log</dt><dd>Immutable · <b>7-year</b> retention</dd></div>
+      <div class="sf"><dt>Recovery objectives</dt><dd>RPO 15 min · RTO 4 h</dd></div>
+      <div class="sf"><dt>Penetration test</dt><dd>Semi-annual · CREST-accredited</dd></div>
+      <div class="sf"><dt>Subprocessor list</dt><dd>Published · 30-day change notice</dd></div>
+    </dl>
+  </section>
+
+  <!-- ══ BAND · FOOTER (Unigrid) ══ -->
+  <footer class="band">
+    <div class="f-col">
+      <h4>CargoFlow</h4>
+      Freight-forwarding management software<br>for mid-size exporters.<br>
+      <b>Busan — Rotterdam — Long Beach</b>
+    </div>
+    <div class="f-col">
+      <b>Form boxes</b>
+      <a href="#manifest">01 · Master manifest</a>
+      <a href="#board">02 · Tracking board</a>
+      <a href="#docs">03 · Documents</a>
+    </div>
+    <div class="f-col">
+      <b>Filing</b>
+      <a href="#quote">04 · Quote request</a>
+      <a href="#security">05 · Security</a>
+      <a href="#manifest">Top of form ↑</a>
+    </div>
+    <div class="f-col">
+      <b>Registry</b>
+      Form CF-100 · Rev 4<br>Printed 07-2026<br>EDI 300·301·315·322·404
+    </div>
+    <p class="f-legal">
+      <span>© 2026 CargoFlow Ltd. All cargo, all lanes, one ledger.</span>
+      <span>This page is set like the documents it replaces.</span>
+    </p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ── UTC clock (tabular-nums) ── */
+  var utc = document.getElementById("utc");
+  function tick(){
+    var d = new Date();
+    var p = function(n){ return String(n).padStart(2,"0"); };
+    utc.textContent = p(d.getUTCHours())+":"+p(d.getUTCMinutes())+":"+p(d.getUTCSeconds())+" UTC";
+  }
+  tick(); setInterval(tick, 1000);
+
+  /* ── Solari board: build one flap tile per glyph ── */
+  var CHARSET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789→·-′ ";
+  document.querySelectorAll("[data-flap]").forEach(function(cell){
+    var text = cell.getAttribute("data-flap");
+    for (var i = 0; i < text.length; i++){
+      var t = document.createElement("span");
+      t.className = "tile";
+      t.textContent = "";                 /* blank flap until it spins in */
+      t.dataset.ch = text[i];
+      cell.appendChild(t);
+    }
+  });
+
+  function spinTile(tile, delay){
+    var target = tile.dataset.ch;
+    if (reduced){ tile.textContent = target; return; }
+    var cycles = 3 + Math.floor(Math.random() * 5);
+    setTimeout(function step(){
+      if (cycles-- <= 0){ tile.textContent = target; return; }
+      tile.textContent = CHARSET[Math.floor(Math.random() * CHARSET.length)];
+      setTimeout(step, 42);
+    }, delay);
+  }
+
+  var boardDone = false;
+  var boardObs = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (!e.isIntersecting || boardDone) return;
+      boardDone = true;
+      document.querySelectorAll("[data-row]").forEach(function(row, r){
+        row.querySelectorAll(".tile").forEach(function(tile, i){
+          spinTile(tile, r * 130 + i * 11);
+        });
+      });
+      boardObs.disconnect();
+    });
+  }, { threshold: 0.25 });
+  boardObs.observe(document.querySelector(".boardsec"));
+
+  /* ── sync clock drifts forward occasionally ── */
+  var sync = document.getElementById("sync");
+  setInterval(function(){
+    var d = new Date();
+    var p = function(n){ return String(n).padStart(2,"0"); };
+    sync.textContent = p(d.getUTCHours())+":"+p(d.getUTCMinutes())+":"+p(d.getUTCSeconds())+" UTC";
+  }, 7000);
+
+  /* ── certification seals: SVG rubber stamps with circular text ── */
+  var NS = "http://www.w3.org/2000/svg";
+  document.querySelectorAll("[data-seal]").forEach(function(holder, idx){
+    var cfg = JSON.parse(holder.getAttribute("data-seal"));
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 160 160");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", cfg.top + " " + cfg.big + " " + cfg.sub);
+    var ink = "#16232B";
+    function circle(r, w, dash){
+      var c = document.createElementNS(NS, "circle");
+      c.setAttribute("cx", 80); c.setAttribute("cy", 80); c.setAttribute("r", r);
+      c.setAttribute("fill", "none"); c.setAttribute("stroke", ink); c.setAttribute("stroke-width", w);
+      if (dash) c.setAttribute("stroke-dasharray", dash);
+      svg.appendChild(c);
+    }
+    circle(76, 2.5); circle(71, 1); circle(46, 1.5, "3 3");
+    var pid = "sealpath" + idx;
+    var path = document.createElementNS(NS, "path");
+    path.setAttribute("id", pid);
+    path.setAttribute("d", "M 80,80 m -58,0 a 58,58 0 1,1 116,0 a 58,58 0 1,1 -116,0");
+    path.setAttribute("fill", "none");
+    svg.appendChild(path);
+    var ringText = document.createElementNS(NS, "text");
+    ringText.setAttribute("style", "font:600 9.5px 'IBM Plex Mono',monospace;letter-spacing:.14em;fill:"+ink);
+    var tp = document.createElementNS(NS, "textPath");
+    tp.setAttribute("href", "#" + pid);
+    tp.textContent = cfg.ring;
+    ringText.appendChild(tp);
+    svg.appendChild(ringText);
+    function center(y, txt, style){
+      var t = document.createElementNS(NS, "text");
+      t.setAttribute("x", 80); t.setAttribute("y", y); t.setAttribute("text-anchor", "middle");
+      t.setAttribute("style", style); t.textContent = txt;
+      svg.appendChild(t);
+    }
+    center(64, cfg.top,  "font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.12em;fill:"+ink);
+    center(92, cfg.big,  "font:700 30px 'Barlow Condensed',sans-serif;letter-spacing:.02em;fill:"+ink);
+    center(108, cfg.sub, "font:600 8.5px 'IBM Plex Mono',monospace;letter-spacing:.1em;fill:#E8500A");
+    holder.insertBefore(svg, holder.firstChild);
+  });
+
+  var sealObs = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (!e.isIntersecting) return;
+      var seals = Array.prototype.slice.call(document.querySelectorAll(".seal"));
+      seals.forEach(function(s, i){
+        setTimeout(function(){ s.classList.add("on"); }, reduced ? 0 : i * 120);
+      });
+      sealObs.disconnect();
+    });
+  }, { threshold: 0.3 });
+  sealObs.observe(document.querySelector(".seals"));
+
+  /* ── quote form: RECEIVED stamp with overshoot easing ── */
+  var form = document.getElementById("quoteform");
+  var stamp = document.getElementById("stamp");
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var co = document.getElementById("q-co");
+    var em = document.getElementById("q-em");
+    if (!co.value.trim() || !em.value.trim() || em.validity.typeMismatch){
+      (!co.value.trim() ? co : em).focus();
+      return;
+    }
+    var ref = "CF-Q-" + String(2400 + Math.floor(Math.random() * 400));
+    var d = new Date();
+    var p = function(n){ return String(n).padStart(2,"0"); };
+    var MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+    stamp.innerHTML = "Received<small>" + ref + " · " + p(d.getUTCDate()) + " " +
+      MONTHS[d.getUTCMonth()] + " " + d.getUTCFullYear() + " " +
+      p(d.getUTCHours()) + ":" + p(d.getUTCMinutes()) + " UTC</small>";
+    stamp.classList.remove("on");
+    void stamp.offsetWidth;              /* restart the one-shot keyframe */
+    stamp.classList.add("on");
+    var btn = form.querySelector(".btn");
+    btn.textContent = "Filed — " + ref;
+    btn.setAttribute("disabled", "disabled");
+    setTimeout(function(){ btn.removeAttribute("disabled"); btn.innerHTML = "Stamp &amp; file ▸"; }, 6000);
+  });
+})();
+</script>
+</body>
+</html>

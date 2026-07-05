@@ -1,0 +1,1049 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Somnia — An Atlas of the Sleeping Mind</title>
+<meta name="description" content="Somnia records your dreams by voice at the moment of waking, interprets them with an attentive AI, and maps the symbols that keep returning.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230A2140'/%3E%3Cpath d='M10.5 1.8 A6.4 6.4 0 1 0 10.5 14.2 A5.1 5.1 0 1 1 10.5 1.8 Z' fill='none' stroke='%23E9A94F' stroke-width='1.3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+/* ================================================================
+   SOMNIA — cyanotype atlas
+   base #0A2140 Prussian blue · accent #E9A94F moon gold
+   plates ruled like Atkins' British Algae; data set like Du Bois
+   ================================================================ */
+:root{
+  --edge:      #071A32;
+  --base:      #0A2140;
+  --panel:     #0D2A4E;
+  --panel-hi:  #113259;
+
+  --ink-hi:    #EDF5FC;
+  --ink:       #C9DCEE;
+  --ink-mut:   #8FB0CC;
+  --ink-faint: #5E82A6;
+
+  --rule:       rgba(202, 226, 248, .42);
+  --rule-soft:  rgba(202, 226, 248, .22);
+  --rule-faint: rgba(202, 226, 248, .12);
+
+  /* validated ordinal ramp (dark surface #0A2140) */
+  --ramp-1: #2E5A85;
+  --ramp-2: #4E7BA6;
+  --ramp-3: #7FA5C7;
+  --ramp-4: #B3CDE4;
+  --ramp-5: #E4F0F9;
+
+  --gold:      #E9A94F;   /* UI accent — scarce */
+  --gold-mark: #C9882F;   /* chart emphasis mark, ≥3:1 on base */
+  --gold-dim:  rgba(233,169,79,.35);
+
+  /* Material 3 emphasized easing — research anchor */
+  --ease-in:  cubic-bezier(.05,.7,.1,1);
+  --ease-out: cubic-bezier(.3,0,.8,.15);
+  --t-in: 560ms;
+  --t-out: 200ms;
+
+  --disp: 'Gloock', 'Alegreya', serif;
+  --body: 'Alegreya', Georgia, serif;
+  --mono: 'Spline Sans Mono', 'Courier New', monospace;
+}
+
+*{ margin:0; padding:0; box-sizing:border-box; }
+
+html{ scroll-behavior:smooth; overflow-x:clip; }
+
+body{
+  background:
+    radial-gradient(120% 90% at 50% 18%, var(--panel) 0%, var(--base) 46%, var(--edge) 100%),
+    var(--base);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 1.0625rem;
+  line-height: 1.68;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+p{ text-wrap: pretty; max-width: 62ch; }
+h1,h2,h3{ text-wrap: balance; font-weight: 400; }
+::selection{ background: var(--gold-dim); color: var(--ink-hi); }
+a{ color: inherit; }
+
+.sr-only{
+  position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+  overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+}
+
+/* — brushed-exposure grain over everything — */
+.grain{
+  position:fixed; inset:0; z-index:80; pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity:.06; mix-blend-mode:soft-light;
+}
+
+/* — fixed plate frame with printer's registration marks — */
+.frame{ position:fixed; inset:12px; z-index:70; pointer-events:none;
+  border:1px solid var(--rule-soft); }
+.frame::before{ content:""; position:absolute; inset:4px;
+  border:1px solid var(--rule-faint); }
+.reg{ position:fixed; z-index:71; width:15px; height:15px; pointer-events:none; opacity:.55; }
+.reg svg{ display:block; }
+.reg.tl{ top:5px; left:5px; } .reg.tr{ top:5px; right:5px; }
+.reg.bl{ bottom:5px; left:5px; } .reg.br{ bottom:5px; right:5px; }
+
+/* — book spine, rotated — */
+.spine{
+  position:fixed; left:26px; top:50%; transform:translateY(-50%) ;
+  writing-mode:vertical-rl; text-orientation:mixed;
+  font-family:var(--mono); font-size:.625rem; letter-spacing:.28em;
+  color:var(--ink-faint); z-index:5; user-select:none;
+}
+@media (max-width:1180px){ .spine{ display:none; } }
+
+/* — running head (static, scrolls away — a book, not an app bar) — */
+.running-head{
+  display:flex; justify-content:space-between; align-items:stretch; gap:1rem;
+  padding: 34px clamp(26px, 5vw, 64px) 0;
+  font-family:var(--mono); font-size:.72rem; letter-spacing:.09em;
+}
+.running-head .mark{ display:flex; align-items:center; gap:.6em; color:var(--ink-hi); padding:10px 0; }
+.running-head .mark svg{ color:var(--gold); }
+.running-head nav{ display:flex; }
+.running-head nav a{
+  display:flex; align-items:center; text-decoration:none; color:var(--ink-mut);
+  padding: 10px 11px; min-height:40px;
+  transition: color var(--t-out) var(--ease-out);
+}
+.running-head nav a:hover{ color:var(--gold); transition: color var(--t-in) var(--ease-in); }
+.running-head nav a .no{ color:var(--ink-faint); margin-right:.45em; }
+.running-head nav a:hover .no{ color:var(--gold-dim); }
+.rh-rule{ margin: 12px clamp(26px,5vw,64px) 0;
+  border-bottom:1px solid var(--rule); position:relative; }
+.rh-rule::after{ content:""; position:absolute; left:0; right:0; top:3px;
+  border-bottom:1px solid var(--rule-faint); }
+@media (max-width:820px){ .running-head nav a .lbl{ display:none; } }
+
+/* ================================================================
+   THE SPREAD — frontispiece (fig.1) + title page
+   ================================================================ */
+.spread{
+  display:grid; grid-template-columns: 1.06fr 1fr;
+  gap:0;
+  padding: clamp(24px,4vh,56px) clamp(26px,5vw,64px) clamp(40px,7vh,84px);
+  min-height: 86vh;
+}
+.page{ padding: clamp(20px,3.4vw,52px); position:relative; }
+.page.verso{ display:flex; flex-direction:column; justify-content:center; }
+.page.recto{ border-left:1px solid var(--rule); }
+@media (max-width:960px){
+  .spread{ grid-template-columns:1fr; }
+  .page.recto{ border-left:none; border-top:1px solid var(--rule); margin-top:24px; padding-top:44px; }
+}
+
+.folio{ font-family:var(--mono); font-size:.66rem; letter-spacing:.22em;
+  color:var(--ink-faint); display:flex; justify-content:space-between; margin-bottom:2.2rem; }
+
+/* frontispiece figure */
+.fig-hypno{ border:1px solid var(--rule-soft); padding: clamp(14px,2vw,26px); background:rgba(7,26,50,.35); }
+.fig-hypno svg{ width:100%; height:auto; display:block; }
+.hyp-label{ font-family:var(--mono); font-size:10.5px; fill:var(--ink-mut); letter-spacing:.06em; }
+.hyp-time{ font-family:var(--mono); font-size:10px; fill:var(--ink-faint); }
+.hyp-grid{ stroke:var(--rule-faint); stroke-width:1; }
+.hyp-line{ stroke:var(--ramp-4); stroke-width:2; fill:none; stroke-linejoin:round; stroke-linecap:round; }
+.hyp-rem{ stroke:var(--gold-mark); stroke-width:3; }
+.hyp-glyph{ color:var(--ramp-5); }
+
+.caption{
+  font-family:var(--mono); font-size:.72rem; line-height:1.75; letter-spacing:.04em;
+  color:var(--ink-mut); margin-top:.9rem; max-width:58ch;
+}
+.caption b{ color:var(--ink); font-weight:500; }
+.caption .figno{ color:var(--gold); font-weight:600; letter-spacing:.12em; }
+
+/* title page — set like an 1843 title leaf */
+.titlepage{ text-align:center; display:flex; flex-direction:column; align-items:center; }
+.tp-kicker{ font-family:var(--mono); font-size:.7rem; letter-spacing:.3em; color:var(--ink-mut); }
+.tp-name{
+  font-family:var(--disp); color:var(--ink-hi);
+  font-size: clamp(4.6rem, 9.5vw, 8.2rem);
+  line-height:.95; letter-spacing:.045em; margin:.35em 0 .12em;
+}
+.tp-name .tittle{ color:var(--gold); }
+.tp-sub{ font-family:var(--mono); font-size:.78rem; letter-spacing:.42em; color:var(--ink);
+  margin:.6rem 0 1.4rem; padding: .85rem 0;
+  border-top:1px solid var(--rule); border-bottom:1px solid var(--rule); width:100%; max-width:34rem; position:relative; }
+.tp-sub::before, .tp-sub::after{ content:""; position:absolute; left:0; right:0; border-top:1px solid var(--rule-faint); }
+.tp-sub::before{ top:3px; } .tp-sub::after{ bottom:3px; }
+.tp-longsub{
+  font-style:italic; font-size:1.06rem; color:var(--ink); line-height:1.8; max-width:40ch; margin:0 auto;
+}
+.tp-device{ margin:1.6rem 0 1.2rem; color:var(--gold); }
+.tp-edition{ font-family:var(--mono); font-size:.68rem; letter-spacing:.26em; color:var(--ink-faint); margin-top:1.5rem; }
+@media (max-width:520px){
+  .tp-kicker{ letter-spacing:.18em; }
+  .tp-sub{ letter-spacing:.22em; font-size:.7rem; }
+  .tp-edition{ letter-spacing:.14em; }
+  .bnote{ display:none; }
+}
+
+.cta-main{
+  display:inline-flex; align-items:center; gap:.8em; margin-top:1.6rem;
+  font-family:var(--mono); font-size:.8rem; letter-spacing:.18em; font-weight:600;
+  color:var(--base); background:var(--gold); text-decoration:none;
+  padding: 1.05rem 1.9rem; border:1px solid var(--gold);
+  outline:1px solid var(--rule-soft); outline-offset:4px;
+  transition: background var(--t-out) var(--ease-out), color var(--t-out) var(--ease-out), transform 120ms var(--ease-out);
+}
+.cta-main:hover{ background:var(--ink-hi); border-color:var(--ink-hi); color:var(--base);
+  transition: background var(--t-in) var(--ease-in), color var(--t-in) var(--ease-in); }
+.cta-main:active{ transform: scale(.96); }
+.cta-note{ font-family:var(--mono); font-size:.68rem; letter-spacing:.1em; color:var(--ink-faint); margin-top:.9rem; }
+.cta-note a{ color:var(--ink-mut); text-decoration:underline dotted; text-underline-offset:3px; }
+
+/* ================================================================
+   PLATES — marginalia column + main figure column
+   ================================================================ */
+.plate{
+  display:grid;
+  grid-template-columns: clamp(84px,10vw,150px) minmax(0,1fr);
+  gap: clamp(18px,3vw,48px);
+  padding: clamp(56px,9vh,110px) clamp(26px,5vw,64px);
+  border-top:1px solid var(--rule);
+  position:relative;
+}
+.plate::before{ content:""; position:absolute; top:3px; left:clamp(26px,5vw,64px); right:clamp(26px,5vw,64px);
+  border-top:1px solid var(--rule-faint); }
+
+.margin-col{ border-right:1px solid var(--rule-soft); padding-right:clamp(12px,1.6vw,26px); }
+.plate-no{
+  font-family:var(--disp); font-style:normal;
+  font-size: clamp(3.4rem,6vw,5.6rem); line-height:1; color:var(--ink-hi);
+}
+.plate-no small{ display:block; font-family:var(--mono); font-size:.62rem; letter-spacing:.3em; color:var(--gold); margin-bottom:.7rem; }
+.margin-run{
+  margin-top:1.4rem; writing-mode:vertical-rl;
+  font-family:var(--mono); font-size:.64rem; letter-spacing:.3em; color:var(--ink-faint);
+  max-height:340px;
+}
+@media (max-width:760px){
+  .plate{ grid-template-columns:1fr; }
+  .margin-col{ border-right:none; border-bottom:1px solid var(--rule-soft); padding:0 0 14px; display:flex; align-items:baseline; gap:1.2rem; }
+  .margin-run{ writing-mode:horizontal-tb; margin-top:0; }
+}
+
+.plate h2{
+  font-family:var(--disp); color:var(--ink-hi);
+  font-size:clamp(2rem,4.2vw,3.3rem); line-height:1.12; margin-bottom:1rem; max-width:20ch;
+}
+.plate .lede{ font-size:1.15rem; color:var(--ink); max-width:56ch; }
+.plate .lede em{ color:var(--ink-hi); }
+
+/* ---------- PLATE I · the ritual strip ---------- */
+.ritual-strip{
+  margin-top:2.6rem; display:grid; grid-template-columns:repeat(4,1fr);
+  border:1px solid var(--rule-soft); position:relative;
+  background:rgba(7,26,50,.3);
+}
+.ritual-strip::before{ /* the exposure line */
+  content:""; position:absolute; left:4%; right:4%; top:74px;
+  border-top:1px dashed var(--rule); pointer-events:none;
+}
+.station{ padding:26px 22px 30px; position:relative; }
+.station + .station{ border-left:1px solid var(--rule-soft); }
+.station .time{
+  font-family:var(--mono); font-size:.72rem; letter-spacing:.14em; color:var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.station .st-glyph{
+  width:52px; height:52px; margin:16px 0 14px; position:relative; z-index:1;
+  display:grid; place-items:center; color:var(--ramp-5);
+  border:1px solid var(--rule); border-radius:50%;
+  background:var(--base);
+  outline:1px solid var(--rule-faint); outline-offset:3px;
+}
+.station h3{ font-family:var(--body); font-weight:700; font-size:1.02rem; color:var(--ink-hi); letter-spacing:.02em; }
+.station h3 .fl{ font-family:var(--disp); font-style:normal; color:var(--ink-faint); margin-right:.4em; font-weight:400; }
+.station p{ font-size:.9rem; line-height:1.6; color:var(--ink-mut); margin-top:.5rem; }
+.station p q{ font-style:italic; color:var(--ink); quotes:'\2018' '\2019'; }
+@media (max-width:900px){ .ritual-strip{ grid-template-columns:1fr 1fr; }
+  .ritual-strip::before{ display:none; }
+  .station:nth-child(3){ border-left:none; }
+  .station:nth-child(n+3){ border-top:1px solid var(--rule-soft); } }
+@media (max-width:520px){ .ritual-strip{ grid-template-columns:1fr; }
+  .station + .station{ border-left:none; border-top:1px solid var(--rule-soft); } }
+
+/* ---------- specimen entry ---------- */
+.specimen{
+  margin-top:3.2rem; border:1px solid var(--rule);
+  outline:1px solid var(--rule-faint); outline-offset:4px;
+  background:linear-gradient(180deg, var(--panel) 0%, rgba(13,42,78,.4) 100%);
+}
+.spec-head{
+  display:flex; flex-wrap:wrap; gap:.4em 2em; justify-content:space-between;
+  font-family:var(--mono); font-size:.68rem; letter-spacing:.14em; color:var(--ink-mut);
+  padding:14px 22px; border-bottom:1px solid var(--rule-soft);
+  font-variant-numeric: tabular-nums;
+}
+.spec-head b{ color:var(--gold); font-weight:600; }
+.spec-body{ padding:26px 24px 24px; }
+.dreamtext{
+  font-style:italic; font-size:clamp(1.15rem,2vw,1.4rem); line-height:1.85; color:var(--ink-hi); max-width:56ch;
+}
+.sym{
+  font-style:inherit; color:inherit; background:none; cursor:help; position:relative;
+  border-bottom:1px dotted var(--gold); padding-bottom:1px; white-space:nowrap;
+}
+.sym sup{ font-family:var(--mono); font-style:normal; font-size:.58em; color:var(--gold); letter-spacing:.05em; margin-left:2px; }
+.sym::after{
+  content:attr(data-tag); position:absolute; left:0; bottom:calc(100% + 8px); translate:0 4px;
+  font-family:var(--mono); font-style:normal; font-size:.62rem; letter-spacing:.14em; white-space:nowrap;
+  color:var(--base); background:var(--ramp-5); padding:5px 9px;
+  opacity:0; pointer-events:none;
+  transition: opacity var(--t-out) var(--ease-out), translate var(--t-out) var(--ease-out);
+}
+.sym:hover::after{ opacity:1; translate:0 0;
+  transition: opacity var(--t-in) var(--ease-in), translate var(--t-in) var(--ease-in); }
+.reading{
+  margin-top:1.8rem; padding-top:1.4rem; border-top:1px dashed var(--rule-soft);
+  display:grid; grid-template-columns:auto 1fr; gap:1.4rem; align-items:start;
+}
+.reading .rd-label{ font-family:var(--mono); font-size:.66rem; letter-spacing:.24em; color:var(--gold); padding-top:.45em; white-space:nowrap; }
+.reading p{ font-size:1rem; color:var(--ink); max-width:58ch; }
+.spec-foot{
+  font-family:var(--mono); font-size:.66rem; letter-spacing:.16em; color:var(--ink-faint);
+  padding:12px 22px; border-top:1px solid var(--rule-soft); font-variant-numeric:tabular-nums;
+}
+.spec-foot b{ color:var(--ink-mut); font-weight:500; }
+@media (max-width:560px){ .reading{ grid-template-columns:1fr; gap:.5rem; } }
+
+/* ---------- PLATE II · the charts ---------- */
+.patterns-grid{
+  margin-top:2.6rem; display:grid; grid-template-columns: minmax(0,1.55fr) minmax(240px,1fr);
+  gap: clamp(24px,3.4vw,54px); align-items:start;
+}
+@media (max-width:980px){ .patterns-grid{ grid-template-columns:1fr; } }
+
+.chart-frame{ border:1px solid var(--rule-soft); padding:clamp(16px,2.4vw,30px); background:rgba(7,26,50,.3); }
+
+.chart-title{ font-family:var(--mono); font-size:.7rem; letter-spacing:.22em; color:var(--ink); margin-bottom:1.5rem;
+  display:flex; flex-wrap:wrap; gap:.3em 1.6em; justify-content:space-between; align-items:baseline; }
+.chart-title small{ color:var(--ink-faint); letter-spacing:.14em; font-variant-numeric:tabular-nums; }
+
+/* Du Bois bars */
+.bars{ position:relative; padding-top:20px; }
+.bars .axis{ position:absolute; inset:0; pointer-events:none; }
+.bars .axis i{ position:absolute; top:20px; bottom:0; border-left:1px solid var(--rule-faint); }
+.bars .axis i span{
+  position:absolute; top:-20px; left:0; translate:-50% 0;
+  font-family:var(--mono); font-style:normal; font-size:.62rem; color:var(--ink-faint);
+  font-variant-numeric:tabular-nums;
+}
+.bars .axis i:first-child{ border-left:1px solid var(--rule); }
+
+.brow{ display:grid; grid-template-columns: 128px minmax(0,1fr); align-items:center; gap:14px; margin:13px 0; position:relative; }
+.brow .blab{ display:flex; align-items:center; gap:.55em; justify-content:flex-end;
+  font-family:var(--mono); font-size:.7rem; letter-spacing:.1em; color:var(--ink-mut); text-align:right; }
+.brow .blab svg{ flex:none; color:var(--ink-faint); }
+.brow.hot .blab{ color:var(--ink-hi); } .brow.hot .blab svg{ color:var(--gold); }
+.btrack{ position:relative; height:18px; }
+.bfill{ position:absolute; left:0; top:0; height:18px; background:var(--ramp-3);
+  transform-origin:left center; }
+.brow.hot .bfill{ background:var(--gold-mark); }
+.bval{
+  position:absolute; top:50%; translate:8px -50%;
+  font-family:var(--mono); font-size:.7rem; color:var(--ink); font-variant-numeric:tabular-nums;
+}
+/* the Du Bois bend — water outruns the frame and folds back */
+.bbend-v{ position:absolute; right:0; top:18px; width:18px; height:14px; background:var(--gold-mark); }
+.bbend-h{ position:absolute; right:0; top:32px; height:18px; background:var(--gold-mark); transform-origin:right center; }
+.brow.hot{ margin-bottom:45px; }
+.brow.hot .bval{ top:auto; translate:0 0; }
+/* per-bar hover tooltip */
+.btrack::after{
+  content:attr(data-tip); position:absolute; left:0; bottom:calc(100% + 7px);
+  font-family:var(--mono); font-size:.64rem; letter-spacing:.08em; white-space:nowrap;
+  color:var(--base); background:var(--ramp-5); padding:5px 9px; z-index:3;
+  opacity:0; pointer-events:none; translate:0 4px;
+  transition:opacity var(--t-out) var(--ease-out), translate var(--t-out) var(--ease-out);
+}
+.brow:hover .btrack::after{ opacity:1; translate:0 0;
+  transition:opacity var(--t-in) var(--ease-in), translate var(--t-in) var(--ease-in); }
+@media (max-width:560px){
+  .brow{ grid-template-columns:1fr; gap:5px; margin:16px 0; }
+  .brow .blab{ justify-content:flex-start; text-align:left; }
+}
+
+/* night grid */
+.nightgrid-wrap{ margin-top:2.2rem; }
+.nightgrid{ display:grid; grid-template-columns:auto max-content; gap:12px; justify-content:start; }
+.ng-rows{ display:grid; grid-template-rows:repeat(7,17px); gap:4px;
+  font-family:var(--mono); font-size:.58rem; color:var(--ink-faint); align-items:center; text-align:right; }
+.ng-cells{ display:grid; grid-template-columns:repeat(13,17px); grid-template-rows:repeat(7,17px);
+  gap:4px; grid-auto-flow:column; }
+.ng-cells i{ display:block; background:var(--ramp-1); cursor:help;
+  transition: outline-color var(--t-out) var(--ease-out); outline:2px solid transparent; }
+.ng-cells i.skip{ background:none; box-shadow:inset 0 0 0 1px var(--rule-faint); }
+.ng-cells i.wtr{ background:var(--gold-mark); }
+.ng-cells i:hover{ outline-color:var(--ramp-5); }
+.ng-months{ display:flex; justify-content:space-between; margin-top:10px;
+  margin-left:36px; width:269px; max-width:calc(100% - 36px);
+  font-family:var(--mono); font-size:.6rem; letter-spacing:.2em; color:var(--ink-faint); }
+.ng-key{ display:flex; flex-wrap:wrap; gap:1.4em; margin-top:14px;
+  font-family:var(--mono); font-size:.64rem; letter-spacing:.1em; color:var(--ink-mut); }
+.ng-key i{ display:inline-block; width:10px; height:10px; margin-right:.5em; vertical-align:-1px; }
+.ng-key .k1 i{ background:var(--ramp-1); }
+.ng-key .k2 i{ background:var(--gold-mark); }
+.ng-key .k3 i{ box-shadow:inset 0 0 0 1px var(--rule-faint); }
+
+/* naturalist margin notes */
+.notes{ display:flex; flex-direction:column; gap:1.8rem; border-left:1px solid var(--rule-soft); padding-left:clamp(16px,2vw,28px); }
+.note{ position:relative; }
+.note .n-no{
+  font-family:var(--mono); font-size:.66rem; color:var(--gold); border:1px solid var(--gold-dim);
+  border-radius:50%; width:22px; height:22px; display:inline-grid; place-items:center; margin-bottom:.5rem;
+}
+.note p{ font-style:italic; font-size:.98rem; color:var(--ink); line-height:1.7; }
+.note p b{ font-style:normal; color:var(--ink-hi); font-weight:500; }
+.note .src{ display:block; margin-top:.5rem; font-family:var(--mono); font-style:normal;
+  font-size:.62rem; letter-spacing:.16em; color:var(--ink-faint); }
+@media (max-width:980px){ .notes{ flex-direction:row; flex-wrap:wrap; border-left:none; padding-left:0; }
+  .note{ flex:1 1 240px; } }
+
+/* ---------- PLATE III · the seal ---------- */
+.seal-grid{ margin-top:2.4rem; display:grid; grid-template-columns:minmax(0,1fr) auto;
+  gap:clamp(28px,4vw,64px); align-items:start; }
+@media (max-width:860px){ .seal-grid{ grid-template-columns:1fr; } .seal-fig{ order:-1; } }
+
+.spec-table{ border-top:1px solid var(--rule); }
+.spec-table .row{
+  display:grid; grid-template-columns: clamp(130px,18vw,190px) 1fr;
+  gap:1.4rem; padding:1.05rem 0; border-bottom:1px solid var(--rule-soft); align-items:baseline;
+}
+.spec-table .k{ font-family:var(--mono); font-size:.68rem; letter-spacing:.2em; color:var(--ink-mut); }
+.spec-table .v{ font-size:1rem; color:var(--ink); max-width:52ch; }
+.spec-table .v b{ color:var(--ink-hi); font-weight:700; }
+@media (max-width:560px){ .spec-table .row{ grid-template-columns:1fr; gap:.3rem; } }
+
+.seal-fig{ text-align:center; }
+.seal-fig svg{ display:block; margin:0 auto; }
+.seal-ring{ animation: sealTurn 90s linear infinite; transform-origin:110px 110px; }
+@keyframes sealTurn{ to{ transform:rotate(360deg); } }
+
+/* ---------- COLOPHON ---------- */
+.colophon{
+  border-top:1px solid var(--rule); position:relative;
+  padding: clamp(64px,10vh,120px) clamp(26px,5vw,64px) 40px;
+  text-align:center;
+}
+.colophon::before{ content:""; position:absolute; top:3px; left:clamp(26px,5vw,64px); right:clamp(26px,5vw,64px);
+  border-top:1px solid var(--rule-faint); }
+.colophon .device{ color:var(--gold); margin-bottom:1.4rem; }
+.colophon h2{ font-family:var(--disp); font-size:clamp(2.2rem,4.6vw,3.6rem); color:var(--ink-hi); }
+.colophon .col-lede{ margin:1.2rem auto 0; font-style:italic; font-size:1.12rem; color:var(--ink); max-width:44ch; }
+.stamps{ display:flex; flex-wrap:wrap; gap:18px; justify-content:center; margin-top:2.6rem; }
+.stamp{
+  display:grid; grid-template-columns:auto 1fr; align-items:center; gap:14px; text-align:left;
+  min-width:238px; padding:16px 22px; text-decoration:none;
+  border:1px solid var(--rule); outline:1px solid var(--rule-faint); outline-offset:3px;
+  color:var(--ink-hi);
+  transition: background var(--t-out) var(--ease-out), color var(--t-out) var(--ease-out),
+              border-color var(--t-out) var(--ease-out), transform 120ms var(--ease-out);
+}
+.stamp svg{ color:var(--gold); transition: color var(--t-out) var(--ease-out); }
+.stamp .s1{ display:block; font-family:var(--mono); font-size:.6rem; letter-spacing:.24em; color:var(--ink-mut);
+  transition: color var(--t-out) var(--ease-out); }
+.stamp .s2{ display:block; font-family:var(--body); font-weight:700; font-size:1.06rem; letter-spacing:.02em; }
+.stamp:hover{ background:var(--gold); color:var(--base); border-color:var(--gold);
+  transition: background var(--t-in) var(--ease-in), color var(--t-in) var(--ease-in); }
+.stamp:hover svg, .stamp:hover .s1{ color:var(--base); }
+.stamp:active{ transform:scale(.96); }
+.col-note{ margin:1.8rem auto 0; font-family:var(--mono); font-size:.68rem; letter-spacing:.12em; color:var(--ink-faint); max-width:60ch; line-height:2; }
+
+.footer-rule{ margin:3.4rem auto 0; max-width:280px; border-bottom:1px solid var(--rule);
+  position:relative; }
+.footer-rule::after{ content:"❦"; position:absolute; left:50%; top:-11px; translate:-50%;
+  background:var(--base); padding:0 12px; color:var(--gold); font-size:.8rem; }
+.colophon footer{
+  margin-top:2.2rem; display:flex; flex-wrap:wrap; gap:.4em 2.4em; justify-content:center;
+  font-family:var(--mono); font-size:.64rem; letter-spacing:.16em; color:var(--ink-faint);
+}
+.colophon footer a{ color:var(--ink-mut); text-decoration:none; padding:10px 2px; }
+.colophon footer a:hover{ color:var(--gold); }
+
+/* ================================================================
+   MOTION — cyanotype "development" on scroll (M3 emphasized)
+   ================================================================ */
+.dev{
+  opacity:.02; transform:translateY(16px);
+  filter: saturate(.35) brightness(1.5) blur(6px);
+}
+.developed .dev, .dev.on{
+  opacity:1; transform:none; filter:none;
+  transition:
+    opacity var(--t-in) var(--ease-in) var(--d,0ms),
+    transform var(--t-in) var(--ease-in) var(--d,0ms),
+    filter 900ms var(--ease-in) var(--d,0ms);
+}
+/* bar growth */
+.bfill, .bbend-h{ transform:scaleX(0); }
+.bars.developed .bfill{ transform:scaleX(1);
+  transition:transform 700ms var(--ease-in) var(--d,0ms); }
+.bars.developed .bbend-h{ transform:scaleX(1); transition:transform 380ms var(--ease-in) 980ms; }
+.bbend-v, .brow .bval{ opacity:0; }
+.bars.developed .bbend-v{ opacity:1; transition:opacity 200ms var(--ease-in) 900ms; }
+.bars.developed .bval{ opacity:1; transition:opacity 400ms var(--ease-in) calc(var(--d,0ms) + 560ms); }
+
+/* first-paint rise for the spread only */
+.rise{ animation:riseIn 640ms var(--ease-in) both; }
+@keyframes riseIn{ from{ opacity:0; transform:translateY(14px); } to{ opacity:1; transform:none; } }
+
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior:auto; }
+  .dev, .bfill, .bbend-h, .bbend-v, .brow .bval{ opacity:1; transform:none; filter:none; }
+  .rise{ animation:none; }
+  .seal-ring{ animation:none; }
+  *{ transition-duration:1ms !important; }
+}
+</style>
+
+<!-- shared symbol glyphs, drawn once -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="g-moon" viewBox="0 0 16 16">
+      <path d="M10.5 1.8 A6.4 6.4 0 1 0 10.5 14.2 A5.1 5.1 0 1 1 10.5 1.8 Z"
+            fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="g-water" viewBox="0 0 16 16">
+      <path d="M1.5 6.6 C3 4.6 5 4.6 6.5 6.6 S10.5 8.6 12 6.6 14.5 4.9 14.8 5.9 M1.5 10.6 C3 8.6 5 8.6 6.5 10.6 S10.5 12.6 12 10.6 14.5 8.9 14.8 9.9"
+            fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="g-flight" viewBox="0 0 16 16">
+      <path d="M1.5 9.5 Q4.5 4.5 8 8.5 M8 8.5 Q11.5 4.5 14.5 9.5 M6 12 Q8 10.4 10 12"
+            fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="g-teeth" viewBox="0 0 16 16">
+      <path d="M4.6 2.6 C2.6 2.6 2.2 5 3.2 7.2 C4 9 3.9 12.4 5 13.4 C6.1 14.3 6.6 11.4 8 9.6 C9.4 11.4 9.9 14.3 11 13.4 C12.1 12.4 12 9 12.8 7.2 C13.8 5 13.4 2.6 11.4 2.6 C10.2 2 5.8 2 4.6 2.6 Z"
+            fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="g-chase" viewBox="0 0 16 16">
+      <path d="M1.5 8 H9 M6.5 4.5 L10 8 L6.5 11.5 M11.5 4.5 L15 8 L11.5 11.5"
+            fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="g-door" viewBox="0 0 16 16">
+      <path d="M4 14 V3.4 Q4 2 5.4 2 H10.6 Q12 2 12 3.4 V14 M2.2 14 H13.8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+      <circle cx="10" cy="8.4" r=".9" fill="currentColor"/>
+    </symbol>
+    <symbol id="g-house" viewBox="0 0 16 16">
+      <path d="M2.5 8 L8 2.8 L13.5 8 M4 7 V13.6 H12 V7 M6.8 13.6 V10 H9.2 V13.6"
+            fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="g-mic" viewBox="0 0 24 24">
+      <rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.3"/>
+      <path d="M5.5 11.5 A6.5 6.5 0 0 0 18.5 11.5 M12 18 V21 M8.5 21 H15.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="g-script" viewBox="0 0 24 24">
+      <path d="M4.5 5 H19.5 M4.5 9 H19.5 M4.5 13 H14 M4.5 17 H16.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-dasharray="0"/>
+      <path d="M17 15.5 Q19 13.5 20.5 15 T19 18.5" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="g-question" viewBox="0 0 24 24">
+      <path d="M8.5 8.6 Q8.5 5.4 12 5.4 Q15.5 5.4 15.5 8.4 Q15.5 10.6 13.4 11.6 Q12 12.3 12 14.2" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+      <circle cx="12" cy="18.2" r="1" fill="currentColor"/>
+    </symbol>
+    <symbol id="g-file" viewBox="0 0 24 24">
+      <path d="M5 4.5 H19 V19.5 H5 Z M5 8.5 H19 M9 4.5 V8.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+      <path d="M8 12.5 H16 M8 15.7 H13" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="g-arrow" viewBox="0 0 16 16">
+      <path d="M1.5 8 H13 M9.5 3.5 L14.5 8 L9.5 12.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="g-apple" viewBox="0 0 24 24">
+      <path d="M15.8 12.9 c0-2.4 2-3.5 2.1-3.6 -1.1-1.7-2.9-1.9-3.5-1.9 -1.5-.2-2.9.9-3.7.9 -.8 0-1.9-.9-3.2-.85 -1.6 0-3.1 1-4 2.4 -1.7 3-0.4 7.4 1.2 9.8 .8 1.2 1.8 2.5 3.1 2.45 1.2-.05 1.7-.8 3.2-.8 1.5 0 1.9.8 3.2.75 1.3 0 2.2-1.2 3-2.4 .9-1.4 1.3-2.7 1.4-2.8 -.1 0-2.7-1-2.8-3.95z M13.4 5.3 c.7-.8 1.1-2 1-3.1 -1 .05-2.1.65-2.8 1.5 -.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.8-1.4z"
+            fill="currentColor"/>
+    </symbol>
+    <symbol id="g-play" viewBox="0 0 24 24">
+      <path d="M4.5 3.2 L17.8 10.9 Q19.5 12 17.8 13.1 L4.5 20.8 Q3.4 21.3 3.4 20 V4 Q3.4 2.7 4.5 3.2 Z M3.8 3.4 L14.5 14.5 M3.8 20.6 L14.5 9.5"
+            fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="grain" aria-hidden="true"></div>
+<div class="frame" aria-hidden="true"></div>
+<i class="reg tl" aria-hidden="true"><svg viewBox="0 0 15 15" width="15" height="15"><path d="M7.5 0v15M0 7.5h15" stroke="#8FB0CC" stroke-width="1"/><circle cx="7.5" cy="7.5" r="3.4" fill="none" stroke="#8FB0CC"/></svg></i>
+<i class="reg tr" aria-hidden="true"><svg viewBox="0 0 15 15" width="15" height="15"><path d="M7.5 0v15M0 7.5h15" stroke="#8FB0CC" stroke-width="1"/><circle cx="7.5" cy="7.5" r="3.4" fill="none" stroke="#8FB0CC"/></svg></i>
+<i class="reg bl" aria-hidden="true"><svg viewBox="0 0 15 15" width="15" height="15"><path d="M7.5 0v15M0 7.5h15" stroke="#8FB0CC" stroke-width="1"/><circle cx="7.5" cy="7.5" r="3.4" fill="none" stroke="#8FB0CC"/></svg></i>
+<i class="reg br" aria-hidden="true"><svg viewBox="0 0 15 15" width="15" height="15"><path d="M7.5 0v15M0 7.5h15" stroke="#8FB0CC" stroke-width="1"/><circle cx="7.5" cy="7.5" r="3.4" fill="none" stroke="#8FB0CC"/></svg></i>
+
+<p class="spine" aria-hidden="true">SOMNIA · AN ATLAS OF THE SLEEPING MIND · FIRST EDITION · MMXXVI</p>
+
+<header class="running-head rise" style="animation-delay:0ms">
+  <span class="mark">
+    <svg width="14" height="14" aria-hidden="true"><use href="#g-moon"/></svg>
+    SOMNIA
+  </span>
+  <nav aria-label="Plates">
+    <a href="#plate-1"><span class="no">I.</span><span class="lbl">THE RITUAL</span></a>
+    <a href="#plate-2"><span class="no">II.</span><span class="lbl">PATTERNS</span></a>
+    <a href="#plate-3"><span class="no">III.</span><span class="lbl">THE SEAL</span></a>
+    <a href="#colophon"><span class="no">IV.</span><span class="lbl">COLOPHON</span></a>
+  </nav>
+</header>
+<div class="rh-rule rise" style="animation-delay:60ms" aria-hidden="true"></div>
+
+<!-- ============ THE SPREAD ============ -->
+<main>
+<section class="spread" aria-label="Frontispiece and title page">
+
+  <!-- verso: frontispiece -->
+  <div class="page verso rise" style="animation-delay:140ms">
+    <div class="folio"><span>FRONTISPIECE</span><span>ii</span></div>
+
+    <figure class="fig-hypno">
+      <svg viewBox="0 0 760 250" role="img" aria-labelledby="hypnoTitle">
+        <title id="hypnoTitle">Hypnogram of one night with four REM periods and the dream symbols recorded in each</title>
+        <!-- stage guides -->
+        <g class="hyp-grid">
+          <line x1="76" y1="46"  x2="740" y2="46"/>
+          <line x1="76" y1="76"  x2="740" y2="76"/>
+          <line x1="76" y1="106" x2="740" y2="106"/>
+          <line x1="76" y1="136" x2="740" y2="136"/>
+          <line x1="76" y1="176" x2="740" y2="176"/>
+          <line x1="76" y1="40" x2="76" y2="206"/>
+        </g>
+        <g class="hyp-label" text-anchor="end">
+          <text x="66" y="50">WAKE</text>
+          <text x="66" y="80">REM</text>
+          <text x="66" y="110">N1</text>
+          <text x="66" y="140">N2</text>
+          <text x="66" y="180">N3</text>
+        </g>
+        <g class="hyp-time" text-anchor="middle">
+          <text x="90"  y="226">23:47</text>
+          <text x="252" y="226">01:30</text>
+          <text x="415" y="226">03:15</text>
+          <text x="578" y="226">05:00</text>
+          <text x="726" y="226">06:31</text>
+        </g>
+        <!-- the night itself -->
+        <path id="hypnoPath" class="hyp-line"
+          d="M90,46 H116 V106 H140 V136 H170 V176 H246 V136 H268 V76 H312 V136 H340 V176 H402 V136 H424 V76 H486 V136 H512 V176 H548 V136 H568 V76 H646 V106 H662 V76 H716 V46 H726"/>
+        <!-- REM bouts, marked in gold with the symbol logged there -->
+        <g class="hyp-rem">
+          <line x1="268" y1="66" x2="312" y2="66"/>
+          <line x1="424" y1="66" x2="486" y2="66"/>
+          <line x1="568" y1="66" x2="646" y2="66"/>
+          <line x1="662" y1="66" x2="716" y2="66"/>
+        </g>
+        <g class="hyp-glyph">
+          <use href="#g-house" x="282" y="42" width="16" height="16"/>
+          <use href="#g-water" x="447" y="42" width="16" height="16"/>
+          <use href="#g-water" x="591" y="42" width="16" height="16"/>
+          <use href="#g-door"  x="681" y="42" width="16" height="16"/>
+        </g>
+      </svg>
+      <figcaption class="caption">
+        <span class="figno">FIG. 1.</span> — The architecture of a single night. Gold bars mark
+        dreaming sleep; above each, the symbol recovered from it on waking:
+        <b>the old house</b>, <b>water</b> (twice), and <b>a door that was not there before</b>.
+      </figcaption>
+    </figure>
+  </div>
+
+  <!-- recto: title page -->
+  <div class="page recto titlepage">
+    <div class="folio" style="width:100%"><span>TITLE</span><span>iii</span></div>
+    <p class="tp-kicker rise" style="animation-delay:220ms">NOCTURNAL RECORDS, FAITHFULLY KEPT</p>
+    <h1 class="tp-name rise" style="animation-delay:300ms">SOMN<span class="tittle">I</span>A</h1>
+    <p class="tp-sub rise" style="animation-delay:380ms">AN ATLAS OF THE SLEEPING MIND</p>
+    <p class="tp-longsub rise" style="animation-delay:460ms">being a nightly record of dreams, taken down
+      by voice at the moment of waking; read closely by an attentive intelligence;
+      with the recurring symbols thereof traced, plate by plate, across the seasons of a life.</p>
+    <div class="tp-device rise" style="animation-delay:540ms" aria-hidden="true">
+      <svg width="34" height="34"><use href="#g-moon" width="34" height="34"/></svg>
+    </div>
+    <a class="cta-main rise" style="animation-delay:620ms" href="#colophon">
+      BEGIN YOUR ATLAS
+      <svg width="14" height="14" aria-hidden="true"><use href="#g-arrow"/></svg>
+    </a>
+    <p class="cta-note rise" style="animation-delay:680ms">iOS &amp; Android · free for your first thirty nights ·
+      or start at <a href="#plate-1">Plate I</a> below</p>
+    <p class="tp-edition rise" style="animation-delay:740ms">FIRST EDITION · MMXXVI · PUBLISHED NIGHTLY, IN EVERY TIME ZONE</p>
+  </div>
+</section>
+
+<!-- ============ PLATE I — THE RITUAL ============ -->
+<section class="plate" id="plate-1" aria-labelledby="p1h">
+  <div class="margin-col">
+    <p class="plate-no dev"><small>PLATE</small>I.</p>
+    <p class="margin-run" aria-hidden="true">THE NIGHTLY RITUAL — ON THE TAKING OF SPECIMENS</p>
+  </div>
+  <div>
+    <h2 id="p1h" class="dev">Ninety seconds, half-awake.</h2>
+    <p class="lede dev" style="--d:80ms">A dream decays in minutes — faster than coffee brews. The ritual is built for the fog
+      between alarm and first light: <em>one button, your voice, no typing, no screen-glare.</em>
+      Mumble what you remember and go back to being a person.</p>
+
+    <div class="ritual-strip dev" style="--d:160ms" role="list" aria-label="The four steps of a morning entry">
+      <div class="station" role="listitem">
+        <p class="time">06:31</p>
+        <div class="st-glyph"><svg width="24" height="24" aria-hidden="true"><use href="#g-mic"/></svg></div>
+        <h3><span class="fl">a.</span>Speak</h3>
+        <p>Hold the moon. Say what's left — fragments and single words are plenty.</p>
+      </div>
+      <div class="station" role="listitem">
+        <p class="time">06:32</p>
+        <div class="st-glyph"><svg width="24" height="24" aria-hidden="true"><use href="#g-script"/></svg></div>
+        <h3><span class="fl">b.</span>Transcribed</h3>
+        <p>Speech becomes text on the device itself — it works in airplane mode, at 30,000 feet of sleep debt.</p>
+      </div>
+      <div class="station" role="listitem">
+        <p class="time">06:33</p>
+        <div class="st-glyph"><svg width="24" height="24" aria-hidden="true"><use href="#g-question"/></svg></div>
+        <h3><span class="fl">c.</span>One question</h3>
+        <p>While the dream is warm, Somnia asks exactly one: <q>Was the water rising, or still?</q></p>
+      </div>
+      <div class="station" role="listitem">
+        <p class="time">06:34</p>
+        <div class="st-glyph"><svg width="24" height="24" aria-hidden="true"><use href="#g-file"/></svg></div>
+        <h3><span class="fl">d.</span>Filed</h3>
+        <p>Symbols tagged, a reading drafted, the entry pressed into your atlas like a specimen.</p>
+      </div>
+    </div>
+    <p class="caption dev" style="--d:220ms"><span class="figno">FIG. 2.</span> — The morning ritual in four figures,
+      <b>06:31–06:34</b>. Total handling time of the specimen: about ninety seconds.</p>
+
+    <!-- the specimen entry -->
+    <article class="specimen dev" style="--d:120ms" aria-label="Example journal entry">
+      <header class="spec-head">
+        <span>ENTRY <b>Nº 214</b></span>
+        <span>RECORDED 06:42 · VOICE · 34 SEC</span>
+        <span>CYCLE: REM IV</span>
+      </header>
+      <div class="spec-body">
+        <p class="dreamtext">“I was in <span class="sym" data-tag="SYMBOL · THE OLD HOUSE">my grandmother's house<sup>1</sup></span> again,
+          but the hallway had grown <span class="sym" data-tag="SYMBOL · THRESHOLD">a door I didn't recognise<sup>2</sup></span>.
+          <span class="sym" data-tag="SYMBOL · WATER">Water was coming in under it<sup>3</sup></span> — not frightening,
+          just patient. The whole time I was holding
+          <span class="sym" data-tag="SYMBOL · CARRIED WEIGHT">somebody else's coat<sup>4</sup></span>.”</p>
+        <div class="reading">
+          <span class="rd-label">SOMNIA'S READING</span>
+          <p>The old house returns for the sixth time this month — and again it has grown a new
+            opening. Patient water tends to accompany a change you have stopped resisting; a
+            borrowed coat, a responsibility you are ready to hand back. Watch what the door does next.</p>
+        </div>
+      </div>
+      <footer class="spec-foot">FILED 06:44 · SYMBOLS: 4 · SERIES: <b>THE OLD HOUSE, VI</b> · <b>WATER, XXIII</b></footer>
+    </article>
+    <p class="caption dev" style="--d:180ms"><span class="figno">FIG. 3.</span> — A pressed specimen. Underlined
+      matter is what Somnia tagged; hover to see the symbol it was filed under.</p>
+  </div>
+</section>
+
+<!-- ============ PLATE II — PATTERNS ============ -->
+<section class="plate" id="plate-2" aria-labelledby="p2h">
+  <div class="margin-col">
+    <p class="plate-no dev"><small>PLATE</small>II.</p>
+    <p class="margin-run" aria-hidden="true">RECURRING SYMBOLS — THEIR FREQUENCY &amp; SEASONS</p>
+  </div>
+  <div>
+    <h2 id="p2h" class="dev">What your dreams keep repeating.</h2>
+    <p class="lede dev" style="--d:80ms">One dream is a curiosity. Ninety are a map. Somnia tags every symbol you log and
+      watches the shapes they make across weeks — <em>the recurrences, the clusters, the quiet
+      substitutions</em> — then tells you the morning something changes.</p>
+
+    <div class="patterns-grid">
+      <div>
+        <!-- Fig 4 · Du Bois bars -->
+        <div class="chart-frame dev" style="--d:120ms">
+          <p class="chart-title">RECURRING SYMBOLS <small>NIGHTS PRESENT, OF 90</small></p>
+          <div class="bars" id="barchart">
+            <div class="axis" aria-hidden="true">
+              <i style="left:0%"><span>0</span></i>
+              <i style="left:25%"><span>5</span></i>
+              <i style="left:50%"><span>10</span></i>
+              <i style="left:75%"><span>15</span></i>
+              <i style="left:100%"><span>20</span></i>
+            </div>
+
+            <div class="brow hot">
+              <span class="blab"><svg width="15" height="15" aria-hidden="true"><use href="#g-water"/></svg>WATER</span>
+              <div class="btrack" data-tip="WATER · 23 OF 90 NIGHTS · 7 CLUSTERS">
+                <i class="bfill" style="width:100%"></i>
+                <i class="bbend-v" aria-hidden="true"></i>
+                <i class="bbend-h" style="width:15%" aria-hidden="true"></i>
+                <span class="bval" style="right:calc(15% + 26px); top:32px; line-height:18px;">23<em class="bnote" style="font-style:normal"> — the bar outgrew its frame</em></span>
+              </div>
+            </div>
+            <div class="brow" style="--d:100ms">
+              <span class="blab"><svg width="15" height="15" aria-hidden="true"><use href="#g-flight"/></svg>FLIGHT</span>
+              <div class="btrack" data-tip="FLIGHT · 17 OF 90 NIGHTS · RISING SINCE APRIL">
+                <i class="bfill" style="width:85%"></i><span class="bval" style="left:85%">17</span>
+              </div>
+            </div>
+            <div class="brow" style="--d:200ms">
+              <span class="blab"><svg width="15" height="15" aria-hidden="true"><use href="#g-teeth"/></svg>TEETH</span>
+              <div class="btrack" data-tip="TEETH · 11 OF 90 NIGHTS · STEADY">
+                <i class="bfill" style="width:55%"></i><span class="bval" style="left:55%">11</span>
+              </div>
+            </div>
+            <div class="brow" style="--d:300ms">
+              <span class="blab"><svg width="15" height="15" aria-hidden="true"><use href="#g-chase"/></svg>BEING CHASED</span>
+              <div class="btrack" data-tip="BEING CHASED · 9 OF 90 NIGHTS · FADING SINCE APRIL">
+                <i class="bfill" style="width:45%"></i><span class="bval" style="left:45%">9</span>
+              </div>
+            </div>
+            <div class="brow" style="--d:400ms">
+              <span class="blab"><svg width="15" height="15" aria-hidden="true"><use href="#g-door"/></svg>LOCKED DOORS</span>
+              <div class="btrack" data-tip="LOCKED DOORS · 7 OF 90 NIGHTS · NEW THIS QUARTER">
+                <i class="bfill" style="width:35%"></i><span class="bval" style="left:35%">7</span>
+              </div>
+            </div>
+            <div class="brow" style="--d:500ms">
+              <span class="blab"><svg width="15" height="15" aria-hidden="true"><use href="#g-house"/></svg>THE OLD HOUSE</span>
+              <div class="btrack" data-tip="THE OLD HOUSE · 6 OF 90 NIGHTS · ALWAYS BEFORE TRAVEL">
+                <i class="bfill" style="width:30%"></i><span class="bval" style="left:30%">6</span>
+              </div>
+            </div>
+          </div>
+          <p class="caption"><span class="figno">FIG. 4.</span> — Symbol recurrence over one season, drawn after
+            <b>Du Bois, 1900</b>: when a quantity outruns its frame, the bar bends and carries on.</p>
+        </div>
+
+        <!-- Fig 5 · night grid -->
+        <div class="nightgrid-wrap chart-frame dev" style="--d:200ms">
+          <p class="chart-title">THIRTEEN WEEKS OF NIGHTS <small>ONE CELL = ONE NIGHT</small></p>
+          <div class="nightgrid">
+            <div class="ng-rows" aria-hidden="true">
+              <span>MO</span><span>TU</span><span>WE</span><span>TH</span><span>FR</span><span>SA</span><span>SU</span>
+            </div>
+            <div class="ng-cells" id="nightcells" role="img"
+                 aria-label="Calendar grid of 91 nights: 58 nights logged, water present on 23, 33 nights unlogged. Water arrives in clusters of two to three nights."></div>
+          </div>
+          <div class="ng-months" aria-hidden="true"><span>APRIL</span><span>MAY</span><span>JUNE</span></div>
+          <p class="ng-key">
+            <span class="k1"><i></i>DREAM LOGGED</span>
+            <span class="k2"><i></i>WATER PRESENT</span>
+            <span class="k3"><i></i>SLEPT DREAMLESS</span>
+          </p>
+          <p class="caption"><span class="figno">FIG. 5.</span> — <b>Water arrives in weather systems,
+            not raindrops</b>: runs of two and three nights, never singly. Hover any night.</p>
+        </div>
+      </div>
+
+      <!-- naturalist's notes -->
+      <aside class="notes" aria-label="Somnia's margin notes">
+        <div class="note dev" style="--d:240ms">
+          <span class="n-no">1</span>
+          <p><b>Clusters, not coincidence.</b> Water runs in spells of two to three nights, and 19 of its 23
+            appearances fall within two days of an entry tagged <b>deadline</b>. Your tide has a schedule.
+            <span class="src">NOTED BY SOMNIA · JUNE 12</span></p>
+        </div>
+        <div class="note dev" style="--d:340ms">
+          <span class="n-no">2</span>
+          <p><b>A quiet substitution.</b> In April, <b>flight</b> overtook <b>being chased</b> for the first
+            time in your atlas — the same anxiety, facing the other way. Somnia flags reversals like this
+            the morning they happen.
+            <span class="src">NOTED BY SOMNIA · MAY 02</span></p>
+        </div>
+        <div class="note dev" style="--d:440ms">
+          <span class="n-no">3</span>
+          <p><b>The house always knows first.</b> Six visits to the old house; five came within three nights
+            of booking travel. The sixth is why you should check your calendar.
+            <span class="src">NOTED BY SOMNIA · JUNE 28</span></p>
+        </div>
+      </aside>
+    </div>
+
+    <!-- accessible data table for both figures -->
+    <table class="sr-only">
+      <caption>Recurring symbols across 90 nights</caption>
+      <thead><tr><th scope="col">Symbol</th><th scope="col">Nights present (of 90)</th></tr></thead>
+      <tbody>
+        <tr><td>Water</td><td>23</td></tr>
+        <tr><td>Flight</td><td>17</td></tr>
+        <tr><td>Teeth</td><td>11</td></tr>
+        <tr><td>Being chased</td><td>9</td></tr>
+        <tr><td>Locked doors</td><td>7</td></tr>
+        <tr><td>The old house</td><td>6</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ PLATE III — THE SEAL ============ -->
+<section class="plate" id="plate-3" aria-labelledby="p3h">
+  <div class="margin-col">
+    <p class="plate-no dev"><small>PLATE</small>III.</p>
+    <p class="margin-run" aria-hidden="true">ON THE SEALING &amp; KEEPING OF THE ARCHIVE</p>
+  </div>
+  <div>
+    <h2 id="p3h" class="dev">We cannot read your dreams.</h2>
+    <p class="lede dev" style="--d:80ms">Not <em>will not</em> — <em>cannot</em>. A dream journal is the most private document
+      a person can keep, so Somnia is built the way you'd build a diary with a lock
+      that even the locksmith can't pick.</p>
+
+    <div class="seal-grid">
+      <div class="spec-table dev" style="--d:140ms">
+        <div class="row">
+          <span class="k">RECORDING</span>
+          <p class="v">Your voice is transcribed <b>on the device</b>. The audio never leaves your pocket —
+            there is no server to send it to.</p>
+        </div>
+        <div class="row">
+          <span class="k">THE ARCHIVE</span>
+          <p class="v">Entries are encrypted at rest with <b>keys generated and held only on your devices</b>.
+            Sync, if you turn it on, moves ciphertext we cannot open.</p>
+        </div>
+        <div class="row">
+          <span class="k">INTERPRETATION</span>
+          <p class="v">Readings are drafted by a model that <b>keeps nothing and trains on nothing</b>.
+            Your dreams inform you; they do not inform a product roadmap.</p>
+        </div>
+        <div class="row">
+          <span class="k">PATTERNS</span>
+          <p class="v">Symbol maps like Plate II are computed <b>locally, from your own archive</b> —
+            never pooled, never compared against strangers.</p>
+        </div>
+        <div class="row">
+          <span class="k">ADS &amp; BROKERS</span>
+          <p class="v"><b>None, ever.</b> Somnia is paid for by subscription, not by selling the contents
+            of your sleep.</p>
+        </div>
+        <div class="row">
+          <span class="k">ERASURE</span>
+          <p class="v">One tap exports the whole atlas to open formats; one more <b>destroys it, verifiably</b>.
+            Destroyed means destroyed.</p>
+        </div>
+      </div>
+
+      <figure class="seal-fig dev" style="--d:220ms">
+        <svg width="220" height="220" viewBox="0 0 220 220" role="img" aria-label="Wax seal reading Sigillum Somniae, nobody else, nothing shared">
+          <circle cx="110" cy="110" r="104" fill="none" stroke="var(--gold-dim)" stroke-width="1"/>
+          <circle cx="110" cy="110" r="97"  fill="none" stroke="var(--gold)" stroke-width="1.5"/>
+          <circle cx="110" cy="110" r="64"  fill="none" stroke="var(--gold)" stroke-width="1"/>
+          <g class="seal-ring">
+            <path id="sealArc" d="M110,110 m-80,0 a80,80 0 1,1 160,0 a80,80 0 1,1 -160,0" fill="none"/>
+            <text style="font-family:var(--mono); font-size:12.5px; letter-spacing:.34em; fill:var(--gold)">
+              <textPath href="#sealArc">· SIGILLUM SOMNIAE · NOBODY ELSE · NOTHING SHARED&#160;</textPath>
+            </text>
+          </g>
+          <g style="color:var(--gold)"><use href="#g-moon" x="86" y="86" width="48" height="48"/></g>
+        </svg>
+        <figcaption class="caption" style="text-align:center; margin-top:1rem"><span class="figno">FIG. 6.</span> — The seal is not decoration.<br>It is the business model.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ============ COLOPHON ============ -->
+<section class="colophon" id="colophon" aria-labelledby="colh">
+  <div class="device dev" aria-hidden="true">
+    <svg width="30" height="30"><use href="#g-moon" width="30" height="30"/></svg>
+  </div>
+  <h2 id="colh" class="dev" style="--d:60ms">Colophon</h2>
+  <p class="col-lede dev" style="--d:140ms">This atlas is written each morning by you,
+    and read back to you across time. The next plate is tonight's.</p>
+
+  <div class="stamps dev" style="--d:220ms">
+    <a class="stamp" href="#" aria-label="Download Somnia on the App Store">
+      <svg width="26" height="26" aria-hidden="true"><use href="#g-apple"/></svg>
+      <span><span class="s1">FOR iPHONE</span><span class="s2">App Store</span></span>
+    </a>
+    <a class="stamp" href="#" aria-label="Get Somnia on Google Play">
+      <svg width="26" height="26" aria-hidden="true"><use href="#g-play"/></svg>
+      <span><span class="s1">FOR ANDROID</span><span class="s2">Google Play</span></span>
+    </a>
+  </div>
+  <p class="col-note dev" style="--d:300ms">FREE FOR YOUR FIRST THIRTY NIGHTS · THE ARCHIVE IS YOURS —
+    EXPORT IT, SEAL IT, OR BURN IT AT ANY TIME</p>
+
+  <div class="footer-rule dev" style="--d:360ms" aria-hidden="true"></div>
+  <footer class="dev" style="--d:420ms">
+    <span>© MMXXVI SOMNIA</span>
+    <span>SET IN GLOOCK · ALEGREYA · SPLINE SANS MONO</span>
+    <span>PRINTED IN PRUSSIAN BLUE</span>
+    <a href="#plate-3">PRIVACY</a>
+    <a href="#colophon">TERMS</a>
+  </footer>
+</section>
+</main>
+
+<script>
+(function(){
+  'use strict';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* — night grid: 7 rows × 13 weeks, column-major (one column = one week) —
+     o = logged · W = water present · . = slept dreamless                    */
+  var rows = [
+    "oW.ooWWo.oooW",
+    "oW.oW.oo.WWoo",
+    ".oooWo.oW.oW.",
+    "ooW.oW.Woo.oo",
+    "o.oWWo.o.oWo.",
+    "Wo.oo.oWo.ooW",
+    "oo.Wo.Woo.oWo"
+  ];
+  var days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  var cellHost = document.getElementById('nightcells');
+  if (cellHost){
+    var frag = document.createDocumentFragment();
+    // grid-auto-flow: column → emit column by column (week by week)
+    for (var w = 0; w < 13; w++){
+      for (var d = 0; d < 7; d++){
+        var c = rows[d].charAt(w);
+        var i = document.createElement('i');
+        var when = days[d] + ', week ' + (w + 1);
+        if (c === 'W'){ i.className = 'wtr'; i.title = when + ' — dream logged · WATER present'; }
+        else if (c === 'o'){ i.title = when + ' — dream logged'; }
+        else { i.className = 'skip'; i.title = when + ' — slept dreamless'; }
+        frag.appendChild(i);
+      }
+    }
+    cellHost.appendChild(frag);
+  }
+
+  /* — hypnogram draws itself once, like an exposure — */
+  var hp = document.getElementById('hypnoPath');
+  if (hp && !reduce){
+    var L = hp.getTotalLength();
+    hp.style.strokeDasharray = L + ' ' + L;
+    hp.style.strokeDashoffset = L;
+    requestAnimationFrame(function(){
+      hp.style.transition = 'stroke-dashoffset 2000ms cubic-bezier(.05,.7,.1,1) 500ms';
+      hp.style.strokeDashoffset = '0';
+    });
+  }
+
+  /* — cyanotype development on scroll — */
+  var targets = document.querySelectorAll('.dev, .bars');
+  if (reduce || !('IntersectionObserver' in window)){
+    targets.forEach ? targets.forEach(function(el){ el.classList.add('on','developed'); })
+                    : Array.prototype.forEach.call(targets, function(el){ el.classList.add('on','developed'); });
+    return;
+  }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (e.isIntersecting){
+        e.target.classList.add('on','developed');
+        io.unobserve(e.target);
+      }
+    });
+  }, { rootMargin: '0px 0px -12% 0px', threshold: 0.15 });
+  Array.prototype.forEach.call(targets, function(el){ io.observe(el); });
+
+  /* the -12% margin can strand elements in the page's last rows —
+     when the reader reaches the end, develop whatever is left */
+  window.addEventListener('scroll', function(){
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 8){
+      Array.prototype.forEach.call(targets, function(el){
+        el.classList.add('on','developed');
+        io.unobserve(el);
+      });
+    }
+  }, { passive: true });
+})();
+</script>

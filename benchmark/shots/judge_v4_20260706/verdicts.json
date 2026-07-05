@@ -1,0 +1,190 @@
+{
+ "verdicts": {
+  "dental": {
+   "A": {
+    "craft": 8,
+    "hierarchy": 8,
+    "brief_fit": 9,
+    "distinct": 9,
+    "ai_look": 2
+   },
+   "B": {
+    "craft": 7,
+    "hierarchy": 8,
+    "brief_fit": 8,
+    "distinct": 6,
+    "ai_look": 4
+   },
+   "ship": "A"
+  },
+  "quantdesk": {
+   "A": {
+    "craft": 8,
+    "hierarchy": 7,
+    "brief_fit": 7,
+    "distinct": 9,
+    "ai_look": 3
+   },
+   "B": {
+    "craft": 8,
+    "hierarchy": 9,
+    "brief_fit": 9,
+    "distinct": 8,
+    "ai_look": 3
+   },
+   "ship": "B"
+  },
+  "phonicspop": {
+   "A": {
+    "craft": 8,
+    "hierarchy": 8,
+    "brief_fit": 7,
+    "distinct": 7,
+    "ai_look": 4
+   },
+   "B": {
+    "craft": 7,
+    "hierarchy": 8,
+    "brief_fit": 9,
+    "distinct": 8,
+    "ai_look": 3
+   },
+   "ship": "B"
+  },
+  "chronolens": {
+   "A": {
+    "craft": 9,
+    "hierarchy": 9,
+    "brief_fit": 9,
+    "distinct": 9,
+    "ai_look": 2
+   },
+   "B": {
+    "craft": 8,
+    "hierarchy": 7,
+    "brief_fit": 8,
+    "distinct": 10,
+    "ai_look": 2
+   },
+   "ship": "A"
+  },
+  "gitgrep": {
+   "A": {
+    "craft": 8,
+    "hierarchy": 8,
+    "brief_fit": 9,
+    "distinct": 9,
+    "ai_look": 2
+   },
+   "B": {
+    "craft": 7,
+    "hierarchy": 7,
+    "brief_fit": 8,
+    "distinct": 9,
+    "ai_look": 2
+   },
+   "ship": "A"
+  },
+  "somnia": {
+   "A": {
+    "craft": 7,
+    "hierarchy": 8,
+    "brief_fit": 8,
+    "distinct": 6,
+    "ai_look": 5
+   },
+   "B": {
+    "craft": 8,
+    "hierarchy": 7,
+    "brief_fit": 8,
+    "distinct": 9,
+    "ai_look": 2
+   },
+   "ship": "B"
+  },
+  "cargoflow": {
+   "A": {
+    "craft": 8,
+    "hierarchy": 7,
+    "brief_fit": 7,
+    "distinct": 9,
+    "ai_look": 3
+   },
+   "B": {
+    "craft": 9,
+    "hierarchy": 9,
+    "brief_fit": 9,
+    "distinct": 9,
+    "ai_look": 2
+   },
+   "ship": "B"
+  },
+  "neoncrypt": {
+   "A": {
+    "craft": 8,
+    "hierarchy": 8,
+    "brief_fit": 7,
+    "distinct": 7,
+    "ai_look": 4
+   },
+   "B": {
+    "craft": 8,
+    "hierarchy": 8,
+    "brief_fit": 9,
+    "distinct": 9,
+    "ai_look": 2
+   },
+   "ship": "B"
+  },
+  "stillpoint": {
+   "A": {
+    "craft": 8,
+    "hierarchy": 8,
+    "brief_fit": 9,
+    "distinct": 8,
+    "ai_look": 3
+   },
+   "B": {
+    "craft": 7,
+    "hierarchy": 8,
+    "brief_fit": 8,
+    "distinct": 8,
+    "ai_look": 4
+   },
+   "ship": "A"
+  },
+  "datasquare": {
+   "A": {
+    "craft": 8,
+    "hierarchy": 8,
+    "brief_fit": 8,
+    "distinct": 7,
+    "ai_look": 3
+   },
+   "B": {
+    "craft": 7,
+    "hierarchy": 7,
+    "brief_fit": 7,
+    "distinct": 8,
+    "ai_look": 3
+   },
+   "ship": "A"
+  }
+ },
+ "unblinded_ship": {
+  "dental": "final10",
+  "quantdesk": "v4",
+  "phonicspop": "final10",
+  "chronolens": "v4",
+  "gitgrep": "v4",
+  "somnia": "v4",
+  "cargoflow": "v4",
+  "neoncrypt": "final10",
+  "stillpoint": "final10",
+  "datasquare": "v4"
+ },
+ "ship_wins": {
+  "final10": 4,
+  "v4": 6
+ }
+}

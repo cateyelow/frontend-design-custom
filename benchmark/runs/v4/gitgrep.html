@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gitgrep(1) — semantic search for git history</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Martian+Mono:wght@400;500;700;800&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f3f7ee;      /* greenbar white */
+    --band:#e4eeda;       /* greenbar green — same hue family, lower L */
+    --ink:#1f2a20;        /* ribbon black, tinted green */
+    --ink-mid:#4d5c50;
+    --rule:#b9cbae;
+    --deep:#2e5d43;       /* deep green, data emphasis */
+    --accent:#b23a24;     /* red ribbon — the ONE accent, used scarcely */
+    --lh:24px;            /* 1 print line */
+    --band-h:72px;        /* 3 lines = 1/2" bar @ 6 LPI (pdp8online spec) */
+    --strip:44px;         /* 1/2" tractor margin */
+    --disp:'Martian Mono',monospace;
+    --mono:'IBM Plex Mono',ui-monospace,monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{
+    background-color:#f3f7ee; /* committed base — bands are painted ON it */
+    background-image:repeating-linear-gradient(180deg,
+      var(--band) 0, var(--band) var(--band-h),
+      var(--paper) var(--band-h), var(--paper) calc(var(--band-h)*2));
+    color:var(--ink);
+    font:400 15px/var(--lh) var(--mono);
+    font-variant-numeric:tabular-nums;
+  }
+  ::selection{background:var(--deep);color:var(--paper)}
+  pre,code,kbd,samp{font-family:var(--mono)} /* UA sheet resets pre/code to fallback monospace */
+  p{text-wrap:pretty;max-width:66ch}
+  h1,h2,h3{text-wrap:balance}
+  a{color:var(--ink);text-decoration-thickness:1.5px;text-underline-offset:3px}
+  a:hover{color:var(--accent)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* ---- tractor-feed sprocket strips: 4mm holes at 1/2" (48px) pitch ---- */
+  .strip{
+    position:absolute;top:0;bottom:0;width:var(--strip);z-index:2;
+    background-image:radial-gradient(circle 8px at 50% 24px,
+      #fbfdf6 0 5.5px, rgba(31,42,32,.32) 6px 7px, transparent 8px);
+    background-size:100% 48px;
+    pointer-events:none;
+  }
+  .strip.left{left:0;border-right:1px dashed var(--rule)}
+  .strip.right{right:0;border-left:1px dashed var(--rule)}
+
+  .sheet{position:relative;min-height:100vh;overflow:hidden}
+  main{
+    max-width:860px;margin-inline:auto;
+    padding:calc(var(--lh)*2) calc(var(--strip) + clamp(16px,4.5vw,56px)) var(--lh);
+  }
+
+  /* ---- job separator (header) ---- */
+  .jobline{
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    font:500 12px/var(--lh) var(--mono);color:var(--ink-mid);
+    border-top:3px double var(--ink);border-bottom:1px solid var(--rule);
+    padding:4px 0;
+  }
+  .jobline b{color:var(--ink);font-weight:600}
+  h1.banner{
+    margin:var(--lh) 0 0;
+    font-family:var(--disp);font-weight:700;
+    font-size:clamp(6px,1.8vw,13px);line-height:1.28;
+    letter-spacing:.04em;
+    text-shadow:.6px 0 currentColor; /* 1403 double-strike bold */
+    white-space:pre;overflow-x:auto;
+  }
+  .tagline{margin-top:var(--lh);font-weight:500}
+  .tagline em{font-style:italic;color:var(--deep)}
+  .hdr-meta{
+    margin-top:var(--lh);display:flex;gap:8px 28px;flex-wrap:wrap;
+    font-size:13px;color:var(--ink-mid);
+    border-top:1px solid var(--rule);border-bottom:3px double var(--ink);
+    padding:4px 0;
+  }
+
+  /* ---- perforation page breaks: full bleed across the strips ---- */
+  .perf{
+    position:relative;height:var(--lh);
+    margin:calc(var(--lh)*2) calc(50% - 50vw) var(--lh);
+    border-top:1px dashed var(--rule);
+  }
+  .perf span{
+    position:absolute;right:calc(var(--strip) + 12px);top:-13px;
+    font-size:11px;line-height:var(--lh);color:var(--ink-mid);
+    background:var(--paper);padding:1px 8px;
+  }
+
+  section{margin-top:var(--lh)}
+  h2{
+    font:700 17px/var(--lh) var(--disp);
+    text-shadow:.6px 0 currentColor;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:6px;margin-bottom:var(--lh);
+    display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+  }
+  h2 .ref{font:500 11px/1 var(--mono);color:var(--ink-mid);text-shadow:none;white-space:nowrap}
+  .note{color:var(--ink-mid);font-size:13.5px;margin-top:var(--lh)}
+  .note code, p code{font-weight:600;color:var(--deep)}
+
+  /* ---- install rows ---- */
+  .cmdrow{
+    display:flex;align-items:center;gap:12px;
+    border:1.5px solid var(--ink);background:var(--paper);
+    padding:9px 14px;margin-top:12px;
+  }
+  .cmdrow code{flex:1;overflow-x:auto;white-space:nowrap;font-weight:500}
+  .cmdrow code b{font-weight:600;color:var(--deep)}
+  .cmdrow .lbl{font-size:11px;color:var(--ink-mid);white-space:nowrap}
+  button.copy{
+    position:relative;font:600 12px/1 var(--mono);letter-spacing:.02em;
+    color:var(--ink);background:none;border:1.5px solid var(--ink);
+    padding:7px 10px;cursor:pointer;
+    transition:background-color .12s ease,color .12s ease;
+  }
+  button.copy::after{content:"";position:absolute;inset:-8px} /* ≥40px hit area */
+  button.copy:hover{background:var(--ink);color:var(--paper)}
+  button.copy:active{transform:scale(.96)}
+  button.copy.ok{border-color:var(--deep);color:var(--deep);background:none}
+
+  /* ---- session transcript (animated) ---- */
+  .term{
+    border:2px solid var(--ink);background:var(--paper);
+    margin-top:var(--lh);
+  }
+  .term-head{
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    border-bottom:1.5px solid var(--ink);
+    font:500 11px/1 var(--mono);color:var(--ink-mid);
+    padding:8px 14px;
+  }
+  button.replay{
+    position:relative;font:700 11px/1 var(--mono);color:var(--accent);
+    background:none;border:1.5px solid var(--accent);padding:6px 9px;cursor:pointer;
+    transition:background-color .12s ease,color .12s ease;
+  }
+  button.replay::after{content:"";position:absolute;inset:-8px}
+  button.replay:hover{background:var(--accent);color:var(--paper)}
+  button.replay:active{transform:scale(.96)}
+  .term pre{
+    padding:14px 16px 16px;overflow-x:auto;
+    font-size:13.5px;line-height:22px;
+  }
+  .cmd{
+    display:inline-block;vertical-align:bottom;overflow:hidden;white-space:nowrap;
+    max-width:0;border-right:8px solid var(--ink);
+  }
+  .prompt{color:var(--deep);font-weight:600}
+  .out{visibility:hidden}
+  .idx{color:var(--ink-mid);font-style:italic}
+  .score{color:var(--accent);font-weight:600}
+  .hash{color:var(--deep);font-weight:600}
+  .who{color:var(--ink-mid)}
+  .del{color:var(--ink-mid)}
+  .add{color:var(--deep)}
+  .why{color:var(--ink-mid);font-style:italic}
+  .why b{color:var(--accent);font-weight:600;font-style:normal}
+  .sum{color:var(--ink-mid)}
+  .caret{
+    display:inline-block;width:8px;height:16px;vertical-align:-2px;
+    background:var(--ink);animation:blink .75s step-end infinite;
+  }
+  /* play choreography — lines print whole, instantly, like a 1403.
+     Final states live in the CASCADE; animations only hold them back.
+     (fill:forwards on discrete props gets dropped by Chromium when
+     frames stall in a background tab — never rely on it.) */
+  .term.play .cmd{
+    max-width:58ch;border-right-color:transparent;
+    animation:typing 2.6s steps(58,end) .35s backwards,
+              caretHold 3.1s linear,
+              caretblink .75s step-end 4;
+  }
+  .term.play .out{visibility:visible;animation:holdback var(--d) linear}
+  @keyframes typing{from{max-width:0}}
+  @keyframes caretHold{from,to{border-right-color:var(--ink)}}
+  @keyframes caretblink{50%{border-right-color:transparent}}
+  @keyframes holdback{from,to{visibility:hidden}}
+  @keyframes blink{50%{background:transparent}}
+  .term.done .cmd{max-width:58ch;border-right-color:transparent}
+  .term.done .out{visibility:visible}
+
+  /* ---- tables ---- */
+  .tblwrap{overflow-x:auto;margin-top:var(--lh)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;line-height:20px}
+  caption{text-align:left;font-size:11px;color:var(--ink-mid);padding-bottom:8px}
+  th{
+    font:700 12px/16px var(--disp);text-align:left;
+    border-bottom:2px solid var(--ink);padding:6px 14px 6px 0;white-space:nowrap;
+  }
+  td{border-bottom:1px solid var(--rule);padding:8px 14px 8px 0;vertical-align:top}
+  td code{font-weight:600;white-space:nowrap;color:var(--deep)}
+  td.dflt{color:var(--ink-mid);white-space:nowrap}
+  tr:hover td{background:rgba(46,93,67,.06)}
+  .vs td:nth-child(2){color:var(--ink-mid)}
+  .vs td:first-child{font-weight:500}
+  .win{color:var(--deep);font-weight:600}
+
+  /* ---- source / stamp ---- */
+  .stamp{
+    display:inline-block;margin:var(--lh) 0 6px;
+    font:700 16px/1.2 var(--disp);letter-spacing:.03em;text-transform:uppercase;
+    color:var(--accent);border:2.5px solid var(--accent);
+    padding:14px 22px;text-decoration:none;transform:rotate(-1.6deg);
+    transition:background-color .15s ease,color .15s ease;
+  }
+  .stamp:hover{background:var(--accent);color:var(--paper)}
+  .stamp:active{transform:rotate(-1.6deg) scale(.96)}
+  .srclinks{margin-top:var(--lh);font-size:13.5px;display:flex;gap:8px 28px;flex-wrap:wrap}
+
+  footer{
+    margin-top:calc(var(--lh)*2);border-top:3px double var(--ink);
+    padding:10px 0 var(--lh);font-size:12px;color:var(--ink-mid);text-align:center;
+  }
+  footer .eoj{font:700 12px/var(--lh) var(--disp);color:var(--ink);letter-spacing:.04em}
+
+  @media (max-width:640px){
+    :root{--strip:26px}
+    .strip{background-image:radial-gradient(circle 5px at 50% 20px,
+      #fbfdf6 0 3.5px, rgba(31,42,32,.32) 4px 4.5px, transparent 5px);
+      background-size:100% 40px}
+    body{font-size:14px}
+    .perf span{right:calc(var(--strip) + 4px)}
+    .cmdrow .lbl{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .term .cmd,.term.play .cmd{animation:none;max-width:58ch;border-right-color:transparent}
+    .term .out,.term.play .out{animation:none;visibility:visible}
+    .caret{animation:none}
+    .stamp,button.copy,button.replay{transition:none}
+  }
+</style>
+<noscript>
+  <style>
+    .term .cmd{max-width:58ch;border-right-color:transparent}
+    .term .out{visibility:visible}
+    button.replay,button.copy{display:none}
+  </style>
+</noscript>
+</head>
+<body>
+<div class="sheet">
+  <div class="strip left" aria-hidden="true"></div>
+  <div class="strip right" aria-hidden="true"></div>
+
+  <main>
+    <header>
+      <div class="jobline">
+        <span>//<b>GITGREP</b>&nbsp; JOB 04217&nbsp; USER=<b>YOU</b>&nbsp; CLASS=A</span>
+        <span>FORMS=GRNBAR&nbsp; 132 COL @ 10 CPI&nbsp; 6 LPI</span>
+      </div>
+
+      <h1 class="banner" aria-label="gitgrep — semantic search for git history"> GGGGG  IIIII TTTTTTT  GGGGG  RRRRRR  EEEEEEE PPPPPP
+G     G   I      T    G     G R     R E       P     P
+G         I      T    G       R     R E       P     P
+G  GGGG   I      T    G  GGGG RRRRRR  EEEE    PPPPPP
+G     G   I      T    G     G R   R   E       P
+G     G   I      T    G     G R    R  E       P
+ GGGGG  IIIII    T     GGGGG  R     R EEEEEEE P</h1>
+
+      <p class="tagline">Ask your repo's history a question, get the commit.
+      <em>gitgrep</em> embeds every diff hunk your repo ever recorded and searches
+      them by meaning — the incantation you can't remember for
+      <code>git log&nbsp;-S</code>, in plain language.</p>
+
+      <div class="hdr-meta">
+        <span>v1.4.2</span>
+        <span>MIT</span>
+        <span>single static binary</span>
+        <span>index lives in <code>.git/</code>, never leaves the machine</span>
+        <span><a href="https://github.com/gitgrep/gitgrep">github.com/gitgrep/gitgrep</a></span>
+      </div>
+    </header>
+
+    <div class="perf" role="presentation"><span>PAGE 001 · FOLD ▲</span></div>
+
+    <section id="install" aria-labelledby="h-install">
+      <h2 id="h-install">1.0&nbsp; INSTALL <span class="ref">REF GG-INS-01</span></h2>
+
+      <div class="cmdrow">
+        <code><b>$</b> curl -fsSL https://gitgrep.sh/install | sh</code>
+        <span class="lbl">any linux/mac</span>
+        <button class="copy" type="button" data-copy="curl -fsSL https://gitgrep.sh/install | sh">[COPY]</button>
+      </div>
+      <div class="cmdrow">
+        <code><b>$</b> brew install gitgrep</code>
+        <span class="lbl">homebrew</span>
+        <button class="copy" type="button" data-copy="brew install gitgrep">[COPY]</button>
+      </div>
+      <div class="cmdrow">
+        <code><b>$</b> cargo install gitgrep</code>
+        <span class="lbl">from source</span>
+        <button class="copy" type="button" data-copy="cargo install gitgrep">[COPY]</button>
+      </div>
+
+      <p class="note">≈ 9 MB binary. First run in a repo builds the index
+      (~50k hunks/min on laptop CPU); every run after is incremental. No daemon,
+      no network, no telemetry — delete <code>.git/gitgrep</code> and it's gone.</p>
+    </section>
+
+    <div class="perf" role="presentation"><span>PAGE 002 · FOLD ▼</span></div>
+
+    <section id="usage" aria-labelledby="h-usage">
+      <h2 id="h-usage">2.0&nbsp; USAGE <span class="ref">REF GG-TTY-02</span></h2>
+
+      <p>You remember the <em>intent</em>, not the identifier. Type the intent:</p>
+
+      <div class="term" id="term">
+        <div class="term-head">
+          <span>TTY TRANSCRIPT — ttys002 — repo: uploader (main)</span>
+          <button class="replay" type="button" id="replay">[RUN AGAIN]</button>
+        </div>
+        <pre><span class="prompt">$ </span><span class="cmd">gitgrep "why do uploads stop retrying after the first 429"</span>
+<span class="out idx" style="--d:3.30s">indexing… cache hit (48,112 hunks · built 9s ago)</span>
+<span class="out" style="--d:3.60s"><span class="score">0.94</span>  <span class="hash">a41f7c2</span>  2024-11-03  <span class="who">mireille</span>  backoff: cap retry budget per request</span>
+<span class="out del" style="--d:3.74s">      │ -    for attempt in range(MAX_RETRIES):</span>
+<span class="out add" style="--d:3.88s">      │ +    if budget.exhausted(): return Abort(resp)</span>
+<span class="out why" style="--d:4.02s">      ▸ <b>matched</b> "stop retrying" ≈ retry budget exhausted</span>
+<span class="out" style="--d:4.40s"><span class="score">0.89</span>  <span class="hash">9b02e11</span>  2023-06-18  <span class="who">dkovacs&nbsp;</span>  treat 429 as terminal in uploads (#841)</span>
+<span class="out add" style="--d:4.54s">      │ +    RETRYABLE = {500, 502, 503, 504}   # 429 removed</span>
+<span class="out why" style="--d:4.68s">      ▸ <b>matched</b> "429" ≈ rate-limit dropped from RETRYABLE</span>
+<span class="out" style="--d:5.06s"><span class="score">0.81</span>  <span class="hash">4c7d9aa</span>  2022-01-29  <span class="who">mireille</span>  uploads: move retry into middleware</span>
+<span class="out why" style="--d:5.20s">      ▸ <b>matched</b> "uploads … retrying" ≈ retry loop relocated</span>
+<span class="out sum" style="--d:5.58s">3 hits · 0.4s · index .git/gitgrep · main @ f3a91d0</span>
+<span class="out" style="--d:5.90s"><span class="prompt">$ </span><span class="caret"></span></span></pre>
+      </div>
+
+      <p class="note">Answer: commit <code>9b02e11</code> — three years ago, after
+      incident #841, 429 was made terminal on purpose. No pickaxe flag knows the
+      word "why". The hunk did.</p>
+    </section>
+
+    <div class="perf" role="presentation"><span>PAGE 003 · FOLD ▲</span></div>
+
+    <section id="flags" aria-labelledby="h-flags">
+      <h2 id="h-flags">3.0&nbsp; FLAG REFERENCE <span class="ref">REF GG-FLG-03</span></h2>
+
+      <div class="tblwrap">
+        <table>
+          <caption>gitgrep [flags] &lt;query&gt; — flags compose with each other and with git pathspec syntax.</caption>
+          <thead>
+            <tr><th scope="col">FLAG</th><th scope="col">ARG</th><th scope="col">DEFAULT</th><th scope="col">WHAT IT DOES</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>&lt;query&gt;</code></td><td>text</td><td class="dflt">—</td><td>natural-language or code-shaped query; quoting is wise</td></tr>
+            <tr><td><code>-k, --top</code></td><td>n</td><td class="dflt">10</td><td>max hits, ranked by cosine similarity</td></tr>
+            <tr><td><code>--threshold</code></td><td>0–1</td><td class="dflt">0.72</td><td>drop hits below score; raise for precision, lower to fish</td></tr>
+            <tr><td><code>--since / --until</code></td><td>rev | date</td><td class="dflt">full history</td><td>clamp the walk; same syntax as <code>git log</code></td></tr>
+            <tr><td><code>--paths</code></td><td>pathspec</td><td class="dflt">all tracked</td><td>restrict scope, e.g. <code>'src/**' ':!vendor'</code></td></tr>
+            <tr><td><code>--author</code></td><td>pattern</td><td class="dflt">—</td><td>filter by author before ranking</td></tr>
+            <tr><td><code>--hunks</code></td><td>—</td><td class="dflt">off</td><td>print the matched diff hunk under each hit</td></tr>
+            <tr><td><code>--json</code></td><td>—</td><td class="dflt">off</td><td>NDJSON, one hit per line — pipe into <code>jq</code> / <code>fzf</code></td></tr>
+            <tr><td><code>--model</code></td><td>name</td><td class="dflt">minilm-l6</td><td>local embedding model; CPU-only, ~90 MB, zero network</td></tr>
+            <tr><td><code>--reindex</code></td><td>—</td><td class="dflt">—</td><td>rebuild embeddings (after rebase / filter-repo)</td></tr>
+            <tr><td><code>--index</code></td><td>dir</td><td class="dflt">.git/gitgrep</td><td>where embeddings live; safe to <code>rm -rf</code> anytime</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="perf" role="presentation"><span>PAGE 004 · FOLD ▼</span></div>
+
+    <section id="versus" aria-labelledby="h-versus">
+      <h2 id="h-versus">4.0&nbsp; VS&nbsp; git log -S <span class="ref">REF GG-CMP-04</span></h2>
+
+      <p>The pickaxe is a fine tool — when you already know the exact bytes.
+      This table is honest about that.</p>
+
+      <div class="tblwrap">
+        <table class="vs">
+          <thead>
+            <tr><th scope="col">YOU ARE LOOKING FOR…</th><th scope="col">git log -S / -G</th><th scope="col">gitgrep</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>the exact string you still remember</td>
+              <td><span class="win">use it — it's faster</span>, byte-exact, built in</td>
+              <td>works, but overkill</td>
+            </tr>
+            <tr>
+              <td>code renamed since you last saw it (<code>retries</code> → <code>budget</code>)</td>
+              <td>misses unless you guess every historical name</td>
+              <td class="win">embedding matches the concept across renames</td>
+            </tr>
+            <tr>
+              <td>a behavior, not a string — "when did we stop retrying?"</td>
+              <td>no query exists for this</td>
+              <td class="win">one plain-language query</td>
+            </tr>
+            <tr>
+              <td>logic that moved across files</td>
+              <td>finds add/delete pairs; you correlate by hand</td>
+              <td class="win">both sides of the move ranked together</td>
+            </tr>
+            <tr>
+              <td>a pattern you'd need regex for</td>
+              <td><code>git log -G'retr(y|ies)'</code> — if you can write it</td>
+              <td class="win">say it in prose, refine with <code>--threshold</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="note">gitgrep shells out to plumbing <code>git</code> underneath —
+      it extends the pickaxe, it doesn't replace it. Keep <code>-S</code> for known
+      strings; reach for gitgrep when all you have left is the intent.</p>
+    </section>
+
+    <div class="perf" role="presentation"><span>PAGE 005 · FOLD ▲</span></div>
+
+    <section id="source" aria-labelledby="h-source">
+      <h2 id="h-source">5.0&nbsp; SOURCE <span class="ref">REF GG-SRC-05</span></h2>
+
+      <p>MIT-licensed, ~11k lines of Rust, no runtime dependencies.
+      Issues, benchmarks and the index format spec live in the repo:</p>
+
+      <a class="stamp" href="https://github.com/gitgrep/gitgrep">★ github.com/gitgrep/gitgrep</a>
+
+      <div class="srclinks">
+        <a href="https://github.com/gitgrep/gitgrep/blob/main/docs/gitgrep.1.md">man gitgrep</a>
+        <a href="https://github.com/gitgrep/gitgrep/blob/main/CHANGELOG.md">CHANGELOG</a>
+        <a href="https://github.com/gitgrep/gitgrep/issues">issue tracker</a>
+        <a href="https://github.com/gitgrep/gitgrep/blob/main/docs/index-format.md">index format spec</a>
+      </div>
+    </section>
+
+    <footer>
+      <div class="eoj">*** END OF JOB — GITGREP v1.4.2 — 5 PAGES PRINTED ***</div>
+      <div>printed on ½″ greenbar · save this printout · your history remembers why</div>
+    </footer>
+  </main>
+</div>
+
+<script>
+(function(){
+  // line-printer demo: start when the transcript scrolls into view
+  var term=document.getElementById('term');
+  var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduced){term.classList.add('done');}
+  else if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(e.isIntersecting){term.classList.add('play');io.disconnect();}
+      });
+    },{threshold:.35});
+    io.observe(term);
+  }else{term.classList.add('play');}
+
+  document.getElementById('replay').addEventListener('click',function(){
+    term.classList.remove('done');
+    term.classList.remove('play');
+    void term.offsetWidth; // reflow → restart animations
+    term.classList.add('play');
+  });
+
+  // copy buttons
+  document.querySelectorAll('button.copy').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var done=function(){
+        btn.textContent='[ OK ]';btn.classList.add('ok');
+        setTimeout(function(){btn.textContent='[COPY]';btn.classList.remove('ok');},1400);
+      };
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(btn.dataset.copy).then(done,done);
+      }else{done();}
+    });
+  });
+})();
+</script>
+</body>
+</html>

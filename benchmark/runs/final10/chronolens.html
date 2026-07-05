@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChronoLens — Horological Identification System</title>
+<meta name="description" content="ChronoLens identifies any wristwatch from a single photograph and returns live market prices. Drawing sheet CL-26-001.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600;700;800&family=Big+Shoulders+Stencil+Display:wght@700;800&family=Spline+Sans+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* ============ CYANOTYPE DRAFTING SHEET ============ */
+:root{
+  --blue:#10365C;          /* committed base — cyanotype prussian */
+  --blue-deep:#0C2A4A;
+  --ink:#D8E7F5;           /* drafting ink (white lines on blueprint) */
+  --ink-dim:#8FB3D4;
+  --ink-faint:rgba(216,231,245,.34);
+  --rule:rgba(216,231,245,.52);
+  --rule-soft:rgba(216,231,245,.24);
+  --accent:#FF6B3D;        /* red-lead marking pencil */
+  --up:#6FE3B2;            /* data channel: positive delta */
+  --disp:"Big Shoulders Display","Arial Narrow",sans-serif;
+  --stencil:"Big Shoulders Stencil Display",var(--disp);
+  --mono:"Spline Sans Mono","Courier New",monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background-color:#10365C;
+  background-image:
+    linear-gradient(rgba(216,231,245,.075) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(216,231,245,.075) 1px,transparent 1px),
+    linear-gradient(rgba(216,231,245,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(216,231,245,.045) 1px,transparent 1px);
+  background-size:130px 130px,130px 130px,26px 26px,26px 26px;
+  color:var(--ink);
+  font-family:var(--mono);
+  font-size:14px;
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+/* cyanotype paper mottle */
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:40;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+::selection{background:var(--accent);color:var(--blue-deep)}
+a{color:inherit}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* ============ THE SHEET ============ */
+.sheet{
+  position:relative;
+  margin:16px;
+  border:2px solid var(--rule);
+  outline:1px solid var(--rule);
+  outline-offset:5px;
+  padding:0;
+}
+/* corner crop marks */
+.sheet::before,.sheet::after{
+  content:"";position:absolute;width:26px;height:26px;pointer-events:none;
+}
+.sheet::before{top:-1px;left:-1px;border-top:6px solid var(--accent);border-left:6px solid var(--accent)}
+.sheet::after{bottom:-1px;right:-1px;border-bottom:6px solid var(--accent);border-right:6px solid var(--accent)}
+.coord{
+  position:absolute;font-size:11px;font-weight:600;color:var(--ink-dim);
+  letter-spacing:.08em;user-select:none;pointer-events:none;
+}
+.coord.l{left:-2px;transform:translateX(-160%)}
+.coord.t{top:-4px;transform:translateY(-140%)}
+
+/* ============ HEADER BAND ============ */
+header.masthead{
+  display:grid;grid-template-columns:minmax(300px,1.25fr) 1fr minmax(280px,.9fr);
+  border-bottom:2px solid var(--rule);
+}
+header.masthead>div{padding:20px 24px}
+header.masthead>div+div{border-left:1px solid var(--rule)}
+.brandline{display:flex;align-items:center;gap:16px}
+.brandline svg{flex:none}
+h1.brand{
+  font-family:var(--disp);font-weight:800;text-transform:uppercase;
+  font-size:44px;line-height:.9;letter-spacing:.01em;
+}
+.brand small{display:block;font-family:var(--mono);font-weight:600;font-size:11px;letter-spacing:.14em;color:var(--ink-dim);margin-top:7px}
+.figindex{font-size:12px}
+.figindex p{color:var(--ink-dim);font-weight:600;font-size:11px;letter-spacing:.1em;margin-bottom:8px}
+.figindex a{
+  display:flex;justify-content:space-between;gap:12px;text-decoration:none;
+  padding:3px 6px 3px 0;border-bottom:1px dotted var(--rule-soft);
+}
+.figindex a:hover{color:var(--accent)}
+.figindex a:hover .fno{background:var(--accent);color:var(--blue-deep)}
+.figindex .fno{font-weight:700;color:var(--accent);padding:0 4px}
+.revtable{font-size:11px;width:100%;border-collapse:collapse}
+.revtable th,.revtable td{border:1px solid var(--rule-soft);padding:3px 7px;text-align:left;font-weight:400}
+.revtable th{color:var(--ink-dim);font-weight:600;letter-spacing:.06em}
+.dwgno{margin-top:9px;font-size:11px;color:var(--ink-dim);letter-spacing:.06em}
+.dwgno b{color:var(--accent);font-weight:700}
+
+/* ============ GENERAL ARRANGEMENT (opening) ============ */
+.ga{
+  display:grid;grid-template-columns:1.6fr 1fr;border-bottom:2px solid var(--rule);
+}
+.ga-title{padding:52px 24px 44px 24px;border-right:1px solid var(--rule);position:relative}
+.ga-title h2{
+  font-family:var(--disp);font-weight:800;text-transform:uppercase;
+  font-size:clamp(44px,6.4vw,96px);line-height:.92;letter-spacing:.005em;
+  max-width:14ch;
+}
+.ga-title h2 .rl{color:var(--accent)}
+.ga-title .underdim{
+  display:flex;align-items:center;gap:10px;margin-top:26px;color:var(--ink-dim);font-size:12px;letter-spacing:.08em;
+}
+.ga-title .underdim::before,.ga-title .underdim::after{content:"";height:1px;background:var(--rule);flex:1}
+.ga-notes{padding:32px 24px 40px}
+.ga-notes h3{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--accent);margin-bottom:14px}
+.ga-notes ol{list-style:none;counter-reset:n;font-size:13px}
+.ga-notes li{
+  counter-increment:n;padding:11px 0 11px 44px;position:relative;
+  border-bottom:1px dotted var(--rule-soft);color:var(--ink);
+}
+.ga-notes li::before{
+  content:counter(n,decimal-leading-zero);position:absolute;left:0;top:11px;
+  font-weight:700;color:var(--accent);
+}
+.ga-notes li b{color:var(--ink);font-weight:700}
+
+/* ============ FIG PLATES ============ */
+.fig{border-bottom:2px solid var(--rule);position:relative}
+.fighead{
+  display:flex;align-items:stretch;border-bottom:1px solid var(--rule);
+}
+.fig-no{
+  font-family:var(--stencil);font-weight:800;font-size:34px;line-height:1;
+  padding:14px 22px;border-right:1px solid var(--rule);color:var(--accent);
+  display:flex;align-items:center;white-space:nowrap;
+}
+.fig-name{padding:12px 22px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.fig-name h2{font-family:var(--disp);font-weight:700;text-transform:uppercase;font-size:26px;letter-spacing:.02em;line-height:1}
+.fig-name span{font-size:11px;color:var(--ink-dim);letter-spacing:.09em}
+.fig-ref{margin-left:auto;padding:12px 22px;border-left:1px solid var(--rule);display:flex;align-items:center;font-size:11px;color:var(--ink-dim);letter-spacing:.08em;white-space:nowrap}
+
+/* ---- FIG 1 scan ---- */
+.scanwrap{display:grid;grid-template-columns:1.35fr 1fr}
+.scanstage{border-right:1px solid var(--rule);padding:26px 18px 18px;position:relative}
+.scanstage svg{width:100%;height:auto;display:block}
+.readbar{
+  display:flex;gap:14px;align-items:center;border-top:1px solid var(--rule-soft);
+  margin-top:14px;padding-top:14px;flex-wrap:wrap;
+}
+.readout{font-size:12px;letter-spacing:.07em;color:var(--ink-dim);flex:1;min-width:220px}
+.readout::after{content:"▊";color:var(--accent);animation:blink 1s steps(2,start) infinite;margin-left:2px}
+@keyframes blink{to{visibility:hidden}}
+.stamp-btn{
+  background:transparent;border:2px solid var(--accent);color:var(--accent);
+  font-weight:700;font-size:13px;letter-spacing:.14em;padding:12px 26px;cursor:pointer;
+  text-transform:uppercase;
+}
+.stamp-btn:hover{background:var(--accent);color:var(--blue-deep)}
+.stamp-btn:active{transform:translate(1px,1px)}
+.procedure{padding:26px 24px}
+.procedure h3{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--accent);margin-bottom:6px}
+.procedure>p{color:var(--ink-dim);font-size:13px;margin-bottom:20px}
+.step{border:1px solid var(--rule-soft);border-left:3px solid var(--accent);padding:14px 16px 14px 18px;margin-bottom:14px;position:relative}
+.step h4{font-family:var(--disp);font-weight:700;text-transform:uppercase;font-size:19px;letter-spacing:.03em;display:flex;gap:12px;align-items:baseline}
+.step h4 i{font-family:var(--mono);font-style:normal;font-size:12px;color:var(--accent);font-weight:700}
+.step p{font-size:12.5px;color:var(--ink-dim);margin-top:5px}
+.step p b{color:var(--ink)}
+.offline-note{font-size:11px;color:var(--ink-dim);letter-spacing:.05em;border-top:1px dotted var(--rule-soft);padding-top:12px}
+.offline-note b{color:var(--up);font-weight:700}
+
+/* drawing details */
+.dr{stroke:var(--ink);fill:none;stroke-width:1.6}
+.dr-thin{stroke:var(--ink);fill:none;stroke-width:1}
+.dr-faint{stroke:var(--ink-faint);fill:none;stroke-width:1}
+.dr-dash{stroke:var(--ink-dim);fill:none;stroke-width:1;stroke-dasharray:6 5}
+.dr-center{stroke:var(--ink-dim);fill:none;stroke-width:.8;stroke-dasharray:14 5 2 5}
+.dr-fill{fill:var(--ink)}
+.dr-acc{stroke:var(--accent);fill:none;stroke-width:1.4}
+.dr-acc-fill{fill:var(--accent)}
+.svgtxt{font-family:var(--mono);font-size:11px;letter-spacing:.06em;fill:var(--ink);font-weight:600}
+.svgtxt.dim{fill:var(--ink-dim);font-weight:400}
+.svgtxt.acc{fill:var(--accent);font-weight:700}
+.svgnum{font-family:var(--mono);font-size:10px;fill:var(--ink-dim)}
+.callout .lead{stroke:var(--accent);stroke-width:1.2;fill:none;stroke-dasharray:340;stroke-dashoffset:340;transition:stroke-dashoffset .7s cubic-bezier(.4,0,.2,1)}
+.callout circle{fill:var(--accent);opacity:0;transition:opacity .2s}
+.callout text{opacity:0;transition:opacity .25s steps(2,end)}
+.callout.on .lead{stroke-dashoffset:0}
+.callout.on circle,.callout.on text{opacity:1}
+.sweep{stroke:var(--accent);stroke-width:2;opacity:0}
+.scanstage.scanning .sweep{opacity:.9;animation:sweep 2.6s cubic-bezier(.45,.05,.55,.95) 1}
+@keyframes sweep{0%{transform:translateY(0)}55%{transform:translateY(430px)}100%{transform:translateY(118px)}}
+.idstamp{opacity:0;transform-origin:492px 128px}
+.idstamp.on{animation:thunk .38s cubic-bezier(.34,1.3,.64,1) forwards}
+@keyframes thunk{0%{opacity:0;transform:rotate(-8deg) scale(1.7)}70%{opacity:1;transform:rotate(-8deg) scale(.96)}100%{opacity:1;transform:rotate(-8deg) scale(1)}}
+
+/* ---- FIG 2 chart ---- */
+.marketwrap{display:grid;grid-template-columns:1.55fr 1fr}
+.chartside{border-right:1px solid var(--rule);padding:24px 20px 18px;position:relative}
+.chartside figure{position:relative}
+.chartside svg{width:100%;height:auto;display:block}
+.chartcap{font-size:11px;color:var(--ink-dim);letter-spacing:.06em;margin-top:12px;border-top:1px solid var(--rule-soft);padding-top:10px}
+.chartcap b{color:var(--ink)}
+.tip{
+  position:absolute;pointer-events:none;border:1px solid var(--accent);
+  background:var(--blue-deep);padding:7px 10px;font-size:11px;letter-spacing:.04em;
+  color:var(--ink);white-space:nowrap;display:none;z-index:5;
+}
+.tip b{color:var(--accent)}
+.tip .u{color:var(--up)}
+#pricepath{transition:stroke-dashoffset 1.7s cubic-bezier(.4,0,.2,1)}
+#priceband{transition:opacity 1s ease .5s}
+.statstack{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--rule)}
+.stat{padding:16px 18px;border-right:1px solid var(--rule-soft)}
+.stat:nth-child(even){border-right:none}
+.stat:nth-child(-n+2){border-bottom:1px solid var(--rule-soft)}
+.stat label{display:block;font-size:10.5px;letter-spacing:.1em;color:var(--ink-dim);margin-bottom:4px}
+.stat output{font-family:var(--disp);font-weight:800;font-size:34px;line-height:1;letter-spacing:.01em}
+.stat output.up{color:var(--up)}
+.stat output.acc{color:var(--accent)}
+.stat small{display:block;font-size:10.5px;color:var(--ink-dim);margin-top:4px;letter-spacing:.05em}
+.ledger{padding:18px 18px 22px}
+.ledger h3{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--accent);margin-bottom:10px}
+table.data{width:100%;border-collapse:collapse;font-size:12px}
+table.data th{
+  text-align:right;font-weight:600;font-size:10.5px;letter-spacing:.09em;color:var(--ink-dim);
+  border-bottom:2px solid var(--rule);padding:6px 8px;
+}
+table.data th:first-child,table.data td:first-child{text-align:left}
+table.data td{border-bottom:1px dotted var(--rule-soft);padding:6px 8px;text-align:right;font-variant-numeric:tabular-nums}
+table.data tr:hover td{background:rgba(216,231,245,.06)}
+td.up{color:var(--up);font-weight:600}
+td.dn{color:var(--accent);font-weight:600}
+.src-note{font-size:10.5px;color:var(--ink-dim);letter-spacing:.05em;margin-top:12px;line-height:1.7}
+
+/* ---- FIG 3 brands ---- */
+.bomwrap{padding:0}
+.bomgrid{display:grid;grid-template-columns:1fr 1fr}
+.bomgrid>div{padding:20px 24px}
+.bomgrid>div+div{border-left:1px solid var(--rule)}
+table.bom{width:100%;border-collapse:collapse;font-size:12.5px}
+table.bom th{
+  text-align:left;font-weight:600;font-size:10.5px;letter-spacing:.09em;color:var(--ink-dim);
+  border-bottom:2px solid var(--rule);padding:7px 8px;
+}
+table.bom td{border-bottom:1px dotted var(--rule-soft);padding:8px;vertical-align:middle}
+table.bom td.itm{color:var(--accent);font-weight:700;width:44px}
+table.bom td.marque{font-family:var(--disp);font-weight:700;font-size:17px;text-transform:uppercase;letter-spacing:.03em}
+table.bom td.num{text-align:right;font-variant-numeric:tabular-nums}
+table.bom tr:hover td{background:rgba(255,107,61,.09)}
+.meter{display:inline-block;width:58px;height:4px;background:rgba(216,231,245,.16);vertical-align:middle;margin-right:8px}
+.meter i{display:block;height:100%;background:var(--up)}
+.bomfoot{
+  border-top:1px solid var(--rule);padding:16px 24px;font-size:12px;color:var(--ink-dim);
+  display:flex;gap:18px;align-items:center;flex-wrap:wrap;letter-spacing:.05em;
+}
+.bomfoot b{color:var(--accent);font-family:var(--stencil);font-weight:800;font-size:20px;letter-spacing:.02em}
+
+/* ---- FIG 4 title block / download ---- */
+.issue{display:grid;grid-template-columns:1.35fr 1fr}
+.dl{padding:30px 24px;border-right:1px solid var(--rule)}
+.dl h3{font-family:var(--disp);font-weight:800;text-transform:uppercase;font-size:clamp(30px,3.4vw,48px);line-height:.95;max-width:18ch}
+.dl h3 em{font-style:normal;color:var(--accent)}
+.dl>p{color:var(--ink-dim);font-size:13px;margin:16px 0 24px;max-width:52ch}
+.dl>p b{color:var(--ink)}
+.storeplates{display:flex;gap:16px;flex-wrap:wrap;align-items:stretch}
+.plate{
+  display:flex;gap:14px;align-items:center;text-decoration:none;
+  border:2px solid var(--ink);padding:14px 22px 14px 16px;min-width:230px;
+  position:relative;
+}
+.plate:hover{border-color:var(--accent);color:var(--accent)}
+.plate:hover .plate-big{color:var(--accent)}
+.plate:active{transform:translate(1px,1px)}
+.plate svg{flex:none}
+.plate small{display:block;font-size:10px;letter-spacing:.12em;color:var(--ink-dim)}
+.plate-big{font-family:var(--disp);font-weight:700;font-size:22px;text-transform:uppercase;letter-spacing:.03em;line-height:1.05}
+.trialnote{margin-top:18px;font-size:11px;color:var(--ink-dim);letter-spacing:.06em}
+.trialnote b{color:var(--up)}
+.qrside{padding:30px 24px;display:flex;gap:22px;align-items:flex-start}
+.qrside svg{flex:none;border:1px solid var(--rule);padding:8px;background:var(--blue-deep)}
+.qrside p{font-size:12px;color:var(--ink-dim);letter-spacing:.05em}
+.qrside p b{color:var(--ink);display:block;margin-bottom:6px;letter-spacing:.1em}
+.titleblock{border-top:2px solid var(--rule);display:grid;grid-template-columns:repeat(6,1fr)}
+.tb-cell{border-right:1px solid var(--rule-soft);padding:10px 14px;min-height:64px}
+.tb-cell:last-child{border-right:none}
+.tb-cell label{display:block;font-size:9.5px;letter-spacing:.12em;color:var(--ink-dim);margin-bottom:3px}
+.tb-cell div{font-size:12.5px;font-weight:600}
+.tb-cell div.st{font-family:var(--stencil);font-weight:800;font-size:19px;color:var(--accent)}
+
+footer.legal{padding:14px 24px 18px;font-size:10.5px;color:var(--ink-dim);letter-spacing:.04em;line-height:1.8}
+footer.legal span{color:var(--accent)}
+
+/* reveal choreography: leader lines & chart draw on entry (no fade-up translates) */
+.fig .drawin{stroke-dasharray:1200;stroke-dashoffset:1200;transition:stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1)}
+.fig.live .drawin{stroke-dashoffset:0}
+
+@media (max-width:1060px){
+  .scanwrap,.marketwrap,.issue,.ga{grid-template-columns:1fr}
+  .scanstage,.chartside,.dl,.ga-title{border-right:none;border-bottom:1px solid var(--rule)}
+  header.masthead{grid-template-columns:1fr 1fr}
+  header.masthead>div:nth-child(2){border-left:none;border-top:1px solid var(--rule)}
+  .titleblock{grid-template-columns:repeat(3,1fr)}
+  .tb-cell:nth-child(3n){border-right:none}
+  .bomgrid{grid-template-columns:1fr}
+  .bomgrid>div+div{border-left:none;border-top:1px solid var(--rule)}
+  .coord{display:none}
+}
+@media (max-width:640px){
+  .sheet{margin:8px}
+  header.masthead{grid-template-columns:1fr}
+  header.masthead>div+div{border-left:none;border-top:1px solid var(--rule)}
+  h1.brand{font-size:36px}
+  .fig-ref{display:none}
+  .statstack{grid-template-columns:1fr 1fr}
+  .ledger{overflow-x:auto}
+  .bomgrid>div{overflow-x:auto}
+  .qrside{flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;transition-duration:.001s!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<div class="sheet">
+  <span class="coord l" style="top:12%">A</span>
+  <span class="coord l" style="top:37%">B</span>
+  <span class="coord l" style="top:62%">C</span>
+  <span class="coord l" style="top:87%">D</span>
+  <span class="coord t" style="left:16%">1</span>
+  <span class="coord t" style="left:38%">2</span>
+  <span class="coord t" style="left:60%">3</span>
+  <span class="coord t" style="left:82%">4</span>
+
+  <!-- ============ MASTHEAD ============ -->
+  <header class="masthead">
+    <div class="brandline">
+      <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="27" class="dr"/>
+        <circle cx="32" cy="32" r="20" class="dr-thin"/>
+        <circle cx="32" cy="32" r="3.5" class="dr-acc-fill"/>
+        <path d="M32 1v12M32 51v12M1 32h12M51 32h12" class="dr-acc"/>
+        <path d="M45.4 18.6L52 12M18.6 45.4L12 52" class="dr-thin"/>
+      </svg>
+      <h1 class="brand">Chrono&shy;Lens
+        <small>HOROLOGICAL IDENTIFICATION SYSTEM · FIELD ISSUE</small>
+      </h1>
+    </div>
+    <div class="figindex" aria-label="Index of figures">
+      <p>INDEX OF FIGURES</p>
+      <a href="#fig1"><span><span class="fno">FIG.1</span> OPTICAL SCAN — LIVE DEMONSTRATION</span><span>D-1</span></a>
+      <a href="#fig2"><span><span class="fno">FIG.2</span> MARKET PLOT — SUBMARINER 126610LN</span><span>D-2</span></a>
+      <a href="#fig3"><span><span class="fno">FIG.3</span> MARQUE INDEX — SUPPORTED BRANDS</span><span>D-3</span></a>
+      <a href="#fig4"><span><span class="fno">FIG.4</span> ISSUE OF INSTRUMENT — DOWNLOAD</span><span>D-4</span></a>
+    </div>
+    <div>
+      <table class="revtable">
+        <tr><th>REV</th><th>DATE</th><th>DESCRIPTION</th></tr>
+        <tr><td>A</td><td>2024-08</td><td>FIRST ISSUE</td></tr>
+        <tr><td>B</td><td>2025-11</td><td>LIVE ASK / BID FEED</td></tr>
+        <tr><td>C</td><td>2026-07</td><td>OFFLINE REFERENCE PACK</td></tr>
+      </table>
+      <p class="dwgno">DWG NO. <b>CL-26-001</b> · SHEET 1 OF 1 · SCALE 1:1</p>
+    </div>
+  </header>
+
+  <!-- ============ GENERAL ARRANGEMENT ============ -->
+  <section class="ga">
+    <div class="ga-title">
+      <h2>Any wrist&shy;watch, identified from one photo&shy;graph<span class="rl">.</span></h2>
+      <p class="underdim">FIG. 0 — GENERAL ARRANGEMENT · POINT CAMERA, RECEIVE REFERENCE NO. &amp; LIVE PRICE SHEET</p>
+    </div>
+    <div class="ga-notes">
+      <h3>GENERAL NOTES</h3>
+      <ol>
+        <li>ChronoLens resolves case, bezel, dial and handset geometry against <b>38,412 indexed references</b> across 226 marques.</li>
+        <li>Median identification time <b>1.4 s</b>; median confidence 98.1% on production references.</li>
+        <li>Price sheet refreshes every 60 s from <b>23 settled-sale sources</b> — auction, dealer network and escrowed P2P.</li>
+        <li>Read this sheet top to bottom. Figures are drawn to scale; prices are drawn from the market.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ FIG 1 — OPTICAL SCAN ============ -->
+  <section class="fig" id="fig1">
+    <div class="fighead">
+      <span class="fig-no">FIG. 1</span>
+      <div class="fig-name">
+        <h2>Optical Scan — Live Demonstration</h2>
+        <span>SUBJECT: SUBMARINER DATE · SEE GENERAL NOTE 2</span>
+      </div>
+      <span class="fig-ref">DETAIL D-1 · SECTION A–A</span>
+    </div>
+    <div class="scanwrap">
+      <div class="scanstage" id="scanstage">
+        <svg viewBox="0 0 660 720" role="img" aria-label="Technical drawing of a dive watch inside a phone camera frame, with scan callouts identifying bezel, dial, crown and case diameter">
+          <!-- phone construction outline -->
+          <rect x="140" y="26" width="380" height="640" rx="40" class="dr-dash"/>
+          <line x1="290" y1="46" x2="370" y2="46" class="dr-faint"/>
+          <!-- reticle corners -->
+          <path d="M170 96 h30 M170 96 v30" class="dr-acc"/>
+          <path d="M490 96 h-30 M490 96 v30" class="dr-acc"/>
+          <path d="M170 596 h30 M170 596 v-30" class="dr-acc"/>
+          <path d="M490 596 h-30 M490 596 v-30" class="dr-acc"/>
+          <!-- centerlines -->
+          <line x1="330" y1="60" x2="330" y2="636" class="dr-center"/>
+          <line x1="150" y1="346" x2="510" y2="346" class="dr-center"/>
+          <!-- bracelet top -->
+          <g class="dr-thin">
+            <rect x="296" y="66" width="68" height="24"/><rect x="258" y="66" width="34" height="24"/><rect x="368" y="66" width="34" height="24"/>
+            <rect x="296" y="94" width="68" height="24"/><rect x="258" y="94" width="34" height="24"/><rect x="368" y="94" width="34" height="24"/>
+            <rect x="296" y="122" width="68" height="24"/><rect x="258" y="122" width="34" height="24"/><rect x="368" y="122" width="34" height="24"/>
+          </g>
+          <!-- lugs top / bottom -->
+          <path d="M268 150 L262 196 M392 150 L398 196 M300 150 L298 176 M360 150 L362 176" class="dr-thin"/>
+          <path d="M262 542 L268 588 M398 542 L392 588 M298 562 L300 588 M362 562 L360 588" class="dr-thin"/>
+          <!-- bracelet bottom -->
+          <g class="dr-thin">
+            <rect x="296" y="592" width="68" height="24"/><rect x="258" y="592" width="34" height="24"/><rect x="368" y="592" width="34" height="24"/>
+            <rect x="296" y="620" width="68" height="24"/><rect x="258" y="620" width="34" height="24"/><rect x="368" y="620" width="34" height="24"/>
+          </g>
+          <!-- case & bezel -->
+          <circle cx="330" cy="346" r="152" class="dr"/>
+          <circle cx="330" cy="346" r="146" class="dr-thin"/>
+          <circle cx="330" cy="346" r="113" class="dr"/>
+          <circle cx="330" cy="346" r="107" class="dr-thin"/>
+          <g id="bezelticks" class="dr-thin"></g>
+          <g id="bezelnums"></g>
+          <!-- bezel pip -->
+          <path d="M330 206 l9 16 h-18 z" class="dr-fill"/>
+          <circle cx="330" cy="216" r="3" class="dr-acc-fill"/>
+          <!-- crown & guards -->
+          <path d="M478 322 q16 6 16 24 q0 18 -16 24" class="dr"/>
+          <rect x="494" y="334" width="16" height="24" class="dr"/>
+          <path d="M498 334 v24 M504 334 v24" class="dr-thin"/>
+          <!-- dial furniture -->
+          <g id="dialmarks"></g>
+          <!-- date window + cyclops -->
+          <rect x="404" y="334" width="26" height="24" class="dr"/>
+          <text x="417" y="351" text-anchor="middle" class="svgnum" style="font-weight:700">28</text>
+          <circle cx="417" cy="346" r="30" class="dr-dash"/>
+          <!-- hands: 10:10:34 -->
+          <g class="dr">
+            <line x1="330" y1="346" x2="273" y2="305"/><circle cx="287" cy="315" r="9"/>
+            <line x1="330" y1="346" x2="378" y2="263"/>
+            <line x1="330" y1="346" x2="311" y2="390" style="stroke-width:1"/><circle cx="315" cy="381" r="4.5" class="dr-acc-fill" style="stroke:none"/>
+            <circle cx="330" cy="346" r="5" class="dr-fill"/>
+          </g>
+          <!-- dimension line Ø41 -->
+          <g class="dr-thin">
+            <line x1="178" y1="346" x2="178" y2="672" class="dr-faint"/>
+            <line x1="482" y1="346" x2="482" y2="672" class="dr-faint"/>
+            <line x1="178" y1="660" x2="482" y2="660"/>
+            <path d="M178 660 l12 -4 v8 z M482 660 l-12 -4 v8 z" class="dr-fill"/>
+          </g>
+          <text x="330" y="652" text-anchor="middle" class="svgtxt">Ø 41.00</text>
+          <!-- sweep line -->
+          <line x1="160" y1="118" x2="500" y2="118" class="sweep" id="sweepline"/>
+          <!-- callouts -->
+          <g class="callout" id="co1">
+            <path class="lead" d="M226 242 L162 196 H30"/><circle cx="226" cy="242" r="3.5"/>
+            <text x="30" y="188" class="svgtxt">CERAMIC BEZEL</text>
+            <text x="30" y="212" class="svgtxt dim">UNIDIRECTIONAL · 60 MIN</text>
+          </g>
+          <g class="callout" id="co2">
+            <path class="lead" d="M330 259 L330 236 L560 236" transform="translate(0,0)"/><circle cx="330" cy="259" r="3.5"/>
+            <text x="560" y="228" text-anchor="end" class="svgtxt">MAXI DIAL</text>
+            <text x="560" y="252" text-anchor="end" class="svgtxt dim">LUME PLOT X1</text>
+          </g>
+          <g class="callout" id="co3">
+            <path class="lead" d="M502 346 L536 416 L648 416" /><circle cx="502" cy="346" r="3.5"/>
+            <text x="648" y="408" text-anchor="end" class="svgtxt">SCREW-DOWN CROWN</text>
+            <text x="648" y="432" text-anchor="end" class="svgtxt dim">TRIPLOCK, GUARDED</text>
+          </g>
+          <g class="callout" id="co4">
+            <path class="lead" d="M240 448 L170 512 L26 512"/><circle cx="240" cy="448" r="3.5"/>
+            <text x="26" y="504" class="svgtxt">OYSTER CASE</text>
+            <text x="26" y="528" class="svgtxt dim">Ø 41.00 · 300 M</text>
+          </g>
+          <!-- identification stamp -->
+          <g class="idstamp" id="idstamp">
+            <rect x="404" y="84" width="176" height="88" class="dr-acc" style="stroke-width:2.5"/>
+            <rect x="410" y="90" width="164" height="76" class="dr-acc" style="stroke-width:1"/>
+            <text x="492" y="122" text-anchor="middle" class="svgtxt acc" style="font-size:21px;font-family:var(--stencil);letter-spacing:.1em">IDENTIFIED</text>
+            <text x="492" y="142" text-anchor="middle" class="svgtxt acc" style="font-size:11px">REF. 126610LN</text>
+            <text x="492" y="158" text-anchor="middle" class="svgtxt acc" style="font-size:11px">CONFIDENCE 99.2%</text>
+          </g>
+        </svg>
+        <div class="readbar">
+          <p class="readout" id="readout" aria-live="polite">STANDING BY — PRESS RUN SCAN</p>
+          <button class="stamp-btn" id="runscan">Run Scan ▸</button>
+        </div>
+      </div>
+      <div class="procedure">
+        <h3>OPERATING PROCEDURE</h3>
+        <p>Three motions. No reference books, no forum threads, no guesswork at the trade table.</p>
+        <div class="step">
+          <h4><i>01</i> Frame</h4>
+          <p>Centre the dial in the reticle — any angle within <b>±35°</b>, glare and scratched crystal tolerated. Works through display-case glass.</p>
+        </div>
+        <div class="step">
+          <h4><i>02</i> Hold</h4>
+          <p>A <b>0.6 s</b> exposure reads bezel insert, dial furniture, handset, rehaut engraving and clasp code simultaneously.</p>
+        </div>
+        <div class="step">
+          <h4><i>03</i> Read</h4>
+          <p>Exact reference number, production years and the <b>live price sheet</b> — median, ask, and last settled sale — returned in ~1.4 s.</p>
+        </div>
+        <p class="offline-note"><b>NOTE:</b> the 500 most-traded references identify <b>fully offline</b> — drawn for dealer basements and auction previews with no signal.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FIG 2 — MARKET PLOT ============ -->
+  <section class="fig" id="fig2">
+    <div class="fighead">
+      <span class="fig-no">FIG. 2</span>
+      <div class="fig-name">
+        <h2>Market Plot — Rolex Submariner Date</h2>
+        <span>REF. 126610LN · MONTHLY MEDIAN OF SETTLED SALES, JAN 2021 – JUN 2026</span>
+      </div>
+      <span class="fig-ref">DETAIL D-2 · SEE NOTE 3</span>
+    </div>
+    <div class="marketwrap">
+      <div class="chartside">
+        <figure>
+          <svg id="chart" viewBox="0 0 880 400" role="img" aria-label="Line chart: monthly median settled price for Rolex Submariner 126610LN, January 2021 to June 2026. Rises from about 12,400 dollars to a March 2022 peak of 17,940, declines to about 12,600 through 2024, recovers to 14,150 by June 2026. Dashed reference line marks the 10,250 dollar list price."></svg>
+          <div class="tip" id="tip" role="status"></div>
+        </figure>
+        <p class="chartcap"><b>PLOT CONDITIONS:</b> FULL SET (BOX &amp; PAPERS), GRADE ≥ 92, SHADED BAND = MONTHLY MIN–MAX OF SETTLED SALES. HOVER PLOT FOR READINGS.</p>
+      </div>
+      <div>
+        <div class="statstack">
+          <div class="stat"><label>LAST SETTLED</label><output>US$14,150</output><small>ESCROW CLEARED 04 JUL 2026</small></div>
+          <div class="stat"><label>30-DAY MEDIAN</label><output>US$14,020</output><small>412 SETTLED SALES</small></div>
+          <div class="stat"><label>VS. LIST PRICE</label><output class="acc">+38.0%</output><small>LIST US$10,250</small></div>
+          <div class="stat"><label>12-MO CHANGE</label><output class="up">+3.8%</output><small>JUN 2025 → JUN 2026</small></div>
+        </div>
+        <div class="ledger">
+          <h3>SETTLEMENT LEDGER — LAST 8 MONTHS</h3>
+          <table class="data" aria-label="Monthly medians, settled sale counts and month-over-month change">
+            <thead><tr><th>MONTH</th><th>MEDIAN</th><th>SETTLED</th><th>Δ M/M</th></tr></thead>
+            <tbody id="ledgerbody"></tbody>
+          </table>
+          <p class="src-note">SOURCES: 14 AUCTION HOUSES · 9 DEALER NETWORKS · ESCROWED P2P. ASKING PRICES ARE NOT PLOTTED — CHRONOLENS RECORDS WHAT PIECES <em>SELL</em> FOR.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FIG 3 — MARQUE INDEX ============ -->
+  <section class="fig" id="fig3">
+    <div class="fighead">
+      <span class="fig-no">FIG. 3</span>
+      <div class="fig-name">
+        <h2>Marque Index — Supported Brands</h2>
+        <span>BILL OF REFERENCES · ACCURACY MEASURED ON 90-DAY FIELD SCANS</span>
+      </div>
+      <span class="fig-ref">DETAIL D-3 · PARTS LIST</span>
+    </div>
+    <div class="bomwrap">
+      <div class="bomgrid">
+        <div>
+          <table class="bom">
+            <thead><tr><th>ITEM</th><th>MARQUE</th><th>EST.</th><th>REFS INDEXED</th><th>ID ACCURACY</th></tr></thead>
+            <tbody>
+              <tr><td class="itm">01</td><td class="marque">Rolex</td><td>1905</td><td class="num">4,812</td><td class="num"><span class="meter"><i style="width:99%"></i></span>99.1%</td></tr>
+              <tr><td class="itm">02</td><td class="marque">Omega</td><td>1848</td><td class="num">5,310</td><td class="num"><span class="meter"><i style="width:99%"></i></span>98.9%</td></tr>
+              <tr><td class="itm">03</td><td class="marque">Tudor</td><td>1926</td><td class="num">1,988</td><td class="num"><span class="meter"><i style="width:99%"></i></span>98.8%</td></tr>
+              <tr><td class="itm">04</td><td class="marque">Grand Seiko</td><td>1960</td><td class="num">1,644</td><td class="num"><span class="meter"><i style="width:99%"></i></span>98.6%</td></tr>
+              <tr><td class="itm">05</td><td class="marque">Patek Philippe</td><td>1839</td><td class="num">3,904</td><td class="num"><span class="meter"><i style="width:98%"></i></span>98.4%</td></tr>
+              <tr><td class="itm">06</td><td class="marque">Audemars Piguet</td><td>1875</td><td class="num">2,166</td><td class="num"><span class="meter"><i style="width:98%"></i></span>98.2%</td></tr>
+              <tr><td class="itm">07</td><td class="marque">A. Lange &amp; Söhne</td><td>1845</td><td class="num">1,420</td><td class="num"><span class="meter"><i style="width:98%"></i></span>98.0%</td></tr>
+              <tr><td class="itm">08</td><td class="marque">IWC</td><td>1868</td><td class="num">2,410</td><td class="num"><span class="meter"><i style="width:98%"></i></span>97.9%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <table class="bom">
+            <thead><tr><th>ITEM</th><th>MARQUE</th><th>EST.</th><th>REFS INDEXED</th><th>ID ACCURACY</th></tr></thead>
+            <tbody>
+              <tr><td class="itm">09</td><td class="marque">Vacheron Constantin</td><td>1755</td><td class="num">2,540</td><td class="num"><span class="meter"><i style="width:98%"></i></span>97.8%</td></tr>
+              <tr><td class="itm">10</td><td class="marque">Breitling</td><td>1884</td><td class="num">2,750</td><td class="num"><span class="meter"><i style="width:98%"></i></span>97.6%</td></tr>
+              <tr><td class="itm">11</td><td class="marque">Cartier</td><td>1847</td><td class="num">3,122</td><td class="num"><span class="meter"><i style="width:98%"></i></span>97.5%</td></tr>
+              <tr><td class="itm">12</td><td class="marque">Jaeger-LeCoultre</td><td>1833</td><td class="num">2,880</td><td class="num"><span class="meter"><i style="width:97%"></i></span>97.3%</td></tr>
+              <tr><td class="itm">13</td><td class="marque">Panerai</td><td>1860</td><td class="num">1,310</td><td class="num"><span class="meter"><i style="width:97%"></i></span>97.2%</td></tr>
+              <tr><td class="itm">14</td><td class="marque">Zenith</td><td>1865</td><td class="num">1,905</td><td class="num"><span class="meter"><i style="width:97%"></i></span>97.0%</td></tr>
+              <tr><td class="itm">15</td><td class="marque">TAG Heuer</td><td>1860</td><td class="num">2,602</td><td class="num"><span class="meter"><i style="width:97%"></i></span>96.8%</td></tr>
+              <tr><td class="itm">16</td><td class="marque">Seiko</td><td>1881</td><td class="num">6,240</td><td class="num"><span class="meter"><i style="width:97%"></i></span>96.5%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="bomfoot">
+        <b>+ 210</b>
+        <span>FURTHER MARQUES CARRIED IN THE FULL INDEX — VINTAGE, DISCONTINUED AND MICRO-BRAND REFERENCES SHIP IN-APP. MISSING REFERENCE? FILE IT FROM THE SCAN SCREEN; INDEX REVISES WEEKLY.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FIG 4 — ISSUE / DOWNLOAD ============ -->
+  <section class="fig" id="fig4" style="border-bottom:none">
+    <div class="fighead">
+      <span class="fig-no">FIG. 4</span>
+      <div class="fig-name">
+        <h2>Issue of Instrument — Download</h2>
+        <span>DISTRIBUTION: WORLDWIDE · iOS 16+ / ANDROID 12+</span>
+      </div>
+      <span class="fig-ref">DETAIL D-4 · TITLE BLOCK</span>
+    </div>
+    <div class="issue">
+      <div class="dl">
+        <h3>Put the reference desk <em>in your pocket.</em></h3>
+        <p>ChronoLens is issued free of charge with unlimited identifications. The <b>live price sheet</b> — median, ask, last settled, alerts on your watchlist — runs on a <b>30-day field trial</b>, then US$9/month. Resellers recover that on the first mispriced lot they walk past.</p>
+        <div class="storeplates">
+          <a class="plate" href="#" aria-label="Download on the App Store">
+            <svg width="34" height="40" viewBox="0 0 34 40" aria-hidden="true">
+              <path d="M27.5 21.2c0-4.4 3.6-6.5 3.8-6.6-2-3-5.2-3.4-6.3-3.4-2.7-.3-5.2 1.6-6.6 1.6-1.4 0-3.5-1.6-5.7-1.5-2.9 0-5.7 1.7-7.2 4.3-3.1 5.3-.8 13.2 2.2 17.5 1.5 2.1 3.2 4.5 5.5 4.4 2.2-.1 3.1-1.4 5.8-1.4 2.7 0 3.4 1.4 5.7 1.4 2.4 0 3.9-2.2 5.3-4.3 1.7-2.4 2.4-4.8 2.4-4.9-.1 0-4.9-1.9-4.9-7.1zM23.3 8.3c1.2-1.5 2-3.5 1.8-5.5-1.7.1-3.9 1.2-5.1 2.6-1.1 1.3-2.1 3.4-1.9 5.4 2 .2 4-1 5.2-2.5z" fill="currentColor"/>
+            </svg>
+            <span><small>DOWNLOAD ON THE</small><span class="plate-big">App Store</span></span>
+          </a>
+          <a class="plate" href="#" aria-label="Get it on Google Play">
+            <svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true">
+              <path d="M3 2.5v33l17.2-16.5L3 2.5z" fill="none" stroke="currentColor" stroke-width="2"/>
+              <path d="M3 2.5l21.5 12.2M3 35.5l21.5-12.2M24.5 14.7l6.6 3.7c1 .6 1 1.6 0 2.2l-6.6 3.7" fill="none" stroke="currentColor" stroke-width="2"/>
+            </svg>
+            <span><small>GET IT ON</small><span class="plate-big">Google Play</span></span>
+          </a>
+        </div>
+        <p class="trialnote"><b>FIELD TRIAL:</b> FULL PRICE SHEET, WATCHLIST ALERTS AND EXPORT — 30 DAYS, THEN DECIDE.</p>
+      </div>
+      <div class="qrside">
+        <svg id="qr" width="148" height="148" viewBox="0 0 29 29" role="img" aria-label="Install code — scan with your phone camera"></svg>
+        <p><b>PLATE Q — INSTALL CODE</b> Aim the same camera you'll aim at watches. The code routes to the correct store for the device in hand. 190 countries; metric and imperial case sizes both spoken.</p>
+      </div>
+    </div>
+    <div class="titleblock" aria-label="Drawing title block">
+      <div class="tb-cell"><label>DRAWN BY</label><div>CHRONOLENS OPTICAL DIVISION</div></div>
+      <div class="tb-cell"><label>CHECKED AGAINST</label><div>41,208 SETTLED SALES / 30 D</div></div>
+      <div class="tb-cell"><label>IN SERVICE</label><div>190 COUNTRIES</div></div>
+      <div class="tb-cell"><label>DATE OF ISSUE</label><div>05 JUL 2026</div></div>
+      <div class="tb-cell"><label>SCALE</label><div>1 : 1</div></div>
+      <div class="tb-cell"><label>DWG NO.</label><div class="st">CL-26-001</div></div>
+    </div>
+    <footer class="legal">
+      CHRONOLENS IS NOT AFFILIATED WITH, ENDORSED BY, OR SPONSORED BY ANY MARQUE NAMED IN FIG. 3. PRICES ARE INDICATIVE MEASUREMENTS OF SETTLED SALES, NOT OFFERS TO BUY OR SELL. <span>DO NOT SCALE FROM THIS DRAWING — SCAN INSTEAD.</span>
+    </footer>
+  </section>
+</div>
+
+<script>
+(function(){
+"use strict";
+var reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+var SVGNS = "http://www.w3.org/2000/svg";
+function el(name, attrs, parent){
+  var n = document.createElementNS(SVGNS, name);
+  for (var k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+
+/* ---------- FIG 1: bezel graduations + dial furniture ---------- */
+(function(){
+  var cx=330, cy=346, ticks=document.getElementById("bezelticks"), nums=document.getElementById("bezelnums");
+  for (var m=0;m<60;m++){
+    var major = m%5===0;
+    if (!major && (m<0||m>15) && m!==0) { if (m>15) continue; }
+    var a=(m*6-90)*Math.PI/180, r1=146, r0=major?128:136;
+    el("line",{x1:cx+r1*Math.cos(a),y1:cy+r1*Math.sin(a),x2:cx+r0*Math.cos(a),y2:cy+r0*Math.sin(a)},ticks);
+  }
+  [10,20,30,40,50].forEach(function(v){
+    var a=(v*6-90)*Math.PI/180, r=127;
+    var t=el("text",{x:cx+r*Math.cos(a),y:cy+r*Math.sin(a)+4,"text-anchor":"middle","class":"svgnum"},nums);
+    t.textContent=v;
+  });
+  var dial=document.getElementById("dialmarks");
+  for (var h=0;h<12;h++){
+    if (h===0||h===3) continue; // 12 = triangle drawn statically? (triangle at bezel; dial 12 below) 3 = date
+    var a2=(h*30-90)*Math.PI/180, r2=88, x=cx+r2*Math.cos(a2), y=cy+r2*Math.sin(a2);
+    if (h===6||h===9){
+      var g=el("g",{transform:"rotate("+(h*30)+" "+x+" "+y+")"},dial);
+      el("rect",{x:x-5,y:y-16,width:10,height:32,"class":"dr"},g);
+    } else {
+      el("circle",{cx:x,cy:y,r:9,"class":"dr"},dial);
+    }
+  }
+  el("path",{d:"M"+(cx-11)+" "+(cy-96)+" l11 20 l11 -20 z","class":"dr"},dial); // 12 o'clock triangle
+})();
+
+/* ---------- FIG 1: scan sequence ---------- */
+(function(){
+  var stage=document.getElementById("scanstage"),
+      readout=document.getElementById("readout"),
+      btn=document.getElementById("runscan"),
+      stamp=document.getElementById("idstamp"),
+      callouts=["co1","co2","co3","co4"].map(function(id){return document.getElementById(id);}),
+      timers=[], ran=false;
+  var script=[
+    [0,    "RESOLVING CASE SILHOUETTE…"],
+    [700,  "MEASURING BEZEL INSERT — 60-MIN GRADUATION…"],
+    [1400, "MATCHING DIAL FURNITURE AGAINST 38,412 REFERENCES…"],
+    [2200, "READING REHAUT ENGRAVING…"],
+    [2800, "MATCH: ROLEX SUBMARINER DATE — REF. 126610LN · 99.2%"]
+  ];
+  function clearAll(){
+    timers.forEach(clearTimeout); timers=[];
+    stage.classList.remove("scanning");
+    stamp.classList.remove("on");
+    callouts.forEach(function(c){c.classList.remove("on");});
+  }
+  function run(){
+    clearAll();
+    void stage.offsetWidth; // restart CSS animation
+    stage.classList.add("scanning");
+    script.forEach(function(s){ timers.push(setTimeout(function(){readout.textContent=s[1];}, reduceMotion?0:s[0])); });
+    callouts.forEach(function(c,i){ timers.push(setTimeout(function(){c.classList.add("on");}, reduceMotion?0:1200+i*420)); });
+    timers.push(setTimeout(function(){stamp.classList.add("on");}, reduceMotion?0:3100));
+  }
+  btn.addEventListener("click", run);
+  new IntersectionObserver(function(entries,obs){
+    entries.forEach(function(e){ if(e.isIntersecting && !ran){ ran=true; run(); obs.disconnect(); } });
+  },{threshold:.45}).observe(stage);
+})();
+
+/* ---------- FIG 2: price plot ---------- */
+(function(){
+  var vals=[ // monthly median, US$ thousands, Jan 2021 – Jun 2026
+    12.42,12.61,12.88,13.20,13.52,13.81,14.05,14.34,14.63,15.02,15.58,16.12,
+    16.84,17.40,17.94,17.62,16.90,16.21,15.68,15.31,14.98,14.72,14.41,14.18,
+    13.98,13.80,13.62,13.50,13.34,13.21,13.10,13.02,12.94,12.88,12.83,12.80,
+    12.74,12.70,12.63,12.61,12.66,12.71,12.77,12.82,12.90,12.99,13.08,13.18,
+    13.26,13.33,13.41,13.50,13.58,13.63,13.70,13.79,13.88,13.96,14.02,14.08,
+    14.11,14.04,14.06,14.09,14.18,14.15];
+  var MONTHS=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+  function label(i){ return MONTHS[i%12]+" "+(2021+Math.floor(i/12)); }
+  function settled(i){ return Math.round(380+230*Math.abs(Math.sin(i*0.83+0.6))); }
+  function usd(v){ return "US$"+Math.round(v*1000).toLocaleString("en-US"); }
+  var svg=document.getElementById("chart"),
+      W=880,H=400, ml=64,mr=96,mt=26,mb=44,
+      n=vals.length, ymin=10, ymax=18.5, LIST=10.25;
+  function X(i){ return ml+i*(W-ml-mr)/(n-1); }
+  function Y(v){ return mt+(1-(v-ymin)/(ymax-ymin))*(H-mt-mb); }
+
+  // gridlines + y axis
+  var g=el("g",{},svg);
+  [10,12,14,16,18].forEach(function(v){
+    el("line",{x1:ml,x2:W-mr,y1:Y(v),y2:Y(v),stroke:"rgba(216,231,245,.18)","stroke-width":1},g);
+    var t=el("text",{x:ml-10,y:Y(v)+4,"text-anchor":"end","class":"svgnum"},g);
+    t.textContent="US$"+v+"K";
+  });
+  for (var yr=2021;yr<=2026;yr++){
+    var i0=(yr-2021)*12, x=X(i0);
+    el("line",{x1:x,x2:x,y1:mt,y2:H-mb,stroke:"rgba(216,231,245,.14)","stroke-width":1},g);
+    var t2=el("text",{x:x+4,y:H-mb+18,"class":"svgnum"},g); t2.textContent=yr;
+  }
+  el("line",{x1:ml,x2:W-mr,y1:H-mb,y2:H-mb,stroke:"rgba(216,231,245,.5)","stroke-width":1.5},g);
+
+  // min–max band (deterministic spread around median)
+  var top="",bot="";
+  for (var i=0;i<n;i++){
+    var hi=vals[i]*(1.035+0.02*Math.abs(Math.cos(i*1.3))), lo=vals[i]*(0.965-0.018*Math.abs(Math.sin(i*1.7)));
+    top+=(i?"L":"M")+X(i).toFixed(1)+" "+Y(hi).toFixed(1)+" ";
+  }
+  for (var j=n-1;j>=0;j--){
+    var lo2=vals[j]*(0.965-0.018*Math.abs(Math.sin(j*1.7)));
+    bot+="L"+X(j).toFixed(1)+" "+Y(lo2).toFixed(1)+" ";
+  }
+  el("path",{id:"priceband",d:top+bot+"Z",fill:"rgba(255,107,61,.13)",stroke:"none",opacity:0},svg);
+
+  // list-price reference
+  el("line",{x1:ml,x2:W-mr,y1:Y(LIST),y2:Y(LIST),stroke:"rgba(111,227,178,.75)","stroke-width":1.2,"stroke-dasharray":"7 5"},svg);
+  var lref=el("text",{x:W-mr+8,y:Y(LIST)+4,"class":"svgnum"},svg);
+  lref.textContent="LIST US$10,250"; lref.setAttribute("fill","#6FE3B2");
+
+  // median line
+  var d="";
+  for (var k=0;k<n;k++) d+=(k?"L":"M")+X(k).toFixed(1)+" "+Y(vals[k]).toFixed(1)+" ";
+  var path=el("path",{id:"pricepath",d:d,fill:"none",stroke:"#FF6B3D","stroke-width":2.2,"stroke-linejoin":"round"},svg);
+  var len=path.getTotalLength();
+  path.style.strokeDasharray=len; path.style.strokeDashoffset=len;
+
+  // peak annotation
+  var pk=14;
+  el("path",{d:"M"+X(pk)+" "+(Y(vals[pk])-6)+" L"+(X(pk)+34)+" "+(Y(vals[pk])-40)+" H"+(X(pk)+150),stroke:"#FF6B3D","stroke-width":1,fill:"none"},svg);
+  el("circle",{cx:X(pk),cy:Y(vals[pk]),r:3.5,fill:"#FF6B3D"},svg);
+  var pt=el("text",{x:X(pk)+40,y:Y(vals[pk])-46,"class":"svgtxt acc"},svg);
+  pt.textContent="MAR 2022 — US$17,940";
+  var pt2=el("text",{x:X(pk)+40,y:Y(vals[pk])-30,"class":"svgtxt dim"},svg);
+  pt2.textContent="HYPE-CYCLE PEAK, SINCE CORRECTED";
+
+  // end label
+  el("circle",{cx:X(n-1),cy:Y(vals[n-1]),r:4,fill:"#FF6B3D"},svg);
+  var eln=el("text",{x:X(n-1)+10,y:Y(vals[n-1])-8,"class":"svgtxt acc"},svg);
+  eln.textContent="US$14,150";
+  var eln2=el("text",{x:X(n-1)+10,y:Y(vals[n-1])+8,"class":"svgtxt dim"},svg);
+  eln2.textContent="JUN 2026";
+
+  // crosshair + tooltip
+  var cross=el("line",{x1:0,x2:0,y1:mt,y2:H-mb,stroke:"rgba(216,231,245,.6)","stroke-width":1,"stroke-dasharray":"3 4",visibility:"hidden"},svg);
+  var dot=el("circle",{r:5,fill:"#FF6B3D",stroke:"#0C2A4A","stroke-width":2,visibility:"hidden"},svg);
+  var tip=document.getElementById("tip"), fig=svg.parentNode;
+  function onMove(ev){
+    var r=svg.getBoundingClientRect(), px=(ev.clientX-r.left)*(W/r.width);
+    var i=Math.round((px-ml)/((W-ml-mr)/(n-1)));
+    if(i<0)i=0; if(i>n-1)i=n-1;
+    var x=X(i), y=Y(vals[i]);
+    cross.setAttribute("x1",x); cross.setAttribute("x2",x); cross.setAttribute("visibility","visible");
+    dot.setAttribute("cx",x); dot.setAttribute("cy",y); dot.setAttribute("visibility","visible");
+    var dm = i>0 ? (vals[i]-vals[i-1])/vals[i-1]*100 : 0;
+    var sign = dm>=0?"+":"−";
+    tip.innerHTML="<b>"+label(i)+"</b> · MEDIAN "+usd(vals[i])+" · <span class='"+(dm>=0?"u":"")+"'>Δ "+sign+Math.abs(dm).toFixed(1)+"% M/M</span> · "+settled(i)+" SETTLED";
+    tip.style.display="block";
+    var fr=fig.getBoundingClientRect();
+    var tx=(x/W)*fr.width, ty=(y/H)*fr.height;
+    tip.style.left=Math.min(Math.max(tx-60,0),fr.width-tip.offsetWidth-4)+"px";
+    tip.style.top=Math.max(ty-48,0)+"px";
+  }
+  svg.addEventListener("pointermove",onMove);
+  svg.addEventListener("pointerleave",function(){
+    cross.setAttribute("visibility","hidden"); dot.setAttribute("visibility","hidden"); tip.style.display="none";
+  });
+
+  // ledger table (last 8 months, same data)
+  var tb=document.getElementById("ledgerbody"), rows="";
+  for (var m=n-8;m<n;m++){
+    var dmm=(vals[m]-vals[m-1])/vals[m-1]*100;
+    rows+="<tr><td>"+label(m)+"</td><td>"+usd(vals[m])+"</td><td>"+settled(m)+"</td>"+
+          "<td class='"+(dmm>=0?"up":"dn")+"'>"+(dmm>=0?"+":"−")+Math.abs(dmm).toFixed(1)+"%</td></tr>";
+  }
+  tb.innerHTML=rows;
+
+  // draw-in on entry
+  new IntersectionObserver(function(entries,obs){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        if(reduceMotion){ path.style.transition="none"; }
+        path.style.strokeDashoffset=0;
+        document.getElementById("priceband").setAttribute("opacity",1);
+        obs.disconnect();
+      }
+    });
+  },{threshold:.35}).observe(svg);
+})();
+
+/* ---------- FIG 4: install code plate ---------- */
+(function(){
+  var svg=document.getElementById("qr"), N=29;
+  function finder(x,y){
+    el("rect",{x:x,y:y,width:7,height:7,fill:"none",stroke:"#D8E7F5","stroke-width":1},svg);
+    el("rect",{x:x+2,y:y+2,width:3,height:3,fill:"#D8E7F5"},svg);
+  }
+  finder(0,0); finder(N-7,0); finder(0,N-7);
+  var seed=126610;
+  function rnd(){ seed=(seed*1103515245+12345)&0x7fffffff; return seed/0x7fffffff; }
+  for (var y=0;y<N;y++)for(var x=0;x<N;x++){
+    var inF=(x<8&&y<8)||(x>=N-8&&y<8)||(x<8&&y>=N-8);
+    if(inF) continue;
+    if(rnd()>0.52) el("rect",{x:x,y:y,width:1,height:1,fill:"#D8E7F5"},svg);
+  }
+  el("rect",{x:11,y:12,width:7,height:5,fill:"#0C2A4A"},svg);
+  var t=el("text",{x:14.5,y:15.7,"text-anchor":"middle",fill:"#FF6B3D","font-size":"3","font-family":"Spline Sans Mono","font-weight":"700","letter-spacing":".05"},svg);
+  t.textContent="CL";
+})();
+})();
+</script>
+</body>
+</html>

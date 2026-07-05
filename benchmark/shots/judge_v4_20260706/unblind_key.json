@@ -1,0 +1,48 @@
+{
+ "pairs": {
+  "cargoflow": {
+   "A": "final10",
+   "B": "v4"
+  },
+  "chronolens": {
+   "A": "v4",
+   "B": "final10"
+  },
+  "datasquare": {
+   "A": "v4",
+   "B": "final10"
+  },
+  "dental": {
+   "A": "final10",
+   "B": "v4"
+  },
+  "gitgrep": {
+   "A": "v4",
+   "B": "final10"
+  },
+  "neoncrypt": {
+   "A": "v4",
+   "B": "final10"
+  },
+  "phonicspop": {
+   "A": "v4",
+   "B": "final10"
+  },
+  "quantdesk": {
+   "A": "final10",
+   "B": "v4"
+  },
+  "somnia": {
+   "A": "final10",
+   "B": "v4"
+  },
+  "stillpoint": {
+   "A": "final10",
+   "B": "v4"
+  }
+ },
+ "sets": {
+  "X": "v4",
+  "Y": "final10"
+ }
+}

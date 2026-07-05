@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PhonicsPop 포닉스팝 — 하루 10분, 소리로 만나는 첫 영어</title>
+<meta name="description" content="4–7세 아이가 하루 10분, 그림책을 넘기듯 영어 소리를 배우는 파닉스 학습 앱. 14일 무료 체험.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   PhonicsPop — mid-century picture-book plates
+   base hue 187 (petrol teal) + accent hue 13 (persimmon) only.
+   Flat by design: zero drop shadows, zero gradients, zero blur.
+   ============================================================ */
+*,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+
+:root{
+  --bg:#0E4F58;                       /* committed base */
+  --ink:hsl(191,60%,11%);
+  --ink-soft:hsl(190,30%,32%);
+  --paper:hsl(180,33%,94%);
+  --paper-hi:hsl(180,30%,97%);
+  --mint:hsl(184,40%,78%);
+  --mint-soft:hsl(184,35%,88%);
+  --pure:hsl(187,65%,36%);
+  --pure-deep:hsl(188,68%,24%);
+  --muddy:hsl(187,25%,42%);
+  --muddy-deep:hsl(188,30%,29%);
+  --pers:hsl(13,85%,57%);
+  --pers-muddy:hsl(14,50%,42%);
+  --peach:hsl(17,75%,87%);
+  --rust:hsl(13,60%,30%);
+  --rule:hsl(187,25%,82%);
+  --rule-dark:hsl(187,30%,30%);
+  --disp:'Do Hyeon',sans-serif;
+  --latin:'Alfa Slab One',serif;
+  --body:'IBM Plex Sans KR',sans-serif;
+  --pad:clamp(1.25rem,5vw,4rem);
+}
+
+html{ scroll-behavior:smooth; }
+
+body{
+  background:#0E4F58;
+  color:var(--paper);
+  font-family:var(--body);
+  font-size:1rem;
+  line-height:1.7;
+  word-break:keep-all;
+  overflow-wrap:break-word;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+
+h1,h2,h3{ font-family:var(--disp); font-weight:400; line-height:1.22; text-wrap:balance; }
+p{ text-wrap:pretty; }
+.latin{ font-family:var(--latin); font-weight:400; }
+.num{ font-variant-numeric:tabular-nums; }
+img,svg{ max-width:100%; display:block; }
+a{ color:inherit; }
+
+.sr-only{
+  position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+  overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
+}
+
+/* paper grain — one static tinted layer, no blend tricks */
+.grain{
+  position:fixed; inset:0; z-index:9; pointer-events:none; opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- top strip ---------- */
+.top{
+  display:flex; align-items:center; justify-content:space-between; gap:1rem;
+  padding:1.25rem var(--pad);
+}
+.brand{ display:flex; align-items:center; gap:.65rem; text-decoration:none; }
+.brand-mark{
+  width:44px; height:44px; border-radius:50%;
+  background:var(--pers); color:var(--paper);
+  display:grid; place-items:center;
+  font-family:var(--latin); font-size:1.35rem; line-height:1;
+  padding-bottom:2px; /* optical: slab P sits high */
+}
+.brand-name{ font-family:var(--latin); font-size:1.15rem; letter-spacing:0; }
+.brand-kr{ font-family:var(--disp); font-size:.9rem; color:var(--mint); margin-left:.15rem; }
+.top-cta{
+  min-height:44px; display:inline-flex; align-items:center;
+  padding:.4rem 1.3rem; border:2px solid var(--paper); border-radius:999px;
+  text-decoration:none; font-family:var(--disp); font-size:1rem;
+  transition:background-color .15s ease, color .15s ease;
+}
+.top-cta:hover{ background:var(--paper); color:var(--pure-deep); }
+
+/* ---------- plates ---------- */
+.plate{ position:relative; padding:clamp(3.5rem,8vw,6.5rem) var(--pad); }
+.plate-paper{ background:var(--paper); color:var(--ink); }
+.plate-teal{ background:transparent; color:var(--paper); } /* body base shows through */
+
+.tab{
+  position:absolute; top:clamp(2rem,6vw,3.5rem); right:0;
+  writing-mode:vertical-rl;
+  font-family:var(--disp); font-size:.85rem; letter-spacing:.06em;
+  padding:.9rem .4rem;
+  color:var(--paper);
+}
+.tab-pers{ background:var(--pers); }
+.tab-pure{ background:var(--pure); }
+.tab-muddy{ background:var(--muddy); }
+.tab-mint{ background:var(--mint); color:var(--ink); }
+
+.plate-inner{ max-width:70rem; margin-inline:auto; }
+
+.kicker{
+  display:inline-block; font-family:var(--disp); font-size:.95rem;
+  padding:.25rem .9rem; border-radius:999px; margin-bottom:1.1rem;
+}
+.plate-paper .kicker{ background:var(--mint); color:var(--ink); }
+.plate-teal .kicker{ background:var(--pure); color:var(--paper); }
+
+.plate h2{ font-size:clamp(1.9rem,4.2vw,3rem); margin-bottom:.9rem; }
+.plate .lede{ max-width:38em; font-size:1.05rem; }
+.plate-paper .lede{ color:var(--ink-soft); }
+.plate-teal .lede{ color:var(--mint); }
+
+/* ---------- cover ---------- */
+.cover{ padding:clamp(1.5rem,4vw,3rem) var(--pad) clamp(3.5rem,7vw,5.5rem); }
+.cover-grid{
+  max-width:72rem; margin-inline:auto;
+  display:grid; grid-template-columns:minmax(0,7fr) minmax(0,6fr);
+  gap:clamp(1.5rem,4vw,4rem); align-items:center;
+}
+.cover-chip{
+  display:inline-block; background:var(--mint); color:var(--ink);
+  font-family:var(--disp); font-size:.95rem;
+  padding:.3rem 1rem; border-radius:999px; margin-bottom:1.4rem;
+}
+.cover h1{
+  font-size:clamp(2.4rem,6vw,4.1rem);
+  text-shadow:4px 4px 0 var(--pure-deep); /* off-register print, hard edge */
+  margin-bottom:1.2rem;
+}
+.cover h1 em{ font-style:normal; color:var(--peach); }
+.cover .lede{ color:var(--mint); max-width:34em; font-size:1.08rem; margin-bottom:2rem; }
+
+.cta{
+  display:inline-flex; align-items:center; gap:.6rem;
+  min-height:60px; padding:.8rem 2.2rem;
+  background:var(--pers); color:var(--paper);
+  border:0; border-radius:999px; cursor:pointer;
+  font-family:var(--disp); font-size:1.25rem; text-decoration:none;
+  transition:background-color .15s ease, transform .08s ease;
+}
+.cta:hover{ background:var(--pers-muddy); }
+.cta:active{ transform:scale(.96); }
+.cta .arrow{ transform:translateY(1px); } /* optical center */
+.cta-note{ margin-top:.8rem; font-size:.9rem; color:var(--mint); }
+
+/* cover scene */
+.scene{ position:relative; }
+.scene svg{ width:100%; height:auto; }
+.pop{ transform-box:fill-box; transform-origin:50% 100%; }
+.anim .pop{ animation:boing 2.6s steps(1,end) infinite; }
+.anim .pop-2{ animation-delay:.3s; }
+.anim .pop-3{ animation-delay:.6s; }
+@keyframes boing{
+  0%,46%   { transform:translateY(0)      scale(1,1); }
+  50%      { transform:translateY(3px)    scale(1.08,.88); }  /* anticipation */
+  55%      { transform:translateY(-18px)  scale(.94,1.08); }  /* stretch up   */
+  63%      { transform:translateY(-24px)  scale(1,1); }       /* apex hold    */
+  71%      { transform:translateY(0)      scale(1.07,.9); }   /* land squash  */
+  78%,100% { transform:translateY(0)      scale(1,1); }
+}
+.eye{ transform-box:fill-box; transform-origin:center; }
+.anim .eye{ animation:blink 4.8s steps(1,end) infinite; }
+@keyframes blink{
+  0%,91%,100%{ transform:scaleY(1); }
+  93%,97%    { transform:scaleY(.12); }
+}
+.popin{ transform:scale(0); }
+.anim .popin{ animation:popin .5s steps(2,jump-none) both; }
+@keyframes popin{
+  0%  { transform:scale(0); }
+  55% { transform:scale(1.14); }
+  100%{ transform:scale(1); }
+}
+
+/* first six sounds strip */
+.sounds{ max-width:72rem; margin:clamp(2.5rem,6vw,4rem) auto 0; }
+.sounds-label{ font-family:var(--disp); color:var(--mint); margin-bottom:.9rem; }
+.sound-row{ display:flex; flex-wrap:wrap; gap:.7rem; align-items:center; }
+.sound{
+  width:58px; height:58px; border-radius:50%;
+  display:grid; place-items:center;
+  font-family:var(--latin); font-size:1.5rem; line-height:1;
+}
+.sound:nth-child(odd){ background:var(--mint); color:var(--ink); }
+.sound:nth-child(even){ background:var(--pure); color:var(--paper); }
+.sound.hot{ background:var(--pers); color:var(--paper); }
+.sound-caption{ margin-left:.5rem; font-size:.9rem; color:var(--mint); }
+
+/* ---------- plate 1 : timetable ---------- */
+.ruler{
+  display:flex; gap:3px; /* surface gap between adjacent fills */
+  margin:2.4rem 0 .4rem; border-radius:999px; overflow:hidden;
+}
+.seg{
+  min-height:76px; padding:.7rem 1rem;
+  display:flex; flex-direction:column; justify-content:center;
+  color:var(--paper); line-height:1.25;
+}
+.seg .seg-min{ font-family:var(--latin); font-size:1.3rem; }
+.seg .seg-min small{ font-family:var(--disp); font-size:.85rem; margin-left:2px; }
+.seg .seg-name{ font-family:var(--disp); font-size:1rem; }
+.seg-1{ flex:2 1 0; background:var(--pure); }
+.seg-2{ flex:3 1 0; background:var(--muddy); }
+.seg-3{ flex:3 1 0; background:var(--pure); }
+.seg-4{ flex:2 1 0; background:var(--muddy); }
+.ticks{
+  display:flex; justify-content:space-between;
+  font-family:var(--latin); font-size:.75rem; color:var(--ink-soft);
+  padding:0 2px; margin-bottom:.3rem;
+}
+.ticks-unit{ text-align:right; font-size:.85rem; color:var(--ink-soft); font-family:var(--disp); margin-bottom:2.2rem; }
+
+.steps{ border-top:2px solid var(--rule); }
+.step-row{
+  display:grid; grid-template-columns:3.2rem 4.2rem 12rem 1fr;
+  gap:1rem; align-items:baseline;
+  padding:1.25rem 0; border-bottom:2px solid var(--rule);
+}
+.step-n{ font-family:var(--latin); font-size:2rem; color:var(--pure); line-height:1; }
+.step-min{ font-family:var(--latin); font-size:1.05rem; color:var(--ink-soft); }
+.step-min small{ font-family:var(--disp); }
+.step-name{ font-family:var(--disp); font-size:1.25rem; }
+.step-name span{ display:block; font-family:var(--latin); font-size:.8rem; color:var(--muddy); margin-top:.1rem; }
+.step-desc{ color:var(--ink-soft); font-size:.98rem; max-width:44em; }
+
+.lock-note{
+  margin-top:2.2rem; background:var(--mint-soft); border-radius:999px;
+  padding:1rem 1.6rem; display:flex; gap:.9rem; align-items:center;
+  color:var(--ink); font-size:.98rem;
+}
+.lock-note svg{ flex:0 0 auto; }
+
+/* ---------- plate 2 : mascots ---------- */
+.cast{ margin-top:3rem; display:grid; gap:clamp(2.5rem,6vw,4.5rem); }
+.mascot{
+  display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr);
+  gap:clamp(1.5rem,4vw,3.5rem); align-items:center;
+}
+.mascot.rev .m-art{ order:2; }
+.m-art{ position:relative; max-width:300px; margin-inline:auto; }
+.m-art svg{ width:100%; height:auto; transition:transform .12s steps(2,jump-none); }
+.mascot:hover .m-art svg,
+.mascot:focus-within .m-art svg{ transform:rotate(-3deg) translateY(-5px); }
+.squeak{
+  position:absolute; top:-6px; right:2px; visibility:hidden;
+  background:var(--paper); color:var(--ink);
+  font-family:var(--latin); font-size:.9rem;
+  padding:.35rem .8rem; border-radius:999px; transform:rotate(6deg);
+}
+.mascot:hover .squeak,
+.mascot:focus-within .squeak{ visibility:visible; }
+@media (hover:none){ .squeak{ visibility:visible; } }
+.m-name{ font-size:1.7rem; margin-bottom:.15rem; }
+.m-name .latin{ font-size:1rem; color:var(--mint); margin-left:.4rem; }
+.m-role{ font-family:var(--disp); color:var(--peach); margin-bottom:.7rem; }
+.m-desc{ color:var(--mint); max-width:36em; margin-bottom:1rem; font-size:.98rem; }
+.m-letters{ display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; }
+.m-letters .tag{ font-family:var(--disp); font-size:.85rem; color:var(--mint); margin-right:.3rem; }
+.glyph{
+  width:46px; height:46px; border-radius:50%;
+  display:grid; place-items:center;
+  font-family:var(--latin); font-size:1.15rem;
+  background:var(--pure); color:var(--paper);
+}
+.glyph.alt{ background:var(--mint); color:var(--ink); }
+.glyph.wide{ width:auto; padding:0 1rem; border-radius:999px; }
+
+/* ---------- plate 3 : dashboard ---------- */
+.dash{ display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:clamp(2rem,5vw,4.5rem); margin-top:2.6rem; align-items:start; }
+
+.phone{
+  width:min(330px,100%); margin-inline:auto;
+  background:var(--mint); border:3px solid var(--ink); border-radius:32px;
+  padding:10px;
+}
+.screen{ background:var(--paper-hi); border-radius:19px; /* 32 − 10 − 3 : concentric */ padding:18px 16px; color:var(--ink); }
+.ph-status{ display:flex; justify-content:space-between; font-size:.72rem; color:var(--ink-soft); margin-bottom:.9rem; }
+.ph-batt{ display:inline-flex; align-items:center; gap:4px; }
+.ph-batt i{ width:18px; height:9px; border:1.5px solid var(--ink-soft); border-radius:2px; display:inline-block; position:relative; }
+.ph-batt i::before{ content:""; position:absolute; inset:1.5px; right:5px; background:var(--pure); border-radius:1px; }
+.ph-title{ font-family:var(--disp); font-size:1.15rem; }
+.ph-week{ font-size:.75rem; color:var(--ink-soft); margin-bottom:1rem; }
+
+.chart{ position:relative; }
+.bars{ display:flex; align-items:flex-end; gap:6px; height:96px; padding-top:18px; }
+.bar{ position:relative; flex:1 1 0; max-width:24px; background:var(--pure); border-radius:4px 4px 0 0; }
+.bar.today{ background:var(--pers); }
+.bar .val{
+  position:absolute; left:50%; bottom:100%; transform:translate(-50%,-3px);
+  font-size:.68rem; font-variant-numeric:tabular-nums; color:var(--ink);
+  white-space:nowrap; visibility:hidden;
+}
+.bar.today .val,.bar:hover .val,.bar:focus-visible .val{ visibility:visible; }
+.baseline{ height:2px; background:var(--rule); margin-top:0; }
+.days{ display:flex; gap:6px; margin-top:5px; }
+.days span{ flex:1 1 0; max-width:24px; text-align:center; font-size:.68rem; color:var(--ink-soft); }
+.ph-sum{ margin-top:.8rem; font-family:var(--disp); font-size:.95rem; }
+.ph-sum b{ font-family:var(--latin); font-weight:400; font-variant-numeric:tabular-nums; color:var(--pure-deep); }
+
+.ph-row{ border-top:2px solid var(--rule); margin-top:1rem; padding-top:1rem; }
+.ph-row h4{ font-family:var(--disp); font-weight:400; font-size:.9rem; color:var(--ink-soft); margin-bottom:.55rem; }
+.chip-row{ display:flex; gap:.45rem; }
+.s-chip{
+  width:38px; height:38px; border-radius:50%;
+  display:grid; place-items:center;
+  font-family:var(--latin); font-size:1rem;
+  background:var(--mint); color:var(--ink);
+}
+.s-chip:nth-child(2){ background:var(--pure); color:var(--paper); }
+.rec{ display:flex; align-items:center; gap:.75rem; }
+.play{
+  width:44px; height:44px; border-radius:50%; border:0; cursor:pointer;
+  background:var(--pers); display:grid; place-items:center;
+  transition:background-color .15s ease, transform .08s ease;
+}
+.play:hover{ background:var(--pers-muddy); }
+.play:active{ transform:scale(.96); }
+.play svg{ transform:translateX(2px); } /* optical center of triangle */
+.rec-meta{ font-size:.82rem; line-height:1.45; }
+.rec-meta b{ font-family:var(--latin); font-weight:400; }
+.wave{ display:flex; gap:3px; align-items:center; height:16px; margin-top:2px; }
+.wave i{ width:3px; border-radius:2px; background:var(--muddy); }
+.wave i:nth-child(1){height:6px}.wave i:nth-child(2){height:12px}.wave i:nth-child(3){height:16px}.wave i:nth-child(4){height:9px}.wave i:nth-child(5){height:13px}.wave i:nth-child(6){height:5px}
+.stamp-mini{
+  margin-top:1rem; display:inline-block; transform:rotate(-4deg);
+  border:3px solid var(--muddy); color:var(--muddy-deep); border-radius:999px;
+  font-family:var(--disp); font-size:.9rem; padding:.3rem 1rem;
+}
+.stamp-mini b{ font-family:var(--latin); font-weight:400; font-variant-numeric:tabular-nums; }
+
+.feat{ list-style:none; border-top:2px solid var(--rule); }
+.feat li{ display:grid; grid-template-columns:auto 1fr; gap:1rem; padding:1.3rem 0; border-bottom:2px solid var(--rule); align-items:start; }
+.feat .dot{ width:16px; height:16px; border-radius:50%; margin-top:.45rem; }
+.feat li:nth-child(odd) .dot{ background:var(--pure); }
+.feat li:nth-child(even) .dot{ background:var(--muddy); border-radius:0; } /* cut-paper: circle / square alternation */
+.feat b{ font-family:var(--disp); font-weight:400; font-size:1.15rem; display:block; }
+.feat p{ color:var(--ink-soft); font-size:.95rem; max-width:36em; }
+
+/* ---------- plate 4 : trial ---------- */
+.trial-wrap{ display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:clamp(2rem,5vw,4.5rem); align-items:center; }
+.trial-points{ list-style:none; margin-top:1.6rem; display:grid; gap:.55rem; color:var(--mint); font-size:.95rem; }
+.trial-points li{ display:flex; gap:.6rem; align-items:baseline; }
+.trial-points li::before{ content:""; width:10px; height:10px; border-radius:50%; background:var(--pure); flex:0 0 auto; transform:translateY(1px); }
+
+.trial-card{
+  position:relative; background:var(--paper); color:var(--ink);
+  padding:clamp(1.6rem,4vw,2.6rem); border-radius:0; /* sharp cut-paper plate */
+}
+.trial-card::after{ /* folded cut-paper corner */
+  content:""; position:absolute; top:0; right:0;
+  border-style:solid; border-width:0 46px 46px 0;
+  border-color:transparent var(--pers) transparent transparent;
+}
+.trial-card h3{ font-size:1.5rem; margin-bottom:1.4rem; }
+.f-label{ display:block; font-family:var(--disp); font-size:1.02rem; margin-bottom:.6rem; }
+.age-row{ display:flex; gap:.7rem; flex-wrap:wrap; margin-bottom:1.5rem; }
+.age{ position:relative; }
+.age input{ position:absolute; opacity:0; inset:0; }
+.age span{
+  width:56px; height:56px; border-radius:50%;
+  display:grid; place-items:center; cursor:pointer;
+  border:3px solid var(--ink); background:var(--paper-hi);
+  font-family:var(--latin); font-size:1.25rem;
+  transition:background-color .12s ease, color .12s ease;
+}
+.age span small{ position:absolute; bottom:-1.4rem; left:50%; transform:translateX(-50%); font-family:var(--disp); font-size:.72rem; color:var(--ink-soft); }
+.age input:checked + span{ background:var(--pers); color:var(--paper); border-color:var(--ink); }
+.age input:focus-visible + span{ outline:3px solid var(--pure); outline-offset:3px; }
+.age-row{ padding-bottom:1.2rem; }
+.email-input{
+  width:100%; height:64px; border:3px solid var(--ink); border-radius:999px;
+  background:var(--paper-hi); color:var(--ink);
+  font-family:var(--body); font-size:1.02rem; padding:0 1.6rem;
+  margin-bottom:1.1rem;
+}
+.email-input::placeholder{ color:hsl(188,20%,55%); }
+.email-input:focus-visible{ outline:3px solid var(--pure); outline-offset:3px; }
+.f-error{ display:none; color:var(--rust); font-size:.88rem; margin:-.5rem 0 1rem; font-weight:500; }
+.f-error.on{ display:block; }
+.submit{
+  width:100%; min-height:64px; border:0; border-radius:999px; cursor:pointer;
+  background:var(--pers); color:var(--paper);
+  font-family:var(--disp); font-size:1.3rem;
+  transition:background-color .15s ease, transform .08s ease;
+}
+.submit:hover{ background:var(--pers-muddy); }
+.submit:active{ transform:scale(.96); }
+.submit:focus-visible{ outline:3px solid var(--pure); outline-offset:3px; }
+.fine{ margin-top:1rem; font-size:.85rem; color:var(--ink-soft); text-align:center; }
+
+.stamp{
+  text-align:center; padding:2rem 1rem;
+}
+.stamp-seal{
+  width:150px; height:150px; margin:0 auto 1.4rem; border-radius:50%;
+  border:4px solid var(--pers); color:var(--pers-muddy);
+  display:grid; place-items:center; align-content:center; gap:.1rem;
+  font-family:var(--disp); font-size:1.25rem; transform:rotate(-6deg);
+}
+.stamp-seal .latin{ font-size:.85rem; color:var(--pers); }
+.anim .stamp-pop{ animation:stamppop .45s steps(1,end) both; }
+@keyframes stamppop{
+  0%  { transform:scale(1.7) rotate(4deg); }
+  55% { transform:scale(.94) rotate(-8deg); }
+  100%{ transform:scale(1) rotate(-6deg); }
+}
+.stamp h3{ font-size:1.4rem; margin-bottom:.6rem; }
+.stamp p{ color:var(--ink-soft); max-width:26em; margin-inline:auto; }
+
+/* ---------- colophon ---------- */
+.colophon{
+  background:var(--ink); color:var(--mint);
+  padding:2.8rem var(--pad); font-size:.9rem;
+}
+.colo-inner{ max-width:70rem; margin-inline:auto; display:flex; flex-wrap:wrap; gap:1.5rem; align-items:center; justify-content:space-between; }
+.colo-brand{ display:flex; align-items:center; gap:.6rem; font-family:var(--latin); font-size:1rem; color:var(--paper); }
+.colo-brand i{ width:30px; height:30px; border-radius:50%; background:var(--pers); display:grid; place-items:center; font-size:.85rem; color:var(--paper); font-style:normal; padding-bottom:1px; }
+.colo-shapes{ display:flex; gap:.5rem; }
+.colo-shapes i{ width:14px; height:14px; display:inline-block; }
+.colo-shapes i:nth-child(1){ background:var(--pure); border-radius:50%; }
+.colo-shapes i:nth-child(2){ background:var(--pers); }
+.colo-shapes i:nth-child(3){ background:var(--mint); border-radius:50% 50% 0 0; }
+
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .cover-grid{ grid-template-columns:1fr; }
+  .scene{ max-width:480px; margin-inline:auto; }
+  .mascot{ grid-template-columns:1fr; }
+  .mascot.rev .m-art{ order:0; }
+  .m-art{ max-width:230px; }
+  .dash{ grid-template-columns:1fr; }
+  .trial-wrap{ grid-template-columns:1fr; }
+  .step-row{ grid-template-columns:3.2rem 1fr; }
+  .step-min{ grid-column:2; }
+  .step-name{ grid-column:2; }
+  .step-desc{ grid-column:2; }
+  .seg{ min-height:60px; padding:.5rem .6rem; }
+  .seg .seg-name{ font-size:.85rem; }
+}
+@media (max-width:480px){
+  .seg .seg-name{ display:none; }
+  .tab{ font-size:.75rem; padding:.7rem .3rem; }
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{ scroll-behavior:auto; }
+  .anim .pop,.anim .eye,.anim .popin,.anim .stamp-pop{ animation:none; }
+  .popin{ transform:scale(1); }
+  *{ transition-duration:.01ms !important; }
+}
+</style>
+</head>
+<body class="anim">
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ==================== COVER ==================== -->
+<header class="top">
+  <a class="brand" href="#">
+    <span class="brand-mark" aria-hidden="true">P</span>
+    <span class="brand-name">PhonicsPop<span class="brand-kr">포닉스팝</span></span>
+  </a>
+  <a class="top-cta" href="#trial">무료 체험</a>
+</header>
+
+<section class="cover" aria-label="포닉스팝 소개">
+  <div class="cover-grid">
+    <div>
+      <span class="cover-chip">4–7세 · 영어 소리 첫걸음</span>
+      <h1>글자보다 먼저,<br><em>소리</em>로 만나는 영어</h1>
+      <p class="lede">포닉스팝은 하루 딱 10분, 그림책 한 장을 넘기듯 영어 소리를 배우는 4–7세 파닉스 학습 앱입니다. 아이는 캐릭터를 따라 소리 내고, 부모님은 매일 저녁 아이의 발음을 그대로 들어볼 수 있어요.</p>
+      <a class="cta" href="#trial">14일 무료 체험 시작하기 <span class="arrow" aria-hidden="true">→</span></a>
+      <p class="cta-note">체험이 끝나도 자동으로 결제되지 않아요.</p>
+    </div>
+
+    <div class="scene" aria-hidden="true">
+      <svg viewBox="0 0 560 460" role="img" aria-label="아이가 P, O, P 소리 방울을 말하는 그림">
+        <!-- clean lines atop bold flat color (UPA background) -->
+        <path d="M20 420 H 420" stroke="hsl(184,40%,78%)" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
+        <path d="M60 90 Q 160 30 280 62" stroke="hsl(184,40%,78%)" stroke-opacity=".3" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <!-- half-circle sun, peach -->
+        <path d="M470 60 a44 44 0 0 1 88 0 Z" fill="hsl(17,75%,87%)" transform="rotate(12 514 60)"/>
+        <!-- wobbly star near feet -->
+        <path d="M92 388 l7 14 15 3 -11 11 3 15 -14 -8 -14 8 3 -15 -11 -11 15 -3 Z" fill="hsl(184,40%,78%)" opacity=".7"/>
+
+        <!-- kid: misregistered duplicate head (off-register print) -->
+        <circle cx="204" cy="213" r="64" fill="hsl(187,25%,42%)"/>
+        <circle cx="200" cy="210" r="64" fill="hsl(184,40%,78%)"/>
+        <!-- hair -->
+        <path d="M138 192 A62 62 0 0 1 262 192 L 262 176 Q 200 128 138 176 Z" fill="hsl(191,60%,11%)"/>
+        <!-- eyes (blink, held poses) -->
+        <g class="eye"><circle cx="178" cy="206" r="5.5" fill="hsl(191,60%,11%)"/></g>
+        <g class="eye"><circle cx="224" cy="206" r="5.5" fill="hsl(191,60%,11%)"/></g>
+        <!-- cheeks -->
+        <circle cx="163" cy="232" r="8" fill="hsl(17,75%,87%)"/>
+        <circle cx="239" cy="232" r="8" fill="hsl(17,75%,87%)"/>
+        <!-- open mouth: speaking sounds -->
+        <ellipse cx="201" cy="250" rx="13" ry="15" fill="hsl(191,60%,11%)"/>
+        <ellipse cx="201" cy="256" rx="6" ry="5" fill="hsl(13,85%,57%)"/>
+        <!-- body -->
+        <path d="M158 276 L 242 276 L 254 386 L 146 386 Z" fill="hsl(187,65%,36%)"/>
+        <circle cx="200" cy="308" r="5" fill="hsl(180,33%,94%)"/>
+        <circle cx="200" cy="332" r="5" fill="hsl(180,33%,94%)"/>
+        <!-- arms -->
+        <path d="M156 292 Q 118 310 112 344" stroke="hsl(184,40%,78%)" stroke-width="12" fill="none" stroke-linecap="round"/>
+        <path d="M244 292 Q 288 296 306 268" stroke="hsl(184,40%,78%)" stroke-width="12" fill="none" stroke-linecap="round"/>
+        <!-- legs -->
+        <path d="M180 386 V 414" stroke="hsl(191,60%,11%)" stroke-width="11" stroke-linecap="round"/>
+        <path d="M222 386 V 414" stroke="hsl(191,60%,11%)" stroke-width="11" stroke-linecap="round"/>
+
+        <!-- P · O · P sound bubbles, limited-animation boing -->
+        <g class="pop pop-1">
+          <circle cx="330" cy="196" r="37" fill="hsl(14,50%,42%)" transform="translate(4,3)"/>
+          <circle cx="330" cy="196" r="37" fill="hsl(13,85%,57%)"/>
+          <text x="330" y="211" text-anchor="middle" font-family="'Alfa Slab One',serif" font-size="40" fill="hsl(180,33%,94%)">P</text>
+        </g>
+        <g class="pop pop-2">
+          <circle cx="408" cy="140" r="31" fill="hsl(187,25%,42%)" transform="translate(4,3)"/>
+          <circle cx="408" cy="140" r="31" fill="hsl(184,40%,78%)"/>
+          <text x="408" y="152" text-anchor="middle" font-family="'Alfa Slab One',serif" font-size="33" fill="hsl(191,60%,11%)">O</text>
+        </g>
+        <g class="pop pop-3">
+          <circle cx="474" cy="206" r="26" fill="hsl(188,68%,24%)" transform="translate(3,3)"/>
+          <circle cx="474" cy="206" r="26" fill="hsl(187,65%,36%)"/>
+          <text x="474" y="216" text-anchor="middle" font-family="'Alfa Slab One',serif" font-size="27" fill="hsl(180,33%,94%)">P</text>
+        </g>
+        <text x="332" y="262" font-family="'IBM Plex Sans KR',sans-serif" font-weight="700" font-size="15" fill="hsl(184,40%,78%)">puh! puh! pop!</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="sounds">
+    <p class="sounds-label">아이가 처음 만나는 여섯 소리</p>
+    <div class="sound-row" aria-label="파닉스 1단계 소리: s, a, t, p, i, n">
+      <span class="sound popin" style="animation-delay:.1s">s</span>
+      <span class="sound popin" style="animation-delay:.22s">a</span>
+      <span class="sound popin" style="animation-delay:.34s">t</span>
+      <span class="sound hot popin" style="animation-delay:.46s">p</span>
+      <span class="sound popin" style="animation-delay:.58s">i</span>
+      <span class="sound popin" style="animation-delay:.7s">n</span>
+      <span class="sound-caption">파닉스 1단계 — 영어에서 가장 자주 쓰이는 소리부터 배워요.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PLATE 1 : 10-MIN LESSON ==================== -->
+<section class="plate plate-paper" aria-labelledby="h-lesson">
+  <span class="tab tab-pers" aria-hidden="true">1쪽 · 오늘의 수업</span>
+  <div class="plate-inner">
+    <span class="kicker">하루 10분 커리큘럼</span>
+    <h2 id="h-lesson">10분은 이렇게 흘러갑니다</h2>
+    <p class="lede">매일 같은 리듬, 매일 다른 소리. 아이가 시계를 읽지 못해도 몸이 순서를 기억합니다.</p>
+
+    <div class="ruler" role="img" aria-label="10분 수업 시간표: 귀 열기 2분, 따라 말하기 3분, 소리 조립 3분, 오늘의 단어 2분">
+      <div class="seg seg-1"><span class="seg-min num">2<small>분</small></span><span class="seg-name">귀 열기</span></div>
+      <div class="seg seg-2"><span class="seg-min num">3<small>분</small></span><span class="seg-name">따라 말하기</span></div>
+      <div class="seg seg-3"><span class="seg-min num">3<small>분</small></span><span class="seg-name">소리 조립</span></div>
+      <div class="seg seg-4"><span class="seg-min num">2<small>분</small></span><span class="seg-name">오늘의 단어</span></div>
+    </div>
+    <div class="ticks num" aria-hidden="true">
+      <span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+    </div>
+    <p class="ticks-unit">단위: 분</p>
+
+    <div class="steps">
+      <div class="step-row">
+        <span class="step-n" aria-hidden="true">1</span>
+        <span class="step-min num">2<small>분</small></span>
+        <h3 class="step-name">귀 열기<span>Listen</span></h3>
+        <p class="step-desc">오늘의 소리를 동요와 그림책 장면 속에서 듣기만 해요. 화면 터치도, 정답 맞히기도 없습니다.</p>
+      </div>
+      <div class="step-row">
+        <span class="step-n" aria-hidden="true">2</span>
+        <span class="step-min num">3<small>분</small></span>
+        <h3 class="step-name">따라 말하기<span>Echo</span></h3>
+        <p class="step-desc">포포가 먼저, 아이가 다음. 마이크가 아이의 발음을 자동으로 녹음해 부모님 페이지로 보내 드려요.</p>
+      </div>
+      <div class="step-row">
+        <span class="step-n" aria-hidden="true">3</span>
+        <span class="step-min num">3<small>분</small></span>
+        <h3 class="step-name">소리 조립<span>Blend</span></h3>
+        <p class="step-desc">s·a·t 카드를 손가락으로 밀어 붙이면 ‘sat’. 소리가 단어가 되는 순간을 아이가 직접 만집니다.</p>
+      </div>
+      <div class="step-row">
+        <span class="step-n" aria-hidden="true">4</span>
+        <span class="step-min num">2<small>분</small></span>
+        <h3 class="step-name">오늘의 단어<span>Read</span></h3>
+        <p class="step-desc">방금 만든 단어가 들어간 그림책 한 장면을 소리 내어 읽으면, 오늘 수업이 스스로 닫힙니다.</p>
+      </div>
+    </div>
+
+    <p class="lock-note">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <circle cx="17" cy="17" r="15" fill="none" stroke="hsl(191,60%,11%)" stroke-width="3"/>
+        <path d="M17 9 V 17 L 23 21" stroke="hsl(13,85%,57%)" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+      <span><b>10분이 지나면 앱이 스스로 잠들어요.</b> ‘조금만 더’ 없이 끝나는 습관이 아이의 눈과 마음을 지킵니다.</span>
+    </p>
+  </div>
+</section>
+
+<!-- ==================== PLATE 2 : MASCOTS ==================== -->
+<section class="plate plate-teal" aria-labelledby="h-cast">
+  <span class="tab tab-mint" aria-hidden="true">2쪽 · 등장인물</span>
+  <div class="plate-inner">
+    <span class="kicker">캐릭터</span>
+    <h2 id="h-cast">매일 아이를 기다리는 세 친구</h2>
+    <p class="lede">친구마다 맡은 소리가 달라요. 아이는 얼굴과 목소리로 소리를 기억합니다.</p>
+
+    <div class="cast">
+      <!-- POPO -->
+      <article class="mascot">
+        <div class="m-art">
+          <span class="squeak" aria-hidden="true">puh!</span>
+          <svg viewBox="0 0 200 200" role="img" aria-label="팝콘 요정 포포">
+            <path d="M100 14 l12 24 26 -10 -2 28 28 4 -16 22 22 16 -26 12 10 26 -28 -2 -4 28 -22 -16 -16 22 -12 -26 -26 10 2 -28 -28 -4 16 -22 -22 -16 26 -12 -10 -26 28 2 4 -28 22 16 Z"
+                  fill="hsl(14,50%,42%)" transform="translate(5,4)"/>
+            <path d="M100 14 l12 24 26 -10 -2 28 28 4 -16 22 22 16 -26 12 10 26 -28 -2 -4 28 -22 -16 -16 22 -12 -26 -26 10 2 -28 -28 -4 16 -22 -22 -16 26 -12 -10 -26 28 2 4 -28 22 16 Z"
+                  fill="hsl(13,85%,57%)"/>
+            <circle cx="100" cy="102" r="40" fill="hsl(17,75%,87%)"/>
+            <g class="eye"><circle cx="86" cy="96" r="4.5" fill="hsl(191,60%,11%)"/></g>
+            <g class="eye"><circle cx="114" cy="96" r="4.5" fill="hsl(191,60%,11%)"/></g>
+            <ellipse cx="100" cy="116" rx="8" ry="9" fill="hsl(191,60%,11%)"/>
+            <circle cx="70" cy="42" r="7" fill="hsl(180,33%,94%)"/>
+            <circle cx="138" cy="36" r="5" fill="hsl(180,33%,94%)"/>
+            <circle cx="160" cy="88" r="6" fill="hsl(180,33%,94%)"/>
+          </svg>
+        </div>
+        <div>
+          <h3 class="m-name">포포<span class="latin">POPO</span></h3>
+          <p class="m-role">팝콘 요정 — 터지는 소리 담당</p>
+          <p class="m-desc">‘퍽!’ 하고 터지는 소리를 낼 때마다 팝콘처럼 튀어 올라요. 입술이 닫혔다가 열리는 느낌을 몸짓으로 보여 주는, 포닉스팝의 첫 번째 선생님입니다.</p>
+          <div class="m-letters"><span class="tag">맡은 소리</span>
+            <span class="glyph">p</span><span class="glyph alt">b</span><span class="glyph">t</span><span class="glyph alt">d</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- MIMI -->
+      <article class="mascot rev">
+        <div class="m-art">
+          <span class="squeak" aria-hidden="true">aaa~</span>
+          <svg viewBox="0 0 200 200" role="img" aria-label="노래하는 고양이 미미">
+            <path d="M52 66 L 66 22 L 92 54 Z" fill="hsl(188,68%,24%)"/>
+            <path d="M148 66 L 134 22 L 108 54 Z" fill="hsl(188,68%,24%)"/>
+            <circle cx="103" cy="103" r="57" fill="hsl(187,25%,42%)" transform="translate(4,3)"/>
+            <circle cx="100" cy="100" r="57" fill="hsl(187,65%,36%)"/>
+            <ellipse cx="100" cy="124" rx="26" ry="19" fill="hsl(184,40%,78%)"/>
+            <g class="eye"><circle cx="80" cy="88" r="5" fill="hsl(191,60%,11%)"/></g>
+            <g class="eye"><circle cx="120" cy="88" r="5" fill="hsl(191,60%,11%)"/></g>
+            <ellipse cx="100" cy="122" rx="7" ry="9" fill="hsl(191,60%,11%)"/>
+            <path d="M40 104 H 62 M40 116 L 62 112" stroke="hsl(180,33%,94%)" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M160 104 H 138 M160 116 L 138 112" stroke="hsl(180,33%,94%)" stroke-width="2.5" stroke-linecap="round"/>
+            <ellipse cx="156" cy="52" rx="6" ry="4.5" fill="hsl(180,33%,94%)" transform="rotate(-18 156 52)"/>
+            <path d="M161.5 51 V 26 q 9 2 11 11" fill="none" stroke="hsl(180,33%,94%)" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h3 class="m-name">미미<span class="latin">MIMI</span></h3>
+          <p class="m-role">노래하는 고양이 — 모음 담당</p>
+          <p class="m-desc">모음은 노래처럼 길게. 미미가 소리를 끌면 아이도 따라 끌어요. 화면 가득 커지는 입 모양을 보며 다섯 개의 모음을 몸으로 익힙니다.</p>
+          <div class="m-letters"><span class="tag">맡은 소리</span>
+            <span class="glyph">a</span><span class="glyph alt">e</span><span class="glyph">i</span><span class="glyph alt">o</span><span class="glyph">u</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- BUBU -->
+      <article class="mascot">
+        <div class="m-art">
+          <span class="squeak" aria-hidden="true">s-a-t!</span>
+          <svg viewBox="0 0 200 200" role="img" aria-label="붙이기 박사 부엉이 부부">
+            <ellipse cx="103" cy="111" rx="56" ry="66" fill="hsl(188,30%,29%)" transform="translate(4,3)"/>
+            <ellipse cx="100" cy="108" rx="56" ry="66" fill="hsl(187,25%,42%)"/>
+            <ellipse cx="100" cy="132" rx="34" ry="34" fill="hsl(184,40%,78%)"/>
+            <path d="M48 96 q -14 26 2 52" stroke="hsl(188,30%,29%)" stroke-width="10" fill="none" stroke-linecap="round"/>
+            <path d="M152 96 q 14 26 -2 52" stroke="hsl(188,30%,29%)" stroke-width="10" fill="none" stroke-linecap="round"/>
+            <circle cx="78" cy="84" r="19" fill="hsl(180,33%,94%)"/>
+            <circle cx="122" cy="84" r="19" fill="hsl(180,33%,94%)"/>
+            <g class="eye"><circle cx="78" cy="84" r="7" fill="hsl(191,60%,11%)"/></g>
+            <g class="eye"><circle cx="122" cy="84" r="7" fill="hsl(191,60%,11%)"/></g>
+            <path d="M100 98 l 8 12 -16 0 Z" fill="hsl(13,85%,57%)"/>
+            <rect x="72" y="30" width="56" height="10" fill="hsl(191,60%,11%)"/>
+            <rect x="88" y="14" width="24" height="18" fill="hsl(191,60%,11%)"/>
+            <path d="M84 176 v 12 M100 178 v 12 M116 176 v 12" stroke="hsl(191,60%,11%)" stroke-width="6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h3 class="m-name">부부<span class="latin">BUBU</span></h3>
+          <p class="m-role">붙이기 박사 부엉이 — 블렌딩 담당</p>
+          <p class="m-desc">따로 놀던 소리를 부리로 콕콕 붙여 단어로 만들어요. 1단계 마지막 주에 처음 등장해, 아이가 스스로 첫 단어를 읽어 내는 순간을 함께합니다.</p>
+          <div class="m-letters"><span class="tag">맡은 일</span>
+            <span class="glyph wide">s-a-t</span><span class="tag" aria-hidden="true">→</span><span class="glyph wide alt">sat</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PLATE 3 : PARENT DASHBOARD ==================== -->
+<section class="plate plate-paper" aria-labelledby="h-dash">
+  <span class="tab tab-muddy" aria-hidden="true">3쪽 · 부모님 페이지</span>
+  <div class="plate-inner">
+    <span class="kicker">부모님 대시보드</span>
+    <h2 id="h-dash">아이는 하루 10분, 부모님은 하루 1분</h2>
+    <p class="lede">수업이 끝나면 부모님 페이지에 오늘의 기록이 도착합니다. 잠든 아이 옆에서, 출근길 지하철에서 — 1분이면 충분해요.</p>
+
+    <div class="dash">
+      <div class="phone" role="img" aria-label="부모님 대시보드 화면 미리보기: 이번 주 학습 그래프, 오늘 배운 소리, 발음 녹음">
+        <div class="screen">
+          <div class="ph-status num"><span>19:42</span><span class="ph-batt"><i aria-hidden="true"></i>82%</span></div>
+          <p class="ph-title">수아의 이번 주</p>
+          <p class="ph-week num">6월 29일 – 7월 5일</p>
+
+          <div class="chart">
+            <div class="bars">
+              <div class="bar" style="height:67%" tabindex="0"><span class="val num">10분</span></div>
+              <div class="bar" style="height:80%" tabindex="0"><span class="val num">12분</span></div>
+              <div class="bar" style="height:60%" tabindex="0"><span class="val num">9분</span></div>
+              <div class="bar" style="height:73%" tabindex="0"><span class="val num">11분</span></div>
+              <div class="bar" style="height:53%" tabindex="0"><span class="val num">8분</span></div>
+              <div class="bar" style="height:67%" tabindex="0"><span class="val num">10분</span></div>
+              <div class="bar today" style="height:80%" tabindex="0"><span class="val num">12분</span></div>
+            </div>
+            <div class="baseline" aria-hidden="true"></div>
+            <div class="days" aria-hidden="true"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div>
+            <table class="sr-only">
+              <caption>이번 주 요일별 학습 시간(분)</caption>
+              <thead><tr><th scope="col">월</th><th scope="col">화</th><th scope="col">수</th><th scope="col">목</th><th scope="col">금</th><th scope="col">토</th><th scope="col">일</th></tr></thead>
+              <tbody><tr><td>10</td><td>12</td><td>9</td><td>11</td><td>8</td><td>10</td><td>12</td></tr></tbody>
+            </table>
+          </div>
+          <p class="ph-sum">이번 주 <b>72</b>분 · <b>12</b>일 연속</p>
+
+          <div class="ph-row">
+            <h4>오늘 배운 소리</h4>
+            <div class="chip-row" aria-label="s, a, t"><span class="s-chip">s</span><span class="s-chip">a</span><span class="s-chip">t</span></div>
+          </div>
+
+          <div class="ph-row rec">
+            <button class="play" type="button" aria-label="수아의 오늘 녹음 듣기">
+              <svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M1 1 L 15 9 L 1 17 Z" fill="hsl(180,33%,94%)"/></svg>
+            </button>
+            <div class="rec-meta">
+              오늘의 녹음 <b>/s/ · 0:07</b>
+              <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </div>
+          </div>
+
+          <span class="stamp-mini">참 잘했어요 · <b>12</b>일째</span>
+        </div>
+      </div>
+
+      <ul class="feat">
+        <li><span class="dot" aria-hidden="true"></span>
+          <div><b>이번 주 학습 그래프</b><p>며칠, 몇 분 했는지 한눈에. 억지로 시키지 않아도 리듬이 보입니다.</p></div>
+        </li>
+        <li><span class="dot" aria-hidden="true"></span>
+          <div><b>발음 다시 듣기</b><p>아이가 수업 중 녹음한 오늘의 소리를 그대로 들어 보세요. 성장은 귀로 먼저 옵니다.</p></div>
+        </li>
+        <li><span class="dot" aria-hidden="true"></span>
+          <div><b>배운 소리 카드</b><p>오늘 배운 소리와 단어를 카드로 정리해 드려요. 저녁 식탁에서 물어볼 거리가 생깁니다.</p></div>
+        </li>
+        <li><span class="dot" aria-hidden="true"></span>
+          <div><b>형제자매 프로필</b><p>한 계정에 프로필 3개까지. 나이에 맞춰 난이도가 저절로 달라집니다.</p></div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== PLATE 4 : FREE TRIAL ==================== -->
+<section class="plate plate-teal" id="trial" aria-labelledby="h-trial">
+  <span class="tab tab-pers" aria-hidden="true">4쪽 · 무료 체험</span>
+  <div class="plate-inner trial-wrap">
+    <div>
+      <span class="kicker">14일 무료 체험</span>
+      <h2 id="h-trial">첫 10분, 오늘 저녁 어떠세요?</h2>
+      <p class="lede">14일 동안 전체 커리큘럼을 그대로 써 보세요. 결제 정보 없이 시작하고, 체험이 끝나면 조용히 멈춥니다.</p>
+      <ul class="trial-points">
+        <li>결제 정보 입력 없음 — 체험 종료 후 자동 결제되지 않아요</li>
+        <li>기기 1대로 시작, 프로필 3개까지</li>
+        <li>안드로이드 · iOS · 태블릿 지원</li>
+      </ul>
+    </div>
+
+    <div class="trial-card" id="trial-card">
+      <form id="trial-form" novalidate>
+        <h3>무료 체험 신청</h3>
+
+        <span class="f-label" id="age-label">아이 나이</span>
+        <div class="age-row" role="radiogroup" aria-labelledby="age-label">
+          <label class="age"><input type="radio" name="age" value="4"><span class="latin">4<small>살</small></span></label>
+          <label class="age"><input type="radio" name="age" value="5"><span class="latin">5<small>살</small></span></label>
+          <label class="age"><input type="radio" name="age" value="6"><span class="latin">6<small>살</small></span></label>
+          <label class="age"><input type="radio" name="age" value="7"><span class="latin">7<small>살</small></span></label>
+        </div>
+        <p class="f-error" id="err-age" role="alert">아이 나이를 골라 주세요.</p>
+
+        <label class="f-label" for="email">부모님 이메일</label>
+        <input class="email-input" id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com">
+        <p class="f-error" id="err-email" role="alert">이메일 주소를 다시 확인해 주세요.</p>
+
+        <button class="submit" type="submit">14일 무료 체험 시작하기</button>
+        <p class="fine">초대장은 이메일로 보내 드려요 · 광고성 메일은 보내지 않습니다</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== COLOPHON ==================== -->
+<footer class="colophon">
+  <div class="colo-inner">
+    <span class="colo-brand"><i aria-hidden="true">P</i>PhonicsPop <span style="font-family:var(--disp);font-size:.9rem;color:var(--mint)">포닉스팝</span></span>
+    <span>hello@phonicspop.kr · 고객센터 평일 10–18시</span>
+    <span class="colo-shapes" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="num">© 2026 PhonicsPop, 서울</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var form = document.getElementById('trial-form');
+  var card = document.getElementById('trial-card');
+  if(!form) return;
+
+  var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+  function setErr(id, on){
+    var el = document.getElementById(id);
+    if(el) el.classList.toggle('on', on);
+  }
+
+  form.addEventListener('change', function(e){
+    if(e.target.name === 'age') setErr('err-age', false);
+  });
+  document.getElementById('email').addEventListener('input', function(){
+    setErr('err-email', false);
+  });
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    var age = form.querySelector('input[name="age"]:checked');
+    var email = document.getElementById('email');
+    var okAge = !!age;
+    var okEmail = emailRe.test(email.value.trim());
+    setErr('err-age', !okAge);
+    setErr('err-email', !okEmail);
+    if(!okAge){ form.querySelector('input[name="age"]').focus(); return; }
+    if(!okEmail){ email.focus(); return; }
+
+    var addr = email.value.trim();
+    card.innerHTML =
+      '<div class="stamp" role="status" tabindex="-1" id="stamp-done">' +
+        '<div class="stamp-seal stamp-pop"><span class="latin">POP!</span><span>신청 완료</span></div>' +
+        '<h3>초대장이 출발했어요</h3>' +
+        '<p>' + addr.replace(/[<>&"]/g, '') + ' 주소로 첫 수업 초대장을 보냈습니다. 오늘 저녁, 아이와 딱 10분만 비워 두세요.</p>' +
+      '</div>';
+    var done = document.getElementById('stamp-done');
+    if(done) done.focus();
+  });
+})();
+</script>
+</body>
+</html>
