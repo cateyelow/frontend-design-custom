@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gitgrep — semantic search for git history</title>
+<meta name="description" content="gitgrep is an open-source CLI that searches git history semantically. Ask the repository a question in plain English, get the commit — documented here as drawing no. GG-0001 rev D.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f2f5f7'/%3E%3Crect x='3' y='3' width='26' height='26' fill='none' stroke='%232a4676' stroke-width='2'/%3E%3Ctext x='16' y='23' font-family='monospace' font-size='17' font-weight='700' text-anchor='middle' fill='%232a4676'%3Egg%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600;700;800&family=Azeret+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DIAZO WHITEPRINT DRAFTING SHEET — gitgrep GG-0001 REV D
+   paper #f2f5f7 (blue-tinted near-white)  ·  one hue family:
+   ink #2a4676 · text #1d3255 · mid #44597c · grid #c7d5e3 · wash #e3ebf2
+   accent (checker's pen, scarce): #bf2a18
+   ISO 128 line weights → 2.5px frame / 1px rules  (2:1)
+   SVG strokes 4 / 2 / 1  (extra-wide : wide : narrow)
+   ISO 3098 type scale → 13 / 26 / 52  (2:1 steps)
+   ============================================================ */
+:root{
+  --paper:#f2f5f7;
+  --paper-hi:#f9fbfc;
+  --wash:#e3ebf2;
+  --grid:#c7d5e3;
+  --rule:#8ca4c1;
+  --ink:#2a4676;
+  --text:#1d3255;
+  --mid:#44597c;
+  --red:#bf2a18;
+  --red-deep:#9e2113;
+  --disp:"Big Shoulders Display","Arial Narrow",sans-serif;
+  --mono:"Azeret Mono",ui-monospace,"Courier New",monospace;
+  --ease-draw:cubic-bezier(.65,.05,.36,1);
+  --w-thick:2.5px;
+  --w-thin:1px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{
+  background-color:#f2f5f7;
+  color:var(--text);
+  font-family:var(--mono);
+  font-size:13px;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+h1,h2,h3{font-family:var(--disp);overflow-wrap:normal;text-wrap:balance;line-height:1;color:var(--ink)}
+p{text-wrap:pretty}
+a{color:var(--ink)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+::selection{background:var(--ink);color:var(--paper)}
+
+/* ---------- board + zone rails ---------- */
+.board{position:relative;padding:30px 34px 26px;min-height:100vh}
+.rail{position:absolute;display:flex;color:var(--mid);font-size:10px;letter-spacing:.08em;
+      font-variant-numeric:tabular-nums;user-select:none}
+.rail span{flex:1;display:flex;align-items:center;justify-content:center}
+.rail-t{top:4px;left:34px;right:34px;height:22px}
+.rail-b{bottom:2px;left:34px;right:34px;height:22px}
+.rail-t span + span,.rail-b span + span{border-left:1px solid var(--grid)}
+.rail-l{left:6px;top:30px;bottom:26px;width:22px;flex-direction:column}
+.rail-r{right:6px;top:30px;bottom:26px;width:22px;flex-direction:column}
+.rail-l span + span,.rail-r span + span{border-top:1px solid var(--grid)}
+
+/* ---------- sheet frame (ISO double border, 2:1 weights) ---------- */
+.frame{
+  position:relative;
+  border:var(--w-thick) solid var(--ink);
+  background-color:var(--paper);
+  background-image:
+    radial-gradient(130% 90% at 50% -10%, rgba(42,70,118,0) 55%, rgba(42,70,118,.05) 100%),
+    repeating-linear-gradient(90deg, rgba(42,70,118,.028) 0 70px, rgba(42,70,118,0) 70px 230px),
+    repeating-linear-gradient(0deg,  rgba(42,70,118,.05) 0 1px, transparent 1px 28px),
+    repeating-linear-gradient(90deg, rgba(42,70,118,.05) 0 1px, transparent 1px 28px);
+}
+.frame::before{content:"";position:absolute;inset:5px;border:1px solid var(--ink);pointer-events:none}
+/* centring marks */
+.cm{position:absolute;background:var(--ink);pointer-events:none}
+.cm-t{top:-9px;left:50%;width:1.5px;height:18px}
+.cm-b{bottom:-9px;left:50%;width:1.5px;height:18px}
+.cm-l{left:-9px;top:50%;height:1.5px;width:18px}
+.cm-r{right:-9px;top:50%;height:1.5px;width:18px}
+.inner{position:relative;padding:20px 44px 40px;max-width:1560px;margin:0 auto}
+
+/* ---------- top strip ---------- */
+.topstrip{display:flex;justify-content:space-between;gap:16px;align-items:baseline;
+  border-bottom:1px solid var(--rule);padding:6px 2px 10px;font-size:10.5px;letter-spacing:.07em;color:var(--mid)}
+.topstrip a{color:var(--ink);text-decoration-thickness:1px;text-underline-offset:3px}
+.topstrip a:hover{color:var(--red)}
+.topstrip .dwgno{font-variant-numeric:tabular-nums}
+
+/* ---------- hero ---------- */
+.hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:44px;padding:30px 0 8px;align-items:start}
+.fig{border:1px solid var(--ink);background:var(--paper-hi);padding:14px 14px 8px;position:relative}
+.fig svg{display:block;width:100%;height:auto}
+.figcap{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--grid);
+  margin-top:10px;padding:7px 2px 2px;font-size:10.5px;letter-spacing:.06em;color:var(--mid)}
+.idline{font-size:11px;letter-spacing:.1em;color:var(--mid);font-variant-numeric:tabular-nums}
+.hero h1{
+  font-size:clamp(64px,7.2vw,108px);
+  font-weight:800;
+  letter-spacing:.015em;
+  text-transform:uppercase;
+  margin:6px 0 2px;
+}
+.hero h1 .dot{color:var(--red)}
+.sub{font-family:var(--disp);font-weight:600;font-size:clamp(19px,1.8vw,26px);letter-spacing:.055em;
+  color:var(--ink);text-transform:uppercase;margin-bottom:14px}
+.lede{max-width:52ch;color:var(--text);margin-bottom:20px}
+.lede b{font-weight:600}
+/* install spec */
+.spec{display:flex;border:1.5px solid var(--ink);background:var(--paper-hi);margin-bottom:10px}
+.spec code{flex:1;padding:13px 16px;font-size:15px;font-weight:500;white-space:nowrap;overflow-x:auto}
+.spec code .sh{color:var(--mid)}
+.copybtn{
+  border:0;border-left:1.5px solid var(--ink);background:var(--wash);color:var(--ink);
+  font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:.09em;
+  padding:0 20px;cursor:pointer;position:relative;
+  transition:background-color .16s ease,color .16s ease;
+}
+.copybtn::after{content:"";position:absolute;inset:-6px}       /* ≥40px hit area */
+.copybtn:hover{background:var(--ink);color:var(--paper)}
+.copybtn:active{transform:scale(.96)}
+.spec--alt{border-width:1px;margin-bottom:8px}
+.spec--alt code{padding:8px 14px;font-size:12.5px}
+.spec--alt .copybtn{border-left-width:1px;font-size:12px;padding:0 14px}
+.altlabel{font-size:10px;letter-spacing:.12em;color:var(--mid);margin:14px 0 6px}
+/* checker's stamp = GitHub link */
+.stamp{
+  display:inline-block;margin-top:20px;padding:10px 18px 11px;position:relative;
+  border:2.5px solid var(--red);color:var(--red-deep);text-decoration:none;
+  transform:rotate(-2.4deg);
+  transition:background-color .16s ease,transform .16s ease;
+}
+.stamp::before{content:"";position:absolute;inset:3px;border:1px solid var(--red);pointer-events:none}
+.stamp:hover{background:rgba(191,42,24,.07);transform:rotate(-1.2deg)}
+.stamp .s1{display:block;font-family:var(--disp);font-weight:800;font-size:21px;letter-spacing:.1em;text-transform:uppercase}
+.stamp .s2{display:block;font-size:11px;letter-spacing:.05em;margin-top:2px;color:var(--red)}
+
+/* ---------- sheet index ---------- */
+.sheetindex{display:flex;flex-wrap:wrap;border:1px solid var(--ink);margin-top:26px;background:var(--paper-hi)}
+.sheetindex a{
+  flex:1 1 150px;padding:9px 14px;text-decoration:none;font-size:11px;letter-spacing:.05em;color:var(--text);
+  border-right:1px solid var(--grid);transition:background-color .14s ease;
+  display:flex;justify-content:space-between;gap:10px;white-space:nowrap;
+}
+.sheetindex a:last-child{border-right:0}
+.sheetindex a:hover{background:var(--wash)}
+.sheetindex b{font-family:var(--disp);font-weight:700;font-size:13px;letter-spacing:.07em}
+.sheetindex .zn{color:var(--mid);font-variant-numeric:tabular-nums}
+
+/* ---------- view headers ---------- */
+.viewhead{display:flex;align-items:center;gap:0;margin:58px 0 20px}
+.viewhead .lead{width:30px;border-top:2.5px solid var(--ink)}
+.viewhead .tag{
+  border:1.5px solid var(--ink);padding:7px 18px 8px;background:var(--paper);
+  font-family:var(--disp);font-weight:700;font-size:22px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);
+  white-space:nowrap;
+}
+.viewhead .tail{flex:1;border-top:1px solid var(--rule)}
+.viewhead .meta{padding-left:14px;font-size:10px;letter-spacing:.1em;color:var(--mid);white-space:nowrap;font-variant-numeric:tabular-nums}
+.viewnote{max-width:64ch;color:var(--mid);margin:-6px 0 18px;font-size:12px}
+
+/* ---------- detail A : install ---------- */
+.installgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.inst{border:1px solid var(--ink);background:var(--paper-hi);padding:0}
+.inst h3{font-size:16px;font-weight:700;letter-spacing:.08em;padding:9px 14px;border-bottom:1px solid var(--grid);
+  display:flex;justify-content:space-between;align-items:baseline}
+.inst h3 .cno{font-family:var(--mono);font-size:10px;color:var(--mid);letter-spacing:.1em;font-weight:400}
+.inst .spec{border:0;border-top:0;margin:0}
+.inst .spec code{font-size:13px}
+.inst p{font-size:11px;color:var(--mid);padding:8px 14px 12px;border-top:1px solid var(--grid)}
+
+/* ---------- plot 1 : animated session ---------- */
+.plot{border:1.5px solid var(--ink);background:var(--paper-hi);position:relative}
+.plothead{display:flex;justify-content:space-between;align-items:center;gap:14px;
+  border-bottom:1px solid var(--ink);background:var(--wash);padding:7px 14px;
+  font-size:10px;letter-spacing:.1em;color:var(--mid)}
+.replot{
+  border:1px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer;
+  font-family:var(--disp);font-weight:700;font-size:13px;letter-spacing:.09em;padding:5px 14px;position:relative;
+  transition:background-color .14s ease,color .14s ease;
+}
+.replot::after{content:"";position:absolute;inset:-8px}
+.replot:hover{background:var(--ink);color:var(--paper)}
+.replot:active{transform:scale(.96)}
+.plotbody{padding:20px 24px 24px;min-height:340px;font-size:13.5px;line-height:1.8;overflow-x:auto}
+.pl{white-space:pre;font-variant-numeric:tabular-nums;min-height:1.8em}
+.pl .p{color:var(--mid);font-weight:600}
+.pl .cmd{color:var(--text);font-weight:600}
+.pl .q{color:var(--ink)}
+.pl .dim{color:var(--mid)}
+.pl .hash{color:var(--ink);font-weight:600}
+.pl .hot{color:var(--red);font-weight:700}
+.pl .del{color:var(--red-deep)}
+.pl .add{color:var(--ink);font-weight:600}
+.pl.ans{background:var(--wash);outline:1px solid var(--grid);padding:2px 8px;margin-top:6px;display:inline-block}
+.pen{display:inline-block;width:9px;height:15px;background:var(--ink);vertical-align:-2px;margin-left:1px}
+.pen.idle{animation:penblink 1s steps(1,end) infinite}
+@keyframes penblink{50%{opacity:0}}
+
+/* ---------- tables ---------- */
+.tablewrap{overflow-x:auto;border:1.5px solid var(--ink);background:var(--paper-hi)}
+table{border-collapse:collapse;width:100%;min-width:820px;font-size:12.5px}
+caption{text-align:left;font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:.09em;
+  padding:8px 14px;border-bottom:1.5px solid var(--ink);background:var(--wash);color:var(--ink)}
+th{font-family:var(--disp);font-weight:700;font-size:14px;letter-spacing:.07em;text-transform:uppercase;
+  text-align:left;color:var(--ink);background:var(--wash);border-bottom:1.5px solid var(--ink);padding:9px 14px}
+td{border-bottom:1px solid var(--grid);padding:8px 14px;vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr{transition:background-color .12s ease}
+tbody tr:hover{background:var(--wash)}
+td.num{color:var(--mid);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.flag{white-space:nowrap;font-weight:600;color:var(--ink)}
+td.arg,td.def{white-space:nowrap;color:var(--mid)}
+td .on{color:var(--text)}
+th.colA,td.colA{border-left:1px solid var(--grid)}
+th.colB,td.colB{border-left:1px solid var(--grid)}
+.thsub{display:block;font-family:var(--mono);font-weight:400;font-size:10px;letter-spacing:.04em;color:var(--mid);text-transform:none;margin-top:2px}
+/* proposed-method header carries the revision cloud */
+th.clouded{position:relative;color:var(--red-deep)}
+th.clouded .thsub{color:var(--red)}
+.cloud{position:absolute;inset:-7px -5px;width:calc(100% + 10px);height:calc(100% + 14px);pointer-events:none;overflow:visible}
+.cloud path{fill:none;stroke:var(--red);stroke-width:1.4;vector-effect:non-scaling-stroke;opacity:0}
+.go .cloud path{animation:cloudin .7s var(--ease-draw) .25s forwards}
+@keyframes cloudin{from{opacity:0;stroke-width:.4}to{opacity:1;stroke-width:1.4}}
+/* delta triangles (rev markers) */
+.delta{
+  display:inline-flex;align-items:flex-end;justify-content:center;
+  width:17px;height:15px;padding-bottom:1px;
+  clip-path:polygon(50% 0,0 100%,100% 100%);
+  background:var(--red);color:#f6efed;font-size:8.5px;font-weight:700;line-height:1;
+}
+
+/* ---------- bottom zone : notes / revisions / title block ---------- */
+.bottomzone{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,560px);gap:44px;margin-top:64px;align-items:end}
+.notes h2{font-size:20px;font-weight:700;letter-spacing:.08em;margin-bottom:10px}
+.notes ol{list-style:none;counter-reset:gn;max-width:58ch}
+.notes li{counter-increment:gn;position:relative;padding-left:34px;margin-bottom:8px;font-size:12px;color:var(--text)}
+.notes li::before{content:counter(gn) ".";position:absolute;left:0;color:var(--mid);font-variant-numeric:tabular-nums}
+.revtb{border:1.5px solid var(--ink);margin-bottom:0;background:var(--paper-hi)}
+.revtb table{min-width:0;font-size:11px}
+.revtb th{font-size:12px;padding:6px 10px}
+.revtb td{padding:5px 10px;border-bottom:1px solid var(--grid)}
+.revtb td.rv{white-space:nowrap}
+/* title block — ISO 7200 */
+.tblock{border:2.5px solid var(--ink);border-top:1.5px solid var(--ink);background:var(--paper-hi)}
+.tb-row{display:grid;border-bottom:1px solid var(--ink)}
+.tb-row:last-child{border-bottom:0}
+.tb-4{grid-template-columns:1fr 1fr 1fr 1fr}
+.tb-title{grid-template-columns:2fr 1fr 1fr}
+.tb-cell{padding:6px 10px 7px;border-right:1px solid var(--ink);min-width:0}
+.tb-cell:last-child{border-right:0}
+.tb-cell .lb{display:block;font-size:8.5px;letter-spacing:.13em;color:var(--mid);text-transform:uppercase;margin-bottom:1px}
+.tb-cell .vl{display:block;font-size:12px;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-cell .vl.big{font-family:var(--disp);font-weight:700;font-size:19px;letter-spacing:.05em;color:var(--ink);text-transform:uppercase;white-space:normal;line-height:1.1}
+.tb-cell .vl.rev{font-family:var(--disp);font-weight:800;font-size:26px;color:var(--red-deep);text-align:center}
+.tb-src a{font-family:var(--disp);font-weight:700;font-size:21px;letter-spacing:.06em;color:var(--ink);
+  text-decoration-thickness:1.5px;text-underline-offset:4px}
+.tb-src a:hover{color:var(--red-deep)}
+
+/* ---------- footer microline ---------- */
+.microline{text-align:center;font-size:10px;letter-spacing:.09em;color:var(--mid);padding:12px 20px 0}
+.microline a{color:var(--mid)}
+
+/* ---------- FIG.1 svg ---------- */
+.fig text{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.draw{stroke-dasharray:100;stroke-dashoffset:100;animation:drawon 1.3s var(--ease-draw) forwards}
+.d1{animation-delay:.10s}.d2{animation-delay:.30s}.d3{animation-delay:.55s}
+.d4{animation-delay:.85s}.d5{animation-delay:1.05s}.d6{animation-delay:1.25s}
+@keyframes drawon{to{stroke-dashoffset:0}}
+.pop{opacity:0;transform-box:fill-box;transform-origin:center;animation:popin .4s var(--ease-draw) forwards}
+.p1{animation-delay:.55s}.p2{animation-delay:.65s}.p3{animation-delay:.75s}.p4{animation-delay:.85s}
+.p5{animation-delay:.95s}.p6{animation-delay:1.05s}.p7{animation-delay:1.15s}.p8{animation-delay:1.25s}.p9{animation-delay:1.35s}
+@keyframes popin{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+.late{opacity:0;animation:fadein .5s ease forwards 1.55s}
+.late2{opacity:0;animation:fadein .5s ease forwards 1.8s}
+@keyframes fadein{to{opacity:1}}
+
+/* ---------- responsive ---------- */
+@media (max-width:1060px){
+  .hero{grid-template-columns:1fr}
+  .bottomzone{grid-template-columns:1fr}
+  .inner{padding:16px 26px 32px}
+}
+@media (max-width:640px){
+  .board{padding:24px 18px 22px}
+  .rail-l,.rail-r{display:none}
+  .rail-t{left:18px;right:18px}.rail-b{left:18px;right:18px}
+  .inner{padding:14px 16px 26px}
+  .hero h1{font-size:clamp(52px,15vw,84px)}
+  .viewhead .meta{display:none}
+  .plotbody{font-size:12px;padding:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .draw{animation:none;stroke-dashoffset:0}
+  .cloud path,.go .cloud path{animation:none;opacity:1}
+  .pop,.late,.late2{animation:none;opacity:1;transform:none}
+  .pen.idle{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="rail rail-t" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+  <div class="rail rail-b" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+  <div class="rail rail-l" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span></div>
+  <div class="rail rail-r" aria-hidden="true"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span></div>
+
+  <main class="frame">
+    <span class="cm cm-t" aria-hidden="true"></span><span class="cm cm-b" aria-hidden="true"></span>
+    <span class="cm cm-l" aria-hidden="true"></span><span class="cm cm-r" aria-hidden="true"></span>
+
+    <div class="inner">
+
+      <div class="topstrip">
+        <span>TECHNICAL PRODUCT DOCUMENTATION — CLI APPARATUS</span>
+        <span class="dwgno">DWG NO. GG-0001 · REV D · SHEET 1 OF 1 · <a href="https://github.com/gitgrep/gitgrep">SOURCE ↗</a></span>
+      </div>
+
+      <!-- ============ HERO : FIG.1 + IDENTITY ============ -->
+      <section class="hero" id="fig1">
+        <figure class="fig">
+          <svg viewBox="0 0 660 372" role="img" aria-label="Figure 1 — a git commit graph. A feature branch diverges from main and merges back; one commit on the branch is circled in red with the note: retry loop removed, located by query in 1.2 seconds. A dimension line below measures 48,213 commits across nine years.">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0L10 5L0 10z" fill="#2a4676"/>
+              </marker>
+              <marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M0 0L10 5L0 10z" fill="#bf2a18"/>
+              </marker>
+            </defs>
+            <!-- main line (wide: 3) -->
+            <line class="draw d1" x1="34" y1="238" x2="626" y2="238" stroke="#2a4676" stroke-width="3" pathLength="100"/>
+            <!-- feature branch (wide: 3) -->
+            <path class="draw d2" d="M203 238 C 236 238 238 158 278 158 L 448 158 C 492 158 494 238 526 238"
+                  fill="none" stroke="#2a4676" stroke-width="3" pathLength="100"/>
+            <!-- commit nodes, main -->
+            <g fill="#f2f5f7" stroke="#2a4676" stroke-width="2.5">
+              <circle class="pop p1" cx="66"  cy="238" r="6.5"/>
+              <circle class="pop p2" cx="135" cy="238" r="6.5"/>
+              <circle class="pop p3" cx="203" cy="238" r="6.5"/>
+              <circle class="pop p5" cx="330" cy="238" r="6.5"/>
+              <circle class="pop p6" cx="430" cy="238" r="6.5"/>
+              <circle class="pop p8" cx="526" cy="238" r="6.5"/>
+              <circle class="pop p9" cx="600" cy="238" r="6.5"/>
+            </g>
+            <!-- commit nodes, feature -->
+            <g fill="#f2f5f7" stroke="#2a4676" stroke-width="2.5">
+              <circle class="pop p4" cx="300" cy="158" r="6.5"/>
+              <circle class="pop p6" cx="370" cy="158" r="6.5"/>
+              <circle class="pop p7" cx="440" cy="158" r="6.5"/>
+            </g>
+            <!-- branch labels -->
+            <text class="late" x="34" y="262" font-size="10.5" letter-spacing="1.5" fill="#44597c">MAIN</text>
+            <text class="late" x="272" y="143" font-size="10.5" letter-spacing="1.5" fill="#44597c">FEATURE/UPLOADER</text>
+            <!-- located commit : red ring + leader (narrow: 1.5/1) -->
+            <circle class="late" cx="370" cy="158" r="12.5" fill="none" stroke="#bf2a18" stroke-width="1.6"/>
+            <path class="draw d5" d="M405 96 L 378 148" fill="none" stroke="#bf2a18" stroke-width="1.2"
+                  pathLength="100" marker-end="url(#arrR)"/>
+            <g class="late2">
+              <rect x="406" y="52" width="228" height="46" fill="#f9fbfc" stroke="#bf2a18" stroke-width="1.2"/>
+              <text x="418" y="71" font-size="11" font-weight="600" fill="#9e2113">a3f9c21 — RETRY LOOP REMOVED</text>
+              <text x="418" y="88" font-size="10.5" fill="#44597c">LOCATED BY QUERY IN 1.2 s</text>
+            </g>
+            <!-- dimension: extension + dim lines (narrow: 1) -->
+            <g stroke="#2a4676" stroke-width="1">
+              <line class="draw d3" x1="66"  y1="250" x2="66"  y2="330" pathLength="100"/>
+              <line class="draw d3" x1="600" y1="250" x2="600" y2="330" pathLength="100"/>
+              <line class="draw d4" x1="66" y1="322" x2="600" y2="322" pathLength="100"
+                    marker-start="url(#arr)" marker-end="url(#arr)"/>
+            </g>
+            <g class="late">
+              <rect x="212" y="308" width="242" height="26" fill="#f2f5f7"/>
+              <text x="333" y="326" font-size="11.5" letter-spacing="1" fill="#1d3255" text-anchor="middle">48,213 COMMITS — 9 YEARS</text>
+            </g>
+            <!-- query-input annotation, tied to first main node -->
+            <g class="late2">
+              <text x="42" y="58" font-size="10.5" fill="#44597c">INPUT: PLAIN-ENGLISH QUERY</text>
+              <path d="M66 68 L 66 224" fill="none" stroke="#2a4676" stroke-width="1" stroke-dasharray="4 4" marker-end="url(#arr)"/>
+            </g>
+          </svg>
+          <figcaption class="figcap">
+            <span>FIG. 1 — GENERAL ARRANGEMENT: LOCATING A REGRESSION IN COMMIT HISTORY</span>
+            <span>SCALE: N.T.S.</span>
+          </figcaption>
+        </figure>
+
+        <div class="idblock">
+          <p class="idline">OPEN-SOURCE COMMAND-LINE APPARATUS · TYPE: SEMANTIC INDEX, LOCAL</p>
+          <h1>gitgrep<span class="dot">.</span></h1>
+          <p class="sub">Semantic search apparatus for git commit history</p>
+          <p class="lede">Ask the repository a question instead of grepping it for a string.
+             <b>gitgrep</b> embeds every commit — message, diff, and surrounding context — into a
+             local vector index, then returns the commits that <b>answer you</b>, ranked by
+             relevance. Plain English in, hashes out. One static binary. No daemon, no telemetry.</p>
+
+          <div class="spec">
+            <code id="cp-main"><span class="sh">$</span> cargo install gitgrep</code>
+            <button class="copybtn" type="button" data-copy="cargo install gitgrep" aria-label="Copy install command">COPY</button>
+          </div>
+          <p class="altlabel">ALTERNATE PROCUREMENT — SEE DETAIL A</p>
+          <div class="spec spec--alt">
+            <code><span class="sh">$</span> brew install gitgrep</code>
+            <button class="copybtn" type="button" data-copy="brew install gitgrep" aria-label="Copy brew install command">COPY</button>
+          </div>
+
+          <a class="stamp" href="https://github.com/gitgrep/gitgrep">
+            <span class="s1">Released to community</span>
+            <span class="s2">github.com/gitgrep/gitgrep ↗ · MIT · REV D</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- ============ SHEET INDEX ============ -->
+      <nav class="sheetindex" aria-label="Index of views">
+        <a href="#fig1"><span><b>FIG. 1</b> GENERAL ARRANGEMENT</span><span class="zn">A-1</span></a>
+        <a href="#detail-a"><span><b>DETAIL A</b> INSTALLATION</span><span class="zn">B-2</span></a>
+        <a href="#plot-1"><span><b>PLOT 1</b> OPERATION</span><span class="zn">C-1</span></a>
+        <a href="#table-1"><span><b>TABLE 1</b> SCHEDULE OF FLAGS</span><span class="zn">D-1</span></a>
+        <a href="#table-2"><span><b>TABLE 2</b> COMPARATIVE ANALYSIS</span><span class="zn">E-1</span></a>
+      </nav>
+
+      <!-- ============ DETAIL A : INSTALLATION ============ -->
+      <section id="detail-a">
+        <div class="viewhead">
+          <span class="lead"></span>
+          <h2 class="tag">Detail A — Installation</h2>
+          <span class="tail"></span>
+          <span class="meta">ZONE B-2 · SCALE N.T.S.</span>
+        </div>
+        <p class="viewnote">One static binary (≈9 MB, embedding model included). First run in a repository
+        builds the index into <code>.git/gitgrep/</code>; later runs update it incrementally.</p>
+        <div class="installgrid">
+          <div class="inst">
+            <h3>CARGO <span class="cno">METHOD 1 — PREFERRED</span></h3>
+            <div class="spec"><code><span class="sh">$</span> cargo install gitgrep</code>
+              <button class="copybtn" type="button" data-copy="cargo install gitgrep" aria-label="Copy cargo install command">COPY</button></div>
+            <p>Builds from source against your toolchain. Requires Rust ≥ 1.74.</p>
+          </div>
+          <div class="inst">
+            <h3>HOMEBREW <span class="cno">METHOD 2 — MACOS / LINUX</span></h3>
+            <div class="spec"><code><span class="sh">$</span> brew install gitgrep</code>
+              <button class="copybtn" type="button" data-copy="brew install gitgrep" aria-label="Copy brew install command">COPY</button></div>
+            <p>Bottled for arm64 and x86_64. Tap not required; formula is in core.</p>
+          </div>
+          <div class="inst">
+            <h3>SCRIPT <span class="cno">METHOD 3 — CI IMAGES</span></h3>
+            <div class="spec"><code><span class="sh">$</span> curl -fsSL gitgrep.dev/install.sh | sh</code>
+              <button class="copybtn" type="button" data-copy="curl -fsSL gitgrep.dev/install.sh | sh" aria-label="Copy install script command">COPY</button></div>
+            <p>Verifies the release signature before linking into ~/.local/bin.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PLOT 1 : OPERATION ============ -->
+      <section id="plot-1">
+        <div class="viewhead">
+          <span class="lead"></span>
+          <h2 class="tag">Plot 1 — Operation</h2>
+          <span class="tail"></span>
+          <span class="meta">ZONE C-1 · RECORDED SESSION</span>
+        </div>
+        <div class="plot">
+          <div class="plothead">
+            <span>TERMINAL SESSION · REPO: uploader-service · 48,213 COMMITS · SPEED 1.0×</span>
+            <button class="replot" type="button" id="replot">RE-PLOT</button>
+          </div>
+          <div class="plotbody" id="plotbody" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- ============ TABLE 1 : FLAGS ============ -->
+      <section id="table-1">
+        <div class="viewhead">
+          <span class="lead"></span>
+          <h2 class="tag">Table 1 — Schedule of Flags</h2>
+          <span class="tail"></span>
+          <span class="meta">ZONE D-1 · REFERENCE</span>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <caption>SCHEDULE OF FLAGS — gitgrep(1), REV D</caption>
+            <thead><tr>
+              <th scope="col">ITEM</th><th scope="col">FLAG</th><th scope="col">ARGUMENT</th>
+              <th scope="col">DEFAULT</th><th scope="col">DESCRIPTION</th>
+            </tr></thead>
+            <tbody>
+              <tr><td class="num">01</td><td class="flag">--since</td><td class="arg">&lt;ref | date&gt;</td><td class="def">repo root</td><td>Search only history after the given ref or date.</td></tr>
+              <tr><td class="num">02</td><td class="flag">--until</td><td class="arg">&lt;ref | date&gt;</td><td class="def">HEAD</td><td>Upper bound of the searched range.</td></tr>
+              <tr><td class="num">03</td><td class="flag">-k, --top</td><td class="arg">&lt;n&gt;</td><td class="def">5</td><td>Number of ranked results to print.</td></tr>
+              <tr><td class="num">04</td><td class="flag">--scope</td><td class="arg">&lt;pathspec&gt;</td><td class="def">entire tree</td><td>Restrict matching to commits touching the pathspec.</td></tr>
+              <tr><td class="num">05</td><td class="flag">--author</td><td class="arg">&lt;pattern&gt;</td><td class="def">off</td><td>Filter by author before ranking, same syntax as git-log(1).</td></tr>
+              <tr><td class="num">06</td><td class="flag">--threshold</td><td class="arg">&lt;0..1&gt;</td><td class="def">0.55</td><td>Minimum similarity score a result must reach to be printed.</td></tr>
+              <tr><td class="num">07</td><td class="flag">--explain</td><td class="arg">[&lt;hash&gt;]</td><td class="def">off</td><td>Print the matched hunks and the phrases that matched them.</td></tr>
+              <tr><td class="num">08</td><td class="flag">--format</td><td class="arg">&lt;text | json | ndjson&gt;</td><td class="def">text</td><td>Machine-readable output for scripts and editors.</td></tr>
+              <tr><td class="num">09</td><td class="flag">--reindex</td><td class="arg">—</td><td class="def"><span class="on">incremental</span></td><td>Rebuild the vector index from scratch instead of updating.</td></tr>
+              <tr><td class="num">10</td><td class="flag">--model</td><td class="arg">&lt;file.gguf&gt;</td><td class="def">bundled</td><td>Swap the embedding model; bundled model is 22 MB, CPU-only.</td></tr>
+              <tr><td class="num">11</td><td class="flag">-i, --interactive</td><td class="arg">—</td><td class="def">off</td><td>REPL mode: refine the query against the previous result set.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ TABLE 2 : COMPARISON ============ -->
+      <section id="table-2">
+        <div class="viewhead">
+          <span class="lead"></span>
+          <h2 class="tag">Table 2 — Comparative Analysis</h2>
+          <span class="tail"></span>
+          <span class="meta">ZONE E-1 · Δ REFS SEE REVISIONS</span>
+        </div>
+        <p class="viewnote">Existing method retained for reference: <code>git log -S</code> (“pickaxe”) remains the
+        correct tool when you already know the exact string. Deltas are recorded in the revision table, zone E-8.</p>
+        <div class="tablewrap">
+          <table>
+            <caption>EXISTING METHOD vs PROPOSED METHOD</caption>
+            <thead><tr>
+              <th scope="col" style="width:19%">CHARACTERISTIC</th>
+              <th scope="col" class="colA" style="width:33%">EXISTING — git log -S<span class="thsub">pickaxe, exact-string diff scan</span></th>
+              <th scope="col" class="colB clouded" style="width:36%">PROPOSED — gitgrep
+                <span class="thsub">local semantic index over commits</span>
+                <svg class="cloud" viewBox="0 0 212 62" preserveAspectRatio="none" aria-hidden="true">
+                  <path pathLength="100" d="M12 11 a11 9 0 0 1 21 0 a11 9 0 0 1 21 0 a11 9 0 0 1 21 0 a11 9 0 0 1 21 0 a11 9 0 0 1 21 0 a11 9 0 0 1 21 0 a11 9 0 0 1 21 0 a11 9 0 0 1 21 0 a11 9 0 0 1 21 0 a9 10 0 0 1 0 20 a9 10 0 0 1 0 20 a11 9 0 0 1 -21 0 a11 9 0 0 1 -21 0 a11 9 0 0 1 -21 0 a11 9 0 0 1 -21 0 a11 9 0 0 1 -21 0 a11 9 0 0 1 -21 0 a11 9 0 0 1 -21 0 a11 9 0 0 1 -21 0 a11 9 0 0 1 -21 0 a9 10 0 0 1 0 -20 a9 10 0 0 1 0 -20"/>
+                </svg>
+              </th>
+              <th scope="col" style="width:6%">Δ REF</th>
+            </tr></thead>
+            <tbody>
+              <tr><td>QUERY FORM</td><td class="colA">Exact byte string — you must already know the token.</td><td class="colB">Natural-language intent — token not required.</td><td><span class="delta">1</span></td></tr>
+              <tr><td>RENAMES &amp; REFACTORS</td><td class="colA">Match lost the moment the identifier was renamed.</td><td class="colB">Embedding follows the concept across renames and moves.</td><td><span class="delta">1</span></td></tr>
+              <tr><td>SYNONYMS</td><td class="colA">“retry” ≠ “backoff” ≠ “reattempt” — three separate runs.</td><td class="colB">Semantically equivalent phrasings rank together.</td><td><span class="delta">1</span></td></tr>
+              <tr><td>OUTPUT ORDER</td><td class="colA">Chronological dump of every commit touching the string.</td><td class="colB">Top-k, ranked by similarity score, threshold-cut.</td><td><span class="delta">2</span></td></tr>
+              <tr><td>EVIDENCE</td><td class="colA">Open and read each patch yourself.</td><td class="colB"><code>--explain</code> cites the matching hunks per hash.</td><td><span class="delta">3</span></td></tr>
+              <tr><td>INDEX COST</td><td class="colA">None — full scan on every query.</td><td class="colB">One-time local build (≈40 s / 50k commits), then incremental.</td><td>—</td></tr>
+              <tr><td>LOCALITY</td><td class="colA">Local.</td><td class="colB">Local — no source or embeddings leave the machine.</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ BOTTOM ZONE : NOTES · REVISIONS · TITLE BLOCK ============ -->
+      <section class="bottomzone">
+        <div class="notes">
+          <h2>GENERAL NOTES</h2>
+          <ol>
+            <li>ALL QUERIES EXECUTE LOCALLY. NO SOURCE, DIFF, OR EMBEDDING LEAVES THE MACHINE.</li>
+            <li>INDEX LIVES ENTIRELY IN .git/gitgrep/ — DELETE THAT DIRECTORY AND NOTHING ELSE REMAINS.</li>
+            <li>TREAT RESULTS AS RANKED EVIDENCE, NOT PROOF. VERIFY WITH --explain BEFORE BLAMING ANYONE.</li>
+            <li>PICKAXE (git log -S) REMAINS CORRECT WHEN THE EXACT STRING IS KNOWN. SEE TABLE 2.</li>
+            <li>DO NOT SCALE DRAWING.</li>
+          </ol>
+        </div>
+
+        <div class="docs-col">
+          <div class="revtb" id="revisions">
+            <table>
+              <caption>REVISIONS</caption>
+              <thead><tr><th>REV</th><th>DESCRIPTION</th><th>DATE</th><th>APPD</th></tr></thead>
+              <tbody>
+                <tr><td class="rv"><span class="delta">1</span></td><td>EXACT-STRING PICKAXE SUPERSEDED BY LOCAL SEMANTIC EMBEDDINGS</td><td class="num">2025-11-02</td><td class="num">RM</td></tr>
+                <tr><td class="rv"><span class="delta">2</span></td><td>OUTPUT RANKED BY SIMILARITY SCORE, TOP-K WITH THRESHOLD</td><td class="num">2026-02-14</td><td class="num">ASF</td></tr>
+                <tr><td class="rv"><span class="delta">3</span></td><td>--explain ADDED — MATCHED HUNKS CITED PER HASH</td><td class="num">2026-05-30</td><td class="num">JK</td></tr>
+                <tr><td class="rv">D</td><td>DOCUMENTATION REISSUED AS SINGLE SHEET — THIS DRAWING</td><td class="num">2026-07-06</td><td class="num">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="tblock" aria-label="Title block">
+            <div class="tb-row tb-4">
+              <div class="tb-cell"><span class="lb">Drawn</span><span class="vl">contributors</span></div>
+              <div class="tb-cell"><span class="lb">Checked</span><span class="vl">ci · nightly</span></div>
+              <div class="tb-cell"><span class="lb">Approved</span><span class="vl">you (pending)</span></div>
+              <div class="tb-cell"><span class="lb">Date</span><span class="vl">2026-07-06</span></div>
+            </div>
+            <div class="tb-row tb-title">
+              <div class="tb-cell"><span class="lb">Title</span>
+                <span class="vl big">gitgrep — semantic search for git commit history</span></div>
+              <div class="tb-cell"><span class="lb">DWG NO.</span><span class="vl big">GG-0001</span></div>
+              <div class="tb-cell"><span class="lb">Rev</span><span class="vl rev">D</span></div>
+            </div>
+            <div class="tb-row tb-4">
+              <div class="tb-cell"><span class="lb">Scale</span><span class="vl">N.T.S.</span></div>
+              <div class="tb-cell"><span class="lb">Units</span><span class="vl">UTF-8</span></div>
+              <div class="tb-cell"><span class="lb">License</span><span class="vl">MIT</span></div>
+              <div class="tb-cell"><span class="lb">Sheet</span><span class="vl">1 OF 1</span></div>
+            </div>
+            <div class="tb-row">
+              <div class="tb-cell tb-src"><span class="lb">Source — issues, releases, and the code itself</span>
+                <a href="https://github.com/gitgrep/gitgrep">github.com/gitgrep/gitgrep ↗</a></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div><!-- /inner -->
+  </main>
+
+  <p class="microline">REPRODUCED BY DIAZO PROCESS — BLUELINES FADE UNDER UV. PIN THE CURRENT REV AT
+    <a href="https://github.com/gitgrep/gitgrep/releases">github.com/gitgrep/gitgrep/releases</a></p>
+</div>
+
+<script>
+/* ---------- copy buttons ---------- */
+document.querySelectorAll('.copybtn').forEach(btn=>{
+  btn.addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText(btn.dataset.copy);}catch(e){
+      const r=document.createRange();r.selectNodeContents(btn.previousElementSibling);
+      const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand('copy');s.removeAllRanges();
+    }
+    const t=btn.textContent;btn.textContent='COPIED';
+    setTimeout(()=>{btn.textContent=t;},1600);
+  });
+});
+
+/* ---------- PLOT 1 : recorded session ---------- */
+const SESSION=[
+  {mode:'type',pre:400,spans:[['p','$ '],['cmd','gitgrep '],['q','"why do failed uploads no longer retry?"']]},
+  {mode:'line',pre:600,spans:[['dim','index .git/gitgrep · 48,213 commits · cache hit · 0.31 s']]},
+  {mode:'line',pre:220,spans:[['dim','']]},
+  {mode:'line',pre:160,spans:[['dim',' 1  '],['hash','a3f9c21'],['hot','  0.94  '],['cmd','fix: drop retry loop in uploader shutdown path'],['dim','      2024-11-08  m.okabe']]},
+  {mode:'line',pre:160,spans:[['dim',' 2  '],['hash','77bd0e4'],['dim','  0.81  '],['q','refactor: extract backoff policy → net/retry.go'],['dim','     2024-09-17  s.ferreira']]},
+  {mode:'line',pre:160,spans:[['dim',' 3  '],['hash','d02c5aa'],['dim','  0.63  '],['q','chore: raise upload timeout, drop dead retry test'],['dim','   2024-11-12  m.okabe']]},
+  {mode:'line',pre:260,spans:[['dim','']]},
+  {mode:'type',pre:520,spans:[['p','$ '],['cmd','gitgrep --explain a3f9c21']]},
+  {mode:'line',pre:480,spans:[['dim','uploader.go · matched: '],['q','"retry"'],['dim',' , '],['q','"give up after first failure"']]},
+  {mode:'line',pre:200,spans:[['del','-    for attempt := 0; attempt < maxRetries; attempt++ {']]},
+  {mode:'line',pre:140,spans:[['add','+    if err := u.push(ctx, blob); err != nil { return err }']]},
+  {mode:'line',pre:420,cls:'ans',spans:[['cmd','↳ retries were removed in a3f9c21 when the shutdown path was refactored']]}
+];
+const body=document.getElementById('plotbody');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let runId=0;
+function renderInstant(){
+  body.innerHTML='';
+  SESSION.forEach(L=>{
+    const d=document.createElement('div');d.className='pl'+(L.cls?' '+L.cls:'');
+    L.spans.forEach(([c,t])=>{const s=document.createElement('span');s.className=c;s.textContent=t;d.appendChild(s);});
+    body.appendChild(d);
+  });
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function play(){
+  const id=++runId;
+  body.innerHTML='';
+  const pen=document.createElement('span');pen.className='pen';
+  for(const L of SESSION){
+    if(id!==runId)return;
+    await wait(L.pre);
+    if(id!==runId)return;
+    const d=document.createElement('div');d.className='pl'+(L.cls?' '+L.cls:'');
+    body.appendChild(d);
+    if(L.mode==='type'){
+      const spans=L.spans.map(([c])=>{const s=document.createElement('span');s.className=c;d.appendChild(s);return s;});
+      d.appendChild(pen);pen.classList.remove('idle');
+      for(let i=0;i<L.spans.length;i++){
+        for(const ch of L.spans[i][1]){
+          if(id!==runId)return;
+          spans[i].textContent+=ch;
+          await wait(26+Math.random()*38);
+        }
+      }
+      pen.classList.add('idle');
+    }else{
+      L.spans.forEach(([c,t])=>{const s=document.createElement('span');s.className=c;s.textContent=t;d.appendChild(s);});
+      d.appendChild(pen);
+    }
+    body.scrollLeft=0;
+  }
+}
+if(reduced){renderInstant();}
+else{
+  const io=new IntersectionObserver(es=>{
+    es.forEach(e=>{if(e.isIntersecting){io.disconnect();play();}});
+  },{threshold:.3});
+  io.observe(document.getElementById('plot-1'));
+}
+document.getElementById('replot').addEventListener('click',()=>{reduced?renderInstant():play();});
+
+/* ---------- revision cloud draws on view ---------- */
+const cl=document.querySelector('th.clouded');
+if(cl){
+  const io2=new IntersectionObserver(es=>{
+    es.forEach(e=>{if(e.isIntersecting){cl.classList.add('go');io2.disconnect();}});
+  },{threshold:.6});
+  io2.observe(cl);
+}
+</script>
+</body>
+</html>

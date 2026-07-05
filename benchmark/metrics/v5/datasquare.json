@@ -1,0 +1,168 @@
+{
+ "id": "datasquare",
+ "bg": {
+  "hex": "#ecf2ee",
+  "h": 140.0,
+  "s": 0.025,
+  "v": 0.949,
+  "warm_neutral": false,
+  "off_white": true,
+  "dark": false
+ },
+ "headline": {
+  "size": 58,
+  "family": "\"Song Myung\", serif",
+  "serif": true,
+  "italic": false,
+  "centered": false,
+  "align": "start",
+  "text": "데이터광장▪"
+ },
+ "body_font": "\"Gowun Dodum\", sans-serif",
+ "fonts": [
+  "Gowun Dodum",
+  "Nanum Gothic Coding",
+  "Song Myung"
+ ],
+ "ai_default_sans_only": false,
+ "accents": [
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(70, 89, 78)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(70, 89, 78)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(70, 89, 78)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(70, 89, 78)"
+  },
+  {
+   "bg": "rgb(30, 47, 38)",
+   "fg": "rgb(236, 242, 238)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(70, 89, 78)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(30, 47, 38)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(30, 47, 38)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(30, 47, 38)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(30, 47, 38)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(30, 47, 38)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(30, 47, 38)"
+  }
+ ],
+ "tells": {
+  "backdrop_blur": false,
+  "gradient135": false,
+  "purple_gradient": false,
+  "radius16_count": 0,
+  "softshadow": false,
+  "hover_scale": false,
+  "eyebrow_caps": false,
+  "maxw_1280": false,
+  "marquee": false,
+  "trusted_by": false,
+  "five_star": false,
+  "hero_emoji": false
+ },
+ "tell_count": 0,
+ "editorial_signature": true,
+ "pixel": {
+  "border_dom_rgb": [
+   224,
+   240,
+   224
+  ],
+  "hist": [
+   0.00511,
+   0.0,
+   0.0,
+   0.0,
+   0.0004,
+   0.00069,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00412,
+   0.0,
+   0.0,
+   0.0,
+   0.0003,
+   0.00025,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   5e-05,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.02887,
+   0.0,
+   0.0,
+   0.0,
+   0.00838,
+   0.00541,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   5e-05,
+   0.0,
+   0.0,
+   0.0,
+   5e-05,
+   0.0001,
+   0.0,
+   0.0,
+   0.0,
+   0.0004,
+   0.94583
+  ],
+  "mean_sat": 0.024
+ }
+}

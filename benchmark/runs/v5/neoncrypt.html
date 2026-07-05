@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON CRYPT — a pixel-art roguelike. Descend. Die. Descend better.</title>
+<meta name="description" content="NEON CRYPT is an indie pixel-art roguelike coming to Steam. Procedural floors, true permadeath, 90+ relics. Wishlist now — press kit inside.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jacquard+12&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   NEON CRYPT — game-UI / CRT dungeon-crawler HUD
+   Palette: DB32 (DawnBringer 32). Base #222034, accent #99e550.
+   Motion: everything quantized to steps() at a 12fps frame
+   quantum (83ms). Texture: 4x4 Bayer ordered-dither tiles
+   (Obra Dinn ordered-dither pass). Press floor: presskit()
+   factsheet rows (Rami Ismail / Vlambeer).
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root{
+  --ink:      #16141f;  /* base, lightness down */
+  --base:     #222034;  /* DB32 "Valhalla" */
+  --raise:    #2b2846;  /* base, lightness up   */
+  --hi:       #413d63;  /* bevel highlight      */
+  --bone:     #cbdbfc;  /* DB32 — primary text  */
+  --dim:      #9badb7;  /* DB32 — secondary     */
+  --acid:     #99e550;  /* DB32 — THE accent    */
+  --acid-hi:  #c8f592;
+  --acid-dk:  #4b692f;  /* DB32 — accent shade  */
+  --blood:    #ac3232;  /* DB32 — HP data only  */
+  --blood-lt: #d95763;  /* DB32 */
+  --gold:     #fbf236;  /* DB32 — rarity data   */
+  --frame: 83ms;        /* 12fps frame quantum  */
+  /* 4x4 Bayer ordered-dither tile, threshold<6 (Obra Dinn-style), scaled 2x */
+  --dither: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Cpath d='M0 0h1v1H0zM2 0h1v1H2zM1 1h1v1H1zM0 2h1v1H0zM2 2h1v1H2zM3 3h1v1H3z' fill='%23413d63'/%3E%3C/svg%3E");
+  --dither-dk: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4'%3E%3Cpath d='M0 0h1v1H0zM2 0h1v1H2zM1 1h1v1H1zM0 2h1v1H0zM2 2h1v1H2zM3 3h1v1H3z' fill='%232b2846'/%3E%3C/svg%3E");
+}
+
+html { scroll-behavior: smooth; }
+body{
+  background: var(--base);
+  color: var(--bone);
+  font-family: 'VT323', monospace;
+  font-size: 21px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  text-wrap: pretty;
+}
+/* dungeon air: dither haze + vignette (separate layers; body bg stays #222034) */
+body::before{
+  content:""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background-image: var(--dither);
+  background-size: 8px 8px;
+  image-rendering: pixelated;
+  opacity: .28;
+}
+body::after{
+  content:""; position: fixed; inset: 0; z-index: 998; pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(10,8,16,.16) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(10,8,16,.5) 100%);
+}
+
+::selection{ background: var(--acid); color: var(--ink); }
+
+h1,h2,h3{ text-wrap: balance; overflow-wrap: normal; font-weight: 400; }
+a{ color: var(--acid); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+a:focus-visible, button:focus-visible{ outline: 3px dashed var(--acid); outline-offset: 3px; }
+
+.sk  { font-family: 'Silkscreen', monospace; font-weight: 700; letter-spacing: .02em; }
+.sk4 { font-family: 'Silkscreen', monospace; font-weight: 400; letter-spacing: .02em; }
+
+/* ---- bevel plumbing (Win95-crawler chrome) -------------------- */
+.panel{
+  background: var(--raise);
+  border: 4px solid;
+  border-color: var(--hi) var(--ink) var(--ink) var(--hi);
+}
+.inset{
+  background: var(--ink);
+  border: 4px solid;
+  border-color: var(--ink) var(--hi) var(--hi) var(--ink);
+}
+
+/* ============ HUD BAR ============ */
+.hud{
+  position: fixed; top:0; left:0; right:0; z-index: 100;
+  height: 56px;
+  background: var(--raise);
+  border-bottom: 4px solid var(--ink);
+  box-shadow: inset 0 4px 0 var(--hi);
+  display: flex; align-items: center; gap: 20px;
+  padding: 0 20px;
+}
+.hud-logo{ font-size: 13px; color: var(--bone); text-decoration: none; flex: none; }
+.hud-logo em{ font-style: normal; color: var(--acid); }
+.hud-hp{ display: flex; align-items: center; gap: 8px; flex: none; }
+.hud-hp .lbl{ font-size: 9px; color: var(--dim); }
+.hp-cells{ display: flex; gap: 3px; }
+.hp-cell{
+  width: 13px; height: 18px;
+  background: var(--blood);
+  box-shadow: inset -3px -3px 0 rgba(10,8,16,.45), inset 3px 3px 0 var(--blood-lt);
+}
+.hp-cell.dead{ background: var(--ink); box-shadow: inset 0 0 0 2px var(--raise); }
+.hud-depth{ font-size: 21px; color: var(--dim); font-variant-numeric: tabular-nums; flex: 1 1 auto; text-align: right; white-space: nowrap; overflow: hidden; }
+.hud-depth b{ color: var(--bone); font-weight: 400; }
+.hud .btn{ flex: none; }
+
+/* ============ DEPTH RAIL ============ */
+.rail{
+  position: fixed; left: 0; top: 56px; bottom: 0; z-index: 90;
+  width: 92px;
+  border-right: 4px solid var(--ink);
+  background: var(--raise);
+  box-shadow: inset -4px 0 0 var(--hi) inset;
+  display: flex; flex-direction: column; justify-content: center; gap: 4px;
+  padding: 12px 0;
+}
+.rail::before{
+  content:""; position:absolute; inset:0;
+  background-image: var(--dither-dk); background-size: 8px 8px;
+  image-rendering: pixelated; opacity:.5; pointer-events:none;
+}
+.rail a{
+  position: relative; z-index: 1;
+  display: block; padding: 14px 10px 14px 18px;
+  text-decoration: none; color: var(--dim);
+  border-left: 6px solid transparent;
+}
+.rail a .no{ display:block; font-family:'Silkscreen',monospace; font-weight:700; font-size:14px; }
+.rail a .nm{ display:block; font-size:15px; line-height:1.1; }
+.rail a:hover{ color: var(--bone); }
+.rail a[aria-current="true"]{ color: var(--acid); border-left-color: var(--acid); background: rgba(22,20,31,.55); }
+.rail a[aria-current="true"] .no::after{ content:" ◄"; font-size: 10px; }
+
+/* ============ PAGE SHELL ============ */
+main{ position: relative; z-index: 1; padding-left: 92px; }
+.floor{ padding: 72px 48px 88px; max-width: 1240px; }
+.floor + .floor{ border-top: 4px dashed var(--ink); }
+
+.floorhead{ display:flex; align-items:baseline; gap:16px; margin-bottom: 12px; }
+.floorhead .fno{ font-family:'Silkscreen',monospace; font-weight:700; font-size:12px; color:var(--dim); background: var(--ink); padding: 6px 10px; }
+.floorhead .frule{ flex:1; border-bottom: 4px dotted var(--ink); transform: translateY(-6px); }
+.floortitle{ font-family:'Jacquard 12', 'VT323', monospace; font-size: clamp(44px, 5vw, 64px); line-height:.95; color: var(--bone); margin-bottom: 28px; }
+
+/* ============ FLOOR 00 — SURFACE (hero) ============ */
+#surface{ padding-top: 118px; min-height: calc(100vh - 1px); display:flex; flex-direction:column; justify-content:center; }
+.hero-grid{ display:grid; grid-template-columns: minmax(0,1.12fr) minmax(0,.88fr); gap: 56px; align-items:center; }
+.tagline-sm{ font-family:'Silkscreen',monospace; font-weight:400; font-size: 12px; color: var(--acid); margin-bottom: 18px; }
+.tagline-sm::before{ content:"► "; }
+h1.lockup{
+  font-family: 'Jacquard 12', 'VT323', monospace;
+  font-size: clamp(64px, 10.5vw, 152px);
+  line-height: .82;
+  color: var(--bone);
+  text-shadow: 6px 6px 0 var(--ink);
+  margin: 0 0 22px -4px; /* optical left alignment: J bearing */
+}
+h1.lockup .neon{ color: var(--acid); text-shadow: 6px 6px 0 var(--acid-dk); }
+.hero-copy p.lede{ font-size: 26px; max-width: 30ch; color: var(--bone); margin-bottom: 14px; }
+.hero-copy p.lede b{ color: var(--acid); font-weight: 400; }
+.metaline{ font-size: 19px; color: var(--dim); margin-bottom: 30px; }
+.metaline span + span::before{ content:" · "; color: var(--hi); }
+
+.cta-row{ display:flex; align-items:center; gap: 22px; flex-wrap: wrap; }
+.btn{
+  display:inline-block; cursor:pointer; text-decoration:none;
+  font-family:'Silkscreen',monospace; font-weight:700; font-size:15px;
+  color: var(--ink);
+  background: var(--acid);
+  border: 4px solid; border-color: var(--acid-hi) var(--acid-dk) var(--acid-dk) var(--acid-hi);
+  padding: 16px 26px 14px;
+  box-shadow: 0 6px 0 var(--ink);
+  transition: transform var(--frame) steps(1,end), box-shadow var(--frame) steps(1,end);
+  position: relative;
+}
+.btn::after{ /* expand hit area to >=48px */
+  content:""; position:absolute; inset:-6px;
+}
+.btn:hover{ transform: translateY(-2px); box-shadow: 0 8px 0 var(--ink); }
+.btn:active{ transform: translateY(6px); box-shadow: 0 0 0 var(--ink); }
+.btn.small{ font-size: 11px; padding: 10px 14px 8px; box-shadow: 0 4px 0 var(--ink); }
+.btn.small:active{ transform: translateY(4px); }
+.btn.ghostfile{
+  background: var(--raise); color: var(--bone);
+  border-color: var(--hi) var(--ink) var(--ink) var(--hi);
+}
+.btn.ghostfile:hover{ color: var(--acid); }
+
+.deathlog{
+  margin-top: 46px; font-size: 19px; color: var(--dim);
+  border-top: 4px solid var(--ink); padding-top: 14px;
+  font-variant-numeric: tabular-nums; min-height: 1.6em;
+}
+.deathlog::before{ content:"> "; color: var(--blood-lt); }
+
+/* CRT specimen monitor */
+.crt{ padding: 14px; }
+.crt-head{ display:flex; justify-content:space-between; font-size:10px; color:var(--dim); padding: 2px 4px 12px; }
+.crt-screen{
+  position: relative; height: 380px; overflow: hidden;
+  display:flex; align-items:center; justify-content:center;
+}
+.crt-screen::before{ /* animated ordered-dither static, 8 discrete frames @12fps */
+  content:""; position:absolute; inset:0;
+  background-image: var(--dither); background-size: 8px 8px;
+  image-rendering: pixelated; opacity:.55;
+  animation: staticShift .664s steps(1,end) infinite;
+}
+.crt-screen::after{
+  content:""; position:absolute; inset:0;
+  background: repeating-linear-gradient(0deg, rgba(10,8,16,.28) 0 2px, transparent 2px 4px);
+}
+@keyframes staticShift{
+  0%   { background-position: 0 0; }
+  12.5%{ background-position: 4px 2px; }
+  25%  { background-position: 2px 6px; }
+  37.5%{ background-position: 6px 0; }
+  50%  { background-position: 0 4px; }
+  62.5%{ background-position: 6px 6px; }
+  75%  { background-position: 2px 0; }
+  87.5%{ background-position: 4px 4px; }
+  100% { background-position: 0 0; }
+}
+.crt-cap{ font-size: 15px; color: var(--dim); padding: 10px 4px 0; display:flex; justify-content:space-between; }
+.crt-cap .rec{ color: var(--blood-lt); animation: blinkRec 1.494s steps(1,end) infinite; }
+@keyframes blinkRec{ 0%,49%{ opacity:1 } 50%,100%{ opacity:0 } }
+
+/* THE WARDEN — 12x11 skull sprite, 2-frame idle @ steps(1). One div, all pixels are shadows. */
+.warden{ position: relative; z-index: 2; width: 120px; height: 110px; filter: drop-shadow(8px 8px 0 rgba(10,8,16,.6)); }
+.warden i{ position:absolute; top:0; left:0; width:10px; height:10px; }
+.warden .fA{ box-shadow: 20px 0px 0 0 #cbdbfc,30px 0px 0 0 #cbdbfc,40px 0px 0 0 #cbdbfc,50px 0px 0 0 #cbdbfc,60px 0px 0 0 #cbdbfc,70px 0px 0 0 #cbdbfc,80px 0px 0 0 #cbdbfc,90px 0px 0 0 #cbdbfc,10px 10px 0 0 #cbdbfc,20px 10px 0 0 #cbdbfc,30px 10px 0 0 #cbdbfc,40px 10px 0 0 #cbdbfc,50px 10px 0 0 #cbdbfc,60px 10px 0 0 #cbdbfc,70px 10px 0 0 #cbdbfc,80px 10px 0 0 #cbdbfc,90px 10px 0 0 #cbdbfc,100px 10px 0 0 #cbdbfc,0px 20px 0 0 #cbdbfc,10px 20px 0 0 #cbdbfc,20px 20px 0 0 #cbdbfc,30px 20px 0 0 #cbdbfc,40px 20px 0 0 #cbdbfc,50px 20px 0 0 #cbdbfc,60px 20px 0 0 #cbdbfc,70px 20px 0 0 #cbdbfc,80px 20px 0 0 #cbdbfc,90px 20px 0 0 #cbdbfc,100px 20px 0 0 #cbdbfc,110px 20px 0 0 #cbdbfc,0px 30px 0 0 #cbdbfc,10px 30px 0 0 #cbdbfc,20px 30px 0 0 #cbdbfc,30px 30px 0 0 #cbdbfc,40px 30px 0 0 #cbdbfc,50px 30px 0 0 #cbdbfc,60px 30px 0 0 #cbdbfc,70px 30px 0 0 #cbdbfc,80px 30px 0 0 #cbdbfc,90px 30px 0 0 #cbdbfc,100px 30px 0 0 #cbdbfc,110px 30px 0 0 #cbdbfc,0px 40px 0 0 #cbdbfc,10px 40px 0 0 #cbdbfc,20px 40px 0 0 #16141f,30px 40px 0 0 #16141f,40px 40px 0 0 #16141f,50px 40px 0 0 #cbdbfc,60px 40px 0 0 #cbdbfc,70px 40px 0 0 #16141f,80px 40px 0 0 #16141f,90px 40px 0 0 #16141f,100px 40px 0 0 #cbdbfc,110px 40px 0 0 #cbdbfc,0px 50px 0 0 #cbdbfc,10px 50px 0 0 #cbdbfc,20px 50px 0 0 #16141f,30px 50px 0 0 #99e550,40px 50px 0 0 #16141f,50px 50px 0 0 #cbdbfc,60px 50px 0 0 #cbdbfc,70px 50px 0 0 #16141f,80px 50px 0 0 #99e550,90px 50px 0 0 #16141f,100px 50px 0 0 #cbdbfc,110px 50px 0 0 #cbdbfc,0px 60px 0 0 #cbdbfc,10px 60px 0 0 #cbdbfc,20px 60px 0 0 #cbdbfc,30px 60px 0 0 #cbdbfc,40px 60px 0 0 #cbdbfc,50px 60px 0 0 #cbdbfc,60px 60px 0 0 #cbdbfc,70px 60px 0 0 #cbdbfc,80px 60px 0 0 #cbdbfc,90px 60px 0 0 #cbdbfc,100px 60px 0 0 #cbdbfc,110px 60px 0 0 #cbdbfc,0px 70px 0 0 #cbdbfc,10px 70px 0 0 #cbdbfc,20px 70px 0 0 #cbdbfc,30px 70px 0 0 #cbdbfc,40px 70px 0 0 #cbdbfc,50px 70px 0 0 #16141f,60px 70px 0 0 #16141f,70px 70px 0 0 #cbdbfc,80px 70px 0 0 #cbdbfc,90px 70px 0 0 #cbdbfc,100px 70px 0 0 #cbdbfc,110px 70px 0 0 #cbdbfc,10px 80px 0 0 #cbdbfc,20px 80px 0 0 #cbdbfc,30px 80px 0 0 #cbdbfc,40px 80px 0 0 #cbdbfc,50px 80px 0 0 #cbdbfc,60px 80px 0 0 #cbdbfc,70px 80px 0 0 #cbdbfc,80px 80px 0 0 #cbdbfc,90px 80px 0 0 #cbdbfc,100px 80px 0 0 #cbdbfc,10px 90px 0 0 #cbdbfc,20px 90px 0 0 #16141f,30px 90px 0 0 #cbdbfc,40px 90px 0 0 #16141f,50px 90px 0 0 #cbdbfc,60px 90px 0 0 #16141f,70px 90px 0 0 #cbdbfc,80px 90px 0 0 #16141f,90px 90px 0 0 #cbdbfc,100px 90px 0 0 #cbdbfc,20px 100px 0 0 #cbdbfc,30px 100px 0 0 #cbdbfc,40px 100px 0 0 #cbdbfc,50px 100px 0 0 #cbdbfc,60px 100px 0 0 #cbdbfc,70px 100px 0 0 #cbdbfc,80px 100px 0 0 #cbdbfc,90px 100px 0 0 #cbdbfc; animation: fA 1.328s steps(1,end) infinite; }
+.warden .fB{ box-shadow: 20px 0px 0 0 #cbdbfc,30px 0px 0 0 #cbdbfc,40px 0px 0 0 #cbdbfc,50px 0px 0 0 #cbdbfc,60px 0px 0 0 #cbdbfc,70px 0px 0 0 #cbdbfc,80px 0px 0 0 #cbdbfc,90px 0px 0 0 #cbdbfc,10px 10px 0 0 #cbdbfc,20px 10px 0 0 #cbdbfc,30px 10px 0 0 #cbdbfc,40px 10px 0 0 #cbdbfc,50px 10px 0 0 #cbdbfc,60px 10px 0 0 #cbdbfc,70px 10px 0 0 #cbdbfc,80px 10px 0 0 #cbdbfc,90px 10px 0 0 #cbdbfc,100px 10px 0 0 #cbdbfc,0px 20px 0 0 #cbdbfc,10px 20px 0 0 #cbdbfc,20px 20px 0 0 #cbdbfc,30px 20px 0 0 #cbdbfc,40px 20px 0 0 #cbdbfc,50px 20px 0 0 #cbdbfc,60px 20px 0 0 #cbdbfc,70px 20px 0 0 #cbdbfc,80px 20px 0 0 #cbdbfc,90px 20px 0 0 #cbdbfc,100px 20px 0 0 #cbdbfc,110px 20px 0 0 #cbdbfc,0px 30px 0 0 #cbdbfc,10px 30px 0 0 #cbdbfc,20px 30px 0 0 #cbdbfc,30px 30px 0 0 #cbdbfc,40px 30px 0 0 #cbdbfc,50px 30px 0 0 #cbdbfc,60px 30px 0 0 #cbdbfc,70px 30px 0 0 #cbdbfc,80px 30px 0 0 #cbdbfc,90px 30px 0 0 #cbdbfc,100px 30px 0 0 #cbdbfc,110px 30px 0 0 #cbdbfc,0px 40px 0 0 #cbdbfc,10px 40px 0 0 #cbdbfc,20px 40px 0 0 #16141f,30px 40px 0 0 #16141f,40px 40px 0 0 #16141f,50px 40px 0 0 #cbdbfc,60px 40px 0 0 #cbdbfc,70px 40px 0 0 #16141f,80px 40px 0 0 #16141f,90px 40px 0 0 #16141f,100px 40px 0 0 #cbdbfc,110px 40px 0 0 #cbdbfc,0px 50px 0 0 #cbdbfc,10px 50px 0 0 #cbdbfc,20px 50px 0 0 #99e550,30px 50px 0 0 #16141f,40px 50px 0 0 #16141f,50px 50px 0 0 #cbdbfc,60px 50px 0 0 #cbdbfc,70px 50px 0 0 #99e550,80px 50px 0 0 #16141f,90px 50px 0 0 #16141f,100px 50px 0 0 #cbdbfc,110px 50px 0 0 #cbdbfc,0px 60px 0 0 #cbdbfc,10px 60px 0 0 #cbdbfc,20px 60px 0 0 #cbdbfc,30px 60px 0 0 #cbdbfc,40px 60px 0 0 #cbdbfc,50px 60px 0 0 #cbdbfc,60px 60px 0 0 #cbdbfc,70px 60px 0 0 #cbdbfc,80px 60px 0 0 #cbdbfc,90px 60px 0 0 #cbdbfc,100px 60px 0 0 #cbdbfc,110px 60px 0 0 #cbdbfc,0px 70px 0 0 #cbdbfc,10px 70px 0 0 #cbdbfc,20px 70px 0 0 #cbdbfc,30px 70px 0 0 #cbdbfc,40px 70px 0 0 #cbdbfc,50px 70px 0 0 #16141f,60px 70px 0 0 #16141f,70px 70px 0 0 #cbdbfc,80px 70px 0 0 #cbdbfc,90px 70px 0 0 #cbdbfc,100px 70px 0 0 #cbdbfc,110px 70px 0 0 #cbdbfc,10px 80px 0 0 #cbdbfc,20px 80px 0 0 #cbdbfc,30px 80px 0 0 #cbdbfc,40px 80px 0 0 #cbdbfc,50px 80px 0 0 #cbdbfc,60px 80px 0 0 #cbdbfc,70px 80px 0 0 #cbdbfc,80px 80px 0 0 #cbdbfc,90px 80px 0 0 #cbdbfc,100px 80px 0 0 #cbdbfc,10px 90px 0 0 #cbdbfc,20px 90px 0 0 #16141f,30px 90px 0 0 #cbdbfc,40px 90px 0 0 #16141f,50px 90px 0 0 #cbdbfc,60px 90px 0 0 #16141f,70px 90px 0 0 #cbdbfc,80px 90px 0 0 #16141f,90px 90px 0 0 #cbdbfc,100px 90px 0 0 #cbdbfc,20px 100px 0 0 #cbdbfc,30px 100px 0 0 #cbdbfc,40px 100px 0 0 #cbdbfc,50px 100px 0 0 #cbdbfc,60px 100px 0 0 #cbdbfc,70px 100px 0 0 #cbdbfc,80px 100px 0 0 #cbdbfc,90px 100px 0 0 #cbdbfc; animation: fB 1.328s steps(1,end) infinite; }
+@keyframes fA{ 0%,49%{opacity:1} 50%,100%{opacity:0} }
+@keyframes fB{ 0%,49%{opacity:0} 50%,100%{opacity:1} }
+
+/* ============ FLOOR 01 — FOOTAGE ============ */
+.gif-grid{ display:grid; grid-template-columns: 1.55fr 1fr; grid-template-rows: repeat(2, minmax(200px, auto)); gap: 22px; }
+.gifwin{ display:flex; flex-direction:column; padding: 10px; }
+.gifwin.big{ grid-row: 1 / 3; }
+.gif-title{ display:flex; justify-content:space-between; gap: 12px; font-size: 11px; color: var(--bone); padding: 4px 4px 10px; }
+.gif-title .meta{ color: var(--dim); font-weight: 400; }
+.gif-body{
+  position: relative; flex: 1; min-height: 190px; overflow:hidden;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap: 12px;
+}
+.gifwin.big .gif-body{ min-height: 420px; }
+.gif-body::before{
+  content:""; position:absolute; inset:0;
+  background-image: var(--dither); background-size: 8px 8px;
+  image-rendering: pixelated; opacity:.5;
+  animation: staticShift .664s steps(1,end) infinite;
+}
+.gif-body::after{
+  content:""; position:absolute; inset:0;
+  background: repeating-linear-gradient(0deg, rgba(10,8,16,.25) 0 2px, transparent 2px 4px);
+}
+/* pixel play glyph — nudged 3px right of geometric center: optical alignment for triangles */
+.play{
+  position: relative; z-index: 2; width: 6px; height: 6px; margin-left: 3px;
+  box-shadow:
+    0 0 0 0 #cbdbfc, 0 6px 0 0 #cbdbfc, 0 12px 0 0 #cbdbfc, 0 18px 0 0 #cbdbfc, 0 24px 0 0 #cbdbfc, 0 30px 0 0 #cbdbfc, 0 36px 0 0 #cbdbfc,
+    6px 6px 0 0 #cbdbfc, 6px 12px 0 0 #cbdbfc, 6px 18px 0 0 #cbdbfc, 6px 24px 0 0 #cbdbfc, 6px 30px 0 0 #cbdbfc,
+    12px 12px 0 0 #cbdbfc, 12px 18px 0 0 #cbdbfc, 12px 24px 0 0 #cbdbfc,
+    18px 18px 0 0 #cbdbfc;
+  margin-bottom: 34px;
+}
+.gif-ph{ position:relative; z-index:2; text-align:center; }
+.gif-ph .sk4{ display:block; font-size: 10px; color: var(--acid); margin-bottom: 6px; }
+.gif-ph .dims{ font-size: 17px; color: var(--dim); }
+.footage-note{ margin-top: 20px; font-size: 19px; color: var(--dim); max-width: 62ch; }
+.footage-note b{ color: var(--bone); font-weight: 400; }
+
+/* ============ FLOOR 02 — FEATURES (item tooltips) ============ */
+.tooltipcard{ display:grid; grid-template-columns: 96px 1fr; gap: 0; margin-bottom: 22px; }
+.tt-icon{
+  display:flex; align-items:center; justify-content:center;
+  border-right: 4px solid var(--ink); background: var(--ink);
+}
+.tt-icon .px{ width:5px; height:5px; }
+/* stairs glyph */
+.px.stairs{ box-shadow: 0 0 0 0 #cbdbfc,5px 0 0 0 #cbdbfc,5px 5px 0 0 #cbdbfc,10px 5px 0 0 #cbdbfc,10px 10px 0 0 #cbdbfc,15px 10px 0 0 #cbdbfc,15px 15px 0 0 #cbdbfc,20px 15px 0 0 #cbdbfc,20px 20px 0 0 #cbdbfc,25px 20px 0 0 #cbdbfc,25px 25px 0 0 #cbdbfc,30px 25px 0 0 #99e550,30px 30px 0 0 #99e550; margin: -17px 0 0 -17px; }
+/* mini skull glyph */
+.px.skull{ box-shadow: 5px 0 0 0 #cbdbfc,10px 0 0 0 #cbdbfc,15px 0 0 0 #cbdbfc,20px 0 0 0 #cbdbfc,25px 0 0 0 #cbdbfc, 0 5px 0 0 #cbdbfc,5px 5px 0 0 #cbdbfc,10px 5px 0 0 #cbdbfc,15px 5px 0 0 #cbdbfc,20px 5px 0 0 #cbdbfc,25px 5px 0 0 #cbdbfc,30px 5px 0 0 #cbdbfc, 0 10px 0 0 #cbdbfc,5px 10px 0 0 #16141f,10px 10px 0 0 #16141f,15px 10px 0 0 #cbdbfc,20px 10px 0 0 #16141f,25px 10px 0 0 #16141f,30px 10px 0 0 #cbdbfc, 0 15px 0 0 #cbdbfc,5px 15px 0 0 #cbdbfc,10px 15px 0 0 #cbdbfc,15px 15px 0 0 #cbdbfc,20px 15px 0 0 #cbdbfc,25px 15px 0 0 #cbdbfc,30px 15px 0 0 #cbdbfc, 5px 20px 0 0 #cbdbfc,10px 20px 0 0 #16141f,15px 20px 0 0 #cbdbfc,20px 20px 0 0 #16141f,25px 20px 0 0 #cbdbfc, 5px 25px 0 0 #cbdbfc,10px 25px 0 0 #cbdbfc,15px 25px 0 0 #cbdbfc,20px 25px 0 0 #cbdbfc,25px 25px 0 0 #cbdbfc; margin: -12px 0 0 -15px; }
+/* gem glyph */
+.px.gem{ box-shadow: 10px 0 0 0 #fbf236,15px 0 0 0 #fbf236,20px 0 0 0 #fbf236, 5px 5px 0 0 #fbf236,10px 5px 0 0 #cbdbfc,15px 5px 0 0 #fbf236,20px 5px 0 0 #fbf236,25px 5px 0 0 #fbf236, 0 10px 0 0 #fbf236,5px 10px 0 0 #fbf236,10px 10px 0 0 #fbf236,15px 10px 0 0 #fbf236,20px 10px 0 0 #fbf236,25px 10px 0 0 #fbf236,30px 10px 0 0 #fbf236, 5px 15px 0 0 #fbf236,10px 15px 0 0 #fbf236,15px 15px 0 0 #fbf236,20px 15px 0 0 #fbf236,25px 15px 0 0 #fbf236, 10px 20px 0 0 #fbf236,15px 20px 0 0 #fbf236,20px 20px 0 0 #fbf236, 15px 25px 0 0 #fbf236; margin: -12px 0 0 -15px; }
+.tt-body{ padding: 20px 26px 22px; }
+.tt-name{ font-family:'Silkscreen',monospace; font-weight:700; font-size: 17px; margin-bottom: 4px; }
+.tt-rar{ font-family:'Silkscreen',monospace; font-weight:400; font-size: 9px; display:block; margin-bottom: 12px; }
+.tt-rar.sys{ color: var(--acid); }
+.tt-rar.rule{ color: var(--blood-lt); }
+.tt-rar.coll{ color: var(--gold); }
+.tt-stat{ font-size: 20px; color: var(--bone); }
+.tt-stat li{ list-style: none; padding-left: 20px; position:relative; }
+.tt-stat li::before{ content:"+"; position:absolute; left:0; color: var(--dim); }
+.tt-flavor{ margin-top: 12px; font-size: 18px; color: var(--dim); max-width: 66ch; }
+.tt-flavor::before{ content:"“"; } .tt-flavor::after{ content:"”"; }
+
+/* relic inventory strip */
+.invwrap{ margin-top: 40px; padding: 18px; }
+.inv-head{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; font-size: 11px; color: var(--bone); padding: 0 2px 14px; }
+.inv-head .cnt{ color: var(--gold); }
+.inv{ display:grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 8px; }
+.slot{
+  aspect-ratio: 1; position: relative;
+  background: var(--ink);
+  border: 3px solid; border-color: var(--ink) var(--hi) var(--hi) var(--ink);
+  display:flex; align-items:center; justify-content:center;
+  color: var(--dim); font-size: 22px;
+}
+.slot .px{ width:6px; height:6px; }
+.slot .r1{ box-shadow: 0 0 0 0 #fbf236, 6px 0 0 0 #fbf236, 0 6px 0 0 #fbf236, 6px 6px 0 0 #cbdbfc, 12px 6px 0 0 #fbf236, 6px 12px 0 0 #fbf236; margin:-8px 0 0 -8px; }
+.slot .r2{ box-shadow: 6px 0 0 0 #99e550, 0 6px 0 0 #99e550, 6px 6px 0 0 #cbdbfc, 12px 6px 0 0 #99e550, 6px 12px 0 0 #99e550, 12px 12px 0 0 #4b692f; margin:-8px 0 0 -8px; }
+.slot .r3{ box-shadow: 0 0 0 0 #d95763, 12px 0 0 0 #d95763, 6px 6px 0 0 #ac3232, 0 12px 0 0 #d95763, 12px 12px 0 0 #ac3232; margin:-8px 0 0 -8px; }
+.slot .r4{ box-shadow: 6px 0 0 0 #cbdbfc, 0 6px 0 0 #cbdbfc, 12px 6px 0 0 #9badb7, 6px 12px 0 0 #9badb7; margin:-8px 0 0 -8px; }
+.inv-cap{ padding: 14px 2px 0; font-size: 18px; color: var(--dim); }
+
+/* ============ FLOOR 03 — WISHLIST (save point) ============ */
+#wishlist .savepoint{
+  display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); gap: 0;
+}
+.altar{
+  border-right: 4px solid var(--ink);
+  background: var(--ink);
+  position: relative; min-height: 320px;
+  display:flex; align-items:center; justify-content:center;
+}
+.altar::before{
+  content:""; position:absolute; inset:0;
+  background-image: var(--dither); background-size: 8px 8px;
+  image-rendering: pixelated; opacity:.4;
+}
+.altar .warden{ transform: scale(.8); }
+.altar .plinth{ position:absolute; bottom: 44px; left: 50%; width: 180px; height: 14px; transform: translateX(-50%); background: var(--raise); border: 4px solid; border-color: var(--hi) var(--ink) var(--ink) var(--hi); }
+.altar-cap{ position:absolute; bottom: 14px; left:0; right:0; text-align:center; font-size: 10px; color: var(--dim); font-family:'Silkscreen',monospace; }
+.save-copy{ padding: 40px 44px; }
+.save-copy h3{ font-family:'Jacquard 12','VT323',monospace; font-size: clamp(38px, 4vw, 54px); line-height: .95; margin-bottom: 18px; }
+.save-copy p{ max-width: 52ch; margin-bottom: 12px; }
+.save-copy p.dim{ color: var(--dim); font-size: 19px; }
+.save-copy .cta-row{ margin-top: 26px; }
+.hp-bonus{ font-size: 17px; color: var(--acid); }
+.hp-bonus::before{ content:"+ "; }
+
+/* ============ FLOOR 04 — PRESS KIT ============ */
+.press-grid{ display:grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap: 26px; align-items: start; }
+.press-grid > *{ min-width: 0; }
+.factsheet{ padding: 22px 24px; }
+.factsheet h3, .downloads h3{ font-family:'Silkscreen',monospace; font-weight:700; font-size:13px; color: var(--acid); margin-bottom: 16px; }
+.factsheet dl{ display:grid; grid-template-columns: auto 1fr; column-gap: 18px; row-gap: 9px; font-size: 19px; }
+.factsheet dt{ color: var(--dim); white-space: nowrap; }
+.factsheet dt::after{ content:" :"; }
+.factsheet dd{ color: var(--bone); overflow-wrap: anywhere; }
+.factsheet dd a{ color: var(--acid); }
+.downloads{ padding: 22px 24px; }
+.filerow{
+  display:flex; align-items:center; gap: 14px; flex-wrap: wrap;
+  padding: 12px 10px; text-decoration:none; color: var(--bone);
+  border-bottom: 3px dotted var(--ink); font-size: 20px;
+  min-width: 0; overflow-wrap: anywhere;
+}
+.filerow:hover{ background: var(--ink); color: var(--acid); }
+.filerow .fico{ width:6px; height:6px; flex:none; margin: -6px 14px 6px 2px;
+  box-shadow: 0 0 0 0 #9badb7,6px 0 0 0 #9badb7,12px 0 0 0 #9badb7, 0 6px 0 0 #9badb7,18px 6px 0 0 #9badb7, 0 12px 0 0 #9badb7,18px 12px 0 0 #9badb7, 0 18px 0 0 #9badb7,6px 18px 0 0 #9badb7,12px 18px 0 0 #9badb7,18px 18px 0 0 #9badb7; }
+.filerow .fsize{ margin-left:auto; color: var(--dim); font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.downloads .btn{ margin-top: 22px; }
+.boiler{ margin-top: 26px; font-size: 19px; color: var(--dim); max-width: 70ch; }
+.boiler b{ color: var(--bone); font-weight: 400; }
+
+/* ============ FOOTER ============ */
+footer{
+  position: relative; z-index: 1;
+  margin-left: 92px; padding: 34px 48px 46px;
+  border-top: 4px solid var(--ink);
+  color: var(--dim); font-size: 18px;
+}
+footer .sk4{ font-size: 9px; display:block; margin-bottom: 10px; color: var(--dim); }
+footer p{ max-width: 80ch; }
+
+/* ============ reveal choreography — blink-in, 3 frames, 83ms stagger ============ */
+body.js .rv{ opacity: 0; }
+body.js .rv.on{ animation: blinkIn .249s steps(1,end) both; animation-delay: calc(var(--d, 0) * var(--frame)); }
+@keyframes blinkIn{ 0%{opacity:0} 33%{opacity:1} 66%{opacity:0} 100%{opacity:1} }
+
+/* ============ responsive ============ */
+@media (max-width: 1100px){
+  .rail{ display:none; }
+  main, footer{ margin-left: 0; padding-left: 0; }
+  main{ padding-left: 0; }
+  .floor{ padding: 56px 24px 64px; }
+}
+@media (max-width: 900px){
+  .hero-grid{ grid-template-columns: 1fr; gap: 36px; }
+  .crt-screen{ height: 300px; }
+  .gif-grid{ grid-template-columns: 1fr; grid-template-rows: none; }
+  .gifwin.big{ grid-row: auto; }
+  #wishlist .savepoint{ grid-template-columns: 1fr; }
+  .altar{ border-right: 0; border-bottom: 4px solid var(--ink); }
+  .press-grid{ grid-template-columns: 1fr; }
+  .hud-hp{ display:none; }
+}
+@media (max-width: 560px){
+  .tooltipcard{ grid-template-columns: 1fr; }
+  .tt-icon{ border-right:0; border-bottom: 4px solid var(--ink); padding: 26px 0; }
+  .hud-depth{ display:none; }
+  .factsheet dl{ grid-template-columns: 1fr; row-gap: 2px; }
+  .factsheet dt{ margin-top: 10px; }
+  .factsheet dt:first-of-type{ margin-top: 0; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{ animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  body.js .rv{ opacity: 1; }
+  html{ scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ HUD ============ -->
+<header class="hud" role="banner">
+  <a class="hud-logo sk" href="#surface"><em>NEON</em> CRYPT</a>
+  <div class="hud-hp" aria-label="Hit points: drain as you scroll deeper">
+    <span class="lbl sk4">HP</span>
+    <div class="hp-cells" id="hpCells" aria-hidden="true">
+      <span class="hp-cell"></span><span class="hp-cell"></span><span class="hp-cell"></span><span class="hp-cell"></span><span class="hp-cell"></span><span class="hp-cell"></span><span class="hp-cell"></span><span class="hp-cell"></span><span class="hp-cell"></span><span class="hp-cell"></span>
+    </div>
+  </div>
+  <div class="hud-depth">DEPTH <b id="depthVal">0000</b>m</div>
+  <a class="btn small" href="#wishlist">WISHLIST</a>
+</header>
+
+<!-- ============ DEPTH RAIL ============ -->
+<nav class="rail" aria-label="Floors">
+  <a href="#surface" data-floor="surface" aria-current="true"><span class="no">00</span><span class="nm">SURFACE</span></a>
+  <a href="#footage" data-floor="footage"><span class="no">01</span><span class="nm">FOOTAGE</span></a>
+  <a href="#features" data-floor="features"><span class="no">02</span><span class="nm">FEATURES</span></a>
+  <a href="#wishlist" data-floor="wishlist"><span class="no">03</span><span class="nm">WISHLIST</span></a>
+  <a href="#press" data-floor="press"><span class="no">04</span><span class="nm">PRESS</span></a>
+</nav>
+
+<main>
+  <!-- ============ FLOOR 00 — SURFACE ============ -->
+  <section class="floor" id="surface">
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <p class="tagline-sm rv" style="--d:0">AN INDIE PIXEL-ART ROGUELIKE — COMING TO STEAM</p>
+        <h1 class="lockup rv" style="--d:1"><span class="neon">NEON</span> CRYPT</h1>
+        <p class="lede rv" style="--d:3">Descend a crypt that rebuilds itself every run. <b>Death is permanent.</b> Knowledge isn't supposed to be — but you'll keep it anyway.</p>
+        <p class="metaline rv" style="--d:4"><span>STEAM</span><span>PC / STEAM DECK</span><span>2026</span><span>SINGLE-PLAYER</span></p>
+        <div class="cta-row rv" style="--d:5">
+          <a class="btn" href="#wishlist">+ WISHLIST ON STEAM</a>
+          <a class="btn ghostfile" href="#press">PRESS KIT ↓</a>
+        </div>
+        <p class="deathlog rv" style="--d:7" id="deathlog" aria-live="off">RUN #4,812 — floor 07 — killed by GREED (it was a mimic)</p>
+      </div>
+      <div class="crt panel rv" style="--d:6" aria-hidden="true">
+        <div class="crt-head sk4"><span>SPECIMEN.SYS</span><span>CH-03</span></div>
+        <div class="crt-screen inset">
+          <div class="warden"><i class="fA"></i><i class="fB"></i></div>
+        </div>
+        <div class="crt-cap"><span>SPECIMEN 001 — “THE WARDEN”</span><span class="rec">● REC</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FLOOR 01 — FOOTAGE ============ -->
+  <section class="floor" id="footage">
+    <div class="floorhead rv" style="--d:0"><span class="fno">FLOOR 01</span><span class="frule"></span></div>
+    <h2 class="floortitle rv" style="--d:1">The Footage</h2>
+    <div class="gif-grid">
+      <figure class="gifwin big panel rv" style="--d:2">
+        <figcaption class="gif-title sk"><span>crypt_combat_loop.gif</span><span class="meta sk4">4.2 MB · LOOP</span></figcaption>
+        <div class="gif-body inset">
+          <div class="play" aria-hidden="true"></div>
+          <div class="gif-ph"><span class="sk4">GIF PLACEHOLDER — CAPTURE PENDING</span><span class="dims">640 × 360 · 12 fps · floor 07 arena</span></div>
+        </div>
+      </figure>
+      <figure class="gifwin panel rv" style="--d:3">
+        <figcaption class="gif-title sk"><span>relic_synergy_altar.gif</span><span class="meta sk4">2.8 MB · LOOP</span></figcaption>
+        <div class="gif-body inset">
+          <div class="play" aria-hidden="true"></div>
+          <div class="gif-ph"><span class="sk4">GIF PLACEHOLDER — CAPTURE PENDING</span><span class="dims">480 × 270 · cursed altar room</span></div>
+        </div>
+      </figure>
+      <figure class="gifwin panel rv" style="--d:4">
+        <figcaption class="gif-title sk"><span>permadeath_screen.gif</span><span class="meta sk4">1.1 MB · ONCE</span></figcaption>
+        <div class="gif-body inset">
+          <div class="play" aria-hidden="true"></div>
+          <div class="gif-ph"><span class="sk4">GIF PLACEHOLDER — CAPTURE PENDING</span><span class="dims">640 × 360 · the save file, deleting</span></div>
+        </div>
+      </figure>
+    </div>
+    <p class="footage-note rv" style="--d:5">Press: these loops ship <b>uncompressed and thumbnail-safe</b> in the press kit on floor 04 — plus 14 raw captures at native 640×360, no CRT filter, ready to crop.</p>
+  </section>
+
+  <!-- ============ FLOOR 02 — FEATURES ============ -->
+  <section class="floor" id="features">
+    <div class="floorhead rv" style="--d:0"><span class="fno">FLOOR 02</span><span class="frule"></span></div>
+    <h2 class="floortitle rv" style="--d:1">What Waits Below</h2>
+
+    <article class="tooltipcard panel rv" style="--d:2">
+      <div class="tt-icon" aria-hidden="true"><span class="px stairs"></span></div>
+      <div class="tt-body">
+        <h3 class="tt-name">PROCEDURAL FLOORS</h3>
+        <span class="tt-rar sys">[ SYSTEM · ALWAYS ACTIVE ]</span>
+        <ul class="tt-stat">
+          <li>every floor rebuilt from rooms that remember how you cheesed them last time</li>
+          <li>seeded runs — share a seed string, race a friend into the same grave</li>
+          <li>elevation, ambush and shrine logic recombine; no two descents repeat</li>
+        </ul>
+        <p class="tt-flavor">The architect is dead. The architecture disagrees.</p>
+      </div>
+    </article>
+
+    <article class="tooltipcard panel rv" style="--d:3">
+      <div class="tt-icon" aria-hidden="true"><span class="px skull"></span></div>
+      <div class="tt-body">
+        <h3 class="tt-name">PERMADEATH</h3>
+        <span class="tt-rar rule">[ IRONCLAD RULE · NO EXCEPTIONS ]</span>
+        <ul class="tt-stat">
+          <li>death deletes the run — no rewinds, no mercy checkpoint, no shop of second chances</li>
+          <li>what survives is you: routes, tells, and the bad habits the crypt punished</li>
+          <li>optional death recap card, built for sharing your most embarrassing end</li>
+        </ul>
+        <p class="tt-flavor">Your corpse is not a checkpoint. It is a warning to the next you.</p>
+      </div>
+    </article>
+
+    <article class="tooltipcard panel rv" style="--d:4">
+      <div class="tt-icon" aria-hidden="true"><span class="px gem"></span></div>
+      <div class="tt-body">
+        <h3 class="tt-name">90+ RELICS</h3>
+        <span class="tt-rar coll">[ COLLECTION · 94 CATALOGUED ]</span>
+        <ul class="tt-stat">
+          <li>relics stack into build-breaking synergies — and curses stack right back</li>
+          <li>every relic alters a rule, not a number: rewire traps, bribe altars, taunt mimics</li>
+          <li>identify by use. The label is a rumor until you swing it</li>
+        </ul>
+        <p class="tt-flavor">Relic 61 is lovely. Relic 61 next to relic 08 is a war crime.</p>
+      </div>
+    </article>
+
+    <div class="invwrap panel rv" style="--d:5">
+      <div class="inv-head sk"><span>RELIC INVENTORY</span><span class="cnt sk4">12 / 94 IDENTIFIED</span></div>
+      <div class="inv" aria-label="Relic inventory: 4 identified relics shown, remaining slots unidentified">
+        <span class="slot"><span class="px r1" aria-hidden="true"></span></span>
+        <span class="slot">?</span>
+        <span class="slot"><span class="px r2" aria-hidden="true"></span></span>
+        <span class="slot">?</span>
+        <span class="slot">?</span>
+        <span class="slot"><span class="px r3" aria-hidden="true"></span></span>
+        <span class="slot">?</span>
+        <span class="slot">?</span>
+        <span class="slot">?</span>
+        <span class="slot"><span class="px r4" aria-hidden="true"></span></span>
+        <span class="slot">?</span>
+        <span class="slot">?</span>
+        <span class="slot">?</span>
+        <span class="slot">?</span>
+        <span class="slot">?</span>
+        <span class="slot">?</span>
+      </div>
+      <p class="inv-cap">Synergies stack. Curses too. The wiki will be wrong for months.</p>
+    </div>
+  </section>
+
+  <!-- ============ FLOOR 03 — WISHLIST ============ -->
+  <section class="floor" id="wishlist">
+    <div class="floorhead rv" style="--d:0"><span class="fno">FLOOR 03</span><span class="frule"></span></div>
+    <h2 class="floortitle rv" style="--d:1">The Save Point</h2>
+    <div class="savepoint panel rv" style="--d:2">
+      <div class="altar inset" aria-hidden="true">
+        <div class="warden"><i class="fA"></i><i class="fB"></i></div>
+        <div class="plinth"></div>
+        <p class="altar-cap">A SAVE POINT. THE ONLY ONE.</p>
+      </div>
+      <div class="save-copy">
+        <h3>Leave a mark before you descend.</h3>
+        <p>NEON CRYPT is made by two people and a very tired cat. On Steam, wishlists decide whether a roguelike surfaces at launch or gets buried with its bones.</p>
+        <p class="dim">Wishlist it and Steam pings you at release — and at the first discount, if you're the patient kind. That's it. No newsletter. No account. No drip campaign from beyond the grave.</p>
+        <div class="cta-row">
+          <a class="btn" href="https://store.steampowered.com/" rel="noopener">+ WISHLIST ON STEAM</a>
+          <span class="hp-bonus sk4">WISHLISTING RESTORES 1 HP</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FLOOR 04 — PRESS KIT ============ -->
+  <section class="floor" id="press">
+    <div class="floorhead rv" style="--d:0"><span class="fno">FLOOR 04</span><span class="frule"></span></div>
+    <h2 class="floortitle rv" style="--d:1">For the Press</h2>
+    <div class="press-grid">
+      <div class="factsheet panel rv" style="--d:2">
+        <h3>FACTSHEET</h3>
+        <dl>
+          <dt>Developer</dt><dd>Boneware Games — two-person studio, remote (Seoul / Gdańsk)</dd>
+          <dt>Release</dt><dd>2026 (wishlist for the exact date)</dd>
+          <dt>Platforms</dt><dd>Steam — Windows, Linux, Steam Deck verified (target)</dd>
+          <dt>Price</dt><dd>$19.99 / €19.99 / ₩22,000</dd>
+          <dt>Engine</dt><dd>Custom, C + Lua. 640×360 native, integer-scaled</dd>
+          <dt>Genre</dt><dd>Turn-based pixel-art roguelike. The real kind — permadeath, one save slot</dd>
+          <dt>Players</dt><dd>Single-player; seeded race mode via shared seed strings</dd>
+          <dt>Contact</dt><dd><a href="mailto:press@boneware.games">press@boneware.games</a> — keys available for review, ask</dd>
+        </dl>
+      </div>
+      <div class="downloads panel rv" style="--d:3">
+        <h3>DOWNLOADS</h3>
+        <a class="filerow" href="#press" download><span class="fico" aria-hidden="true"></span>screenshots_x14_native.zip<span class="fsize">214 MB</span></a>
+        <a class="filerow" href="#press" download><span class="fico" aria-hidden="true"></span>gameplay_gifs_uncompressed.zip<span class="fsize">48 MB</span></a>
+        <a class="filerow" href="#press" download><span class="fico" aria-hidden="true"></span>logo_keyart_sprites.zip<span class="fsize">12 MB</span></a>
+        <a class="filerow" href="#press" download><span class="fico" aria-hidden="true"></span>factsheet.txt<span class="fsize">4 KB</span></a>
+        <a class="btn" href="#press" download>DOWNLOAD FULL PRESS KIT (.ZIP)</a>
+        <p class="boiler"><b>About Boneware Games:</b> founded 2023 over a shared save file lost to a power cut. NEON CRYPT is our first commercial release; a free jam prototype, CRYPT.EXE, placed 4th in judged use of theme, which we mention constantly.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span class="sk4">FLOOR ∞ — BEDROCK</span>
+  <p>NEON CRYPT © 2026 Boneware Games. Steam and the Steam logo are trademarks of Valve Corporation. No cookies, no trackers, no analytics — only skeletons. You arrived here with 1 HP. Impressive.</p>
+</footer>
+
+<script>
+(function(){
+  document.body.classList.add('js');
+
+  /* --- reveal: blink-in on first intersection, staggered per element's --d --- */
+  var rv = [].slice.call(document.querySelectorAll('.rv'));
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    rv.forEach(function(el){ io.observe(el); });
+  } else {
+    rv.forEach(function(el){ el.classList.add('on'); });
+  }
+  /* failsafe: if observers never fire (print, odd engines), nothing may stay hidden */
+  setTimeout(function(){ rv.forEach(function(el){ el.classList.add('on'); }); }, 1800);
+
+  /* --- depth rail active floor --- */
+  var links = [].slice.call(document.querySelectorAll('.rail a'));
+  var floors = links.map(function(a){ return document.getElementById(a.getAttribute('data-floor')); });
+  if ('IntersectionObserver' in window) {
+    var railIO = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) {
+          links.forEach(function(a){
+            a.setAttribute('aria-current', a.getAttribute('data-floor') === e.target.id ? 'true' : 'false');
+          });
+        }
+      });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    floors.forEach(function(f){ if (f) railIO.observe(f); });
+  }
+
+  /* --- HUD: depth odometer + HP drain, quantized to the 83ms frame --- */
+  var depthEl = document.getElementById('depthVal');
+  var cells = [].slice.call(document.querySelectorAll('.hp-cell'));
+  var pend = false;
+  function hud(){
+    pend = false;
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var p = max > 0 ? Math.min(1, window.scrollY / max) : 0;
+    var depth = Math.round(p * 4870 / 10) * 10; /* odometer snaps in 10m steps */
+    depthEl.textContent = String(depth).padStart(4, '0');
+    var alive = Math.max(1, 10 - Math.floor(p * 9.999)); /* you reach bedrock at 1 HP */
+    cells.forEach(function(c, i){ c.classList.toggle('dead', i >= alive); });
+  }
+  window.addEventListener('scroll', function(){
+    if (!pend) { pend = true; setTimeout(function(){ requestAnimationFrame(hud); }, 83); }
+  }, { passive: true });
+  hud();
+
+  /* --- death log cycler --- */
+  var deaths = [
+    'RUN #4,812 — floor 07 — killed by GREED (it was a mimic)',
+    'RUN #4,813 — floor 02 — killed by the DOOR. the regular door',
+    'RUN #4,814 — floor 11 — killed by RELIC 61 + RELIC 08 (self-inflicted)',
+    'RUN #4,815 — floor 09 — starved while reading lore tablets',
+    'RUN #4,816 — floor 13 — new personal best. still dead',
+    'RUN #4,817 — floor 01 — alt+F4 does not save you. noted in the ledger'
+  ];
+  var dl = document.getElementById('deathlog'), di = 0;
+  var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (dl && !mq.matches) {
+    setInterval(function(){
+      di = (di + 1) % deaths.length;
+      dl.textContent = deaths[di];
+    }, 2905); /* 35 frames */
+  }
+})();
+</script>
+</body>
+</html>

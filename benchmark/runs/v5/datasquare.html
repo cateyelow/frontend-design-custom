@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>데이터광장 — 가온광역시 공공데이터 도엽</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Nanum+Gothic+Coding:wght@400;700&family=Song+Myung&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================
+   데이터광장 · 측량 지형도 도엽(atlas plate) 문법
+   base #ECF2EE / ink #1E2F26 / 朱記 accent #B5402A (scarce)
+   plates: contour #7C5A34 · hydro #33658C · veg #40714A
+           built-up #B5402A · culture #6E5687 · cultural(ink)
+   ========================================================== */
+:root{
+  --paper:#ECF2EE;          /* 담녹 원도 종이 */
+  --paper-strong:#F7FAF7;   /* 기입란·패널 */
+  --tint:#DFE9E2;
+  --tint2:#C9D8CE;
+  --ink:#1E2F26;
+  --ink-soft:#46594E;
+  --ink-faint:#6C7F73;
+  --red:#B5402A;            /* 朱記 — 시가지 플레이트 겸 액센트 */
+  --red-deep:#933321;
+  --c-tra:#1E2F26;          /* 교통·물류 = 문화지물 흑 */
+  --c-env:#40714A;          /* 환경·기상 = 식생 녹 */
+  --c-wat:#33658C;          /* 수자원·하천 = 수계 청 */
+  --c-cit:#B5402A;          /* 도시·주택 = 시가지 적 */
+  --c-pop:#7C5A34;          /* 인구·복지 = 등고선 갈 (밀도) */
+  --c-cul:#6E5687;          /* 문화·관광 = 수정판 자주 */
+  --disp:'Song Myung',serif;
+  --body:'Gowun Dodum',sans-serif;
+  --mono:'Nanum Gothic Coding',monospace;
+  --ease-std:cubic-bezier(.4,0,.2,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--body);
+  font-size:16px;
+  line-height:1.66;
+  word-break:keep-all;
+  overflow-wrap:break-word;
+  -webkit-font-smoothing:antialiased;
+  padding:14px;
+}
+/* 종이 섬유 결 */
+body::after{
+  content:"";position:fixed;inset:0;z-index:70;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  opacity:.045;mix-blend-mode:multiply;
+}
+h1,h2,h3,h4{
+  line-height:1.22;
+  text-wrap:balance;
+  overflow-wrap:normal;
+  word-break:keep-all;
+  font-weight:400;
+}
+p{text-wrap:pretty;}
+a{color:inherit;}
+button{font-family:inherit;cursor:pointer;}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px;}
+::selection{background:var(--tint2);}
+
+/* ---------- 도곽 (neatline) ---------- */
+.sheet{
+  position:relative;
+  border:2.5px solid var(--ink);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cg stroke='%231E2F26' stroke-opacity='0.16' stroke-width='1'%3E%3Cpath d='M70 62v16M62 70h16'/%3E%3C/g%3E%3C/svg%3E"),
+    var(--paper);
+  max-width:1560px;
+  margin:22px auto 0;
+}
+.sheet::before{ /* 내곽선 */
+  content:"";position:absolute;inset:5px;border:1px solid var(--ink);
+  pointer-events:none;z-index:5;
+}
+.corner{
+  position:absolute;font-family:var(--mono);font-size:11px;color:var(--ink-soft);
+  letter-spacing:0;line-height:1;z-index:6;background:var(--paper);padding:2px 5px;
+}
+.corner.nw{top:-9px;left:14px;}
+.corner.ne{top:-9px;right:14px;}
+.corner.sw{bottom:-9px;left:14px;}
+.corner.se{bottom:-9px;right:14px;}
+/* 도곽 눈금 */
+.ticks{position:absolute;z-index:6;pointer-events:none;}
+.ticks.top,.ticks.bottom{left:0;right:0;height:7px;
+  background:repeating-linear-gradient(90deg,transparent 0 138px,var(--ink) 138px 140px);}
+.ticks.top{top:-1px;}
+.ticks.bottom{bottom:-1px;}
+
+.field{position:relative;padding:26px 34px 34px;}
+
+/* ---------- 상단 마지널리아 ---------- */
+.marginalia{
+  display:flex;flex-wrap:wrap;gap:10px 26px;align-items:baseline;
+  justify-content:space-between;
+  font-family:var(--mono);font-size:12px;color:var(--ink-soft);
+  border-bottom:1px solid var(--ink);
+  padding-bottom:12px;
+}
+.marginalia .pub b{color:var(--ink);font-weight:700;}
+.plate-nav{display:flex;gap:20px;font-family:var(--body);font-size:14.5px;}
+.plate-nav a{
+  text-decoration:none;border-bottom:1px solid var(--tint2);padding:2px 1px 3px;
+  transition:border-color .18s var(--ease-std),color .18s var(--ease-std);
+  position:relative;
+}
+.plate-nav a::after{content:"";position:absolute;inset:-8px;} /* 히트영역 확장 */
+.plate-nav a:hover{color:var(--red);border-bottom-color:var(--red);}
+
+/* ---------- 표제 카르투슈 ---------- */
+.masthead{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;
+  align-items:stretch;padding:26px 0 24px;border-bottom:2.5px solid var(--ink);
+  position:relative;
+}
+.masthead::after{content:"";position:absolute;left:0;right:0;bottom:3.5px;height:1px;background:var(--ink);}
+.cartouche{
+  border:1.5px solid var(--ink);background:var(--paper-strong);
+  padding:26px 32px 24px;max-width:720px;position:relative;
+}
+.cartouche::before{
+  content:"";position:absolute;inset:4px;border:1px solid var(--tint2);pointer-events:none;
+}
+.cartouche .kicker{
+  font-family:var(--mono);font-size:12px;color:var(--ink-soft);margin-bottom:10px;
+}
+.cartouche h1{
+  font-family:var(--disp);font-size:clamp(40px,4.6vw,58px);letter-spacing:.02em;
+}
+.cartouche h1 .square{color:var(--red);}
+.cartouche .sub{
+  margin-top:10px;font-size:16.5px;color:var(--ink-soft);max-width:56ch;
+}
+.cartouche .edition{
+  margin-top:14px;font-family:var(--mono);font-size:12px;color:var(--ink-faint);
+  display:flex;flex-wrap:wrap;gap:6px 18px;
+}
+.plate-aids{
+  display:flex;flex-direction:column;justify-content:space-between;gap:16px;
+  padding:6px 2px;min-width:230px;
+}
+.northbox{display:flex;align-items:center;gap:14px;}
+.northbox svg{display:block;}
+.northbox .cap{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);line-height:1.5;}
+.scalebar .cap{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);margin-bottom:6px;display:block;}
+.scalebar .bar{
+  height:10px;border:1px solid var(--ink);width:220px;
+  background:repeating-linear-gradient(90deg,var(--ink) 0 55px,var(--paper-strong) 55px 110px);
+}
+.scalebar .lab{
+  display:flex;justify-content:space-between;font-family:var(--mono);
+  font-size:10.5px;color:var(--ink-soft);width:224px;margin-top:3px;
+}
+
+/* ---------- 부(section) 공통 ---------- */
+.part{padding:30px 0 38px;border-top:2.5px solid var(--ink);position:relative;}
+.part::before{content:"";position:absolute;top:2px;left:0;right:0;height:1px;background:var(--ink);}
+.part:first-of-type{border-top:0;}
+.part:first-of-type::before{display:none;}
+.part-head{display:flex;align-items:baseline;gap:16px;margin-bottom:22px;flex-wrap:wrap;}
+.part-no{
+  font-family:var(--mono);font-size:12px;font-weight:700;color:var(--paper);
+  background:var(--ink);padding:4px 10px 3px;letter-spacing:.08em;
+}
+.part-head h2{font-family:var(--disp);font-size:27px;}
+.part-head .note{font-family:var(--mono);font-size:12px;color:var(--ink-faint);margin-left:auto;}
+
+/* ---------- ① 색인 검색 ---------- */
+.gazetteer{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:34px;}
+.gazetteer > *,.apigrid > *,.story > *,.rankrow .body{min-width:0;}
+.searchbox label{
+  display:block;font-size:14.5px;color:var(--ink-soft);margin-bottom:8px;
+}
+.searchrow{display:flex;gap:0;}
+.searchrow input{
+  flex:1;height:64px;border:1.5px solid var(--ink);background:var(--paper-strong);
+  font-family:var(--body);font-size:19px;color:var(--ink);padding:0 20px;
+  border-right:0;min-width:0;border-radius:0;-webkit-appearance:none;appearance:none;
+}
+.searchrow input::placeholder{color:var(--ink-faint);}
+.searchrow button{
+  height:64px;padding:0 30px;border:1.5px solid var(--ink);
+  background:var(--ink);color:var(--paper);font-size:17px;
+  transition:background-color .18s var(--ease-std),border-color .18s var(--ease-std);
+}
+.searchrow button:hover{background:var(--red-deep);border-color:var(--red-deep);}
+.searchrow button:active{transform:translate(1px,1px);}
+/* 범례 = 필터 */
+.legendbox{border:1.5px solid var(--ink);background:var(--paper-strong);padding:16px 18px 18px;align-self:start;}
+.legendbox .cap{
+  font-family:var(--mono);font-size:12px;font-weight:700;color:var(--ink);
+  border-bottom:1px solid var(--ink);padding-bottom:8px;margin-bottom:10px;
+  display:flex;justify-content:space-between;
+}
+.legendbox .cap span{font-weight:400;color:var(--ink-faint);}
+.legend-item{
+  display:flex;align-items:center;gap:11px;width:100%;
+  background:none;border:1px solid transparent;padding:7px 8px;
+  font-size:14.5px;color:var(--ink);text-align:left;
+  transition:background-color .15s var(--ease-std),border-color .15s var(--ease-std);
+}
+.legend-item + .legend-item{margin-top:2px;}
+.legend-item:hover{background:var(--tint);}
+.legend-item[aria-pressed="true"]{
+  background:var(--tint);border-color:var(--ink);
+}
+.legend-item[aria-pressed="true"] .lname::after{
+  content:"●";font-size:8px;color:var(--red);margin-left:8px;vertical-align:2px;
+}
+.legend-item .cnt{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--ink-faint);}
+.sym{width:30px;height:18px;flex:none;display:block;}
+/* 결과 요약 + 표 */
+.resultline{
+  display:flex;align-items:baseline;gap:14px;margin:20px 0 10px;
+  font-family:var(--mono);font-size:12.5px;color:var(--ink-soft);
+}
+.resultline b{color:var(--ink);font-size:14px;}
+.resultline .reset{
+  margin-left:auto;background:none;border:1px solid var(--ink-faint);
+  font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);padding:4px 10px;
+  transition:color .15s var(--ease-std),border-color .15s var(--ease-std);
+}
+.resultline .reset:hover{color:var(--red);border-color:var(--red);}
+.tablewrap{overflow-x:auto;border:1.5px solid var(--ink);background:var(--paper-strong);}
+table{width:100%;border-collapse:collapse;min-width:860px;}
+thead th{
+  font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--ink-soft);
+  text-align:left;padding:9px 14px;border-bottom:1.5px solid var(--ink);
+  background:var(--tint);white-space:nowrap;
+}
+tbody td{padding:12px 14px;border-bottom:1px solid var(--tint2);vertical-align:middle;}
+tbody tr:last-child td{border-bottom:0;}
+tbody tr{transition:background-color .15s var(--ease-std);}
+tbody tr:hover{background:var(--tint);}
+td.ref{font-family:var(--mono);font-size:13px;color:var(--ink-soft);white-space:nowrap;}
+tbody tr:hover td.ref{color:var(--red);font-weight:700;}
+td.dname{font-size:15.5px;min-width:240px;}
+td.dname .ds-note{display:block;font-size:12.5px;color:var(--ink-faint);margin-top:2px;}
+td.cat{white-space:nowrap;}
+.catchip{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft);}
+td.fmt{white-space:nowrap;}
+.fchip{
+  display:inline-block;font-family:var(--mono);font-size:10.5px;font-weight:700;
+  border:1px solid var(--ink-soft);color:var(--ink-soft);padding:2px 6px 1px;margin-right:4px;
+}
+td.cyc{white-space:nowrap;}
+.flow{font-style:italic;color:var(--c-wat);font-size:14px;} /* 수계 표기: blue italic */
+td.dl{font-family:var(--mono);font-size:14px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.empty{
+  border:1.5px dashed var(--ink-faint);padding:44px 24px;text-align:center;
+  color:var(--ink-soft);font-size:15.5px;background:var(--paper-strong);
+}
+.empty .co{font-family:var(--mono);font-size:12px;color:var(--ink-faint);display:block;margin-top:8px;}
+
+/* ---------- ② 열람 순위 (축척바) ---------- */
+.ranklist{display:grid;grid-template-columns:1fr 1fr;gap:8px 44px;}
+.rankrow{
+  display:grid;grid-template-columns:44px minmax(0,1fr) 92px;gap:14px;align-items:center;
+  padding:11px 4px;border-bottom:1px solid var(--tint2);
+}
+.rankrow .no{
+  font-family:var(--disp);font-size:25px;color:var(--ink);line-height:1;
+  text-align:center;
+}
+.rankrow.top3 .no{color:var(--red);}
+.rankrow .body .nm{font-size:15px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+.rankrow .body .nm .dot{width:9px;height:9px;flex:none;display:inline-block;border:1px solid rgba(30,47,38,.35);}
+.rankrow .barwrap{margin-top:7px;height:11px;position:relative;background:var(--paper-strong);border:1px solid var(--tint2);}
+.rankrow .bar{
+  position:absolute;top:-1px;bottom:-1px;left:-1px;border:1px solid var(--ink);
+  background:repeating-linear-gradient(90deg,var(--ink) 0 16px,var(--paper-strong) 16px 32px);
+  width:0;transition:width 1.1s var(--ease-std);
+}
+.rankrow .val{
+  font-family:var(--mono);font-size:13.5px;text-align:right;
+  font-variant-numeric:tabular-nums;color:var(--ink);
+}
+.rankrow .val small{display:block;font-size:10.5px;color:var(--ink-faint);}
+
+/* ---------- ③ API 인가 ---------- */
+.apigrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:44px;}
+.api-doc p{margin-bottom:14px;font-size:15.5px;color:var(--ink-soft);max-width:58ch;}
+.api-doc p b{color:var(--ink);font-weight:400;}
+.limits{border:1.5px solid var(--ink);background:var(--paper-strong);margin-top:20px;}
+.limits .cap{
+  font-family:var(--mono);font-size:12px;font-weight:700;background:var(--tint);
+  border-bottom:1.5px solid var(--ink);padding:7px 12px;
+}
+.limits dl{display:grid;grid-template-columns:1fr auto auto;font-size:13.5px;}
+.limits dl > div{display:contents;}
+.limits dt,.limits dd{padding:8px 12px;border-bottom:1px solid var(--tint2);}
+.limits dl > div:last-child dt,.limits dl > div:last-child dd{border-bottom:0;}
+.limits dd{font-family:var(--mono);font-size:12.5px;color:var(--ink-soft);text-align:right;font-variant-numeric:tabular-nums;}
+.endpoint{
+  margin-top:20px;font-family:var(--mono);font-size:12.5px;color:var(--ink-soft);
+  border-left:3px solid var(--c-wat);padding:6px 0 6px 14px;line-height:1.9;
+}
+.endpoint b{color:var(--c-wat);font-weight:700;}
+/* 신청서 */
+.permit{border:1.5px solid var(--ink);background:var(--paper-strong);padding:26px 28px 28px;position:relative;}
+.permit::before{content:"";position:absolute;inset:4px;border:1px solid var(--tint2);pointer-events:none;}
+.permit h3{font-family:var(--disp);font-size:20px;margin-bottom:4px;}
+.permit .ph-sub{font-family:var(--mono);font-size:11.5px;color:var(--ink-faint);margin-bottom:20px;}
+.frow{margin-bottom:16px;position:relative;z-index:1;}
+.frow label{display:block;font-size:14px;margin-bottom:6px;}
+.frow label .req{color:var(--red);font-family:var(--mono);font-size:11px;margin-left:4px;}
+.frow input[type=text],.frow input[type=email],.frow select{
+  width:100%;height:58px;border:1.5px solid var(--ink);background:#FFFFFC;
+  font-family:var(--body);font-size:16px;color:var(--ink);padding:0 16px;
+  appearance:none;-webkit-appearance:none;border-radius:0;
+}
+.frow select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%231E2F26' stroke-width='1.6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 16px center;padding-right:42px;
+}
+.frow .err{display:none;font-size:12.5px;color:var(--red);margin-top:5px;}
+.frow.bad input,.frow.bad select{border-color:var(--red);}
+.frow.bad .err{display:block;}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--ink-soft);margin:4px 0 18px;cursor:pointer;}
+.agree input{width:19px;height:19px;accent-color:var(--red);margin-top:2px;flex:none;}
+.permit .submit{
+  width:100%;height:60px;border:1.5px solid var(--ink);background:var(--ink);
+  color:var(--paper);font-size:17px;letter-spacing:.04em;
+  transition:background-color .18s var(--ease-std),border-color .18s var(--ease-std);
+}
+.permit .submit:hover{background:var(--red-deep);border-color:var(--red-deep);}
+.permit .submit:active{transform:translate(1px,1px);}
+/* 발급 결과 */
+.issued{display:none;margin-bottom:22px;border:1.5px solid var(--ink);background:#FFFFFC;padding:20px 20px 18px;position:relative;}
+.issued.show{display:block;}
+.issued .cap{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);margin-bottom:8px;}
+.issued .key{
+  font-family:var(--mono);font-size:clamp(15px,1.6vw,19px);font-weight:700;color:var(--ink);
+  border:1px dashed var(--ink-soft);padding:12px 14px;display:flex;gap:12px;align-items:center;
+  justify-content:space-between;flex-wrap:wrap;
+}
+.issued .copy{
+  border:1px solid var(--ink);background:var(--paper);font-family:var(--mono);
+  font-size:11.5px;padding:8px 12px;transition:background-color .15s var(--ease-std);
+}
+.issued .copy:hover{background:var(--tint);}
+.issued .note{font-size:12.5px;color:var(--ink-faint);margin-top:10px;}
+.stamp{
+  position:absolute;top:14px;right:16px;transform:rotate(-4deg);
+  border:2.5px solid var(--red);color:var(--red);
+  font-family:var(--disp);font-size:15px;letter-spacing:.35em;
+  padding:6px 8px 5px 11px;opacity:.92;
+}
+.stamp small{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.05em;text-align:center;margin-top:2px;}
+
+/* ---------- ④ 이달의 이야기 ---------- */
+.story{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,6fr);gap:44px;align-items:start;}
+.inset{border:1.5px solid var(--ink);background:var(--paper-strong);position:relative;margin:0;}
+.inset::before{content:"";position:absolute;inset:4px;border:1px solid var(--tint2);pointer-events:none;z-index:2;}
+.inset svg{display:block;width:100%;height:auto;}
+.inset .inset-cap{
+  border-top:1.5px solid var(--ink);font-family:var(--mono);font-size:11.5px;
+  color:var(--ink-soft);padding:8px 14px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.story-copy .month{
+  font-family:var(--mono);font-size:12px;color:var(--red);font-weight:700;margin-bottom:10px;
+}
+.story-copy h3{font-family:var(--disp);font-size:clamp(24px,2.4vw,31px);margin-bottom:14px;}
+.story-copy p{font-size:15.5px;color:var(--ink-soft);margin-bottom:14px;max-width:60ch;}
+.story-copy p b{color:var(--ink);font-weight:400;}
+.story-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);border:1.5px solid var(--ink);
+  background:var(--paper-strong);margin:20px 0;
+}
+.story-stats > div{padding:13px 16px 11px;border-left:1px solid var(--tint2);}
+.story-stats > div:first-child{border-left:0;}
+.story-stats .v{font-family:var(--mono);font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;}
+.story-stats .v em{font-style:normal;font-size:12px;color:var(--ink-faint);margin-left:2px;}
+.story-stats .k{font-size:12.5px;color:var(--ink-soft);margin-top:2px;}
+.story-src{font-family:var(--mono);font-size:12px;color:var(--ink-faint);line-height:2;}
+.story-src a{color:var(--ink-soft);text-decoration:none;border-bottom:1px solid var(--tint2);}
+.story-src a:hover{color:var(--red);border-bottom-color:var(--red);}
+/* 등고선 자가 드로잉 — pathLength=1 기법 (CSS-Tricks stroke-dashoffset) */
+.inset svg .draw{
+  stroke-dasharray:1;stroke-dashoffset:1;fill:none;
+}
+.inset.in-view svg .draw{
+  animation:drawline 1.6s var(--ease-std) forwards;
+  animation-delay:calc(var(--i,0)*120ms);
+}
+.inset svg .bounds{stroke-dasharray:.012 .006;stroke-dashoffset:1;}
+.inset svg .pop{opacity:0;}
+.inset.in-view svg .pop{animation:popin .5s var(--ease-std) forwards;animation-delay:calc(1.3s + var(--i,0)*70ms);}
+@keyframes drawline{to{stroke-dashoffset:0;}}
+@keyframes popin{to{opacity:1;}}
+
+/* ---------- 하단 마지널리아 ---------- */
+.plate-foot{
+  border-top:2.5px solid var(--ink);position:relative;
+  padding:24px 0 8px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 48px;
+}
+.plate-foot::before{content:"";position:absolute;top:2px;left:0;right:0;height:1px;background:var(--ink);}
+.foot-legend{display:flex;flex-wrap:wrap;gap:9px 22px;align-items:center;}
+.foot-legend .li{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-soft);}
+.foot-note{font-size:12.5px;color:var(--ink-faint);margin-top:14px;max-width:70ch;}
+.foot-meta{font-family:var(--mono);font-size:11.5px;color:var(--ink-faint);text-align:right;line-height:2;}
+.foot-meta b{color:var(--ink-soft);font-weight:700;}
+.kogl{
+  display:inline-block;border:1px solid var(--ink-soft);color:var(--ink-soft);
+  font-family:var(--mono);font-size:10.5px;padding:2px 7px 1px;margin-left:6px;
+}
+
+/* ---------- 반응형 ---------- */
+@media (max-width:1100px){
+  .gazetteer{grid-template-columns:1fr;}
+  .legendbox{max-width:520px;}
+  .ranklist{grid-template-columns:1fr;}
+  .apigrid,.story{grid-template-columns:1fr;}
+  .masthead{grid-template-columns:1fr;}
+  .plate-aids{flex-direction:row;align-items:flex-end;min-width:0;justify-content:flex-start;gap:40px;}
+}
+@media (max-width:640px){
+  body{padding:8px;}
+  .field{padding:20px 16px 26px;}
+  .fgrid{grid-template-columns:1fr;}
+  .story-stats{grid-template-columns:1fr;}
+  .story-stats > div{border-left:0;border-top:1px solid var(--tint2);}
+  .story-stats > div:first-child{border-top:0;}
+  .plate-foot{grid-template-columns:1fr;}
+  .foot-meta{text-align:left;}
+  .plate-nav{gap:14px;flex-wrap:wrap;}
+  .searchrow input{font-size:16px;}
+  .corner.ne,.corner.sw{display:none;}
+  .plate-aids{flex-wrap:wrap;gap:20px;}
+  .scalebar{max-width:100%;}
+  .scalebar .bar{width:min(220px,100%);}
+  .scalebar .lab{width:min(224px,100%);}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto;}
+  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important;}
+  .inset svg .draw{stroke-dashoffset:0;}
+  .inset svg .pop{opacity:1;}
+}
+</style>
+</head>
+<body>
+
+<div class="sheet">
+  <span class="corner nw">N 37°33′02″ · E 127°00′41″</span>
+  <span class="corner ne">도엽 DG-25000-2026-07</span>
+  <span class="corner sw">KGD2002 / EPSG:5186</span>
+  <span class="corner se">N 37°28′11″ · E 127°07′55″</span>
+  <div class="ticks top" aria-hidden="true"></div>
+  <div class="ticks bottom" aria-hidden="true"></div>
+
+  <div class="field">
+
+    <!-- 상단 마지널리아 -->
+    <header class="marginalia">
+      <span class="pub"><b>발행 — 가온광역시 데이터정책관</b> · 제7판 · 2026-07 인쇄</span>
+      <nav class="plate-nav" aria-label="도엽 내부 이동">
+        <a href="#index">데이터 색인</a>
+        <a href="#rank">열람 순위</a>
+        <a href="#api">API 인가</a>
+        <a href="#story">이달의 이야기</a>
+      </nav>
+    </header>
+
+    <!-- 표제 카르투슈 -->
+    <section class="masthead" aria-label="표제">
+      <div class="cartouche">
+        <p class="kicker">가온광역시 공공데이터 개방 도엽 · CIVIC DATA ATLAS</p>
+        <h1>데이터광장<span class="square">▪</span></h1>
+        <p class="sub">시의 살림과 거리의 흐름을 측량하듯 기록한 공공데이터의 지도첩.
+        모든 자료는 도엽부호 하나로 인용하고, 내려받고, 호출할 수 있습니다.</p>
+        <p class="edition">
+          <span>등재 자료 <b id="totalCount">18</b>건</span>
+          <span>기관 41처 합동 조사</span>
+          <span>자료축척 1:25,000</span>
+        </p>
+      </div>
+      <div class="plate-aids" aria-hidden="true">
+        <div class="northbox">
+          <svg width="34" height="62" viewBox="0 0 34 62">
+            <line x1="17" y1="14" x2="17" y2="58" stroke="#1E2F26" stroke-width="1.5"/>
+            <path d="M17 2 L23 20 L17 16 Z" fill="#1E2F26"/>
+            <path d="M17 2 L11 20 L17 16 Z" fill="none" stroke="#1E2F26" stroke-width="1.2"/>
+            <text x="25" y="12" font-family="Nanum Gothic Coding" font-size="10" fill="#1E2F26">N</text>
+          </svg>
+          <span class="cap">진북 기준<br>도자각 −1°12′</span>
+        </div>
+        <div class="scalebar">
+          <span class="cap">축척 1:25,000</span>
+          <div class="bar"></div>
+          <div class="lab"><span>0</span><span>1</span><span>2 km</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ① 데이터 색인 -->
+    <section class="part" id="index">
+      <div class="part-head">
+        <span class="part-no">색인 ①</span>
+        <h2>데이터 색인 · 지명검색</h2>
+        <span class="note">GAZETTEER OF DATASETS · 열람순 정렬</span>
+      </div>
+      <div class="gazetteer">
+        <div>
+          <div class="searchbox">
+            <label for="q">자료명·주제·형식으로 색인을 검색하십시오</label>
+            <div class="searchrow">
+              <input id="q" type="search" placeholder="예 : 버스, 수질, 실거래, 생활인구 …" autocomplete="off">
+              <button type="button" id="qbtn">색인 조회</button>
+            </div>
+          </div>
+          <div class="resultline">
+            <b id="rescount" aria-live="polite">18건 등재</b>
+            <span id="resnote">전체 범례 표시 중</span>
+            <button type="button" class="reset" id="resetBtn">전체 보기 ⟲</button>
+          </div>
+          <div class="tablewrap" id="tablewrap">
+            <table aria-describedby="rescount">
+              <thead>
+                <tr>
+                  <th scope="col">도엽부호</th>
+                  <th scope="col">자료명</th>
+                  <th scope="col">범례 분류</th>
+                  <th scope="col">형식</th>
+                  <th scope="col">갱신 주기</th>
+                  <th scope="col" style="text-align:right">누적 열람</th>
+                </tr>
+              </thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="empty" hidden>
+            이 좌표에는 등재된 자료가 없습니다 — 다른 지명을 검색하거나 범례를 해제하십시오.
+            <span class="co">QUADRANT EMPTY · 검색어와 분류 필터를 확인</span>
+          </div>
+        </div>
+        <aside class="legendbox" aria-label="범례 필터">
+          <p class="cap">범례 — 분류 필터 <span>LEGEND</span></p>
+          <div id="legend"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ② 최다 열람 -->
+    <section class="part" id="rank">
+      <div class="part-head">
+        <span class="part-no">색인 ②</span>
+        <h2>최다 열람 자료</h2>
+        <span class="note">막대 눈금 1칸 = 열람 약 9,500회</span>
+      </div>
+      <div class="ranklist" id="ranklist"></div>
+    </section>
+
+    <!-- ③ API 인가 -->
+    <section class="part" id="api">
+      <div class="part-head">
+        <span class="part-no">색인 ③</span>
+        <h2>API 사용 인가</h2>
+        <span class="note">OPEN-API PERMIT · 즉시 발급</span>
+      </div>
+      <div class="apigrid">
+        <div class="api-doc">
+          <p><b>모든 등재 자료는 동일한 REST 조회면(面)으로 개방됩니다.</b>
+          인가 부호(키) 하나로 색인 전체를 호출할 수 있으며, 신청 즉시 발급되고
+          심사나 서류 제출은 없습니다.</p>
+          <p>기자·연구자는 기사와 논문에 <b>도엽부호</b>를 그대로 인용하면 되고,
+          시빅 개발자는 부호를 질의 매개변수로 사용합니다. 호출 기록은 통계
+          목적 외에는 보관하지 않습니다.</p>
+          <div class="endpoint">
+            <b>GET</b> api.gaon.go.kr/v2/sheets/{도엽부호}<br>
+            <b>GET</b> api.gaon.go.kr/v2/search?q=수질&amp;cat=wat<br>
+            <b>헤더</b> X-Gaon-Permit: {인가부호}
+          </div>
+          <div class="limits">
+            <p class="cap">호출 한도표 — 등급별</p>
+            <dl>
+              <div><dt>보통 인가 (기본)</dt><dd>10,000회/일</dd><dd>60회/분</dd></div>
+              <div><dt>전문 인가 (기자·연구)</dt><dd>50,000회/일</dd><dd>240회/분</dd></div>
+              <div><dt>기관 인가 (협약)</dt><dd>무제한</dd><dd>협약 준용</dd></div>
+            </dl>
+          </div>
+        </div>
+        <form class="permit" id="permitForm" novalidate>
+          <h3>인가 신청서</h3>
+          <p class="ph-sub">APPLICATION FOR DATA-SURVEY PERMIT · 양식 제7호</p>
+          <div class="issued" id="issued" role="status">
+            <span class="stamp" aria-hidden="true">인가<small>2026·07</small></span>
+            <p class="cap">발급된 인가 부호 — 유효기간 1년</p>
+            <div class="key"><span id="keyval">—</span><button type="button" class="copy" id="copyBtn">부호 복사</button></div>
+            <p class="note" id="issuedNote">전자우편으로 동일한 부호를 발송했습니다. 부호는 재열람할 수 없으니 지금 보관하십시오.</p>
+          </div>
+          <div class="fgrid">
+            <div class="frow" id="f-name">
+              <label for="name">신청인 성명<span class="req">필수</span></label>
+              <input type="text" id="name" autocomplete="name">
+              <p class="err">성명을 기입하십시오.</p>
+            </div>
+            <div class="frow" id="f-org">
+              <label for="org">소속 (기관·매체·없음)</label>
+              <input type="text" id="org" autocomplete="organization">
+            </div>
+          </div>
+          <div class="frow" id="f-email">
+            <label for="email">전자우편<span class="req">필수</span></label>
+            <input type="email" id="email" autocomplete="email">
+            <p class="err">올바른 전자우편 주소를 기입하십시오.</p>
+          </div>
+          <div class="fgrid">
+            <div class="frow">
+              <label for="purpose">활용 목적</label>
+              <select id="purpose">
+                <option>기사·보도</option>
+                <option>연구·학습</option>
+                <option>서비스·앱 개발</option>
+                <option>업무 참고</option>
+                <option>기타</option>
+              </select>
+            </div>
+            <div class="frow">
+              <label for="grade">신청 등급</label>
+              <select id="grade">
+                <option>보통 인가 — 10,000회/일</option>
+                <option>전문 인가 — 50,000회/일</option>
+                <option>기관 인가 — 협약</option>
+              </select>
+            </div>
+          </div>
+          <div class="frow" id="f-agree" style="margin-bottom:0">
+            <label class="agree" for="agree">
+              <input type="checkbox" id="agree">
+              <span>공공누리 제1유형(출처표시) 조건과 이용약관에 동의합니다. 자료 재배포 시 「가온광역시 데이터광장, 도엽부호」를 표기합니다.<span class="req">필수</span></span>
+            </label>
+            <p class="err">동의 표시가 필요합니다.</p>
+          </div>
+          <button type="submit" class="submit">인가 신청 — 즉시 발급</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ④ 이달의 데이터 이야기 -->
+    <section class="part" id="story">
+      <div class="part-head">
+        <span class="part-no">색인 ④</span>
+        <h2>이달의 데이터 이야기</h2>
+        <span class="note">MONTHLY DATA STORY · 매월 1일 갱신</span>
+      </div>
+      <div class="story">
+        <figure class="inset" id="inset">
+          <svg viewBox="0 0 640 430" role="img" aria-label="폭염 등온선과 무더위쉼터 분포를 그린 삽입 지도">
+            <rect x="0" y="0" width="640" height="430" fill="#F7FAF7"/>
+            <!-- 경위선 -->
+            <g stroke="#1E2F26" stroke-opacity=".10" stroke-width="1">
+              <line x1="160" y1="0" x2="160" y2="430"/><line x1="320" y1="0" x2="320" y2="430"/><line x1="480" y1="0" x2="480" y2="430"/>
+              <line x1="0" y1="143" x2="640" y2="143"/><line x1="0" y1="286" x2="640" y2="286"/>
+            </g>
+            <!-- 하천 (수계 청) -->
+            <path class="draw" style="--i:0" pathLength="1" d="M-10 330 C 90 300, 150 350, 240 332 S 420 290, 500 310 S 610 350, 650 336"
+                  stroke="#33658C" stroke-width="5" stroke-opacity=".5"/>
+            <path class="draw" style="--i:1" pathLength="1" d="M-10 330 C 90 300, 150 350, 240 332 S 420 290, 500 310 S 610 350, 650 336"
+                  stroke="#33658C" stroke-width="1.4"/>
+            <!-- 폭염 등온선 (등고선 갈 — 지표곡선 1.6px / 간곡선 0.6px) -->
+            <g stroke="#7C5A34">
+              <path class="draw" style="--i:2" pathLength="1" stroke-width="1.6" d="M120 90 C 200 40, 340 46, 420 92 C 500 138, 520 210, 452 252 C 384 294, 240 292, 172 248 C 104 204, 60 140, 120 90 Z"/>
+              <path class="draw" style="--i:3" pathLength="1" stroke-width=".6" d="M160 108 C 224 70, 336 74, 400 110 C 462 146, 478 200, 424 232 C 370 264, 256 262, 204 228 C 152 194, 118 146, 160 108 Z"/>
+              <path class="draw" style="--i:4" pathLength="1" stroke-width=".6" d="M200 126 C 248 100, 324 102, 372 128 C 418 152, 430 190, 392 212 C 354 234, 272 232, 234 210 C 196 188, 168 154, 200 126 Z"/>
+              <path class="draw" style="--i:5" pathLength="1" stroke-width="1.6" d="M242 144 C 276 126, 322 128, 352 146 C 380 162, 386 186, 362 200 C 336 214, 284 212, 258 198 C 232 184, 218 162, 242 144 Z"/>
+            </g>
+            <text x="330" y="172" font-family="Nanum Gothic Coding" font-size="11" fill="#7C5A34" class="pop" style="--i:0">33.9°</text>
+            <text x="470" y="100" font-family="Nanum Gothic Coding" font-size="11" fill="#7C5A34" class="pop" style="--i:1">31.5°</text>
+            <!-- 자치구계 (문화지물 흑 파선) -->
+            <path class="draw bounds" style="--i:6" pathLength="1" d="M60 40 L 300 24 L 560 60 L 600 220 L 520 390 L 220 404 L 70 330 Z"
+                  stroke="#1E2F26" stroke-width="1.3" stroke-opacity=".8"/>
+            <!-- 무더위쉼터 (시가지 적 소기호) -->
+            <g fill="#B5402A">
+              <rect class="pop" style="--i:2" x="196" y="150" width="7" height="7"/>
+              <rect class="pop" style="--i:3" x="252" y="118" width="7" height="7"/>
+              <rect class="pop" style="--i:4" x="318" y="96"  width="7" height="7"/>
+              <rect class="pop" style="--i:5" x="392" y="128" width="7" height="7"/>
+              <rect class="pop" style="--i:6" x="300" y="236" width="7" height="7"/>
+              <rect class="pop" style="--i:7" x="210" y="262" width="7" height="7"/>
+              <rect class="pop" style="--i:8" x="430" y="212" width="7" height="7"/>
+              <rect class="pop" style="--i:9" x="128" y="200" width="7" height="7"/>
+              <rect class="pop" style="--i:10" x="486" y="160" width="7" height="7"/>
+              <rect class="pop" style="--i:11" x="360" y="308" width="7" height="7"/>
+              <rect class="pop" style="--i:12" x="470" y="300" width="7" height="7"/>
+              <rect class="pop" style="--i:13" x="150" y="300" width="7" height="7"/>
+            </g>
+            <!-- 공백지대 표시 -->
+            <circle class="pop" style="--i:14" cx="560" cy="250" r="26" fill="none" stroke="#B5402A" stroke-width="1.4" stroke-dasharray="4 4"/>
+            <text x="536" y="296" font-family="Nanum Gothic Coding" font-size="11" fill="#B5402A" class="pop" style="--i:15">공백지대</text>
+            <text x="20" y="418" font-family="Nanum Gothic Coding" font-size="11" fill="#46594E" class="pop" style="--i:16">등온선 간격 0.8°C · ▪ 무더위쉼터 · 파선 = 자치구계</text>
+          </svg>
+          <figcaption class="inset-cap">
+            <span>삽도 제4호 — 7월 낮 최고기온 등온선과 무더위쉼터 분포</span>
+            <span>원도: 라-11 · 마-02 · 나-07</span>
+          </figcaption>
+        </figure>
+        <div class="story-copy">
+          <p class="month">2026년 7월호 · 제19화</p>
+          <h3>가장 더운 동네에, 쉼터는 있는가</h3>
+          <p>기상 관측 자료의 등온선을 생활인구 격자 위에 겹치면 도심 동쪽 저지대가
+          시 평균보다 <b>2.4°C 더 뜨겁다</b>. 그런데 무더위쉼터 색인을 같은 좌표계로
+          옮겨 보면, 쉼터의 61%는 등온선 바깥의 서늘한 구역에 몰려 있다.</p>
+          <p>이 지도는 세 개의 공개 자료를 <b>좌표 하나로 포개서</b> 만들었다.
+          폭염이 심한 격자 아홉 곳 중 세 곳이 도보 10분 안에 쉼터가 없는
+          공백지대다. 시는 이 결과를 받아 8월 중 이동식 쉼터 6개소를 동쪽
+          저지대에 우선 배치하기로 했다.</p>
+          <div class="story-stats">
+            <div><p class="v">11<em>일</em></p><p class="k">올해 폭염특보 발효</p></div>
+            <div><p class="v">412<em>곳</em></p><p class="k">지정 무더위쉼터</p></div>
+            <div><p class="v">8.4<em>만 명</em></p><p class="k">도보 10분 밖 생활인구</p></div>
+          </div>
+          <p class="story-src">
+            원자료 — <a href="#index">라-11 폭염일수·열대야 관측 통계</a> ·
+            <a href="#index">마-02 무더위쉼터 지정 현황</a> ·
+            <a href="#index">나-07 생활인구(격자 250m) 추계</a><br>
+            글 · 지도 — 데이터정책관 데이터스토리팀
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 하단 마지널리아 -->
+    <footer class="plate-foot">
+      <div>
+        <div class="foot-legend" id="footLegend"></div>
+        <p class="foot-note">
+          본 도엽의 모든 자료는 공공누리 제1유형으로 개방되며, 출처를 표시하면 상업적
+          이용과 변형이 자유롭습니다.<span class="kogl">KOGL 제1유형</span>
+        </p>
+      </div>
+      <div class="foot-meta">
+        <b>가온광역시 데이터정책관</b> · 데이터광장 운영단<br>
+        문의 open@gaon.go.kr · 다산콜 120<br>
+        기준점 — 가온원점(모사) · 인쇄 2026-07 제7판
+      </div>
+    </footer>
+
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- 자료 색인 ---------- */
+  var CATS = {
+    tra:{name:"교통·물류", cvar:"--c-tra", sym:"road"},
+    env:{name:"환경·기상", cvar:"--c-env", sym:"veg"},
+    wat:{name:"수자원·하천", cvar:"--c-wat", sym:"stream"},
+    cit:{name:"도시·주택", cvar:"--c-cit", sym:"builtup"},
+    pop:{name:"인구·복지", cvar:"--c-pop", sym:"contour"},
+    cul:{name:"문화·관광", cvar:"--c-cul", sym:"culture"}
+  };
+  var DATA = [
+    {ref:"다-04", name:"시내버스 실시간 위치 정보",        note:"노선·정류소 단위, 30초 주기", cat:"tra", fmt:["API"],        cyc:"실시간",  dl:152483},
+    {ref:"가-12", name:"공동주택 실거래·전월세 신고",       note:"동·단지 단위 비식별 집계",    cat:"cit", fmt:["CSV"],        cyc:"월간",   dl:121336},
+    {ref:"다-05", name:"지하철 승하차 인원(역·시간대)",     note:"첫차–막차 시간대 구분",      cat:"tra", fmt:["CSV"],        cyc:"월간",   dl:98102},
+    {ref:"라-03", name:"대기질 측정소 시간별 측정값",       note:"PM2.5·PM10·오존 등 6항목",  cat:"env", fmt:["API"],        cyc:"실시간",  dl:87564},
+    {ref:"나-07", name:"생활인구(격자 250m) 추계",         note:"주야간·연령대별 격자 인구",   cat:"pop", fmt:["CSV"],        cyc:"월간",   dl:76022},
+    {ref:"가-08", name:"도시계획(용도지역) 경계",           note:"지구단위계획 포함",          cat:"cit", fmt:["SHP"],        cyc:"분기",   dl:45210},
+    {ref:"다-11", name:"공영주차장 현황·요금",              note:"실시간 만공차 연계 가능",     cat:"tra", fmt:["CSV","JSON"], cyc:"분기",   dl:41377},
+    {ref:"바-02", name:"문화행사·축제 일정",               note:"공연장·광장 행사 통합",       cat:"cul", fmt:["JSON"],       cyc:"주간",   dl:38554},
+    {ref:"다-09", name:"자전거대여소(가온바퀴) 이용 통계",   note:"대여소별 회전율 포함",       cat:"tra", fmt:["CSV"],        cyc:"월간",   dl:33910},
+    {ref:"마-06", name:"하천 수위·유량 관측",              note:"홍수특보 연동 관측소",        cat:"wat", fmt:["API"],        cyc:"실시간",  dl:31647},
+    {ref:"마-02", name:"무더위쉼터 지정 현황",             note:"냉방·야간개방 여부 포함",     cat:"pop", fmt:["CSV"],        cyc:"월간",   dl:27441},
+    {ref:"바-05", name:"관광지 방문객 집계",               note:"주요 지점 24개소",           cat:"cul", fmt:["CSV"],        cyc:"월간",   dl:26118},
+    {ref:"마-04", name:"상수도 수질 검사 결과",            note:"정수장·수도꼭지 59지점",      cat:"wat", fmt:["CSV"],        cyc:"주간",   dl:22905},
+    {ref:"나-03", name:"어린이집·유치원 현황",             note:"정원·현원·평가 등급",        cat:"pop", fmt:["CSV"],        cyc:"분기",   dl:19384},
+    {ref:"바-08", name:"공공도서관 장서·대출 통계",         note:"관별 · 주제분류별",          cat:"cul", fmt:["CSV"],        cyc:"월간",   dl:17730},
+    {ref:"라-11", name:"폭염일수·열대야 관측 통계",         note:"1973년 이후 장기 계열",      cat:"env", fmt:["CSV"],        cyc:"연간",   dl:12208},
+    {ref:"가-15", name:"빈집 실태조사 결과",               note:"등급별 · 자치구별",          cat:"cit", fmt:["SHP"],        cyc:"연간",   dl:9873},
+    {ref:"마-09", name:"물놀이장·분수 가동 현황",           note:"하절기 일일 갱신",           cat:"wat", fmt:["JSON"],       cyc:"일간",   dl:8912}
+  ];
+
+  var rootStyle = getComputedStyle(document.documentElement);
+  function cssColor(cvar){ return rootStyle.getPropertyValue(cvar).trim() || "#1E2F26"; }
+  var fmtNum = function(n){ return n.toLocaleString("ko-KR"); };
+
+  /* ---------- 범례 심볼 (USGS 플레이트 기호) ---------- */
+  function symSVG(kind, c){
+    switch(kind){
+      case "road":   return '<svg class="sym" viewBox="0 0 30 18" aria-hidden="true"><line x1="1" y1="7" x2="29" y2="7" stroke="'+c+'" stroke-width="1.6"/><line x1="1" y1="11.5" x2="29" y2="11.5" stroke="'+c+'" stroke-width="1.6"/></svg>';
+      case "veg":    return '<svg class="sym" viewBox="0 0 30 18" aria-hidden="true"><rect x="1" y="2" width="28" height="14" fill="'+c+'" fill-opacity=".26" stroke="'+c+'" stroke-width="1"/><circle cx="9" cy="9" r="1.4" fill="'+c+'"/><circle cx="16" cy="7" r="1.4" fill="'+c+'"/><circle cx="22" cy="11" r="1.4" fill="'+c+'"/></svg>';
+      case "stream": return '<svg class="sym" viewBox="0 0 30 18" aria-hidden="true"><path d="M1 6 C 8 3, 14 9, 21 6 S 29 5, 29 5" fill="none" stroke="'+c+'" stroke-width="1.6"/><path d="M1 12 C 8 9, 14 15, 21 12 S 29 11, 29 11" fill="none" stroke="'+c+'" stroke-width="1.2" stroke-dasharray="4 3"/></svg>';
+      case "builtup":return '<svg class="sym" viewBox="0 0 30 18" aria-hidden="true"><rect x="1" y="2" width="28" height="14" fill="none" stroke="'+c+'" stroke-width="1"/><path d="M1 16 L15 2 M8 16 L22 2 M15 16 L29 2" stroke="'+c+'" stroke-width="1"/></svg>';
+      case "contour":return '<svg class="sym" viewBox="0 0 30 18" aria-hidden="true"><path d="M1 5 C 10 1, 20 1, 29 5" fill="none" stroke="'+c+'" stroke-width="1.6"/><path d="M1 10 C 10 6, 20 6, 29 10" fill="none" stroke="'+c+'" stroke-width=".8"/><path d="M1 15 C 10 11, 20 11, 29 15" fill="none" stroke="'+c+'" stroke-width=".8"/></svg>';
+      case "culture":return '<svg class="sym" viewBox="0 0 30 18" aria-hidden="true"><rect x="2" y="3" width="26" height="12" fill="none" stroke="'+c+'" stroke-width="1.3" stroke-dasharray="5 3"/><circle cx="15" cy="9" r="2.2" fill="'+c+'"/></svg>';
+    }
+    return "";
+  }
+
+  /* ---------- 상태 ---------- */
+  var active = {};
+  var query = "";
+
+  /* ---------- 범례 렌더 ---------- */
+  var legendEl = document.getElementById("legend");
+  var counts = {};
+  DATA.forEach(function(d){ counts[d.cat] = (counts[d.cat]||0)+1; });
+  Object.keys(CATS).forEach(function(k){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "legend-item";
+    b.setAttribute("aria-pressed","false");
+    b.innerHTML = symSVG(CATS[k].sym, cssColor(CATS[k].cvar))
+      + '<span class="lname">'+CATS[k].name+'</span>'
+      + '<span class="cnt">'+counts[k]+'건</span>';
+    b.addEventListener("click", function(){
+      if(active[k]){ delete active[k]; } else { active[k] = true; }
+      b.setAttribute("aria-pressed", active[k] ? "true" : "false");
+      render();
+    });
+    legendEl.appendChild(b);
+  });
+
+  /* ---------- 표 렌더 ---------- */
+  var rowsEl = document.getElementById("rows");
+  var emptyEl = document.getElementById("empty");
+  var wrapEl = document.getElementById("tablewrap");
+  var resEl = document.getElementById("rescount");
+  var noteEl = document.getElementById("resnote");
+
+  function match(d){
+    var okCat = Object.keys(active).length === 0 || active[d.cat];
+    if(!okCat) return false;
+    if(!query) return true;
+    var hay = (d.name+" "+d.note+" "+CATS[d.cat].name+" "+d.fmt.join(" ")+" "+d.cyc+" "+d.ref).toLowerCase();
+    return query.toLowerCase().split(/\s+/).every(function(t){ return !t || hay.indexOf(t) !== -1; });
+  }
+
+  function render(){
+    var list = DATA.filter(match).sort(function(a,b){ return b.dl - a.dl; });
+    rowsEl.innerHTML = list.map(function(d){
+      var cat = CATS[d.cat];
+      return '<tr>'
+        + '<td class="ref">'+d.ref+'</td>'
+        + '<td class="dname">'+d.name+'<span class="ds-note">'+d.note+'</span></td>'
+        + '<td class="cat"><span class="catchip">'+symSVG(cat.sym, cssColor(cat.cvar))+cat.name+'</span></td>'
+        + '<td class="fmt">'+d.fmt.map(function(f){return '<span class="fchip">'+f+'</span>';}).join("")+'</td>'
+        + '<td class="cyc"><span class="flow">'+d.cyc+' 갱신</span></td>'
+        + '<td class="dl">'+fmtNum(d.dl)+'</td>'
+        + '</tr>';
+    }).join("");
+    var n = list.length;
+    resEl.textContent = n + "건 등재";
+    var catNames = Object.keys(active).map(function(k){ return CATS[k].name; });
+    var bits = [];
+    if(query) bits.push('검색 "'+query+'"');
+    if(catNames.length) bits.push("범례 " + catNames.join("·"));
+    noteEl.textContent = bits.length ? bits.join(" · ") : "전체 범례 표시 중";
+    emptyEl.hidden = n !== 0;
+    wrapEl.style.display = n === 0 ? "none" : "";
+  }
+
+  var qEl = document.getElementById("q");
+  qEl.addEventListener("input", function(){ query = qEl.value.trim(); render(); });
+  document.getElementById("qbtn").addEventListener("click", function(){ query = qEl.value.trim(); render(); qEl.focus(); });
+  document.getElementById("resetBtn").addEventListener("click", function(){
+    query = ""; qEl.value = "";
+    active = {};
+    legendEl.querySelectorAll(".legend-item").forEach(function(b){ b.setAttribute("aria-pressed","false"); });
+    render();
+  });
+  document.getElementById("totalCount").textContent = DATA.length;
+
+  /* ---------- 열람 순위 (축척바) ---------- */
+  var top8 = DATA.slice().sort(function(a,b){ return b.dl - a.dl; }).slice(0,8);
+  var maxDl = top8[0].dl;
+  var rankEl = document.getElementById("ranklist");
+  rankEl.innerHTML = top8.map(function(d, i){
+    var cat = CATS[d.cat];
+    return '<div class="rankrow'+(i<3?' top3':'')+'">'
+      + '<span class="no">'+(i+1)+'</span>'
+      + '<div class="body"><p class="nm"><span class="dot" style="background:'+cssColor(cat.cvar)+'"></span>'+d.name+'</p>'
+      + '<div class="barwrap"><div class="bar" data-w="'+((d.dl/maxDl)*100).toFixed(1)+'"></div></div></div>'
+      + '<p class="val">'+fmtNum(d.dl)+'<small>누적 열람</small></p>'
+      + '</div>';
+  }).join("");
+
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var rankSeen = false;
+  function growBars(){
+    if(rankSeen) return; rankSeen = true;
+    rankEl.querySelectorAll(".bar").forEach(function(b, i){
+      var w = b.dataset.w + "%";
+      if(reduced){ b.style.width = w; return; }
+      setTimeout(function(){ b.style.width = w; }, 90*i);
+    });
+  }
+
+  /* ---------- 스크롤 관측 (+ 미도달 시 2.2s 후 자동 완성) ---------- */
+  var inset = document.getElementById("inset");
+  if("IntersectionObserver" in window && !reduced){
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(!e.isIntersecting) return;
+        if(e.target === inset) inset.classList.add("in-view");
+        if(e.target === rankEl) growBars();
+        io.unobserve(e.target);
+      });
+    }, {threshold:.25});
+    io.observe(inset); io.observe(rankEl);
+    setTimeout(function(){ inset.classList.add("in-view"); growBars(); }, 2200);
+  } else {
+    inset.classList.add("in-view");
+    growBars();
+  }
+
+  /* ---------- 인가 신청서 ---------- */
+  var form = document.getElementById("permitForm");
+  var issued = document.getElementById("issued");
+  var keyval = document.getElementById("keyval");
+  function setBad(id, isBad){
+    document.getElementById(id).classList.toggle("bad", !!isBad);
+    return !!isBad;
+  }
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var name = document.getElementById("name").value.trim();
+    var email = document.getElementById("email").value.trim();
+    var agree = document.getElementById("agree").checked;
+    var b1 = setBad("f-name", !name);
+    var b2 = setBad("f-email", !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email));
+    var b3 = setBad("f-agree", !agree);
+    if(b1 || b2 || b3){
+      var firstBad = form.querySelector(".frow.bad input");
+      if(firstBad) firstBad.focus();
+      return;
+    }
+    var seg = function(){ return Math.random().toString(16).slice(2,6).toUpperCase(); };
+    keyval.textContent = "GAON-" + seg() + "-" + seg() + "-25K";
+    document.getElementById("issuedNote").textContent =
+      email + " 앞으로 동일한 부호를 발송했습니다. 부호는 재열람할 수 없으니 지금 보관하십시오.";
+    issued.classList.add("show");
+    issued.scrollIntoView({behavior: reduced ? "auto" : "smooth", block:"center"});
+  });
+  document.getElementById("copyBtn").addEventListener("click", function(){
+    var t = keyval.textContent;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(function(){}, function(){});
+    }
+    var btn = this;
+    btn.textContent = "복사됨 ✓";
+    setTimeout(function(){ btn.textContent = "부호 복사"; }, 1600);
+  });
+
+  /* ---------- 하단 범례 요약 ---------- */
+  var fl = document.getElementById("footLegend");
+  fl.innerHTML = Object.keys(CATS).map(function(k){
+    return '<span class="li">'+symSVG(CATS[k].sym, cssColor(CATS[k].cvar))+CATS[k].name+'</span>';
+  }).join("");
+
+  render();
+})();
+</script>
+</body>
+</html>

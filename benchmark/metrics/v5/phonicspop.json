@@ -1,0 +1,168 @@
+{
+ "id": "phonicspop",
+ "bg": {
+  "hex": "#ffd95a",
+  "h": 46.2,
+  "s": 0.647,
+  "v": 1.0,
+  "warm_neutral": false,
+  "off_white": false,
+  "dark": false
+ },
+ "headline": {
+  "size": 68.8,
+  "family": "\"Bagel Fat One\", sans-serif",
+  "serif": false,
+  "italic": false,
+  "centered": false,
+  "align": "start",
+  "text": "하루 10분,\n영어 소리가 팡팡!\n터지는 파닉스 놀이"
+ },
+ "body_font": "\"Gowun Dodum\", sans-serif",
+ "fonts": [
+  "Bagel Fat One",
+  "Gaegu",
+  "Gowun Dodum"
+ ],
+ "ai_default_sans_only": false,
+ "accents": [
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(70, 48, 12)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(70, 48, 12)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(70, 48, 12)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(70, 48, 12)"
+  },
+  {
+   "bg": "rgb(241, 85, 58)",
+   "fg": "rgb(255, 251, 240)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(70, 48, 12)"
+  },
+  {
+   "bg": "rgb(241, 85, 58)",
+   "fg": "rgb(255, 251, 240)"
+  },
+  {
+   "bg": "rgba(0, 0, 0, 0)",
+   "fg": "rgb(122, 92, 51)"
+  },
+  {
+   "bg": "rgb(241, 85, 58)",
+   "fg": "rgb(255, 251, 240)"
+  },
+  {
+   "bg": "rgb(255, 217, 90)",
+   "fg": "rgb(70, 48, 12)"
+  },
+  {
+   "bg": "rgb(227, 164, 0)",
+   "fg": "rgb(255, 251, 240)"
+  },
+  {
+   "bg": "rgb(241, 85, 58)",
+   "fg": "rgb(255, 251, 240)"
+  }
+ ],
+ "tells": {
+  "backdrop_blur": false,
+  "gradient135": false,
+  "purple_gradient": false,
+  "radius16_count": 6,
+  "softshadow": false,
+  "hover_scale": true,
+  "eyebrow_caps": false,
+  "maxw_1280": false,
+  "marquee": false,
+  "trusted_by": false,
+  "five_star": false,
+  "hero_emoji": false
+ },
+ "tell_count": 2,
+ "editorial_signature": false,
+ "pixel": {
+  "border_dom_rgb": [
+   240,
+   208,
+   80
+  ],
+  "hist": [
+   0.00174,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00759,
+   0.0,
+   0.0,
+   0.0,
+   0.01126,
+   0.00015,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.00546,
+   0.00045,
+   0.0,
+   0.0,
+   0.00561,
+   0.00248,
+   0.00253,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.02257,
+   0.00804,
+   0.0,
+   0.0,
+   0.00878,
+   0.0245,
+   0.00516,
+   0.0,
+   0.0001,
+   0.76181,
+   0.01121,
+   0.12059
+  ],
+  "mean_sat": 0.565
+ }
+}

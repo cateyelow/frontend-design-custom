@@ -115,3 +115,63 @@ at zero under v4 for the first time on a style-silent brief (dark-green Aicher s
   Korean), above-fold primary CTA on landing briefs.
 - Judge materials: `shots/judge_v4_20260706/` (contact sheets, unblind_key.json,
   verdicts.json).
+
+# Benchmark results — 2026-07-06 (second run): skill_v5 (watch-item patches) vs skill_v4
+
+`skill_v5.md` = skill_v4 + (1) dark-panel attractor rule (dark base ONLY for products
+that live in dark environments — terminals, games, night/sleep, cinema — else render the
+same concept on a light/mid surface); (2) display-type wrap guard for ALL scripts
+(`overflow-wrap: break-word` is body-only; headings get `overflow-wrap: normal`, make the
+word fit) + audit hard check #4 extended; (3) first-viewport-is-the-sale rule
+(conversion briefs: primary CTA inside 1440×900, no stranded half-canvas) as audit hard
+check #5. Baseline = the existing v4 run (same briefs, same protocol). First attempt at
+this run died wholesale to a session limit (~00:30 KST) — 10/10 generators relaunched
+clean after reset.
+
+## Run-level aggregates
+
+| run | editorial | serif head | dark bg | mean tells | uniq display fonts | mean pairwise dist |
+|---|---|---|---|---|---|---|
+| v4 | 0/10 | 1 | 5 | 0.0 | 10 | 0.734 |
+| v5 | 2/10* | 2 | **1** | 0.4 | 10 | 0.483* |
+
+\* Both starred numbers are proxy artifacts, cross-checked against judges: the 2
+"editorial" hits are a USGS map-atlas (datasquare) and Rorschach specimen plates
+(somnia) — serif head + light ground trips the flag, but both WON their blind pairs
+with distinct 9 / ai_look 2, i.e. not the warm-editorial stamp the flag was built to
+catch. The pairwise-dist drop is the documented background-lightness saturation (9/10
+light grounds); the concept spread (clay, FT broadsheet, torn-paper collage, watch
+dial, ISO drafting sheet, map atlas) is judge-confirmed varied.
+
+## Blind judgments
+
+- Pair judges: **v5 ships 6/10** (dental, quantdesk, gitgrep, somnia, neoncrypt,
+  datasquare; v4 keeps phonicspop, chronolens, cargoflow, stillpoint).
+  Means v5 vs v4 — craft 8.2:7.9, hierarchy 8.2:7.7, brief_fit 8.5:8.2,
+  distinct 8.3:7.8, ai_look 2.8:3.3. **v5 leads on all five** — including distinct,
+  which v4 had ceded to final10.
+- Set judges split 1–1, and the complaints swapped sides: the pro-v5 judge praises
+  per-brief tone matching and palette spectrum; the pro-v4 judge now dings v4 itself
+  for "7/10 converging on dark monospace editorial" — the exact attractor patch 1
+  targeted. No judge complained about v5 sameness.
+- Patch effects visible in ship reasons: dental won ON the above-fold 상담 CTA
+  (patch 3 verbatim in the judge's reason); quantdesk won as a warm FT-broadsheet
+  terminal over v4's "expected dark-terminal genre piece" (patch 1); zero mid-word
+  display breaks in v5 (patch 2) — stillpoint still lost, but to v4's flawed
+  STILLPOIN/T page on concept ("clay hero reads template-shaped, ai_look 6"), a new
+  watch item (soft-3D/claymorphism pattern-matches generated landings).
+- v5 losses: phonicspop (display font used down to microcopy, rough bottom spacing),
+  chronolens (busy sunburst, cruder phone art), cargoflow (decorative yard graphic vs
+  v4's readable stat column), stillpoint (clay = template-shaped).
+
+## Verdict
+
+- **v5 KEPT** (deployed as `skills/frontend-design/SKILL.md`). Second consecutive
+  blind win for the tuning line: final → v4 (6/10) → v5 (6/10 vs v4, all five means up).
+- All three v4 watch items measurably closed: dark_bg 5→1 with the dark-native briefs
+  (neoncrypt) correctly staying dark; zero display-wrap defects; fold-CTA won a pair
+  outright.
+- New watch items: claymorphism/soft-3D reads as generated (stillpoint loss, ai_look 6);
+  illustration quality inside strong concepts (chronolens's phone art); editorial_signature
+  flag needs a concept-awareness caveat (2 false positives this run).
+- Judge materials: `shots/judge_v5_20260706/`.

@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Somnia — a dream record, kept in ink</title>
+<meta name="description" content="Somnia is a dream journal that interprets each night's dream with AI and tracks the symbols that keep returning.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Karla:ital,wght@0,300..800;1,300..800&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<script>document.documentElement.className="js";</script>
+<style>
+  :root{
+    --paper:#ECE8F3;
+    --paper-deep:#E2DCEE;
+    --ink:#211B2E;
+    --ink-60:rgba(33,27,46,.6);
+    --ink-40:rgba(33,27,46,.4);
+    --ink-15:rgba(33,27,46,.15);
+    --ink-08:rgba(33,27,46,.08);
+    --red:#C63F35;
+    --red-deep:#A93129;
+    --s1:#C63F35;   /* water  — the flagged pattern wears the red plate */
+    --s2:#5645A9;   /* teeth  */
+    --s3:#8368D6;   /* flying */
+    --calm:cubic-bezier(.37,0,.63,1); /* easeInOutSine — Breathe-app curve */
+    --settle:cubic-bezier(.22,.9,.34,1);
+    --rule:2.5px solid var(--ink);
+    --rule-thin:1px solid var(--ink);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Karla",sans-serif;
+    font-size:1.0625rem;
+    font-weight:430;
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+  /* blotting-paper grain */
+  body::after{
+    content:"";position:fixed;inset:0;z-index:60;pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E");
+    mix-blend-mode:multiply;opacity:.16;
+  }
+  ::selection{background:var(--red);color:var(--paper)}
+  h1,h2,h3{font-family:"Young Serif",serif;font-weight:400;line-height:1.12;text-wrap:balance;overflow-wrap:normal}
+  p{text-wrap:pretty}
+  a{color:inherit}
+  button{font:inherit;color:inherit}
+  :focus-visible{outline:2px dashed var(--ink);outline-offset:4px;border-radius:2px}
+  .hand{font-family:"Caveat",cursive;font-size:1.35rem;line-height:1.25;color:var(--ink-60);font-weight:400}
+  .num{font-variant-numeric:tabular-nums}
+
+  /* ---------- the fold : one axis down the whole page ---------- */
+  .fold{position:relative}
+  .fold::before{
+    content:"";position:absolute;top:0;bottom:0;left:50%;width:0;
+    border-left:1px dashed var(--ink-15);
+  }
+  main{position:relative;z-index:1}
+
+  /* ---------- masthead ---------- */
+  header{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:1.4rem clamp(1.25rem,4vw,3.5rem);
+    border-bottom:var(--rule-thin);
+    position:relative;z-index:2;background:var(--paper);
+  }
+  .wordmark{display:flex;align-items:center;gap:.7rem;text-decoration:none}
+  .wordmark svg{display:block}
+  .wordmark b{font-family:"Young Serif",serif;font-weight:400;font-size:1.35rem;letter-spacing:.01em}
+  .wordmark span{font-size:.85rem;color:var(--ink-60);border-left:var(--rule-thin);padding-left:.7rem;line-height:1.2}
+  .mast-cta{display:flex;align-items:center;gap:1.4rem}
+  .mast-cta .hand{font-size:1.2rem}
+  @media (max-width:720px){.mast-cta .hand{display:none}.wordmark span{display:none}}
+
+  /* blob buttons — inkblot-irregular radii, flat, zero elevation */
+  .blob-btn{
+    display:inline-flex;align-items:center;gap:.6rem;
+    min-height:52px;padding:.75rem 1.7rem;
+    background:var(--red);color:var(--paper);
+    border:2px solid var(--ink);cursor:pointer;text-decoration:none;
+    border-radius:58% 42% 55% 45% / 48% 55% 45% 52%;
+    font-weight:700;font-size:1.02rem;letter-spacing:.005em;
+    transition:border-radius .45s var(--calm),background-color .3s var(--calm),transform .18s var(--settle);
+  }
+  .blob-btn:hover{border-radius:45% 55% 42% 58% / 55% 45% 58% 45%;background:var(--red-deep)}
+  .blob-btn:active{transform:scale(.96)}
+  .blob-btn.ghosted{background:transparent;color:var(--ink)}
+  .blob-btn.ghosted:hover{background:var(--ink-08)}
+  .blob-btn small{font-weight:430;opacity:.85}
+
+  /* ---------- hero ---------- */
+  .hero{
+    min-height:min(calc(100vh - 90px),980px);
+    display:grid;grid-template-rows:auto auto;
+    align-content:center;justify-items:center;
+    padding:clamp(1rem,2.5vh,2.5rem) 1.25rem 3rem;
+    text-align:center;position:relative;
+  }
+  .hero-stage{position:relative;width:min(520px,92vw)}
+  .hero-blot{width:100%;height:auto;display:block}
+  .breathing{animation:breathe 8s var(--calm) infinite;transform-origin:50% 52%}
+  @keyframes breathe{0%,100%{transform:scale(.95)}50%{transform:scale(1.03)}}
+  .note{position:absolute;max-width:170px;text-align:left}
+  .note svg{display:block;margin-top:.2rem}
+  .note-l{left:-14%;top:16%}
+  .note-r{right:-16%;bottom:20%;text-align:right}
+  .note-r svg{margin-left:auto}
+  @media (max-width:900px){.note{display:none}}
+  .hero-copy{max-width:46rem;margin-top:.5rem}
+  .plate-tag{
+    font-family:"Young Serif",serif;font-size:.95rem;color:var(--red);
+    display:inline-flex;align-items:center;gap:.6rem;margin-bottom:1rem;
+  }
+  .plate-tag::before,.plate-tag::after{content:"";width:34px;border-top:var(--rule-thin);opacity:.5}
+  .hero h1{font-size:clamp(2.3rem,4.6vw,3.9rem);margin-bottom:1.1rem}
+  .hero h1 em{font-style:normal;color:var(--red)}
+  .hero .lede{max-width:37rem;margin:0 auto 1.7rem;color:var(--ink-60);font-size:1.1rem}
+  .hero-actions{display:flex;flex-direction:column;align-items:center;gap:.9rem}
+  .scroll-note{text-decoration:none}
+  .scroll-note:hover{color:var(--ink)}
+
+  /* ---------- plates (sections) ---------- */
+  .plate{
+    max-width:1140px;margin:0 auto;
+    padding:clamp(3.2rem,7vh,5.5rem) clamp(1.25rem,4vw,2.5rem);
+  }
+  .plate-head{display:grid;justify-items:center;text-align:center;margin-bottom:2.6rem;gap:.4rem}
+  .plate-head .roman{
+    font-family:"Young Serif",serif;color:var(--red);font-size:1.05rem;
+    background:var(--paper);padding:0 .9rem;position:relative;
+  }
+  .plate-head h2{font-size:clamp(1.7rem,3.2vw,2.5rem);background:var(--paper);padding:0 1rem}
+  .plate-head .sub{color:var(--ink-60);max-width:34rem;background:var(--paper);padding:0 .5rem}
+
+  /* specimen card: double-rule Push-Pin border, flat */
+  .card{
+    background:var(--paper);
+    border:var(--rule);
+    box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--ink); /* double rule, not elevation */
+    padding:clamp(1.4rem,3vw,2.2rem);
+    position:relative;
+  }
+  .card .corner{position:absolute;font-family:"Young Serif",serif;font-size:.85rem;color:var(--ink-40)}
+  .corner.tl{top:.6rem;left:.9rem}.corner.br{bottom:.6rem;right:.9rem}
+
+  /* ---------- Plate I : nightly record — entries stitched across the fold ---------- */
+  .ledger{position:relative;display:grid;gap:clamp(2.2rem,5vh,3.4rem)}
+  .entry{
+    display:grid;grid-template-columns:1fr 84px 1fr;align-items:center;gap:0;
+  }
+  .entry .card{max-width:430px}
+  .entry:nth-child(odd) .card{grid-column:1;justify-self:end}
+  .entry:nth-child(even) .card{grid-column:3;justify-self:start}
+  .entry .stitch{grid-column:2;grid-row:1;justify-self:center;align-self:center}
+  .entry:nth-child(odd) .aside{grid-column:3;justify-self:start;padding-left:.5rem}
+  .entry:nth-child(even) .aside{grid-column:1;grid-row:1;justify-self:end;text-align:right;padding-right:.5rem}
+  .aside{max-width:220px}
+  .stamp{
+    display:inline-block;font-weight:800;font-size:.95rem;letter-spacing:.02em;
+    border:2px solid var(--ink);padding:.15rem .6rem;margin-bottom:.8rem;
+    border-radius:50% 50% 48% 52%/60% 55% 45% 40%;transform:rotate(-2deg);
+    background:var(--paper-deep);
+  }
+  .entry h3{font-size:1.3rem;margin-bottom:.55rem}
+  .entry p{color:var(--ink-60)}
+  .entry p b{color:var(--ink);font-weight:700}
+  .sym{
+    display:inline-block;padding:0 .25rem;border-bottom:2px solid var(--red);
+    color:var(--ink);font-weight:700;white-space:nowrap;
+  }
+  .entry-art{margin-top:1rem}
+  @media (max-width:860px){
+    .fold::before{left:24px}
+    .entry{grid-template-columns:56px 1fr}
+    .entry .card,.entry:nth-child(odd) .card,.entry:nth-child(even) .card{grid-column:2;justify-self:stretch;max-width:none}
+    .entry .stitch{grid-column:1;grid-row:1}
+    .aside{display:none}
+    .hero{min-height:auto}
+  }
+
+  /* ---------- Plate II : chart ---------- */
+  .chart-card{max-width:980px;margin:0 auto}
+  .chart-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.8rem 1.5rem;align-items:baseline;margin-bottom:.4rem}
+  .chart-title{font-family:"Young Serif",serif;font-size:1.2rem}
+  .chart-title span{color:var(--ink-40);font-family:"Karla",sans-serif;font-size:.92rem}
+  .legend{display:flex;gap:1.3rem;flex-wrap:wrap;font-size:.95rem}
+  .legend .key{display:inline-flex;align-items:center;gap:.45rem;color:var(--ink)}
+  .key i{width:18px;height:0;border-top:3px solid;display:inline-block;border-radius:2px}
+  .key.k1 i{border-color:var(--s1)}.key.k2 i{border-color:var(--s2);border-top-style:dashed}.key.k3 i{border-color:var(--s3);border-top-style:dotted}
+  .chart-scroll{overflow-x:auto;overscroll-behavior-x:contain}
+  .chart-scroll svg{display:block;min-width:640px;width:100%;height:auto}
+  .chart-svg text{font-family:"Karla",sans-serif;fill:var(--ink-60);font-size:12.5px}
+  .chart-svg .dl{font-weight:800;fill:var(--ink);font-size:13px}
+  .chart-svg .dl tspan{font-weight:430;fill:var(--ink-60)}
+  .gridline{stroke:var(--ink-08);stroke-width:1}
+  .axisline{stroke:var(--ink);stroke-width:2}
+  .series{fill:none;stroke-width:2.25;stroke-linecap:round;stroke-linejoin:round}
+  .s1{stroke:var(--s1)}.s2{stroke:var(--s2);stroke-dasharray:7 5}.s3{stroke:var(--s3);stroke-dasharray:1.5 5.5}
+  .dot{stroke:var(--paper);stroke-width:2}
+  .d1{fill:var(--s1)}.d2{fill:var(--s2)}.d3{fill:var(--s3)}
+  .crosshair{stroke:var(--ink-40);stroke-width:1;stroke-dasharray:3 4;opacity:0;transition:opacity .2s var(--calm)}
+  .tip{
+    position:absolute;pointer-events:none;opacity:0;z-index:5;
+    background:var(--ink);color:var(--paper);padding:.55rem .8rem;
+    font-size:.86rem;line-height:1.5;border-radius:3px;
+    transform:translate(-50%,calc(-100% - 14px));
+    transition:opacity .2s var(--calm);min-width:132px;
+  }
+  .tip::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--ink)}
+  .tip b{font-family:"Young Serif",serif;font-weight:400;display:block;margin-bottom:.15rem}
+  .tip .row{display:flex;justify-content:space-between;gap:1rem}
+  .tip .row i{font-style:normal}
+  .finding{
+    margin-top:1.6rem;border-top:var(--rule-thin);padding-top:1.3rem;
+    display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:start;
+  }
+  .finding .flag{
+    font-family:"Young Serif",serif;color:var(--paper);background:var(--red);
+    padding:.3rem .7rem;font-size:.9rem;transform:rotate(-1.5deg);
+    border-radius:46% 54% 52% 48%/58% 46% 54% 42%;white-space:nowrap;
+  }
+  .finding p{color:var(--ink-60)}
+  .finding p b{color:var(--ink)}
+  details.tableview{margin-top:1.1rem;font-size:.92rem}
+  details.tableview summary{cursor:pointer;color:var(--ink-60);width:fit-content}
+  details.tableview summary:hover{color:var(--ink)}
+  .tableview table{border-collapse:collapse;margin-top:.7rem;width:100%}
+  .tableview th,.tableview td{border:1px solid var(--ink-15);padding:.3rem .55rem;text-align:right}
+  .tableview th:first-child,.tableview td:first-child{text-align:left}
+  .tableview caption{text-align:left;color:var(--ink-40);margin-bottom:.4rem}
+
+  /* ---------- Plate III : privacy ---------- */
+  .deed{max-width:760px;margin:0 auto;padding-top:2.7rem}
+  .deed-head{display:flex;align-items:center;gap:1.2rem;margin-bottom:1.6rem}
+  .deed-head h3{font-size:1.45rem}
+  .deed-head p{color:var(--ink-60);font-size:.98rem}
+  .seal{flex:none}
+  .clauses{list-style:none;display:grid;gap:1.05rem}
+  .clauses li{display:grid;grid-template-columns:2rem 1fr;gap:.8rem;align-items:baseline}
+  .clauses .cl{font-family:"Young Serif",serif;color:var(--red);font-size:1rem}
+  .clauses p{color:var(--ink-60)}
+  .clauses p b{color:var(--ink)}
+  .deed-foot{margin-top:1.7rem;border-top:var(--rule-thin);padding-top:1rem;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center}
+  .deed-foot .hand{font-size:1.5rem;color:var(--ink)}
+
+  /* ---------- Plate IV : download ---------- */
+  .closing{text-align:center;padding-bottom:5.5rem}
+  .closing .hero-stage{width:min(360px,80vw);margin:0 auto 1.2rem}
+  .closing h2{font-size:clamp(2rem,4vw,3.1rem);margin-bottom:.9rem}
+  .closing .lede{color:var(--ink-60);max-width:33rem;margin:0 auto 2rem}
+  .stores{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+  .store{
+    display:inline-flex;align-items:center;gap:.75rem;text-decoration:none;
+    border:2px solid var(--ink);padding:.7rem 1.4rem;min-height:56px;
+    background:var(--paper);border-radius:3px;
+    transition:background-color .3s var(--calm),transform .18s var(--settle);
+  }
+  .store:hover{background:var(--paper-deep)}
+  .store:active{transform:scale(.96)}
+  .store svg{flex:none}
+  .store .lines{text-align:left;line-height:1.15}
+  .store .lines small{font-size:.78rem;color:var(--ink-60);display:block}
+  .store .lines b{font-family:"Young Serif",serif;font-weight:400;font-size:1.1rem}
+  .closing .after{margin-top:1.6rem}
+
+  /* ---------- colophon ---------- */
+  .cutline{
+    max-width:1140px;margin:0 auto;padding:0 1.25rem;
+    display:flex;align-items:center;gap:.9rem;color:var(--ink-40);
+  }
+  .cutline::before,.cutline::after{content:"";flex:1;border-top:1.5px dashed var(--ink-40)}
+  footer{
+    max-width:1140px;margin:0 auto;padding:1.6rem 1.25rem 2.6rem;
+    display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+    font-size:.88rem;color:var(--ink-60);
+  }
+  footer nav{display:flex;gap:1.4rem}
+  footer a{text-decoration-color:var(--ink-40);text-underline-offset:3px}
+  footer a:hover{color:var(--ink)}
+
+  /* ---------- reveals : visible by default; JS opts elements into the choreography ---------- */
+  .rv,.rv-blot{transition:opacity .6s var(--calm),transform .6s var(--calm),filter .8s var(--calm)}
+  .js .rv.pre{opacity:0;transform:translateY(14px)}
+  .js .rv-blot.pre{opacity:0;filter:blur(4px);transform:scale(.9)}
+  .drawable .series{stroke-dasharray:none}
+  .drawable.armed .series{transition:stroke-dashoffset 1.6s var(--calm)}
+  @media (prefers-reduced-motion:reduce){
+    .breathing{animation:none}
+    .js .rv.pre,.js .rv-blot.pre{opacity:1;transform:none;filter:none;transition:none}
+    *{transition-duration:.01ms !important;animation-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="wordmark" href="#">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+      <g fill="#211B2E">
+        <path d="M15 3 C11 5,8 7,7.5 11 C7 14,9 15,9.5 17.5 C10 20,7.5 21,8.5 24 C9.5 26.5,12.5 27,15 27 C17.5 27,20.5 26.5,21.5 24 C22.5 21,20 20,20.5 17.5 C21 15,23 14,22.5 11 C22 7,19 5,15 3 Z"/>
+        <circle cx="5" cy="8" r="1.3"/><circle cx="25" cy="8" r="1.3"/>
+        <circle cx="4.4" cy="21" r="1"/><circle cx="25.6" cy="21" r="1"/>
+      </g>
+    </svg>
+    <b>Somnia</b>
+    <span>dream records,<br>read by morning</span>
+  </a>
+  <div class="mast-cta">
+    <span class="hand" aria-hidden="true">plates I–IV below ↓</span>
+    <a class="blob-btn ghosted" href="#plate-iv" style="min-height:44px;padding:.5rem 1.2rem">Download</a>
+  </div>
+</header>
+
+<div class="fold">
+<main>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" aria-label="Somnia introduction">
+    <div class="hero-stage">
+      <svg class="hero-blot breathing rv-blot" viewBox="-300 -10 600 420" role="img" aria-label="A large symmetrical inkblot, like a folded Rorschach plate">
+        <defs>
+          <filter id="inkwobble" x="-20%" y="-20%" width="140%" height="140%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="7" result="w"/>
+            <feDisplacementMap in="SourceGraphic" in2="w" scale="9"/>
+          </filter>
+          <g id="halfblot">
+            <path d="M0,28 C-28,10 -38,-6 -70,-2 C-104,2 -112,34 -100,62 C-90,85 -62,88 -54,110 C-46,132 -66,148 -88,150 C-118,153 -138,132 -158,142 C-180,153 -178,184 -158,196 C-134,210 -100,196 -84,214 C-70,230 -80,252 -100,262 C-118,271 -140,268 -148,286 C-156,305 -140,322 -120,324 C-92,327 -74,304 -50,310 C-28,315 -20,338 -8,356 C-4,362 0,364 0,364 Z"/>
+            <ellipse cx="-186" cy="120" rx="9" ry="13" transform="rotate(-24 -186 120)"/>
+            <ellipse cx="-176" cy="262" rx="6" ry="9" transform="rotate(18 -176 262)"/>
+            <circle cx="-128" cy="52" r="5"/>
+            <circle cx="-40" cy="382" r="4"/>
+            <ellipse cx="-208" cy="180" rx="4" ry="6"/>
+          </g>
+        </defs>
+        <g fill="#211B2E" filter="url(#inkwobble)">
+          <use href="#halfblot"/>
+          <use href="#halfblot" transform="scale(-1,1)"/>
+          <path d="M-8,20 C-8,4 8,4 8,20 C8,34 -8,34 -8,20 Z"/>
+        </g>
+      </svg>
+      <span class="note note-l hand" aria-hidden="true">recorded 03:12,<br>still half-asleep
+        <svg width="52" height="26" viewBox="0 0 52 26" fill="none" stroke="#211B2E" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"><path d="M2 4 C 18 2, 34 8, 46 20 M46 20 l-8 -2 M46 20 l1 -8"/></svg>
+      </span>
+      <span class="note note-r hand" aria-hidden="true">water again —<br>third night this week
+        <svg width="52" height="26" viewBox="0 0 52 26" fill="none" stroke="#211B2E" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"><path d="M50 4 C 34 2, 18 8, 6 20 M6 20 l8 -2 M6 20 l-1 -8"/></svg>
+      </span>
+    </div>
+
+    <div class="hero-copy">
+      <span class="plate-tag rv">a record of dreams, kept while you sleep</span>
+      <h1 class="rv">You dreamt of <em>water</em> again.</h1>
+      <p class="lede rv">Somnia keeps the record. Murmur the dream before it fades, wake to a plain-language reading, and watch the symbols that keep returning — across months, and if you let it, years.</p>
+      <div class="hero-actions rv">
+        <a class="blob-btn" href="#plate-iv">Start tonight's record <small>· free</small></a>
+        <a class="scroll-note hand" href="#plate-ii">or see what a year of dreams looks like ↓</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PLATE I : NIGHTLY LOGGING ============ -->
+  <section class="plate" id="plate-i" aria-labelledby="h-plate-i">
+    <div class="plate-head">
+      <span class="roman rv">Plate I.</span>
+      <h2 id="h-plate-i" class="rv">The nightly record</h2>
+      <p class="sub rv">Dreams decay in minutes. The whole ritual is built to fit inside the fog between waking and sleeping again.</p>
+    </div>
+
+    <div class="ledger">
+      <article class="entry">
+        <div class="card rv">
+          <span class="corner tl" aria-hidden="true">fig. 1</span>
+          <span class="stamp num">03:12</span>
+          <h3>Wake. Hold. Murmur.</h3>
+          <p>One thumb on one button — no unlocking, no typing, screen dimmed to ember. Say what you saw in any language, in any order. <b>Twenty seconds is plenty.</b> Then let go and go back under.</p>
+          <svg class="entry-art" width="220" height="34" viewBox="0 0 220 34" aria-hidden="true" fill="none" stroke="#211B2E" stroke-width="2" stroke-linecap="round">
+            <path d="M4 17 h14 M24 17 c3-10 6-10 9 0 c3 10 6 10 9 0 c3-9 6-9 9 0 c3 10 7 10 10 0 c2-7 5-7 7 0 c3 10 7 10 10 0 c3-12 7-12 10 0 c2 8 5 8 7 0 c3-10 7-10 10 0 c3 9 6 9 9 0 M132 17 h12" opacity=".85"/>
+            <path d="M152 17 h60" stroke-dasharray="2 6" opacity=".4"/>
+          </svg>
+        </div>
+        <svg class="stitch" width="60" height="18" viewBox="0 0 60 18" aria-hidden="true" stroke="#C63F35" stroke-width="2" stroke-linecap="round"><path d="M4 14 L16 4 M20 14 L32 4 M36 14 L48 4"/></svg>
+        <p class="aside hand" aria-hidden="true">it hears "flood?? kitchen… grandmother's coat" and keeps all of it</p>
+      </article>
+
+      <article class="entry">
+        <div class="card rv">
+          <span class="corner tl" aria-hidden="true">fig. 2</span>
+          <span class="stamp num">03:13</span>
+          <h3>Somnia files it while you sleep.</h3>
+          <p>The murmur becomes a transcript; the transcript becomes an entry. Symbols are lifted out and inked into your index — <span class="sym">water</span>, <span class="sym">teeth</span>, <span class="sym">the coat</span> — each one tied to every dream it has ever appeared in.</p>
+        </div>
+        <svg class="stitch" width="60" height="18" viewBox="0 0 60 18" aria-hidden="true" stroke="#C63F35" stroke-width="2" stroke-linecap="round"><path d="M12 4 L24 14 M28 4 L40 14 M44 4 L56 14"/></svg>
+        <p class="aside hand" aria-hidden="true">filed under water — 14th appearance since January</p>
+      </article>
+
+      <article class="entry">
+        <div class="card rv">
+          <span class="corner tl" aria-hidden="true">fig. 3</span>
+          <span class="stamp num">07:30</span>
+          <h3>The morning reading.</h3>
+          <p>Over coffee: one page, plain language. The AI reads tonight's dream <b>against your own history</b> — not a dictionary of someone else's symbols — and leaves you a single question worth sitting with.</p>
+          <p class="hand" style="margin-top:.9rem" aria-hidden="true">"The kitchen flooded, but you weren't afraid this time. What changed last week?"</p>
+        </div>
+        <svg class="stitch" width="60" height="18" viewBox="0 0 60 18" aria-hidden="true" stroke="#C63F35" stroke-width="2" stroke-linecap="round"><path d="M4 14 L16 4 M20 14 L32 4 M36 14 L48 4"/></svg>
+        <p class="aside hand" aria-hidden="true">a question, never a verdict</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ PLATE II : SYMBOL PATTERNS ============ -->
+  <section class="plate" id="plate-ii" aria-labelledby="h-plate-ii">
+    <div class="plate-head">
+      <span class="roman rv">Plate II.</span>
+      <h2 id="h-plate-ii" class="rv">What keeps returning</h2>
+      <p class="sub rv">One dream is noise. A year of dreams is a pattern. Here is a real shape of one: Mina's index, twelve months in.</p>
+    </div>
+
+    <div class="card chart-card rv">
+      <span class="corner tl" aria-hidden="true">fig. 4 — specimen index</span>
+      <div class="chart-top">
+        <div class="chart-title">Recurring symbols — dreams per month <span class="num">· Jan – Dec 2025</span></div>
+        <div class="legend" role="list" aria-label="Chart legend">
+          <span class="key k1" role="listitem"><i></i>water</span>
+          <span class="key k2" role="listitem"><i></i>teeth</span>
+          <span class="key k3" role="listitem"><i></i>flying</span>
+        </div>
+      </div>
+      <div class="chart-scroll" style="position:relative">
+        <svg id="symbolChart" class="chart-svg drawable" viewBox="0 0 920 360" role="img" aria-label="Line chart: monthly count of dreams featuring water, teeth and flying across 2025. Water climbs from 2 in January to 11 in December; teeth fades from 3 to about 1; flying drifts between 0 and 4. Full data in the table below.">
+          <!-- grid + axes drawn by script -->
+        </svg>
+        <div class="tip num" id="chartTip" role="status" aria-hidden="true"></div>
+      </div>
+
+      <div class="finding">
+        <span class="flag">flagged · Nov 3</span>
+        <p><b>Water is surging, and it isn't random.</b> Somnia noticed it climbs in the weeks before Mina's big decisions — it did the same thing before she left Berlin. Teeth, her old stress marker, has almost gone quiet. The reading: <b>the decision is already made; she's rehearsing it at night.</b></p>
+      </div>
+
+      <details class="tableview">
+        <summary>View this index as a table</summary>
+        <table>
+          <caption>Dreams per month featuring each symbol, 2025</caption>
+          <thead><tr><th scope="col">Symbol</th><th scope="col">J</th><th scope="col">F</th><th scope="col">M</th><th scope="col">A</th><th scope="col">M</th><th scope="col">J</th><th scope="col">J</th><th scope="col">A</th><th scope="col">S</th><th scope="col">O</th><th scope="col">N</th><th scope="col">D</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">water</th><td>2</td><td>1</td><td>3</td><td>2</td><td>4</td><td>3</td><td>5</td><td>4</td><td>7</td><td>6</td><td>9</td><td>11</td></tr>
+            <tr><th scope="row">teeth</th><td>3</td><td>4</td><td>2</td><td>5</td><td>3</td><td>2</td><td>1</td><td>2</td><td>1</td><td>1</td><td>0</td><td>1</td></tr>
+            <tr><th scope="row">flying</th><td>0</td><td>1</td><td>0</td><td>2</td><td>1</td><td>3</td><td>2</td><td>4</td><td>3</td><td>2</td><td>4</td><td>3</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </div>
+  </section>
+
+  <!-- ============ PLATE III : PRIVACY ============ -->
+  <section class="plate" id="plate-iii" aria-labelledby="h-plate-iii">
+    <div class="plate-head">
+      <span class="roman rv">Plate III.</span>
+      <h2 id="h-plate-iii" class="rv">Sealed records</h2>
+      <p class="sub rv">A dream journal is the most private document you will ever keep. We wrote that into the architecture, not the marketing.</p>
+    </div>
+
+    <div class="card deed rv">
+      <span class="corner tl" aria-hidden="true">fig. 5 — deed of confidence</span>
+      <div class="deed-head">
+        <svg class="seal" width="86" height="86" viewBox="0 0 86 86" role="img" aria-label="A red wax seal marked with the letter S">
+          <path fill="#C63F35" d="M43 4 C58 3 74 12 79 27 C84 41 80 52 81 61 C82 72 71 81 58 82 C48 83 41 78 32 79 C20 80 7 73 5 60 C3 49 9 43 8 33 C7 20 15 8 28 6 C34 5 38 4.4 43 4 Z"/>
+          <path fill="none" stroke="#ECE8F3" stroke-width="2" stroke-opacity=".55" d="M43 14 C54 13 66 20 70 31 C74 42 70 50 71 58 C72 66 64 72 55 73 C47 74 41 70 33 71 C24 72 15 66 14 57 C13 49 18 44 17 36 C16 26 22 17 32 15.5 C36 15 39 14.4 43 14 Z"/>
+          <text x="43" y="56" text-anchor="middle" fill="#ECE8F3" font-family="Young Serif,serif" font-size="34">S</text>
+        </svg>
+        <div>
+          <h3>Four clauses, kept by code.</h3>
+          <p>The short version: your dreams are yours, readable by you, useful to no one else — including us.</p>
+        </div>
+      </div>
+      <ul class="clauses">
+        <li><span class="cl">i.</span><p><b>Encrypted before it leaves your lips' reach.</b> Recordings and entries are end-to-end encrypted on your phone; the keys live in your device's secure enclave, not on our servers.</p></li>
+        <li><span class="cl">ii.</span><p><b>A fully on-device mode.</b> Prefer total silence? Run interpretation locally. Slower, smaller model, zero bytes leave the phone. Your choice, per entry.</p></li>
+        <li><span class="cl">iii.</span><p><b>Your dreams train no one.</b> Not our models, not anyone's. No ad identifiers, no data brokers, no "anonymized research partners." The journal is the product; you are not.</p></li>
+        <li><span class="cl">iv.</span><p><b>Burn the archive whenever you like.</b> One tap deletes everything — device, backups, keys — irrecoverably. We keep the ash: nothing.</p></li>
+      </ul>
+      <div class="deed-foot">
+        <span class="hand" aria-hidden="true">signed in ink that can be burned —</span>
+        <a href="#" style="font-size:.92rem;color:var(--ink-60)">Read the full privacy deed</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PLATE IV : DOWNLOAD ============ -->
+  <section class="plate closing" id="plate-iv" aria-labelledby="h-plate-iv">
+    <div class="plate-head">
+      <span class="roman rv">Plate IV.</span>
+    </div>
+    <div class="hero-stage rv-blot">
+      <svg viewBox="-150 0 300 200" class="breathing" style="width:100%;height:auto;display:block" role="img" aria-label="A small closing inkblot">
+        <g fill="#211B2E" filter="url(#inkwobble)">
+          <g id="closehalf">
+            <path d="M0,16 C-16,6 -22,-2 -40,2 C-58,6 -62,26 -52,42 C-44,54 -28,54 -24,68 C-20,82 -34,90 -48,94 C-64,99 -76,92 -84,102 C-92,113 -84,128 -70,130 C-52,133 -40,118 -24,126 C-10,133 -8,150 0,162 Z"/>
+            <ellipse cx="-96" cy="60" rx="5" ry="8" transform="rotate(-20 -96 60)"/>
+            <circle cx="-70" cy="160" r="3.5"/>
+          </g>
+          <use href="#closehalf" transform="scale(-1,1)"/>
+        </g>
+      </svg>
+    </div>
+    <h2 id="h-plate-iv" class="rv">Tonight, then.</h2>
+    <p class="lede rv">The dream you had this morning is already mostly gone. The next one doesn't have to be. Somnia is free to begin — your first reading arrives with tomorrow's coffee.</p>
+    <div class="stores rv">
+      <a class="store" href="#" aria-label="Download Somnia on the App Store">
+        <svg width="26" height="30" viewBox="0 0 26 30" fill="#211B2E" aria-hidden="true"><path d="M21.3 15.9c0-3.1 2.5-4.6 2.6-4.7-1.4-2.1-3.7-2.4-4.5-2.4-1.9-.2-3.7 1.1-4.6 1.1-1 0-2.4-1.1-4-1.1-2.1 0-4 1.2-5.1 3-2.2 3.7-.6 9.2 1.5 12.2 1 1.5 2.3 3.1 3.9 3.1 1.6-.1 2.2-1 4.1-1s2.4 1 4 1 2.7-1.5 3.7-3c1.2-1.7 1.7-3.4 1.7-3.5-.1-.1-3.3-1.3-3.3-4.7zM18.2 6.8c.9-1 1.4-2.4 1.3-3.8-1.2.1-2.7.8-3.6 1.8-.8.9-1.5 2.3-1.3 3.7 1.4.1 2.7-.7 3.6-1.7z"/></svg>
+        <span class="lines"><small>Download on the</small><b>App Store</b></span>
+      </a>
+      <a class="store" href="#" aria-label="Get Somnia on Google Play">
+        <svg width="26" height="28" viewBox="0 0 26 28" fill="#211B2E" aria-hidden="true"><path d="M2 2.6v22.8c0 .5.6.8 1 .5l12.6-11.4c.3-.2.3-.7 0-.9L3 2.1c-.4-.3-1 0-1 .5zm15.8 9.1 3.9-2.2c.5-.3 1.2 0 1.4.5l1.6 3.2c.2.4.2.9 0 1.3l-1.6 3.2c-.3.6-1 .8-1.4.5l-3.9-2.2c-.9-.5-.9-1.8 0-2.3z"/></svg>
+        <span class="lines"><small>Get it on</small><b>Google Play</b></span>
+      </a>
+    </div>
+    <p class="after hand rv" aria-hidden="true">two minutes a night · iOS &amp; Android · in 14 languages</p>
+  </section>
+
+</main>
+</div>
+
+<div class="cutline" aria-hidden="true"><span>✂</span></div>
+<footer>
+  <span>Somnia · folded in ink, read by morning · © 2026</span>
+  <nav aria-label="Footer">
+    <a href="#">Privacy deed</a>
+    <a href="#">Method &amp; models</a>
+    <a href="#">Write to us</a>
+  </nav>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- Plate II chart : hand-plotted ink line chart ---------- */
+  var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var SERIES = [
+    {name:"water",  cls:"1", values:[2,1,3,2,4,3,5,4,7,6,9,11]},
+    {name:"teeth",  cls:"2", values:[3,4,2,5,3,2,1,2,1,1,0,1]},
+    {name:"flying", cls:"3", values:[0,1,0,2,1,3,2,4,3,2,4,3]}
+  ];
+  var svg = document.getElementById("symbolChart");
+  var NS = "http://www.w3.org/2000/svg";
+  var W=920, H=360, M={t:26,r:118,b:44,l:44};
+  var iw = W-M.l-M.r, ih = H-M.t-M.b, yMax = 12;
+  function X(i){ return M.l + iw * (i/(MONTHS.length-1)); }
+  function Y(v){ return M.t + ih * (1 - v/yMax); }
+  function el(tag, attrs, parent){
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    (parent||svg).appendChild(n); return n;
+  }
+  // recessive grid + y labels
+  [0,4,8,12].forEach(function(v){
+    el("line",{x1:M.l,x2:W-M.r,y1:Y(v),y2:Y(v),"class":"gridline"});
+    el("text",{x:M.l-10,y:Y(v)+4,"text-anchor":"end"}).textContent = v;
+  });
+  // baseline axis (ink, 2px)
+  el("line",{x1:M.l,x2:W-M.r,y1:Y(0),y2:Y(0),"class":"axisline"});
+  // x labels
+  MONTHS.forEach(function(m,i){
+    el("text",{x:X(i),y:H-16,"text-anchor":"middle"}).textContent = m;
+  });
+  // series lines + dots + direct end labels (two lines, collision-managed)
+  var totals = {water:57, teeth:25, flying:25};
+  var labelShift = {water:0, teeth:16, flying:-8};
+  SERIES.forEach(function(s){
+    var d = s.values.map(function(v,i){ return (i?"L":"M")+X(i).toFixed(1)+" "+Y(v).toFixed(1); }).join(" ");
+    var p = el("path",{d:d,"class":"series s"+s.cls});
+    if(!reduced){
+      var len = p.getTotalLength();
+      p.style.strokeDasharray = len+" "+len;
+      p.style.strokeDashoffset = len;
+    }
+    s.values.forEach(function(v,i){
+      el("circle",{cx:X(i),cy:Y(v),r:4,"class":"dot d"+s.cls});
+    });
+    var last = s.values[s.values.length-1];
+    var ly = Y(last)+labelShift[s.name];
+    var t = el("text",{x:W-M.r+12,y:ly,"class":"dl"});
+    t.textContent = s.name;
+    var span = document.createElementNS(NS,"tspan");
+    span.setAttribute("x", W-M.r+12);
+    span.setAttribute("dy", 16);
+    span.textContent = totals[s.name]+" dreams";
+    t.appendChild(span);
+  });
+  var cross = el("line",{x1:0,x2:0,y1:M.t,y2:Y(0),"class":"crosshair"});
+  // draw-in when scrolled into view — with a post-load fallback so the
+  // chart is never blank for captures, printing, or IO-less browsers
+  var drawn = false;
+  function drawLines(){
+    if(drawn) return; drawn = true;
+    svg.classList.add("armed");
+    requestAnimationFrame(function(){
+      svg.querySelectorAll(".series").forEach(function(p,i){
+        setTimeout(function(){ p.style.strokeDashoffset = 0; }, i*180);
+      });
+    });
+  }
+  if(reduced || !("IntersectionObserver" in window)){
+    drawLines();
+  } else {
+    var dio = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if(e.isIntersecting){ drawLines(); dio.disconnect(); } });
+    },{threshold:.35});
+    dio.observe(svg);
+  }
+  // crosshair + shared tooltip (nearest month)
+  var tip = document.getElementById("chartTip");
+  var wrap = svg.parentElement;
+  function showTip(evt){
+    var r = svg.getBoundingClientRect();
+    var sx = (evt.clientX - r.left) * (W/r.width);
+    if (sx < M.l-20 || sx > W-M.r+20){ hideTip(); return; }
+    var i = Math.max(0, Math.min(MONTHS.length-1, Math.round((sx-M.l)/(iw/(MONTHS.length-1)))));
+    cross.setAttribute("x1",X(i)); cross.setAttribute("x2",X(i));
+    cross.style.opacity = 1;
+    tip.innerHTML = "<b>"+MONTHS[i]+" 2025</b>"+SERIES.map(function(s){
+      return "<span class='row'><i>"+s.name+"</i><span>"+s.values[i]+"</span></span>";
+    }).join("");
+    var wr = wrap.getBoundingClientRect();
+    var topMost = Math.min.apply(null, SERIES.map(function(s){return Y(s.values[i]);}));
+    tip.style.left = (X(i) * (r.width/W) + (r.left - wr.left)) + "px";
+    tip.style.top  = (topMost * (r.height/H) + (r.top - wr.top)) + "px";
+    tip.style.opacity = 1;
+    tip.setAttribute("aria-hidden","false");
+  }
+  function hideTip(){
+    tip.style.opacity = 0; cross.style.opacity = 0;
+    tip.setAttribute("aria-hidden","true");
+  }
+  svg.addEventListener("mousemove", showTip);
+  svg.addEventListener("mouseleave", hideTip);
+  svg.addEventListener("touchstart", function(e){ if(e.touches[0]) showTip(e.touches[0]); }, {passive:true});
+
+  /* ---------- reveals : ink bloom, ~100ms stagger ----------
+     Content is visible by default; .pre is added only here, then removed
+     on load (hero), on intersection (plates), or by the safety sweep —
+     so captures, print, and no-JS all see a complete page. */
+  var protectedEls = [];
+  if(!reduced && "IntersectionObserver" in window){
+    document.querySelectorAll(".rv, .rv-blot").forEach(function(k){
+      k.classList.add("pre"); protectedEls.push(k);
+    });
+    // load choreography: blot blooms, then the copy settles in ~100ms steps
+    var heroKids = document.querySelectorAll(".hero .pre");
+    heroKids.forEach(function(k,i){
+      setTimeout(function(){ k.classList.remove("pre"); }, 250 + i*110);
+    });
+    // scroll choreography for the plates
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if(!e.isIntersecting) return;
+        var kids = e.target.querySelectorAll(".pre");
+        kids.forEach(function(k,i){ setTimeout(function(){ k.classList.remove("pre"); }, i*100); });
+        io.unobserve(e.target);
+      });
+    },{threshold:.15});
+    document.querySelectorAll(".plate").forEach(function(s){ io.observe(s); });
+    // safety sweep: shortly after load nothing may stay hidden (full-page
+    // captures and print never fire IO)
+    window.addEventListener("load", function(){
+      setTimeout(function(){
+        protectedEls.forEach(function(k){ k.classList.remove("pre"); });
+        drawLines();
+      }, 900);
+    });
+  }
+
+  /* ---------- smooth in-page scrolling (JS-only, capture-safe) ---------- */
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener("click", function(e){
+      var id = a.getAttribute("href").slice(1);
+      var t = id && document.getElementById(id);
+      if(!t) return;
+      e.preventDefault();
+      t.scrollIntoView({behavior: reduced ? "auto" : "smooth", block:"start"});
+      history.replaceState(null,"","#"+id);
+    });
+  });
+})();
+</script>
+</body>
+</html>

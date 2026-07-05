@@ -30,6 +30,8 @@ Before coding, understand the context and commit to a BOLD aesthetic direction:
 
   **Anti-default rule**: Editorial/magazine layouts (giant centered serif headlines, asymmetric two-column grids, tiny mono navigation, oversized lockups, "WORLD'S FIRST"-style display copy, beige/off-white + black + single accent palettes) are this skill's most overused failure mode — they read as the AI default for any "polished/refined" brief. Do NOT pick editorial unless the user EXPLICITLY asks for editorial, magazine, or print-style design. If you find yourself reaching for serif display + asymmetric grid + tiny caps nav, stop and pick a different direction from the list.
 
+  **Dark-panel attractor rule**: the dark technical-instrument mood (near-black/deep-navy base + mono labels + amber/green data accents) is this skill's second-most-measured convergence after editorial (5/10 style-silent briefs landed there in the 2026-07 run). Commit to a dark base ONLY when the product genuinely lives in a dark environment — trading terminals, games, night/sleep products, cinema. Otherwise render the SAME concept on a light or mid-tone surface: signage systems, instrument panels, and ledgers all work in daylight.
+
   **Commitment ritual** — before writing any code, output this block verbatim to the user (fill in the angle brackets):
 
   > **Aesthetic direction:** `<tone>` (rejected: `<alt 1>`, `<alt 2>`)
@@ -56,6 +58,8 @@ Then implement working code (HTML/CSS/JS, React, Vue, etc.) that is:
 Focus on:
 - **Typography**: Choose fonts that are beautiful, unique, and interesting. Avoid generic fonts like Arial and Inter; opt instead for distinctive choices that elevate the frontend's aesthetics; unexpected, characterful font choices. Pair a distinctive display font with a refined body font.
 - **Korean line-breaking (any page with Korean copy)**: Korean wraps mid-어절 by default and it reads as broken. Set `word-break: keep-all; overflow-wrap: break-word;` on `body`, plus `text-wrap: pretty` on body text and `text-wrap: balance` on headings. Never hard-code `<br>` inside a Korean sentence to force a break — reshape the container or the copy instead (a `<br>` is only acceptable as deliberate display typography, e.g. a lockup). Japanese/Chinese copy does NOT get `keep-all` (no inter-word spaces — it would overflow).
+- **Display-type wrapping (all scripts)**: a headline word must never fragment mid-word ("STILLPOIN / T"). `overflow-wrap: break-word` is body-copy medicine — do not let it cascade into display type: headings get `overflow-wrap: normal`, and when a display word doesn't fit you make it fit (`font-size: clamp()`, a narrower word, a reshaped container), never let the browser snap it.
+- **First viewport is the sale (conversion briefs)**: when the brief has a conversion action (signup, download, wishlist, 상담/quote form), the primary CTA is visible and clickable inside the first 1440×900 viewport, and the first viewport uses the full canvas — a concept that strands half the screen or buries the action below the fold loses blind reviews to plainer pages that surface it. A concept page earns its concept AND the conversion, not one instead of the other.
 - **Color & Theme**: Commit to a cohesive aesthetic. Use CSS variables for consistency. Dominant colors with sharp accents outperform timid, evenly-distributed palettes. Build the palette in HSL: one base hue family + ONE accent hue; derive every other shade by shifting lightness/saturation of those hues instead of introducing new hues ad hoc. An accent only works when scarce (von Restorff) — keep it under roughly 10% of the painted surface; when everything is highlighted, nothing is. Avoid pure `#000`/`#fff`: tint blacks and whites a few degrees toward the palette's hue temperature.
 - **Motion**: Use animations for effects and micro-interactions. Prioritize CSS-only solutions for HTML. Use Motion library for React when available. Focus on high-impact moments: one well-orchestrated page load with staggered reveals (animation-delay) creates more delight than scattered micro-interactions. Use scroll-triggering and hover states that surprise.
 - **Spatial Composition**: Unexpected layouts. Asymmetry. Overlap. Diagonal flow. Grid-breaking elements. Generous negative space OR controlled density.
@@ -154,11 +158,12 @@ After implementing, before reporting the task complete, scan your output against
 1. The COMPUTED body background equals the committed base hex from the ritual — not #fff/#fafafa/cream drift unless the chosen family makes it structural. A dark ritual with an ivory body is a fail, not a nuance.
 2. The committed display font is actually loaded and applied — check the computed font-family on the largest heading, not just the `<link>` tag.
 3. The page structure follows the committed layout primitive — not hero → 3-card grid → testimonials → CTA wearing new colors.
-4. If the page contains Korean text: computed `word-break` on `body` is `keep-all` (with `overflow-wrap: break-word`), and headings use `text-wrap: balance`. A Korean heading wrapped mid-어절 is a fail. (`n/a` when there is no Korean copy.)
+4. If the page contains Korean text: computed `word-break` on `body` is `keep-all` (with `overflow-wrap: break-word`), and headings use `text-wrap: balance`. A Korean heading wrapped mid-어절 is a fail. In ANY script, no display-size word is fragmented mid-word at 1440px — check the rendered headlines, not just the CSS. (`n/a` for the Korean part when there is no Korean copy.)
+5. If the brief has a conversion action (signup, download, wishlist, 상담/quote/contact form): a primary CTA is visible inside the first 1440×900 viewport, and that viewport doesn't strand large empty regions. (`n/a` for non-conversion briefs: dashboards, tools, portals.)
 
 Emit:
 
-> **AI-tell audit:** `<PASS | FAIL>` — tells matched: `<list, or "none">`; bg `<hex>` ok; display `<font>` ok; primitive `<phrase>` ok; kr-wrap `<ok | n/a>`; anchors implemented `<list | offline>`
+> **AI-tell audit:** `<PASS | FAIL>` — tells matched: `<list, or "none">`; bg `<hex>` ok; display `<font>` ok; primitive `<phrase>` ok; kr-wrap `<ok | n/a>`; display-wrap ok; fold-cta `<ok | n/a>`; anchors implemented `<list | offline>`
 
 If 2+ tells from the catalogue match, or any hard check fails, the design reads as AI or broke its own commitment. Restart from the Commitment ritual with a different aesthetic family. Don't just rename variables — change the mechanical signatures (font family, layout primitive, motion vocabulary).
 

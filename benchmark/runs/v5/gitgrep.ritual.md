@@ -1,0 +1,24 @@
+# gitgrep — commitment ritual & final audit (skill_v5)
+
+## Commitment ritual (emitted before any code)
+
+> **Aesthetic direction:** diazo whiteprint engineering drawing — the docs as a stamped, revision-clouded drafting sheet (rejected: greenbar line-printer printout — used by every prior run for this brief, dark terminal/pager — also used, swiss docs-site minimalism)
+> **Display font:** Big Shoulders Display — **Body:** Azeret Mono (NOT Inter / Geist / Satoshi / Manrope / Plus Jakarta Sans / DM Sans / Outfit / Space Grotesk / Roboto / Arial; NOT a serif-display + geometric-sans pairing of the Fraunces·Instrument Serif·Tiempos · Inter·Geist family)
+> **Color spine:** base `#f2f5f7` blue-tinted whiteprint paper + accent `#bf2a18` checker's-pen red — every line/ink shade derived from one diazo-blue hue (ink `#2a4676`, text `#1d3255`, grid `#c7d5e3`, wash `#e3ebf2`); NOT purple→indigo gradient; NOT pure-black + neon; NOT beige/cream + black + warm accent; NOT glassmorphism
+> **Layout primitive:** one full-bleed A1 drafting sheet — double border frame with zone rails (1–8 / A–E), content laid out as numbered FIG. / DETAIL / PLOT / TABLE views tied together by leader and dimension lines, ISO 7200 title block + revision table anchored bottom-right
+> **Why this fits:** version control is the direct descendant of the engineering drawing's revision block — senior developers get gitgrep documented as an engineering change order: dense schedules, delta triangles, checker's stamps, zero marketing chrome.
+> **Research anchors:** ① ISO 128-2 line-weight ratio thick:thin = 2:1 (0.7/0.35 mm; extra-wide:wide:narrow 4:2:1) → 2.5px/1px border-rule system, SVG strokes 4/2/1; ② ISO 3098 Type B lettering d = h/10, note-vs-title height ratio 2:1 → 13 → 26 → 52px modular type scale; ③ ISO 7200 title block: 180 mm width, mandatory data fields + REV/DESCRIPTION/DATE/APPD revision table → literal HTML title block, Δ triangles in the comparison table cross-reference the revision table; ④ diazo whiteprint (Wikipedia/PSAP): deep blue azo-dye lines on near-white paper, UV-fade streaks → single blue hue family + faint vertical exposure banding, red reserved for checker markups; ⑤ SVG draw-on (Jake Archibald / cassie.codes): `pathLength="100"` normalized `stroke-dasharray`, dashoffset 100→0, `cubic-bezier(.65,.05,.36,1)`, ~150 ms stagger.
+
+Research sources: https://en.wikipedia.org/wiki/ISO_7200 · https://www.roymech.co.uk/Useful_Tables/Drawing/Title_blocks.html · https://en.wikipedia.org/wiki/ISO_128 · https://en.wikipedia.org/wiki/Whiteprint · https://psap.library.illinois.edu/collection-id-guide/archdrawingrepro · https://jakearchibald.com/2013/animated-line-drawing-svg/ · https://www.cassie.codes/posts/creating-my-logo-animation/
+
+## Final audit (verified in isolated headless Chrome, 1440×900 / 390×844 + reduced-motion pass)
+
+> **AI-tell audit:** `PASS` — tells matched: `none`; bg `#f2f5f7` ok (computed body `rgb(242, 245, 247)`); display `Big Shoulders Display` ok (computed on `h1`, `document.fonts.check` true; body `Azeret Mono` loaded); primitive `full-bleed drafting sheet — zone rails, FIG./DETAIL/PLOT/TABLE views, ISO 7200 title block + revision table` ok (DOM order: fig1 → sheet index → detail-a → plot-1 → table-1 → table-2 → notes/revisions/title block); kr-wrap `n/a`; display-wrap ok (no clipped/fragmented headings at 1440 or 390); fold-cta `ok` (install spec y 491–544, GitHub SOURCE link y 60, community stamp bottom y 734 — all inside first 1440×900 viewport); anchors implemented `ISO 128 2:1 line weights (2.5px/1px borders, 4/2/1 SVG strokes) · ISO 3098 2:1 type steps (13/26/52) · ISO 7200 title block + REV/Δ table cross-referenced from TABLE 2 · diazo blue-on-near-white single-hue palette with UV-streak texture · pathLength=100 stroke-dashoffset draw-on with cubic-bezier(.65,.05,.36,1) + ~150ms stagger in FIG. 1`
+
+Verification evidence:
+- computed `body` background-color `rgb(242, 245, 247)` = committed `#f2f5f7`; body font `"Azeret Mono"`
+- computed `h1` font-family `"Big Shoulders Display"` (103.68px); both fonts confirmed via `document.fonts.check`
+- PLOT 1: 12/12 session lines animate in on scroll (typed command + line-printed results), RE-PLOT restarts; `prefers-reduced-motion: reduce` renders all 12 lines statically
+- copy buttons (cargo/brew/curl) flip to `COPIED`; no horizontal overflow at 1440px or 390px (scrollWidth == clientWidth, mobile overflow 0)
+- revision cloud around "PROPOSED — gitgrep" header renders as a closed scallop loop (initial dash-based draw-on broke under Chrome's `non-scaling-stroke` + `pathLength` dash interaction — replaced with fade/stroke-width reveal, verified fixed)
+- regeneration rule honored: 4 prior runs (before_opus, final10, v4, old v5) used greenbar line-printer, 1 (before) used dark man-page/pager — both families disqualified; this run ships a light diazo whiteprint drafting sheet

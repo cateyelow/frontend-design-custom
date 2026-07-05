@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuantDesk — Perp Futures Command</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@600;700;800;900&family=Spline+Sans+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ================= QUANTDESK — print-economic broadsheet terminal =================
+   Palette: FT Origami instance. Color appears ONLY where it encodes sign/severity.
+   paper #FFF1E5 · ink #33302E · claret #990F3D (−) · teal #0D7680 (+) · oxford #0F5499
+=================================================================================== */
+:root{
+  --paper:#FFF1E5;
+  --paper-2:#FAE8D4;        /* hover wash / alt row                       */
+  --paper-3:#F3E3CB;        /* pressed / selected wash                    */
+  --ink:#33302E;
+  --muted:#6E5F4B;          /* 5.58:1 on paper                            */
+  --faint:#9A8A72;          /* decorative-only ink (never sole carrier)   */
+  --rule:#E9D8C0;           /* hairline ledger rule                       */
+  --rule-strong:#C9B08D;    /* column rules                               */
+  --pos:#0D7680;            /* teal — marks, chips                        */
+  --pos-text:#0B6570;       /* 6.10:1 — teal for small text               */
+  --neg:#990F3D;            /* claret — 7.62:1                            */
+  --oxford:#0F5499;         /* selection / equity series — 6.90:1         */
+  --warn:#8A5E06;           /* 5.15:1                                     */
+  --warn-wash:#F6E3BE;
+  /* diverging funding ramp — monotone L per arm, neutral paper midpoint  */
+  --t1:#DCEBE6; --t2:#B3D9D1; --t3:#7FBEB4; --t4:#0D7680;
+  --c1:#F8DCD4; --c2:#EFB3AB; --c3:#DE7F7E; --c4:#990F3D;
+  --n0:#F3E7D7;
+  --ff-ui:"Libre Franklin",system-ui,sans-serif;
+  --ff-mono:"Spline Sans Mono",ui-monospace,monospace;
+  --ease-out:cubic-bezier(0.22,1,0.36,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{color-scheme:light only;}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--ff-mono);
+  font-size:12px;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  height:100vh;
+  overflow:hidden;
+  display:flex;flex-direction:column;
+}
+::selection{background:var(--oxford);color:var(--paper);}
+::-webkit-scrollbar{width:8px;height:8px;}
+::-webkit-scrollbar-track{background:var(--paper);}
+::-webkit-scrollbar-thumb{background:var(--rule-strong);border:2px solid var(--paper);}
+:focus-visible{outline:2px solid var(--oxford);outline-offset:-2px;}
+button,input{font:inherit;color:inherit;}
+
+/* ---------- masthead ---------- */
+header.masthead{
+  flex:0 0 auto;
+  display:flex;align-items:stretch;gap:0;
+  border-bottom:2px solid var(--ink);
+  padding:0 14px;
+  min-height:54px;
+}
+.brand{display:flex;flex-direction:column;justify-content:center;padding-right:16px;border-right:1px solid var(--rule-strong);}
+.brand h1{
+  font-family:var(--ff-ui);font-weight:900;font-size:21px;letter-spacing:.01em;
+  line-height:1;text-wrap:balance;overflow-wrap:normal;white-space:nowrap;
+}
+.brand h1 .q{color:var(--neg);}
+.brand small{font-family:var(--ff-mono);font-size:8.5px;letter-spacing:.06em;color:var(--muted);margin-top:3px;}
+.kpis{display:flex;align-items:stretch;flex:1 1 auto;min-width:0;overflow:hidden;}
+.kpi{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:0 16px;border-right:1px solid var(--rule);}
+.kpi .lbl{font-size:8.5px;letter-spacing:.05em;color:var(--muted);font-weight:500;}
+.kpi .val{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;white-space:nowrap;}
+.kpi .sub{font-size:9.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.kpi.hero .val{font-size:20px;}
+.meter{width:64px;height:5px;background:var(--paper-3);position:relative;margin-top:2px;}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--oxford);transition:width .5s var(--ease-out);}
+.meter.hot i{background:var(--neg);}
+.mast-right{display:flex;align-items:center;gap:14px;padding-left:14px;margin-left:auto;}
+.clock{text-align:right;}
+.clock .t{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1;}
+.clock .d{font-size:8.5px;color:var(--muted);letter-spacing:.05em;}
+.conn{display:flex;align-items:center;gap:6px;font-size:9.5px;font-weight:600;color:var(--pos-text);white-space:nowrap;}
+.conn .dot{width:7px;height:7px;background:var(--pos);border-radius:50%;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.conn .dot{animation:pulse 2.4s var(--ease-out) infinite;}
+.cmd{display:flex;align-items:center;border:1px solid var(--rule-strong);height:30px;padding:0 8px;gap:6px;min-width:210px;background:var(--paper);}
+.cmd .caret{color:var(--neg);font-weight:700;}
+.cmd input{border:0;outline:0;background:transparent;font-family:var(--ff-mono);font-size:11px;width:100%;letter-spacing:.02em;}
+.cmd input::placeholder{color:var(--faint);}
+.cmd kbd{font-size:8.5px;color:var(--muted);border:1px solid var(--rule);padding:1px 4px;white-space:nowrap;}
+
+/* ---------- quote rail ---------- */
+.quoterail{
+  flex:0 0 auto;display:flex;align-items:stretch;
+  border-bottom:1px solid var(--rule-strong);
+  overflow:hidden;min-height:30px;
+}
+.q-item{display:flex;align-items:center;gap:7px;padding:0 13px;border-right:1px solid var(--rule);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.q-item .sym{font-family:var(--ff-ui);font-weight:800;font-size:10px;letter-spacing:.02em;}
+.q-item .px{font-size:11.5px;font-weight:600;}
+.q-item .chg{font-size:10px;font-weight:600;}
+.q-item .chg.up{color:var(--pos-text);}
+.q-item .chg.dn{color:var(--neg);}
+.q-agg{margin-left:auto;display:flex;align-items:center;gap:14px;padding:0 14px;font-size:9.5px;color:var(--muted);border-left:1px solid var(--rule-strong);font-variant-numeric:tabular-nums;white-space:nowrap;}
+.q-agg b{color:var(--ink);font-weight:600;}
+
+/* ---------- the sheet ---------- */
+main.desk{
+  flex:1 1 auto;min-height:0;
+  display:grid;
+  grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);
+  grid-template-rows:minmax(0,.84fr) minmax(0,1fr);
+  grid-template-areas:"positions heatmap" "equity alerts";
+}
+.panel{display:flex;flex-direction:column;min-height:0;min-width:0;border-top:2px solid var(--ink);}
+.panel.pos-panel{grid-area:positions;}
+.panel.hm-panel{grid-area:heatmap;border-left:1px solid var(--rule-strong);}
+.panel.eq-panel{grid-area:equity;}
+.panel.al-panel{grid-area:alerts;border-left:1px solid var(--rule-strong);}
+.panel-hd{
+  flex:0 0 auto;display:flex;align-items:baseline;gap:10px;
+  padding:7px 12px 6px;border-bottom:1px solid var(--rule);
+}
+.panel-hd h2{font-family:var(--ff-ui);font-weight:800;font-size:12px;letter-spacing:.04em;text-wrap:balance;overflow-wrap:normal;}
+.panel-hd .meta{margin-left:auto;font-size:9px;color:var(--muted);font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:8px;white-space:nowrap;}
+.panel-bd{flex:1 1 auto;min-height:0;position:relative;}
+
+/* entrance — staggered ~90ms chunks, once */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.panel{animation:rise .42s var(--ease-out) backwards;}
+.pos-panel{animation-delay:.05s}.hm-panel{animation-delay:.14s}
+.eq-panel{animation-delay:.23s}.al-panel{animation-delay:.32s}
+
+/* live tick flashes — decay to transparent, ~600ms */
+@keyframes flUp{from{background-color:rgba(13,118,128,.26)}to{background-color:transparent}}
+@keyframes flDn{from{background-color:rgba(153,15,61,.20)}to{background-color:transparent}}
+.fl-up{animation:flUp .6s ease-out;}
+.fl-dn{animation:flDn .6s ease-out;}
+
+/* ---------- positions table ---------- */
+.tbl-wrap{position:absolute;inset:0;overflow:auto;}
+table.positions{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;}
+table.positions th{
+  position:sticky;top:0;z-index:2;background:var(--paper);
+  font-family:var(--ff-mono);font-weight:500;font-size:8.5px;letter-spacing:.05em;
+  color:var(--muted);text-align:right;padding:5px 9px;border-bottom:1px solid var(--rule-strong);
+  white-space:nowrap;
+}
+table.positions th.l, table.positions td.l{text-align:left;}
+table.positions td{
+  padding:4px 9px;font-size:11px;text-align:right;white-space:nowrap;
+  border-bottom:1px solid var(--rule);line-height:1.35;
+}
+table.positions tbody tr:hover td{background:var(--paper-2);}
+td .sym{font-family:var(--ff-ui);font-weight:800;font-size:10.5px;letter-spacing:.02em;}
+td .venue{font-size:9px;color:var(--muted);}
+.side{font-weight:700;font-size:9.5px;letter-spacing:.03em;}
+.side.long{color:var(--pos-text);}
+.side.short{color:var(--neg);}
+.num.up{color:var(--pos-text);font-weight:600;}
+.num.dn{color:var(--neg);font-weight:600;}
+td.liq-risk{background:var(--warn-wash);color:var(--warn);font-weight:700;}
+td .risk-flag{color:var(--warn);font-weight:700;}
+tr.totals td{
+  border-top:2px solid var(--ink);border-bottom:0;
+  font-weight:700;background:var(--paper);position:sticky;bottom:0;
+}
+tr.totals td .lbl{font-family:var(--ff-ui);font-weight:800;font-size:10px;letter-spacing:.04em;}
+.spark{display:block;}
+.spark polyline{fill:none;stroke:var(--faint);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;}
+.spark circle{fill:var(--ink);}
+
+/* ---------- funding heatmap ---------- */
+.hm-scroll{position:absolute;inset:0;overflow:auto;padding:8px 12px 6px;}
+.hm-grid{
+  display:grid;grid-template-columns:78px repeat(4,minmax(56px,1fr)) 62px;
+  gap:2px; /* the 2px surface gap does the separating — no borders on marks */
+  font-variant-numeric:tabular-nums;
+}
+.hm-grid .hd{
+  font-size:8.5px;letter-spacing:.05em;color:var(--muted);font-weight:500;
+  padding:2px 4px 4px;text-align:center;align-self:end;
+}
+.hm-grid .hd.l{text-align:left;padding-left:0;}
+.hm-grid .hd.r{text-align:right;padding-right:0;}
+.hm-sym{
+  display:flex;align-items:center;font-family:var(--ff-ui);font-weight:800;
+  font-size:10.5px;letter-spacing:.02em;
+}
+.hm-cell{
+  display:flex;align-items:center;justify-content:center;
+  height:27px;font-size:10.5px;font-weight:600;cursor:default;
+  transition:box-shadow .12s var(--ease-out);
+}
+.hm-cell:hover{box-shadow:inset 0 0 0 1.5px var(--ink);}
+.hm-cell.pale{color:var(--ink);}
+.hm-cell.deep{color:var(--paper);}
+.hm-spread{
+  display:flex;align-items:center;justify-content:flex-end;
+  font-size:10.5px;font-weight:700;padding-right:2px;gap:4px;
+}
+.hm-spread .arb{color:var(--oxford);font-size:9px;}
+.hm-grid .foot{
+  border-top:2px solid var(--ink);margin-top:3px;padding-top:4px;
+  font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;
+}
+.hm-grid .foot.l{justify-content:flex-start;font-family:var(--ff-ui);font-weight:800;font-size:9.5px;letter-spacing:.04em;}
+.hm-grid .foot.r{justify-content:flex-end;}
+.hm-note{margin-top:7px;font-size:8.5px;color:var(--muted);display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;}
+.hm-legend{display:flex;align-items:center;gap:3px;}
+.hm-legend i{width:11px;height:8px;display:inline-block;}
+.hm-legend span{font-size:8.5px;color:var(--muted);padding:0 2px;}
+
+/* ---------- equity panel ---------- */
+.eq-stats{flex:0 0 auto;display:flex;border-bottom:1px solid var(--rule);}
+.eq-stats .kpi{padding:6px 14px;}
+.eq-stats .kpi .val{font-size:14px;}
+.eq-chart{position:absolute;inset:0;cursor:crosshair;}
+.eq-chart svg{position:absolute;inset:0;display:block;}
+.eq-chart .grid line{stroke:var(--rule);stroke-width:1;}
+.eq-chart .axis text{fill:var(--muted);font-family:var(--ff-mono);font-size:9px;font-variant-numeric:tabular-nums;}
+.eq-chart .hwm line{stroke:var(--faint);stroke-width:1;stroke-dasharray:3 3;} /* threshold, not grid — dashing is semantic */
+.eq-chart .hwm text{fill:var(--muted);font-size:8.5px;font-family:var(--ff-mono);}
+.eq-chart path.area{fill:var(--oxford);opacity:.08;}
+.eq-chart path.line{fill:none;stroke:var(--oxford);stroke-width:2;stroke-linejoin:round;stroke-linecap:round;}
+.eq-chart .endlab{fill:var(--ink);font-weight:700;font-size:10px;font-family:var(--ff-mono);font-variant-numeric:tabular-nums;}
+.eq-chart .xh line{stroke:var(--ink);stroke-width:1;}
+.eq-chart .xh circle{fill:var(--oxford);stroke:var(--paper);stroke-width:2;}
+
+/* ---------- alerts ---------- */
+.al-feed{position:absolute;inset:0;overflow:auto;}
+.alert{
+  display:grid;grid-template-columns:52px 74px 1fr auto;gap:8px;align-items:baseline;
+  padding:6px 12px 6px 10px;border-bottom:1px solid var(--rule);border-left:2px solid transparent;
+}
+.alert:hover{background:var(--paper-2);}
+.alert .t{font-size:9.5px;color:var(--muted);font-variant-numeric:tabular-nums;}
+.alert .sev{font-size:8.5px;font-weight:700;letter-spacing:.04em;white-space:nowrap;}
+.alert .msg{font-size:10.5px;line-height:1.45;color:var(--ink);text-wrap:pretty;}
+.alert .msg b{font-weight:700;}
+.alert .chip{
+  font-size:8.5px;border:1px solid var(--rule-strong);padding:1px 5px;color:var(--muted);
+  white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+.alert.critical{border-left-color:var(--neg);}   .alert.critical .sev{color:var(--neg);}
+.alert.warn{border-left-color:var(--warn);}      .alert.warn .sev{color:var(--warn);}
+.alert.info{border-left-color:var(--oxford);}    .alert.info .sev{color:var(--oxford);}
+.alert.good{border-left-color:var(--pos);}       .alert.good .sev{color:var(--pos-text);}
+@keyframes alertIn{from{background:var(--paper-3)}to{background:transparent}}
+.alert.fresh{animation:alertIn 1.6s ease-out;}
+
+/* ---------- status bar ---------- */
+footer.statusbar{
+  flex:0 0 auto;display:flex;align-items:center;gap:0;
+  border-top:2px solid var(--ink);padding:0 12px;min-height:26px;
+  font-size:9px;color:var(--muted);font-variant-numeric:tabular-nums;
+}
+.lat{display:flex;align-items:center;gap:5px;padding:0 10px;border-right:1px solid var(--rule);white-space:nowrap;}
+.lat i{width:6px;height:6px;display:inline-block;border-radius:50%;background:var(--pos);}
+.lat.slow i{background:var(--warn);}
+.lat b{color:var(--ink);font-weight:600;}
+.sb-right{margin-left:auto;display:flex;gap:14px;align-items:center;white-space:nowrap;}
+.sb-right kbd{border:1px solid var(--rule);padding:0 4px;font-size:8.5px;}
+
+/* ---------- tooltip ---------- */
+#tip{
+  position:fixed;z-index:50;pointer-events:none;display:none;
+  background:var(--ink);color:var(--paper);padding:6px 9px;
+  font-size:10px;line-height:1.5;font-variant-numeric:tabular-nums;max-width:240px;
+}
+#tip b{color:var(--paper);font-weight:700;}
+#tip .dim{color:#C9BBA8;}
+
+/* ---------- responsive fallback ---------- */
+@media (max-width:1180px), (max-height:700px){
+  body{overflow:auto;height:auto;}
+  main.desk{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"positions" "heatmap" "equity" "alerts";}
+  .panel{min-height:300px;max-height:440px;}
+  .panel.hm-panel,.panel.al-panel{border-left:0;}
+  .kpis{flex-wrap:wrap;}
+  .cmd{display:none;}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important;}
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="brand">
+    <h1><span class="q">Q</span>UANTDESK</h1>
+    <small>PERPETUAL FUTURES · 4 VENUES</small>
+  </div>
+  <div class="kpis">
+    <div class="kpi hero">
+      <span class="lbl">ACCOUNT EQUITY</span>
+      <span class="val" id="k-equity">—</span>
+      <span class="sub" id="k-equity-sub">—</span>
+    </div>
+    <div class="kpi">
+      <span class="lbl">DAY PNL</span>
+      <span class="val num" id="k-daypnl">—</span>
+      <span class="sub" id="k-daypnl-sub">—</span>
+    </div>
+    <div class="kpi">
+      <span class="lbl">MARGIN USED</span>
+      <span class="val" id="k-margin">—</span>
+      <span class="meter" aria-hidden="true"><i id="k-margin-bar" style="width:0%"></i></span>
+    </div>
+    <div class="kpi">
+      <span class="lbl">FUNDING 24H</span>
+      <span class="val num" id="k-fund">—</span>
+      <span class="sub">net paid − received</span>
+    </div>
+    <div class="kpi">
+      <span class="lbl">OPEN RISK</span>
+      <span class="val" id="k-risk">—</span>
+      <span class="sub" id="k-risk-sub">gross notional</span>
+    </div>
+  </div>
+  <div class="mast-right">
+    <div class="cmd">
+      <span class="caret">›</span>
+      <input id="cmdline" type="text" placeholder="COMMAND — F BTC ⏎" aria-label="Command line" autocomplete="off" spellcheck="false">
+      <kbd>⌘K</kbd>
+    </div>
+    <div class="conn"><span class="dot" aria-hidden="true"></span><span>LIVE · <span id="conn-venues">4/4</span></span></div>
+    <div class="clock">
+      <div class="t" id="clock-t">--:--:--</div>
+      <div class="d" id="clock-d">UTC</div>
+    </div>
+  </div>
+</header>
+
+<div class="quoterail" id="quoterail" role="list" aria-label="Composite quotes"></div>
+
+<main class="desk">
+
+  <!-- ================= POSITIONS ================= -->
+  <section class="panel pos-panel" aria-label="Open positions">
+    <div class="panel-hd">
+      <h2>POSITIONS</h2>
+      <div class="meta"><span id="pos-meta">—</span></div>
+    </div>
+    <div class="panel-bd">
+      <div class="tbl-wrap">
+        <table class="positions">
+          <thead>
+            <tr>
+              <th class="l">INSTRUMENT</th>
+              <th class="l">SIDE</th>
+              <th>QTY</th>
+              <th>ENTRY</th>
+              <th>MARK</th>
+              <th>LIQ&nbsp;PX</th>
+              <th>24H</th>
+              <th>uPNL&nbsp;$</th>
+              <th>uPNL&nbsp;%</th>
+              <th>FUND&nbsp;8H</th>
+              <th>LEV</th>
+              <th>NOTIONAL</th>
+            </tr>
+          </thead>
+          <tbody id="pos-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FUNDING HEATMAP ================= -->
+  <section class="panel hm-panel" aria-label="Funding rate heatmap">
+    <div class="panel-hd">
+      <h2>FUNDING — ANNUALIZED APR %</h2>
+      <div class="meta">
+        <span class="hm-legend" aria-label="Scale from minus 40 to plus 40 percent APR">
+          <i style="background:var(--t4)"></i><i style="background:var(--t3)"></i><i style="background:var(--t2)"></i><i style="background:var(--t1)"></i><span>−40</span><i style="background:var(--n0)"></i><span>0</span><i style="background:var(--c1)"></i><i style="background:var(--c2)"></i><i style="background:var(--c3)"></i><i style="background:var(--c4)"></i><span>+40</span>
+        </span>
+      </div>
+    </div>
+    <div class="panel-bd">
+      <div class="hm-scroll">
+        <div class="hm-grid" id="hm-grid"></div>
+        <div class="hm-note">
+          <span>NEXT FUNDING <b id="hm-count">00:47:12</b></span>
+          <span>APR = 8H RATE × 3 × 365 · + LONGS PAY / − SHORTS PAY</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= EQUITY CURVE ================= -->
+  <section class="panel eq-panel" aria-label="Equity curve">
+    <div class="panel-hd">
+      <h2>EQUITY — SESSION</h2>
+      <div class="meta"><span>90S BARS · MARKED TO COMPOSITE MID</span></div>
+    </div>
+    <div class="eq-stats">
+      <div class="kpi"><span class="lbl">30D SHARPE</span><span class="val">3.42</span></div>
+      <div class="kpi"><span class="lbl">MAX DD (30D)</span><span class="val num dn">−4.8%</span></div>
+      <div class="kpi"><span class="lbl">HIT RATE</span><span class="val">58.4%</span></div>
+      <div class="kpi"><span class="lbl">TURNOVER 24H</span><span class="val">$61.3M</span></div>
+      <div class="kpi"><span class="lbl">VaR 99 / 1D</span><span class="val">$128.4K</span></div>
+    </div>
+    <div class="panel-bd">
+      <div class="eq-chart" id="eq-chart" tabindex="0" role="img"
+           aria-label="Session equity curve, arrow keys move the crosshair"></div>
+    </div>
+  </section>
+
+  <!-- ================= ALERTS ================= -->
+  <section class="panel al-panel" aria-label="Alerts feed">
+    <div class="panel-hd">
+      <h2>ALERTS</h2>
+      <div class="meta"><span id="al-meta">—</span></div>
+    </div>
+    <div class="panel-bd">
+      <div class="al-feed" id="al-feed" role="log" aria-live="polite"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="statusbar">
+  <span class="lat" id="lat-0"><i></i>BINANCE <b>12ms</b></span>
+  <span class="lat" id="lat-1"><i></i>BYBIT <b>18ms</b></span>
+  <span class="lat" id="lat-2"><i></i>OKX <b>24ms</b></span>
+  <span class="lat" id="lat-3"><i></i>HYPERLIQUID <b>31ms</b></span>
+  <span class="lat"><i style="background:var(--oxford)"></i><b id="msg-rate">1,142</b>&nbsp;msg/s</span>
+  <div class="sb-right">
+    <span>FEED: SIMULATED</span>
+    <span><kbd>⌘K</kbd> COMMAND</span>
+    <span><kbd>←</kbd><kbd>→</kbd> CURSOR ON CURVE</span>
+    <span>QD 2.7.1</span>
+  </div>
+</footer>
+
+<div id="tip" role="tooltip"></div>
+
+<script>
+"use strict";
+/* ============================ deterministic seed ============================ */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const seeded = mulberry32(20260706);
+
+/* ============================ formatting ============================ */
+const fmt = (n,dp=0)=>n.toLocaleString("en-US",{minimumFractionDigits:dp,maximumFractionDigits:dp});
+function fmtPx(p){
+  if(p>=1000) return fmt(p,1);
+  if(p>=100)  return fmt(p,2);
+  if(p>=1)    return fmt(p,3);
+  return fmt(p,5);
+}
+const signed=(n,dp=0)=>(n>=0?"+":"−")+fmt(Math.abs(n),dp);
+const signCls=n=>n>=0?"up":"dn";
+
+/* ============================ market state ============================ */
+const VENUES=["BINANCE","BYBIT","OKX","HYPERLIQ"];
+const MKT={
+  "BTC-PERP":{px:118432.5,chg:2.41,vol:.0006},
+  "ETH-PERP":{px:4182.40,chg:3.12,vol:.0009},
+  "SOL-PERP":{px:212.66,chg:5.84,vol:.0014},
+  "AVAX-PERP":{px:31.84,chg:-1.22,vol:.0012},
+  "DOGE-PERP":{px:0.16210,chg:8.91,vol:.0018},
+  "LINK-PERP":{px:17.940,chg:0.74,vol:.0011},
+  "ARB-PERP":{px:0.84120,chg:-2.63,vol:.0013},
+  "SUI-PERP":{px:3.4180,chg:-4.05,vol:.0016},
+};
+const SYMS=Object.keys(MKT);
+
+/* positions: pnl derives from live mark */
+const POSITIONS=[
+  {sym:"BTC-PERP", venue:"BINANCE",  side:"LONG",  qty:12.5,    entry:116204.0, lev:5,  fund:-184.20},
+  {sym:"ETH-PERP", venue:"BINANCE",  side:"LONG",  qty:220,     entry:4015.80,  lev:8,  fund:-96.44},
+  {sym:"ETH-PERP", venue:"OKX",      side:"SHORT", qty:180,     entry:4388.00,  lev:6,  fund:+41.10},
+  {sym:"SOL-PERP", venue:"BYBIT",    side:"LONG",  qty:3400,    entry:198.45,   lev:10, fund:-88.63},
+  {sym:"BTC-PERP", venue:"HYPERLIQ", side:"SHORT", qty:4.2,     entry:121760.0, lev:4,  fund:+64.51},
+  {sym:"AVAX-PERP",venue:"OKX",      side:"LONG",  qty:9500,    entry:33.600,   lev:5,  fund:-12.08},
+  {sym:"DOGE-PERP",venue:"BYBIT",    side:"SHORT", qty:1850000, entry:0.15480,  lev:12, fund:+118.37},
+  {sym:"LINK-PERP",venue:"BINANCE",  side:"LONG",  qty:14000,   entry:16.220,   lev:6,  fund:-19.72},
+  {sym:"ARB-PERP", venue:"HYPERLIQ", side:"LONG",  qty:260000,  entry:0.91050,  lev:8,  fund:-31.90},
+  {sym:"SUI-PERP", venue:"OKX",      side:"SHORT", qty:62000,   entry:3.6050,   lev:10, fund:+52.66},
+];
+POSITIONS.forEach(p=>{
+  const b=0.9/p.lev;
+  p.liq = p.side==="LONG" ? p.entry*(1-b) : p.entry*(1+b);
+  /* seeded 24h sparkline shaped to land near current mark */
+  const n=28, pts=[]; let v=p.entry;
+  for(let i=0;i<n;i++){ v+= (MKT[p.sym].px-v)*0.09 + (seeded()-0.5)*p.entry*0.006; pts.push(v); }
+  pts[n-1]=MKT[p.sym].px; p.spark=pts;
+});
+const pnlOf=p=>(MKT[p.sym].px-p.entry)*p.qty*(p.side==="LONG"?1:-1);
+const notOf=p=>MKT[p.sym].px*p.qty;
+
+/* funding APR matrix [sym][venue] */
+const FUND={
+  "BTC-PERP":[9.6,12.1,8.4,14.2],
+  "ETH-PERP":[18.3,22.6,15.9,26.4],
+  "SOL-PERP":[31.2,38.9,27.5,46.8],
+  "AVAX-PERP":[6.2,4.1,7.8,9.3],
+  "DOGE-PERP":[44.6,52.3,38.1,61.7],
+  "LINK-PERP":[11.4,8.9,13.6,10.2],
+  "ARB-PERP":[-12.4,-8.6,-15.2,-6.9],
+  "SUI-PERP":[-22.1,-28.4,-18.7,-35.2],
+};
+
+const BASE_EQUITY=4180000;
+
+/* ============================ tooltip ============================ */
+const tip=document.getElementById("tip");
+function showTip(html,x,y){
+  tip.innerHTML=html; tip.style.display="block";
+  const r=tip.getBoundingClientRect();
+  tip.style.left=Math.min(x+14,innerWidth-r.width-8)+"px";
+  tip.style.top=Math.max(4,Math.min(y+14,innerHeight-r.height-8))+"px";
+}
+const hideTip=()=>tip.style.display="none";
+
+/* ============================ flash helper ============================ */
+function flash(el,up){
+  if(!el) return;
+  el.classList.remove("fl-up","fl-dn");
+  void el.offsetWidth;
+  el.classList.add(up?"fl-up":"fl-dn");
+}
+
+/* ============================ quote rail ============================ */
+const railEl=document.getElementById("quoterail");
+function buildRail(){
+  railEl.innerHTML = SYMS.map(s=>{
+    const m=MKT[s];
+    return `<div class="q-item" role="listitem" data-sym="${s}">
+      <span class="sym">${s.replace("-PERP","")}</span>
+      <span class="px" data-f="px">${fmtPx(m.px)}</span>
+      <span class="chg ${signCls(m.chg)}" data-f="chg">${signed(m.chg,2)}%</span>
+    </div>`;
+  }).join("")+
+  `<div class="q-agg"><span>AGG OI <b>$9.42B</b></span><span>24H VOL <b>$31.7B</b></span><span>L/S <b id="q-ls">1.28</b></span></div>`;
+}
+function paintRailSym(sym,up){
+  const el=railEl.querySelector(`[data-sym="${sym}"]`); if(!el)return;
+  const m=MKT[sym];
+  el.querySelector('[data-f="px"]').textContent=fmtPx(m.px);
+  const c=el.querySelector('[data-f="chg"]');
+  c.textContent=signed(m.chg,2)+"%";
+  c.className="chg "+signCls(m.chg);
+  flash(el,up);
+}
+
+/* ============================ positions table ============================ */
+const posBody=document.getElementById("pos-body");
+function sparkSVG(p){
+  const w=62,h=14,pts=p.spark,min=Math.min(...pts),max=Math.max(...pts),span=(max-min)||1;
+  const xy=pts.map((v,i)=>`${(i/(pts.length-1)*(w-4)+1).toFixed(1)},${(h-2-(v-min)/span*(h-4)).toFixed(1)}`);
+  const last=xy[xy.length-1].split(",");
+  return `<svg class="spark" width="${w}" height="${h}" aria-hidden="true"><polyline points="${xy.join(" ")}"/><circle cx="${last[0]}" cy="${last[1]}" r="1.8"/></svg>`;
+}
+function buildPositions(){
+  posBody.innerHTML = POSITIONS.map((p,i)=>{
+    return `<tr data-i="${i}">
+      <td class="l"><span class="sym">${p.sym}</span>&nbsp;<span class="venue">${p.venue}</span></td>
+      <td class="l"><span class="side ${p.side.toLowerCase()}">${p.side==="LONG"?"▲":"▼"} ${p.side}</span></td>
+      <td>${fmt(p.qty,p.qty<100?(p.qty<20?1:0):0)}</td>
+      <td>${fmtPx(p.entry)}</td>
+      <td data-f="mark">${fmtPx(MKT[p.sym].px)}</td>
+      <td data-f="liq">${fmtPx(p.liq)}</td>
+      <td>${sparkSVG(p)}</td>
+      <td data-f="pnl"></td>
+      <td data-f="pnlpc"></td>
+      <td><span class="num ${signCls(p.fund)}">${signed(p.fund,2)}</span></td>
+      <td>${p.lev}×</td>
+      <td data-f="not"></td>
+    </tr>`;
+  }).join("")+
+  `<tr class="totals">
+     <td class="l" colspan="7"><span class="lbl">Σ 10 POSITIONS</span></td>
+     <td data-f="tpnl"></td><td data-f="tpnlpc"></td>
+     <td><span class="num dn" id="tfund"></span></td><td></td><td data-f="tnot"></td>
+   </tr>`;
+  paintPositions(new Set(),true);
+}
+function paintPositions(changed,first=false){
+  let tp=0,tn=0;
+  POSITIONS.forEach((p,i)=>{
+    const row=posBody.querySelector(`tr[data-i="${i}"]`); if(!row)return;
+    const pnl=pnlOf(p), not=notOf(p), pc=pnl/not*100;
+    tp+=pnl; tn+=not;
+    const mark=row.querySelector('[data-f="mark"]');
+    const pnlC=row.querySelector('[data-f="pnl"]');
+    const pcC=row.querySelector('[data-f="pnlpc"]');
+    mark.textContent=fmtPx(MKT[p.sym].px);
+    pnlC.innerHTML=`<span class="num ${signCls(pnl)}">${signed(pnl,0)}</span>`;
+    pcC.innerHTML=`<span class="num ${signCls(pnl)}">${signed(pc,2)}%</span>`;
+    row.querySelector('[data-f="not"]').textContent="$"+fmt(not,0);
+    /* liq proximity */
+    const gap=Math.abs(MKT[p.sym].px-p.liq)/MKT[p.sym].px;
+    const liqC=row.querySelector('[data-f="liq"]');
+    liqC.classList.toggle("liq-risk",gap<0.05);
+    liqC.innerHTML=fmtPx(p.liq)+(gap<0.05?' <span class="risk-flag">!</span>':"");
+    if(!first && changed.has(p.sym)){
+      const up=MKT[p.sym]._dir>0;
+      flash(mark,up); flash(pnlC, p.side==="LONG"?up:!up);
+    }
+  });
+  const fundT=POSITIONS.reduce((a,p)=>a+p.fund,0);
+  posBody.querySelector('[data-f="tpnl"]').innerHTML=`<span class="num ${signCls(tp)}">${signed(tp,0)}</span>`;
+  posBody.querySelector('[data-f="tpnlpc"]').innerHTML=`<span class="num ${signCls(tp)}">${signed(tp/tn*100,2)}%</span>`;
+  posBody.querySelector('[data-f="tnot"]').textContent="$"+fmt(tn,0);
+  const tf=document.getElementById("tfund");
+  tf.textContent=signed(fundT,2); tf.className="num "+signCls(fundT);
+  document.getElementById("pos-meta").textContent=
+    `10 OPEN · Σ NOTIONAL $${fmt(tn/1e6,2)}M · Σ uPNL ${signed(tp/1000,1)}K`;
+  return {tp,tn};
+}
+
+/* ============================ funding heatmap ============================ */
+const hmGrid=document.getElementById("hm-grid");
+function binCell(v){
+  const a=Math.abs(v);
+  if(a<2.5) return {bg:"var(--n0)",deep:false};
+  const arm=v>0?["--c1","--c2","--c3","--c4"]:["--t1","--t2","--t3","--t4"];
+  const idx=a<10?0:a<20?1:a<40?2:3;
+  return {bg:`var(${arm[idx]})`,deep:idx===3};
+}
+function buildHeatmap(){
+  let h=`<div class="hd l">INSTR</div>`+VENUES.map(v=>`<div class="hd">${v}</div>`).join("")+`<div class="hd r">SPREAD</div>`;
+  const spreads=SYMS.map(s=>{const r=FUND[s];return Math.max(...r)-Math.min(...r);});
+  const maxSpread=Math.max(...spreads);
+  SYMS.forEach((s,si)=>{
+    h+=`<div class="hm-sym">${s.replace("-PERP","")}</div>`;
+    FUND[s].forEach((v,vi)=>{
+      const b=binCell(v);
+      h+=`<div class="hm-cell ${b.deep?"deep":"pale"}" data-s="${si}" data-v="${vi}" style="background:${b.bg}" tabindex="0">${signed(v,1)}</div>`;
+    });
+    const sp=spreads[si];
+    h+=`<div class="hm-spread">${sp===maxSpread?'<span class="arb">◆ ARB</span>':""}${fmt(sp,1)}</div>`;
+  });
+  h+=`<div class="foot l">VENUE MEAN</div>`;
+  VENUES.forEach((_,vi)=>{
+    const m=SYMS.reduce((a,s)=>a+FUND[s][vi],0)/SYMS.length;
+    h+=`<div class="foot" data-mean="${vi}">${signed(m,1)}</div>`;
+  });
+  h+=`<div class="foot r" data-meanspread>—</div>`;
+  hmGrid.innerHTML=h;
+  const means=VENUES.map((_,vi)=>SYMS.reduce((a,s)=>a+FUND[s][vi],0)/SYMS.length);
+  hmGrid.querySelector("[data-meanspread]").textContent=fmt(Math.max(...means)-Math.min(...means),1);
+}
+hmGrid.addEventListener("mousemove",e=>{
+  const c=e.target.closest(".hm-cell"); if(!c){hideTip();return;}
+  const s=SYMS[+c.dataset.s], v=VENUES[+c.dataset.v], apr=FUND[s][+c.dataset.v];
+  showTip(`<b>${s} · ${v}</b><br>8h rate <b>${signed(apr/3/365,4)}%</b> · APR <b>${signed(apr,1)}%</b><br><span class="dim">${apr>=0?"longs pay shorts":"shorts pay longs"} · next in <span id="tipcount">${document.getElementById("hm-count").textContent}</span></span>`,e.clientX,e.clientY);
+});
+hmGrid.addEventListener("mouseleave",hideTip);
+
+/* ============================ equity chart ============================ */
+const eqEl=document.getElementById("eq-chart");
+const EQ={data:[],t0:Date.now()-199*90000,step:90000,drawn:false,cursor:-1};
+(function genEquity(){
+  let v=3960000;
+  for(let i=0;i<200;i++){
+    const drift= i<90? 900 : i<120? -2600 : 1750;      /* run-up, drawdown, recovery */
+    v+=drift+(seeded()-0.5)*9000;
+    EQ.data.push(v);
+  }
+  /* blend the walk into the live anchor (BASE + current uPnL) — no end cliff */
+  const target=BASE_EQUITY+POSITIONS.reduce((a,p)=>a+pnlOf(p),0);
+  const delta=target-EQ.data[199];
+  EQ.data=EQ.data.map((d,i)=>d+delta*(i/199));
+})();
+function eqRender(){
+  const W=eqEl.clientWidth,H=eqEl.clientHeight;
+  if(W<50||H<50) return;
+  const P={l:10,r:86,t:14,b:20};
+  const d=EQ.data,n=d.length;
+  const min=Math.min(...d),max=Math.max(...d),pad=(max-min)*0.08;
+  const y0=min-pad,y1=max+pad;
+  const X=i=>P.l+(i/(n-1))*(W-P.l-P.r);
+  const Y=v=>P.t+(1-(v-y0)/(y1-y0))*(H-P.t-P.b);
+  /* clean y ticks */
+  const stepRaw=(y1-y0)/5, mag=Math.pow(10,Math.floor(Math.log10(stepRaw)));
+  const step=[1,2,2.5,5,10].map(m=>m*mag).find(s=>s>=stepRaw);
+  let ticks=[]; for(let t=Math.ceil(y0/step)*step;t<=y1;t+=step) ticks.push(t);
+  const hwm=Math.max(...d);
+  const line=d.map((v,i)=>`${i?"L":"M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join("");
+  const area=line+`L${X(n-1).toFixed(1)},${(H-P.b).toFixed(1)}L${X(0).toFixed(1)},${(H-P.b).toFixed(1)}Z`;
+  const xt=[0,Math.floor(n/3),Math.floor(2*n/3),n-1].map(i=>{
+    const t=new Date(EQ.t0+i*EQ.step);
+    return `<text x="${X(i).toFixed(1)}" y="${H-6}" text-anchor="${i===0?"start":i===n-1?"end":"middle"}">${String(t.getUTCHours()).padStart(2,"0")}:${String(t.getUTCMinutes()).padStart(2,"0")}</text>`;
+  }).join("");
+  const last=d[n-1];
+  eqEl.innerHTML=`<svg width="${W}" height="${H}" aria-hidden="true">
+    <g class="grid">${ticks.map(t=>`<line x1="${P.l}" x2="${W-P.r+40}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}"/>`).join("")}</g>
+    <g class="axis">${ticks.map(t=>`<text x="${W-8}" y="${(Y(t)+3).toFixed(1)}" text-anchor="end">$${(t/1e6).toFixed(2)}M</text>`).join("")}${xt}</g>
+    <g class="hwm"><line x1="${P.l}" x2="${W-P.r+40}" y1="${Y(hwm).toFixed(1)}" y2="${Y(hwm).toFixed(1)}"/><text x="${P.l+4}" y="${(Y(hwm)-4).toFixed(1)}">HWM ${fmt(hwm,0)}</text></g>
+    <path class="area" d="${area}"/>
+    <path class="line" id="eq-line" d="${line}"/>
+    <circle cx="${X(n-1).toFixed(1)}" cy="${Y(last).toFixed(1)}" r="4" fill="var(--oxford)" stroke="var(--paper)" stroke-width="2"/>
+    <text class="endlab" x="${(X(n-1)+8).toFixed(1)}" y="${(Y(last)+3).toFixed(1)}">${fmt(last,0)}</text>
+    <g class="xh" id="eq-xh" style="display:none">
+      <line y1="${P.t}" y2="${H-P.b}"/><circle r="4"/>
+    </g>
+  </svg>`;
+  EQ.X=X;EQ.Y=Y;EQ.P=P;EQ.W=W;EQ.H=H;
+  if(!EQ.drawn && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+    const path=document.getElementById("eq-line");
+    const len=path.getTotalLength();
+    path.style.strokeDasharray=len; path.style.strokeDashoffset=len;
+    path.animate([{strokeDashoffset:len},{strokeDashoffset:0}],{duration:900,easing:"cubic-bezier(0.22,1,0.36,1)",fill:"forwards"});
+    setTimeout(()=>{path.style.strokeDasharray="none";path.style.strokeDashoffset="0";},950);
+  }
+  EQ.drawn=true;
+  if(EQ.cursor>=0) eqCursor(EQ.cursor,null,null);
+}
+function eqCursor(i,cx,cy){
+  const xh=document.getElementById("eq-xh"); if(!xh)return;
+  i=Math.max(0,Math.min(EQ.data.length-1,i)); EQ.cursor=i;
+  const x=EQ.X(i),y=EQ.Y(EQ.data[i]);
+  xh.style.display="block";
+  xh.querySelector("line").setAttribute("x1",x); xh.querySelector("line").setAttribute("x2",x);
+  const c=xh.querySelector("circle"); c.setAttribute("cx",x); c.setAttribute("cy",y);
+  const t=new Date(EQ.t0+i*EQ.step);
+  const d0=EQ.data[0], dd=(EQ.data[i]-d0)/d0*100;
+  const r=eqEl.getBoundingClientRect();
+  showTip(`<b>${String(t.getUTCHours()).padStart(2,"0")}:${String(t.getUTCMinutes()).padStart(2,"0")} UTC</b><br>$${fmt(EQ.data[i],0)} · <b>${signed(dd,2)}%</b> <span class="dim">sess</span>`,
+    cx??(r.left+x), cy??(r.top+y));
+}
+eqEl.addEventListener("mousemove",e=>{
+  const r=eqEl.getBoundingClientRect();
+  const i=Math.round((e.clientX-r.left-EQ.P.l)/(EQ.W-EQ.P.l-EQ.P.r)*(EQ.data.length-1));
+  eqCursor(i,e.clientX,e.clientY);
+});
+eqEl.addEventListener("mouseleave",()=>{const xh=document.getElementById("eq-xh");if(xh)xh.style.display="none";hideTip();EQ.cursor=-1;});
+eqEl.addEventListener("keydown",e=>{
+  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+    e.preventDefault();
+    eqCursor((EQ.cursor<0?EQ.data.length-1:EQ.cursor)+(e.key==="ArrowRight"?1:-1),null,null);
+  }else if(e.key==="Escape"){const xh=document.getElementById("eq-xh");if(xh)xh.style.display="none";hideTip();EQ.cursor=-1;}
+});
+new ResizeObserver(()=>eqRender()).observe(eqEl);
+
+/* ============================ alerts ============================ */
+const alFeed=document.getElementById("al-feed");
+let alertCount=0, alertBuffer=[];
+const SEV={critical:{g:"▲",w:"CRITICAL"},warn:{g:"!",w:"WARNING"},info:{g:"●",w:"INFO"},good:{g:"●",w:"GOOD"}};
+function alertRow(a,fresh){
+  const s=SEV[a.sev];
+  return `<div class="alert ${a.sev}${fresh?" fresh":""}">
+    <span class="t">${a.t}</span>
+    <span class="sev">${s.g} ${s.w}</span>
+    <span class="msg">${a.msg}</span>
+    ${a.chip?`<span class="chip">${a.chip}</span>`:""}
+  </div>`;
+}
+function pushAlert(a,fresh=true){
+  alertCount++;
+  if(fresh && alFeed.matches(":hover")){alertBuffer.push(a);return;} /* don't reorder under the cursor */
+  alFeed.insertAdjacentHTML("afterbegin",alertRow(a,fresh));
+  while(alFeed.children.length>34) alFeed.lastElementChild.remove();
+  document.getElementById("al-meta").textContent=`${alertCount} TODAY · 2 CRITICAL OPEN`;
+}
+alFeed.addEventListener("mouseleave",()=>{while(alertBuffer.length)pushAlert(alertBuffer.shift());});
+function utcNowMinus(sec){
+  const t=new Date(Date.now()-sec*1000);
+  return String(t.getUTCHours()).padStart(2,"0")+":"+String(t.getUTCMinutes()).padStart(2,"0")+":"+String(t.getUTCSeconds()).padStart(2,"0");
+}
+const SEED_ALERTS=[
+  {sev:"critical",off:8,   msg:`LIQ PROXIMITY — DOGE-PERP BYBIT short within <b>2.6%</b> of liq px 0.16642`,chip:"DOGE-PERP"},
+  {sev:"warn",    off:97,  msg:`FUNDING SPIKE — SOL-PERP HYPERLIQ APR <b>+46.8%</b> &gt; 30d p95`,chip:"SOL-PERP"},
+  {sev:"info",    off:189, msg:`FILL — BTC-PERP BINANCE buy 2.5 @ 118,401.5 <b>(TWAP 4/8)</b>`,chip:"BTC-PERP"},
+  {sev:"warn",    off:391, msg:`VENUE SPREAD — DOGE funding spread <b>23.6% APR</b> ≥ arb threshold 15%`,chip:"DOGE-PERP"},
+  {sev:"good",    off:645, msg:`NEW HWM — account equity <b>$4,318,204</b> set session high-water mark`,chip:"ACCT"},
+  {sev:"info",    off:940, msg:`FUNDING PAID — ETH-PERP OKX short received <b>+$412.16</b>`,chip:"ETH-PERP"},
+  {sev:"warn",    off:1132,msg:`BASIS DIVERGENCE — SUI-PERP perp−spot basis <b>−38bps</b>, 3.1σ`,chip:"SUI-PERP"},
+  {sev:"info",    off:1345,msg:`ORDER — SOL-PERP BYBIT reduce-only sell 400 placed @ 214.20`,chip:"SOL-PERP"},
+  {sev:"critical",off:1750,msg:`WS RECONNECT — OKX feed gap <b>1.2s</b>, book resynced from snapshot`,chip:"OKX"},
+];
+SEED_ALERTS.slice().reverse().forEach(a=>pushAlert({...a,t:utcNowMinus(a.off)},false));
+const ALERT_POOL=[
+  ()=>{const s=pick(SYMS);return{sev:"info",msg:`FILL — ${s} ${pick(VENUES)} ${pick(["buy","sell"])} slice @ mkt <b>(TWAP)</b>`,chip:s};},
+  ()=>{const s=pick(SYMS);return{sev:"warn",msg:`FUNDING DRIFT — ${s} ${pick(VENUES)} 8h rate moved <b>${signed(+(Math.random()*4+1).toFixed(1),1)}bps</b> in 5m`,chip:s};},
+  ()=>{const s=pick(SYMS);return{sev:"info",msg:`BOOK SKEW — ${s} top-5 bid/ask imbalance <b>${(Math.random()*2+1).toFixed(2)}:1</b>`,chip:s};},
+  ()=>{const s=pick(SYMS);return{sev:"warn",msg:`VOL REGIME — ${s} 1m realized vol &gt; <b>2.4×</b> 24h mean`,chip:s};},
+  ()=>{const s=pick(["SOL-PERP","ETH-PERP","BTC-PERP"]);return{sev:"good",msg:`TP HIT — partial take-profit filled on ${s} <b>+$${fmt(Math.random()*4000+800,0)}</b>`,chip:s};},
+];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+(function alertLoop(){
+  setTimeout(()=>{pushAlert({...pick(ALERT_POOL)(),t:utcNowMinus(0)});alertLoop();},8000+Math.random()*9000);
+})();
+
+/* ============================ header / totals ============================ */
+function paintHeader(tp,tn){
+  const eq=BASE_EQUITY+tp;
+  const kEq=document.getElementById("k-equity");
+  kEq.textContent="$"+fmt(eq,0);
+  const im=POSITIONS.reduce((a,p)=>a+notOf(p)/p.lev,0);
+  document.getElementById("k-equity-sub").textContent=`avail $${fmt((eq-im)/1e6,2)}M · 4 venues`;
+  const day=tp+21400;
+  const kd=document.getElementById("k-daypnl");
+  kd.textContent=signed(day,0); kd.className="val num "+signCls(day);
+  document.getElementById("k-daypnl-sub").textContent=signed(day/eq*100,2)+"% on equity";
+  const marginPct=im/eq*100;
+  document.getElementById("k-margin").textContent=fmt(marginPct,1)+"%";
+  const bar=document.getElementById("k-margin-bar");
+  bar.style.width=Math.min(100,marginPct)+"%";
+  bar.parentElement.classList.toggle("hot",marginPct>75);
+  const fundT=POSITIONS.reduce((a,p)=>a+p.fund,0)*3;
+  const kf=document.getElementById("k-fund");
+  kf.textContent=signed(fundT,0); kf.className="val num "+signCls(fundT);
+  document.getElementById("k-risk").textContent="$"+fmt(tn/1e6,2)+"M";
+}
+
+/* ============================ clock & countdown ============================ */
+function tickClock(){
+  const t=new Date();
+  document.getElementById("clock-t").textContent=
+    [t.getUTCHours(),t.getUTCMinutes(),t.getUTCSeconds()].map(x=>String(x).padStart(2,"0")).join(":");
+  document.getElementById("clock-d").textContent=
+    t.toLocaleDateString("en-GB",{timeZone:"UTC",day:"2-digit",month:"short",year:"numeric"}).toUpperCase()+" UTC";
+  const next=new Date(t); next.setUTCHours(Math.ceil((t.getUTCHours()+0.001)/8)*8,0,0,0);
+  const s=Math.max(0,(next-t)/1000|0);
+  document.getElementById("hm-count").textContent=
+    [s/3600|0,(s%3600)/60|0,s%60].map(x=>String(x).padStart(2,"0")).join(":");
+}
+
+/* ============================ live loops ============================ */
+function marketTick(){
+  const k=2+Math.floor(Math.random()*3);
+  const changed=new Set();
+  for(let j=0;j<k;j++){
+    const s=pick(SYMS), m=MKT[s];
+    const dir=Math.random()<0.5?-1:1;
+    m._dir=dir;
+    m.px=Math.max(m.px*(1+dir*Math.random()*m.vol),1e-6);
+    m.chg+=dir*Math.random()*0.04;
+    changed.add(s);
+    paintRailSym(s,dir>0);
+  }
+  const {tp,tn}=paintPositions(changed);
+  paintHeader(tp,tn);
+}
+function fundingTick(){
+  const s=pick(SYMS), vi=Math.floor(Math.random()*4);
+  const old=FUND[s][vi];
+  FUND[s][vi]=+(old+(Math.random()-0.5)*1.8).toFixed(1);
+  buildHeatmap();
+  const cell=hmGrid.querySelector(`[data-s="${SYMS.indexOf(s)}"][data-v="${vi}"]`);
+  flash(cell,FUND[s][vi]>old);
+}
+function equityTick(){
+  const tp=POSITIONS.reduce((a,p)=>a+pnlOf(p),0);
+  EQ.data.push(BASE_EQUITY+tp+(Math.random()-0.5)*3000);
+  EQ.data.shift(); EQ.t0+=EQ.step;
+  eqRender();
+}
+function latencyTick(){
+  const base=[11,17,23,29];
+  base.forEach((b,i)=>{
+    const ms=b+Math.floor(Math.random()*22);
+    const el=document.getElementById("lat-"+i);
+    el.querySelector("b").textContent=ms+"ms";
+    el.classList.toggle("slow",ms>40);
+  });
+  document.getElementById("msg-rate").textContent=fmt(950+Math.floor(Math.random()*450));
+  document.getElementById("q-ls").textContent=(1.2+Math.random()*0.2).toFixed(2);
+}
+
+/* ============================ command line ============================ */
+const cmd=document.getElementById("cmdline");
+addEventListener("keydown",e=>{
+  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();cmd.focus();cmd.select();}
+});
+cmd.addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&cmd.value.trim()){
+    pushAlert({sev:"info",t:utcNowMinus(0),msg:`CMD — <b>${cmd.value.trim().toUpperCase().slice(0,40).replace(/[<>&]/g,"")}</b> routed to blotter (sim)`,chip:"CMD"});
+    cmd.value="";
+  }
+});
+
+/* ============================ boot ============================ */
+buildRail();
+buildPositions();
+buildHeatmap();
+tickClock();
+requestAnimationFrame(()=>eqRender());
+const {tp,tn}=paintPositions(new Set(),true);
+paintHeader(tp,tn);
+latencyTick();
+setInterval(tickClock,1000);
+setInterval(marketTick,950);
+setInterval(fundingTick,4200);
+setInterval(equityTick,2800);
+setInterval(latencyTick,2100);
+</script>
+</body>
+</html>
